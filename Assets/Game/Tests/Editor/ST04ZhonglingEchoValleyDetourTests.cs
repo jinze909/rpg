@@ -227,9 +227,18 @@ namespace Rpg.Tests.Editor
             Assert.That(written, Is.Empty, "Going in and out writes nothing.");
         }
 
+        // ST04-BEASTFIGHT-001: on the road the adults are never settled on
+        // credit. Each handling starts the valley's fight; without an ORK
+        // scene only falling back is offered, and that writes nothing.
         [Test]
-        public void OnlyTheRoadThatMatchesTheBeastsCanBeChosenAndOnlyItIsWritten()
+        public void OnTheRoadTheBeastsAreFoughtAndFallingBackWritesNothing()
         {
+            // Earlier PlayMode tests leave Bootstrap.unity open with an
+            // OrkPartyBridge; start from an empty scene so the skirmish is
+            // genuinely unavailable here.
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            previousEventSystems.Clear();
+            root = new GameObject("ST04 Zhongling road tests");
             using (ST04ZhonglingRoadVisit visit = NewVisit())
             {
                 ReadTheRoad(visit);
@@ -242,37 +251,47 @@ namespace Rpg.Tests.Editor
                 ReadThenChoose(view, view.FirstOption);   // bell, stones, cloth
                 ReadThenChoose(view, view.ThirdOption);   // the vent grate
                 ReadThenChoose(view, view.FirstOption);   // mark, then drain
-                ReadThenChoose(view, view.ThirdOption);   // penned away from the road
-                Assert.That(view.Session.Phase, Is.EqualTo(ST04EchoValleyPhase.DecideRoadAndRainWall));
+                Assert.That(view.Session.Phase, Is.EqualTo(ST04EchoValleyPhase.HandleBeasts));
+                Assert.That(view.OffersBeastFight, Is.True, "Nothing on the road has dealt with the adults yet.");
                 view.Pager.FinishAll();
-                Assert.That(view.FirstOption.IsInteractable(), Is.False, "The adults were not killed.");
-                Assert.That(view.SecondOption.IsInteractable(), Is.False, "They were not led home.");
+                Assert.That(view.FirstOption.IsInteractable(), Is.True);
+                Assert.That(view.SecondOption.IsInteractable(), Is.True);
                 Assert.That(view.ThirdOption.IsInteractable(), Is.True);
-                Assert.That(written, Is.Empty, "Nothing is saved before the road is chosen.");
 
-                ReadThenChoose(view, view.ThirdOption);
-                Assert.That(visit.IsSettled, Is.True);
-                Assert.That(visit.ActiveView, Is.Null);
-                Assert.That(visit.ActiveCard, Is.Not.Null, "How it went is read before leaving.");
-                Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(ST04ZhonglingRoadVisit.EndingKeepWallKey));
-                foreach (string key in written)
-                    Assert.That(key, Does.StartWith("rpg.story.st04."), "Only ST-04's own facts are written.");
-                Assert.That(ST04EchoValleyFacts.TryRead(Read, out ST04EchoValleyOutcome? saved) && saved.HasValue,
-                    Is.True);
-                Assert.That(saved.Value.Story.Resolution, Is.EqualTo(ST04RoadResolution.PreserveRainWallAndCloseRoad));
+                LogAssert.Expect(UnityEngine.LogType.Warning,
+                    new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
+                ReadThenChoose(view, view.ThirdOption);   // pen them away from the road
+                ST04BeastFight fight = visit.Host.ActiveBeastFight;
+                Assert.That(fight, Is.Not.Null, "Penning them in is fought, not taken on credit.");
+                Assert.That(fight.Handling, Is.EqualTo(ST04BeastHandling.ContainedAwayFromClosedRoad));
+                Assert.That(fight.Runner.Phase, Is.EqualTo(RpgSkirmishPhase.Unavailable));
+                Assert.That(view.BeastFightActive, Is.True);
+                Assert.That(view.Session.Phase, Is.EqualTo(ST04EchoValleyPhase.HandleBeasts));
+                Assert.That(written, Is.Empty, "Nothing is saved while the fight is on.");
 
-                Press(visit.ActiveCard, 0);
-                Assert.That(left, Is.EqualTo(1), "Leaving Zhongling goes on once.");
-                Assert.That(visit.GoalKey, Is.EqualTo(ST04ZhonglingRoadVisit.LeaveGoalKey));
+                fight.View.Commands[0].onClick.Invoke(); // fall back
+                Assert.That(fight.IsDisposed, Is.True);
+                Assert.That(view.BeastFightActive, Is.False);
+                Assert.That(view.Session.Phase, Is.EqualTo(ST04EchoValleyPhase.HandleBeasts));
+                Assert.That(view.Session.BeastHandling.HasValue, Is.False);
+                Assert.That(view.OffersBeastFight, Is.True, "All three ways are open again.");
+                Assert.That(visit.IsSettled, Is.False);
+                Assert.That(written, Is.Empty, "Falling back writes nothing.");
             }
         }
 
         [UnityTest]
         public IEnumerator WalkingTheZhonglingRoadIntoTheValleySettlesTheLongRoad()
         {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // The beasts are fought in ORK, so the road runs in Bootstrap.
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
+            double deadline = UnityEditor.EditorApplication.timeSinceStartup + 30;
+            while ((!GamingIsLove.Makinom.Maki.Initialized || !GamingIsLove.ORKFramework.ORK.Initialized) &&
+                   UnityEditor.EditorApplication.timeSinceStartup < deadline)
+                yield return null;
+            Assert.That(GamingIsLove.Makinom.Maki.Initialized && GamingIsLove.ORKFramework.ORK.Initialized, Is.True);
             // Closures created before the reload would be lost: the visit
             // runs in its own iterator.
             yield return RunWalk();
@@ -281,16 +300,16 @@ namespace Rpg.Tests.Editor
 
         private static IEnumerator RunWalk()
         {
+            // No InputTestFixture: Bootstrap's input adapter has already enabled
+            // its actions, and swapping the input manager under them throws.
+            // The road is walked through ProcessInputFrame directly.
             float typing = RpgDialoguePager.CharactersPerSecond;
             RpgDialoguePager.CharactersPerSecond = 0f;
-            var input = new InputTestFixture();
             var owner = new GameObject("ST04 Zhongling walk");
             string language = RpgUiLocalization.Language;
             ReturnZhonglingEchoValleyDetour detour = null;
-            input.Setup();
             try
             {
-                InputSystem.AddDevice<Gamepad>();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var values = new Dictionary<string, int>();
                 Func<string, int> read = Reader(values);
@@ -372,7 +391,33 @@ namespace Rpg.Tests.Editor
                 ReadThenChoose(view, view.FirstOption);   // bell, stones, cloth
                 ReadThenChoose(view, view.SecondOption);  // lure it past with the bell
                 ReadThenChoose(view, view.FirstOption);   // mark, then drain
-                ReadThenChoose(view, view.SecondOption);  // led back up the ridge
+                ReadThenChoose(view, view.SecondOption);  // lead them back up the ridge: a fight
+                ST04BeastFight fight = visit.Host.ActiveBeastFight;
+                Assert.That(fight, Is.Not.Null, "Leading the adults home is fought in ORK.");
+                RpgSkirmishRunner runner = fight.Runner;
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading,
+                    45, "the ORK party on the road", runner);
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Fighting), runner.Error + " / " + runner.Describe());
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Director.ChoosingAlly >= 0, 30,
+                    "the first chooser", runner);
+                yield return RC05MountainSkirmishTests.WaitFor(() => fight.View.Commands[0].gameObject.activeSelf, 5,
+                    "the first commands", runner);
+                Assert.That(view.Panel.gameObject.activeInHierarchy, Is.False, "The fight replaces the valley panel.");
+                fight.View.LayoutForViewportAspect(16f / 9f);
+                fight.View.Refresh();
+                Canvas.ForceUpdateCanvases();
+                RpgFrameCapture.CaptureOverlayCanvasAt(fight.View.Panel.GetComponentInParent<Canvas>(),
+                    "st04-zhongling-beast-fight-zh-960x540", 960, 540);
+                yield return RC05MountainSkirmishTests.Fight(runner,
+                    (rules, state, ally) => ST04BeastFightTests.DriveOffLine(rules, state)[ally], 6);
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20,
+                    "ORK to end the fight", runner);
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won));
+                Assert.That(written, Is.Empty, "Winning writes nothing by itself.");
+                fight.View.Commands[0].onClick.Invoke(); // go on
+                yield return null;
+                Assert.That(view.Session.Phase, Is.EqualTo(ST04EchoValleyPhase.DecideRoadAndRainWall));
+                Assert.That(view.Session.BeastHandling, Is.EqualTo(ST04BeastHandling.LedBackToOldHabitat));
                 Assert.That(written, Is.Empty, "Nothing is saved before the road is chosen.");
                 view.Pager.FinishAll();
                 RpgFrameCapture.CaptureOverlayCanvasAt(sceneCanvas, "st04-zhongling-sluice-zh-960x540", 960, 540);
@@ -416,7 +461,6 @@ namespace Rpg.Tests.Editor
                 Object.Destroy(owner);
                 RpgUiLocalization.SetLanguage(language);
                 RpgDialoguePager.CharactersPerSecond = typing;
-                input.TearDown();
             }
         }
 

@@ -366,8 +366,12 @@ namespace Rpg.Runtime
                 Inside && Enum.IsDefined(typeof(ST04ChamberEntry), approach);
             public bool CompanionsMarkedBeforeDrain => Inside;
             public bool DrainActuallyOpened => Inside;
+            // The road holds no beast fight of its own: the adults are dealt
+            // with only by the valley's fight, whose win the session records.
+            // Before that nothing here counts as settled, so the three
+            // handlings start the fight instead of being taken on credit.
             public bool HasResolvedBeastsAs(ST04BeastHandling outcome) =>
-                Inside && Enum.IsDefined(typeof(ST04BeastHandling), outcome);
+                Inside && Handling.HasValue && Handling.Value == outcome;
 
             public bool RoadOutcomeActuallyEstablished(ST04RoadResolution outcome) =>
                 Inside && Handling.HasValue && Handling.Value == HandlingFor(outcome);

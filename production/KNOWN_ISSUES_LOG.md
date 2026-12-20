@@ -360,6 +360,7 @@
 
 ## ST04-BEASTFIGHT-001 · ST-04 泄水之后的成兽战，未验证项与占位（2026-12-19）
 
+- 2026-12-20：接通（分支 `codex/pending/st04-road-beast-fight`）。`ST04ZhonglingRoadVisit` 的 Evidence 改为只在会话已记下同一处置时报已处置，山路上进谷后三种处置都开成兽战，赢了由 `TryResolveBeasts` 记下，退回则什么都不写、三项重开。`ST04ZhonglingEchoValleyDetourTests` 的 EditMode 测试改为验证开战与退回不写；PlayMode 走路改在 Bootstrap 里跑，引回旧栖地那一仗在 ORK 里打赢后再选长路，新增截图 `st04-zhongling-beast-fight-zh-960x540`。下面"无入口"一条已不成立。Unity 结果以同 SHA 的 Unity ORK P0 为准。
 - 2026-12-19：钟岭山路入口（#3119/#3120）合入 dev 后，`ST04ZhonglingRoadVisit` 的 Evidence 在谷内对任何处置都返回 `HasResolvedBeastsAs = true`，视图因此显示世界已处置的旧按钮，不提供成兽战。接通需让 Evidence 在未选处置前不报已处置，并更新 `ST04ZhonglingEchoValleyDetourTests`；已请地图入口线程跟进。#3139 本身的 Unity ORK P0 在 f61aa186 通过，中英 16:9/竖屏截图已看。
 
 - 内容（分支 `codex/pending/st04-beast-fight`）。设计见 [剧情战斗清单](../docs/gameplay/STORY_ENCOUNTERS.md) "ST-04 借声兽"。新类 `ST04BeastFight`（复用 `RpgSkirmishRules/Runner/View`，共享文件未改）。`ST04EchoValleyView` 在"变了调的回声"一页、世界还没结算成兽时，三个选项改为开战；赢了调用原有 `TryResolveBeasts`，输了可重来或"退回狭道，另想办法"回到选项、不写任何键。世界已结算时按钮行为不变。
