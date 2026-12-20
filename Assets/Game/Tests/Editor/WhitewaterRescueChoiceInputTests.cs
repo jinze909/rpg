@@ -2894,7 +2894,8 @@ namespace Rpg.Tests.Editor
         }
 
         private static bool NeedsShortPortraitBattleEvidence(string stage) =>
-            stage == "s00-tutorial-t1-intents" || stage == "s00-tutorial-t4-steady-sway";
+            stage == "s00-tutorial-t1-intents" || stage == "s00-tutorial-t4-steady-sway" ||
+            stage == "s00-tutorial-defeat-retry";
 
         private static IEnumerator CaptureShortPortraitBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
             string name, global::System.Action<float> receiveLens)
@@ -2987,6 +2988,22 @@ namespace Rpg.Tests.Editor
                         for (int i = 0; i < count; i++)
                             Assert.That(bounds.Contains(figures[i].min) && bounds.Contains(figures[i].max),
                                 Is.True, $"Figure {i} leaves native capture {name}: {figures[i]}.");
+                        if (name.StartsWith("s00-tutorial-defeat-retry", global::System.StringComparison.Ordinal))
+                        {
+                            var retry = hud.transform.Find("S00 ORK retry").GetComponent<Button>();
+                            Assert.That(retry.gameObject.activeInHierarchy && retry.IsInteractable(), Is.True,
+                                "Defeat must still offer Retry at native short height.");
+                            Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(retry.gameObject));
+                            var label = retry.GetComponentInChildren<Text>();
+                            Assert.That(label.text, Is.EqualTo(RpgUiLocalization.Get("s00.bridgehead.command.retry")));
+                            Assert.That(label.preferredWidth,
+                                Is.LessThanOrEqualTo(label.rectTransform.rect.width + 1f));
+                            var corners = new Vector3[4];
+                            ((RectTransform)retry.transform).GetWorldCorners(corners);
+                            foreach (Vector3 corner in corners)
+                                Assert.That(bounds.Contains((Vector2)hud.transform.InverseTransformPoint(corner)), Is.True,
+                                    "The whole focused Retry target must be inside the 320×568 HUD.");
+                        }
                         AssertIntentPlatesInFrame(defence, hud, width, height);
                         for (int i = 0; i < defence.IntentMarkers.Count; i++)
                         {
