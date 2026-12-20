@@ -825,7 +825,12 @@ namespace Rpg.Tests.Editor
                             ? "这班未接" : "not fetched this crossing."));
                         Assert.That(registry.Body.preferredHeight,
                             Is.LessThanOrEqualTo(registry.Body.rectTransform.rect.height + 0.1f));
-                        AssertChoiceControlVisibleAndFits(registry.Choice(0), expectedInteractable: true);
+                        Button goOn = registry.Choice(0);
+                        AssertChoiceControlVisibleAndFits(goOn, expectedInteractable: true);
+                        float pixelsPerUnit = 320f / RpgUiTheme.LogicalCanvasSize(320f / 568f).x;
+                        Assert.That(((RectTransform)goOn.transform).rect.height * pixelsPerUnit,
+                            Is.GreaterThanOrEqualTo(44f - 0.01f),
+                            "The only way from the registry to the bench must have a 44-pixel target.");
                         hud.WorldCamera.Render();
                         string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
                         RpgFrameCapture.CaptureOverlayCanvasAt(registry.Canvas,
