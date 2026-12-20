@@ -512,9 +512,12 @@ namespace Rpg.Runtime
             }
         }
 
-        private IRpgCampaignStopView StopCard(string heading, string body)
+        private IRpgCampaignStopView StopCard(string heading, string body, bool largePortraitTarget = false)
         {
-            var stop = new RpgStoryChoiceCardView(parent, heading, body, (CloseKey, CloseCard));
+            var stop = new RpgStoryChoiceCardView(parent, heading, body, (CloseKey, CloseCard))
+            {
+                LargePortraitChoiceTargets = largePortraitTarget
+            };
             card = stop;
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(stop.Panel);
             RpgInputAdapter.SetUiContext();
@@ -524,7 +527,7 @@ namespace Rpg.Runtime
         internal IRpgCampaignStopView OpenRegistry()
         {
             registryVisited = true;
-            return StopCard(RegistryHeadingKey, RegistryBodyFor(RuiyaOutcome));
+            return StopCard(RegistryHeadingKey, RegistryBodyFor(RuiyaOutcome), largePortraitTarget: true);
         }
 
         internal IRpgCampaignStopView OpenBench()

@@ -825,7 +825,12 @@ namespace Rpg.Tests.Editor
                             ? "这班未接" : "not fetched this crossing."));
                         Assert.That(registry.Body.preferredHeight,
                             Is.LessThanOrEqualTo(registry.Body.rectTransform.rect.height + 0.1f));
-                        AssertChoiceControlVisibleAndFits(registry.Choice(0), expectedInteractable: true);
+                        Button goOn = registry.Choice(0);
+                        AssertChoiceControlVisibleAndFits(goOn, expectedInteractable: true);
+                        float pixelsPerUnit = 320f / RpgUiTheme.LogicalCanvasSize(320f / 568f).x;
+                        Assert.That(((RectTransform)goOn.transform).rect.height * pixelsPerUnit,
+                            Is.GreaterThanOrEqualTo(44f - 0.01f),
+                            "The only way from the registry to the bench must have a 44-pixel target.");
                         hud.WorldCamera.Render();
                         string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
                         RpgFrameCapture.CaptureOverlayCanvasAt(registry.Canvas,
@@ -880,6 +885,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(trip.ThreeRecordsMatched, Is.True);
                 Assert.That(bench.ChoiceCount, Is.EqualTo(1));
                 Assert.That(bench.Body.text, Does.Contain("seal"));
+                hud.LayoutCaseForViewportAspect(bench, 320f / 568f);
+                Canvas.ForceUpdateCanvases();
+                Button settled = bench.Choice(0);
+                AssertChoiceControlVisibleAndFits(settled, expectedInteractable: true);
+                Assert.That(((RectTransform)settled.transform).rect.height, Is.EqualTo(72f).Within(0.01f),
+                    "Settling the three-choice bench must keep its prior one-choice layout.");
                 Assert.That(values, Is.EquivalentTo(beforeChoice), "Matching the name is not saved.");
                 bench.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
