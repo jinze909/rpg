@@ -12,7 +12,9 @@ python3 tools/localization/check_candidate_ids.py \
 ```
 
 Use full local commit SHAs. Fetching and changing Git refs is outside this
-command. It compares each candidate with its own merge base, then checks
+command. When a shallow checkout cannot resolve the common ancestor, deepen
+its history and rerun; missing history never means there are no conflicts. It
+compares each candidate with its own merge base, then checks
 new or reassigned entries against current main and other candidates. An
 ancestor of another supplied candidate is reported under covered_by, but its
 superseded IDs are not compared separately. Pass only the older SHA to check

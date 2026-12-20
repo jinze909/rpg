@@ -116,4 +116,22 @@ class CandidateIdTests(unittest.TestCase):
                 "kind": "same-id-different-key", "id": 3,
                 "claims": [("independent", "new.independent"), ("remapped", "new.pending")],
             }])
+            # Reproduce the local reviewer checkout: both exact candidate tip
+            # objects exist, but a depth-one clone cannot establish ancestry.
+            with tempfile.TemporaryDirectory() as shallow_dir:
+                git("branch", "review-main", main)
+                git("branch", "review-tip", descendant)
+                def gsh(*args):
+                    return subprocess.run(["git", "-C", shallow_dir, *args], check=True,
+                                          capture_output=True, text=True).stdout.strip()
+                gsh("clone", "-q", "--depth=1", "--branch", "review-main",
+                    "--single-branch", root.as_uri(), ".")
+                gsh("fetch", "-q", "--depth=1", "origin",
+                    "refs/heads/review-tip:refs/heads/review-tip")
+                self.assertEqual(gsh("rev-parse", "--is-shallow-repository"), "true")
+                with self.assertRaisesRegex(ValueError, "review: history is shallow"):
+                    check_repository(Path(shallow_dir), main, [("review", descendant)])
+                gsh("fetch", "-q", "--unshallow", "origin")
+                self.assertEqual(check_repository(Path(shallow_dir), main, [("review", descendant)])
+                                 ["candidates"][0]["merge_base"], ancestor)
             self.assertEqual(git("status", "--porcelain"), "")

@@ -55,9 +55,11 @@ namespace Rpg.Runtime
             public readonly Text DetailLabel;
             public readonly bool Discovered;
             public readonly string PrimaryZh;
+            public readonly string PrimaryEn;
             public readonly string SecondaryZh;
             public readonly bool HasTarget;
             public readonly string TargetTitleZh;
+            public readonly string TargetTitleEn;
             public readonly int TileX;
             public readonly int TileY;
 
@@ -67,9 +69,11 @@ namespace Rpg.Runtime
                 Text detailLabel,
                 bool discovered,
                 string primaryZh,
+                string primaryEn,
                 string secondaryZh,
                 bool hasTarget,
                 string targetTitleZh,
+                string targetTitleEn,
                 int tileX,
                 int tileY)
             {
@@ -78,9 +82,11 @@ namespace Rpg.Runtime
                 DetailLabel = detailLabel;
                 Discovered = discovered;
                 PrimaryZh = primaryZh;
+                PrimaryEn = primaryEn;
                 SecondaryZh = secondaryZh;
                 HasTarget = hasTarget;
                 TargetTitleZh = targetTitleZh;
+                TargetTitleEn = targetTitleEn;
                 TileX = tileX;
                 TileY = tileY;
             }
@@ -104,6 +110,7 @@ namespace Rpg.Runtime
         private int _totalStorySpotCount;
         private string _statusKey;
         private string _statusTargetZh;
+        private string _statusTargetEn;
         private string _nearestUndiscoveredId = string.Empty;
         private float _nearestUndiscoveredDistanceTiles;
         private string _nearestUndiscoveredLabelZh = string.Empty;
@@ -365,6 +372,7 @@ namespace Rpg.Runtime
             {
                 _statusKey = null;
                 _statusTargetZh = null;
+                _statusTargetEn = null;
                 _statusText.text = string.Empty;
             }
             _displayedMapId = mapId;
@@ -440,8 +448,10 @@ namespace Rpg.Runtime
                     string captionKey = canTrack ? "map.rumor.row.track" : "map.rumor.row.no_lead";
                     string capturedMarkerId = npc.RumorTargetMarkerId;
                     string capturedMarkerTitle = foundMarker ? targetMarker.TitleZh : string.Empty;
-                    string title = FormatRumorRowTitle(heard, npc.DisplayNameZh);
-                    string detail = FormatRumorRowDetail(heard, foundMarker, npc.RumorHintZh, capturedMarkerTitle, npc.Tile.x, npc.Tile.y);
+                    string capturedMarkerTitleEn = foundMarker ? targetMarker.TitleEn : string.Empty;
+                    string title = FormatRumorRowTitle(heard, ResolveName(npc.DisplayNameZh, npc.DisplayNameEn));
+                    string detail = FormatRumorRowDetail(heard, foundMarker, npc.RumorHintZh,
+                        ResolveName(capturedMarkerTitle, capturedMarkerTitleEn), npc.Tile.x, npc.Tile.y);
                     Button btn = SpawnActionRow(
                         "RumorRow_" + npc.Id,
                         rowIndex++,
@@ -453,7 +463,7 @@ namespace Rpg.Runtime
                         new Color(0.86f, 0.90f, 0.94f, 1f),
                         RpgUiLocalization.Get(captionKey),
                         canTrack,
-                        () => HandleTrackClicked(capturedMarkerId, capturedMarkerTitle),
+                        () => HandleTrackClicked(capturedMarkerId, capturedMarkerTitle, capturedMarkerTitleEn),
                         out Text titleText,
                         out Text detailText);
 
@@ -465,9 +475,11 @@ namespace Rpg.Runtime
                         detailText,
                         heard,
                         npc.DisplayNameZh,
+                        npc.DisplayNameEn,
                         npc.RumorHintZh,
                         foundMarker,
                         capturedMarkerTitle,
+                        capturedMarkerTitleEn,
                         npc.Tile.x,
                         npc.Tile.y));
                 }
@@ -534,9 +546,11 @@ namespace Rpg.Runtime
                         detailText,
                         inspected,
                         spot.TitleZh,
+                        primaryEn: string.Empty,
                         spot.DescriptionZh,
                         hasTarget: false,
                         targetTitleZh: string.Empty,
+                        targetTitleEn: string.Empty,
                         spot.Tile.x,
                         spot.Tile.y));
                 }
@@ -587,7 +601,7 @@ namespace Rpg.Runtime
                 {
                     if (binding.TitleLabel != null)
                     {
-                        binding.TitleLabel.text = FormatRumorRowTitle(binding.Discovered, binding.PrimaryZh);
+                        binding.TitleLabel.text = FormatRumorRowTitle(binding.Discovered, ResolveName(binding.PrimaryZh, binding.PrimaryEn));
                     }
 
                     if (binding.DetailLabel != null)
@@ -596,7 +610,7 @@ namespace Rpg.Runtime
                             binding.Discovered,
                             binding.HasTarget,
                             binding.SecondaryZh,
-                            binding.TargetTitleZh,
+                            ResolveName(binding.TargetTitleZh, binding.TargetTitleEn),
                             binding.TileX,
                             binding.TileY);
                     }
@@ -604,18 +618,18 @@ namespace Rpg.Runtime
             }
         }
 
-        private static string FormatRumorRowTitle(bool heard, string npcDisplayNameZh)
+        private static string FormatRumorRowTitle(bool heard, string npcDisplayName)
         {
             return string.Format(
                 RpgUiLocalization.Get(heard ? "map.rumor.row.heard" : "map.rumor.row.unheard"),
-                npcDisplayNameZh);
+                npcDisplayName);
         }
 
         private static string FormatRumorRowDetail(
             bool heard,
             bool foundMarker,
             string rumorHintZh,
-            string targetMarkerTitleZh,
+            string targetMarkerTitle,
             int tileX,
             int tileY)
         {
@@ -623,7 +637,7 @@ namespace Rpg.Runtime
             {
                 return foundMarker
                     ? string.Format(RpgUiLocalization.Get("map.rumor.row.hint_with_target"),
-                        rumorHintZh, targetMarkerTitleZh)
+                        rumorHintZh, targetMarkerTitle)
                     : rumorHintZh;
             }
 
@@ -649,6 +663,11 @@ namespace Rpg.Runtime
             return RpgUiLocalization.Language == ZhLocale ? 42 : 30;
         }
 
+        private static string ResolveName(string zh, string en) =>
+            RpgUiLocalization.Language == ZhLocale || string.IsNullOrEmpty(en)
+                ? zh ?? string.Empty
+                : en;
+
         private void RefreshStatusText()
         {
             if (_statusText == null)
@@ -663,7 +682,7 @@ namespace Rpg.Runtime
             }
             else if (_statusKey == "map.rumor.tracked")
             {
-                _statusText.text = string.Format(RpgUiLocalization.Get(_statusKey), _statusTargetZh ?? string.Empty);
+                _statusText.text = string.Format(RpgUiLocalization.Get(_statusKey), ResolveName(_statusTargetZh, _statusTargetEn));
             }
             else
             {
@@ -709,11 +728,12 @@ namespace Rpg.Runtime
             Refresh();
             _statusKey = "map.rumor.stale";
             _statusTargetZh = null;
+            _statusTargetEn = null;
             RefreshStatusText();
             return false;
         }
 
-        private void HandleTrackClicked(string markerId, string markerTitleZh)
+        private void HandleTrackClicked(string markerId, string markerTitleZh, string markerTitleEn)
         {
             if (string.IsNullOrEmpty(markerId) || !ValidateTrackingView())
             {
@@ -727,6 +747,7 @@ namespace Rpg.Runtime
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
                 _statusKey = "map.rumor.tracked";
                 _statusTargetZh = markerTitleZh;
+                _statusTargetEn = markerTitleEn;
                 RefreshStatusText();
             }
         }

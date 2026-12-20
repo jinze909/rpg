@@ -129,7 +129,15 @@ def check_repository(repo, base, candidates):
     rows = []
     sources = []
     for label, sha in candidates:
-        merges = git("merge-base", "--all", base, sha).split()
+        try:
+            merges = git("merge-base", "--all", base, sha).split()
+        except subprocess.CalledProcessError as exc:
+            if exc.returncode != 1:
+                raise
+            if git("rev-parse", "--is-shallow-repository").strip() == "true":
+                raise ValueError(f"{label}: history is shallow and has no visible merge base; "
+                                 "deepen the checkout until the common ancestor is available.") from None
+            raise ValueError(f"{label}: no common ancestor with the supplied base commit.") from None
         if len(merges) != 1 or not COMMIT.fullmatch(merges[0]):
             raise ValueError(f"{label} has no unambiguous local merge base.")
         ancestor = merges[0]
