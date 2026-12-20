@@ -853,6 +853,8 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 2);
                 // RC-02, ST-01 and ST-05 are still open: business is left before the hall.
                 Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallErrandsGoalKey)));
+                if (!rescuedRuiya)
+                    CaptureMatchedQuayGoal(host, hud);
 
                 // The rescued case proves the alternative bench and its exit to the
                 // hall. The separate default test retains the full assembly and ferry run.
@@ -1634,6 +1636,37 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
             }
             Assert.That(done(), Is.True, $"Walking toward {target} stopped at {route.Position}.");
+        }
+
+        private static void CaptureMatchedQuayGoal(M06MineCampSceneHost host, RpgCampaignMapHud hud)
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    host.Tick(0.016f);
+                    Assert.That(hud.DirectionText, Is.EqualTo(
+                        RpgUiLocalization.Get(M10JingwanArrival.HallErrandsGoalKey, language)));
+                    string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(320, 568) })
+                    {
+                        hud.LayoutForViewportAspect((float)size.x / size.y);
+                        Canvas.ForceUpdateCanvases();
+                        hud.WorldCamera.Render();
+                        RpgFrameCapture.CaptureOverlayCanvasAt(hud.Canvas,
+                            $"m10-jingwan-quay-matched-errands-{locale}-{size.x}x{size.y}", size.x, size.y);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                hud.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+                Canvas.ForceUpdateCanvases();
+                host.Tick(0.016f);
+            }
         }
 
         private static void CaptureHud(RpgCampaignMapHud hud, string stage)

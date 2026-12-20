@@ -803,6 +803,72 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EnglishFirstOpeningNoticeOnTheLiveQuayHasNativePortraitEvidence()
+            => AssertFirstOpeningNoticeOnTheLiveQuayHasNativePortraitEvidence(false);
+
+        [Test]
+        public void ChineseFirstOpeningNoticeOnTheLiveQuayHasNativePortraitEvidence()
+            => AssertFirstOpeningNoticeOnTheLiveQuayHasNativePortraitEvidence(true);
+
+        private void AssertFirstOpeningNoticeOnTheLiveQuayHasNativePortraitEvidence(bool chinese)
+        {
+            string language = chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English;
+            string locale = chinese ? "zh" : "en";
+            RpgUiLocalization.SetLanguage(language);
+            Dictionary<string, int> values = SeedAfterNotice();
+            var written = new List<string>();
+            M06MineCampSceneHost host = Resume(values, written, () => { });
+            try
+            {
+                M08LinchaoNightTown town = host.ActiveNightTown;
+                Assert.That(town, Is.Not.Null);
+                Assert.That(town.AtSecondBatchTable, Is.False);
+                Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Day));
+
+                M09BerthTableView view = SitDownWithQiQue(host);
+                Assert.That(view, Is.Not.Null);
+                Assert.That(town.AtSecondBatchTable, Is.True);
+                Assert.That(view.OpeningExchangePending, Is.True);
+                string notice = RpgUiLocalization.Get("m09.berth_table.second_world_notice", language);
+                Assert.That(notice, Is.Not.Empty);
+                Assert.That(view.Summary.text, Does.Contain(notice));
+                Assert.That(view.OpeningContinueButton.IsInteractable(), Is.True);
+                Assert.That(view.SettleButton.gameObject.activeSelf, Is.False);
+
+                Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                Assert.That(canvas, Is.Not.Null);
+                Assert.That(canvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
+                Capture(320, 568, "opening");
+                Capture(320, 800, "opening");
+
+                view.OpeningContinueButton.onClick.Invoke();
+                Assert.That(view.OpeningExchangePending, Is.False);
+                Assert.That(view.Summary.text, Does.Not.Contain(notice));
+                Assert.That(view.SettleButton.gameObject.activeSelf, Is.True);
+                Assert.That(town.AtSecondBatchTable, Is.True);
+                Assert.That(written.Distinct(), Is.EquivalentTo(new[]
+                {
+                    M09SecondWorldNoticeFacts.ConfirmedArrivalKey
+                }));
+                Capture(320, 568, "offers");
+
+                void Capture(int width, int height, string stage)
+                {
+                    view.LayoutForViewportAspect((float)width / height);
+                    Canvas.ForceUpdateCanvases();
+                    RpgFrameCapture.CaptureWorldWithNativePixelCrop(town.World,
+                        $"m09-live-berth-{stage}-{locale}-{width}x{height}", width, height,
+                        overlayCanvas: canvas);
+                    Assert.That(canvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
+                }
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
         public void ContinueMidTableReopensTheSameTableFromQiQue()
         {
             Dictionary<string, int> values = SeedAfterNotice();

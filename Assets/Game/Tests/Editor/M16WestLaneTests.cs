@@ -28,6 +28,90 @@ namespace Rpg.Tests.Editor
                 0, true, false, null);
         }
 
+        [Test]
+        public void TheTwoIronBoxOutcomesSurviveShortPortraitPagination()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (bool chinese in new[] { true, false })
+                foreach (bool reconciled in new[] { true, false })
+                {
+                    string language = chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English;
+                    RpgUiLocalization.SetLanguage(language);
+                    var values = new Dictionary<string, int>();
+                    M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values,
+                        identity: reconciled ? M15FinalIdentityResponse.PublicTrueName :
+                            M15FinalIdentityResponse.PrivateCustodianResponse,
+                        pension: reconciled ? M15PensionClosure.StoppedAndReconciled :
+                            M15PensionClosure.UnchangedOrPrivate);
+                    values[M04XiaodouFarewellFacts.RealLineKey] = reconciled ? 1 : 2;
+                    var root = new GameObject("M16 short portrait iron box");
+                    try
+                    {
+                        using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                            () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                            (key, value) => values[key] = value))
+                        {
+                            Assert.That(host.TryOpen(), Is.True);
+                            Assert.That(host.Session.PensionReconciled, Is.EqualTo(reconciled));
+                            var view = host.ActiveView;
+                            view.VisitOulinAndWestLaneButton.onClick.Invoke();
+                            view.VisitOulinAndWestLaneButton.onClick.Invoke();
+                            view.LayoutForViewportAspect(320f / 568f);
+                            var pager = view.Pager;
+                            var canvas = view.Body.GetComponentInParent<Canvas>();
+                            var visible = new System.Text.StringBuilder();
+                            int pageCount = pager.PageCount;
+                            Assert.That(pager.PageIndex, Is.Zero);
+                            for (int page = 0; page < pageCount; page++)
+                            {
+                                pager.RevealPage();
+                                Assert.That(pager.PageIndex, Is.EqualTo(page));
+                                Assert.That(pager.PageText.text, Is.Not.Empty);
+                                visible.Append(pager.PageText.text);
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    $"m16-west-lane-iron-box-{(reconciled ? "reconciled" : "closed")}-320x568-p{page + 1}-{(chinese ? "zh" : "en")}",
+                                    320, 568);
+                                if (!pager.HasMorePages) break;
+                                Assert.That(pager.NextButton.gameObject.activeInHierarchy &&
+                                    pager.NextButton.IsInteractable(), Is.True);
+                                pager.NextButton.onClick.Invoke();
+                            }
+                            Assert.That(pager.PageIndex, Is.EqualTo(pageCount - 1));
+                            string read = Compact(visible.ToString());
+                            Assert.That(read, Is.EqualTo(Compact(pager.FullText)));
+                            string present = reconciled ? "reconciled" : "closed";
+                            string absent = reconciled ? "closed" : "reconciled";
+                            string box = Compact(RpgUiLocalization.Get("m16.epilogue.afternoon.west_lane_box_" + present, language));
+                            string other = Compact(RpgUiLocalization.Get("m16.epilogue.afternoon.west_lane_box_" + absent, language));
+                            Assert.That(box, Is.Not.Empty);
+                            Assert.That(other, Is.Not.Empty);
+                            string opening = Compact(RpgUiLocalization.Get("m16.epilogue.afternoon.west_lane_quilts", language));
+                            int turnsToBox = read.IndexOf(box, StringComparison.Ordinal);
+                            Assert.That(opening, Is.Not.Empty);
+                            Assert.That(read, Does.StartWith(opening).And.Not.Contain(other));
+                            Assert.That(turnsToBox, Is.EqualTo(opening.Length));
+                            string line = Compact(chinese ? (reconciled ? "谁带了多余的绳子" : "桥在我在") :
+                                (reconciled ? "who has spare rope!" : "While the bridge stands, so do I!"));
+                            Assert.That(read.IndexOf(line, StringComparison.Ordinal), Is.GreaterThan(turnsToBox));
+                        }
+                    }
+                    finally
+                    {
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        private static string Compact(string text)
+            => System.Text.RegularExpressions.Regex.Replace(text, @"\s+", "");
+
         private static void AssertLane(M15FinalIdentityResponse identity, M15PensionClosure pension,
             int realLineRecorded, bool slips, bool rope, string capture)
         {

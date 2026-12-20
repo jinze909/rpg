@@ -190,22 +190,8 @@ namespace Rpg.Runtime
             }
 
             Texture2D tex = s_starlightGlintSprite.texture;
-            if (Application.isPlaying)
-            {
-                Destroy(s_starlightGlintSprite);
-                if (tex != null)
-                {
-                    Destroy(tex);
-                }
-            }
-            else
-            {
-                DestroyImmediate(s_starlightGlintSprite);
-                if (tex != null)
-                {
-                    DestroyImmediate(tex);
-                }
-            }
+            RpgPresentationMath.DestroySafe(s_starlightGlintSprite);
+            RpgPresentationMath.DestroySafe(tex);
 
             s_starlightGlintSprite = null;
         }
