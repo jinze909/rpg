@@ -237,6 +237,28 @@ namespace Rpg.Tests.Editor
                         Assert.That(scaled.width, Is.EqualTo(2f * plate0.sizeDelta.x).Within(0.51f));
                         Assert.That(scaled.yMin, Is.GreaterThanOrEqualTo(figureRects[1].yMax),
                             "Scaled plates still stand above the figures.");
+
+                        // Use the native portrait text path, not just the scaled box path.
+                        const float shortPortraitAspect = 320f / 568f;
+                        Vector2 portraitCanvas = RpgUiTheme.LogicalCanvasSize(shortPortraitAspect);
+                        float portraitScale = WhitewaterDefenseEncounter.HudUiScale(shortPortraitAspect);
+                        float pixelsPerCanvasUnit = 320f / portraitCanvas.x;
+                        defence.IntentMarkers.Sync(worldCamera, portraitCanvas, hero, anchors, texts, styles,
+                            new[] { false, true, false }, now: 3f, scale: portraitScale,
+                            portraitPixelsPerCanvasUnit: pixelsPerCanvasUnit);
+                        Text crisp = defence.IntentMarkers.Label(0);
+                        Assert.That(portraitScale, Is.GreaterThan(1f));
+                        Assert.That(crisp.fontSize * pixelsPerCanvasUnit,
+                            Is.GreaterThanOrEqualTo(WhitewaterDefenseIntentMarkers.PortraitMinFontPixels),
+                            "Request a glyph at least 12 native pixels high before the Text mesh transform.");
+                        Assert.That(plate0.localScale.x * crisp.rectTransform.localScale.x, Is.EqualTo(1f).Within(0.0001f),
+                            "Do not enlarge an already rasterized glyph with the plate transform.");
+                        Assert.That(crisp.preferredWidth, Is.LessThanOrEqualTo(crisp.rectTransform.rect.width + 1f));
+                        defence.IntentMarkers.Sync(worldCamera, canvas, hero, anchors, texts, styles,
+                            new[] { false, true, false }, now: 3f);
+                        Assert.That(crisp.fontSize, Is.EqualTo(WhitewaterDefenseIntentMarkers.FontSize));
+                        Assert.That(crisp.rectTransform.localScale, Is.EqualTo(Vector3.one),
+                            "Switching back to landscape clears the portrait compensation.");
                     }
                 }
                 finally

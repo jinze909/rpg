@@ -12842,6 +12842,10 @@ MonoBehaviour:
     m_Localized: "\nAt the end she asks after the shop. Xiaoman is still going to those two customers, explaining and paying them back. The matter of the two chairs is not over yet."
     m_Metadata:
       m_Items: []
+  - m_Id: 5821126075873068
+    m_Localized: "Shen Li sits beside you and says nothing until the fire is nearly out. Then, quietly:\nShen Li: \"Nobody crossed out a name today.\"\nYou: \"Mm.\"\nShen Li: \"Good.\""
+    m_Metadata:
+      m_Items: []
   - m_Id: 5727850317242222
     m_Localized: "LINCHAO — THE COURTYARD SUPPER"
     m_Metadata:

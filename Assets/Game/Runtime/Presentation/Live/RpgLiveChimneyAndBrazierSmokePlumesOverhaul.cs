@@ -236,15 +236,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
-
+            RpgPresentationMath.DestroySafe(obj);
             obj = null;
         }
 
@@ -548,15 +540,7 @@ namespace Rpg.Runtime
                 if (slot.Puffs[i] != null)
                 {
                     slot.Puffs[i].enabled = false;
-                    var go = slot.Puffs[i].gameObject;
-                    if (Application.isPlaying)
-                    {
-                        Destroy(go);
-                    }
-                    else
-                    {
-                        DestroyImmediate(go);
-                    }
+                    RpgPresentationMath.DestroySafe(slot.Puffs[i].gameObject);
                 }
             }
         }

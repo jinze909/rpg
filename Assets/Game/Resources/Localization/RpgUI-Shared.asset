@@ -12839,6 +12839,10 @@ MonoBehaviour:
     m_Key: m16.epilogue.letter.tao_ji_chairs
     m_Metadata:
       m_Items: []
+  - m_Id: 5821126075873068
+    m_Key: m15.final_roll_call.harbor.shen_fire
+    m_Metadata:
+      m_Items: []
   - m_Id: 5727850317242222
     m_Key: m08.courtyard_dinner.title
     m_Metadata:

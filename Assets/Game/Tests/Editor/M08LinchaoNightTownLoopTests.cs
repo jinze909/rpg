@@ -63,6 +63,9 @@ namespace Rpg.Tests.Editor
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
             yield return RunShipwrightFeeLoop();
+            // Let deferred destruction clear the first run's input and canvases.
+            yield return null;
+            yield return RunShipwrightFeeLoop(removeShipwrightArt: true);
             yield return new ExitPlayMode();
         }
 
@@ -465,7 +468,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static IEnumerator RunShipwrightFeeLoop()
+        private static IEnumerator RunShipwrightFeeLoop(bool removeShipwrightArt = false)
         {
             float typing = RpgDialoguePager.CharactersPerSecond;
             RpgDialoguePager.CharactersPerSecond = 0f;
@@ -501,6 +504,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(town, Is.Not.Null);
                 Assert.That(town.IsAfterNotice, Is.True);
                 Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.ShipwrightGoalKey));
+                string suffix = removeShipwrightArt ? "-no-shipwright-art" : string.Empty;
+                if (removeShipwrightArt)
+                {
+                    Assert.That(town.World.RemoveResident(M08LinchaoNightTown.ShipwrightKey), Is.True);
+                    town.RefreshSpots();
+                    Assert.That(town.World.HasResidentAt(M08LinchaoNightTown.ShipwrightKey), Is.False);
+                }
                 Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.QiQueSpot), Is.False,
                     "The split route must settle the shipwright quote before Qi Que.");
                 Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.ShipwrightSpot), Is.True);
@@ -510,10 +520,10 @@ namespace Rpg.Tests.Editor
 
                 M08NightTownCardView feeCard = host.ActiveShipwrightFeeCard;
                 Assert.That(feeCard, Is.Not.Null);
-                CaptureFrames(town.World, feeCard.Canvas, "m09-shipwright-fee-card",
+                CaptureFrames(town.World, feeCard.Canvas, "m09-shipwright-fee-card" + suffix,
                     feeCard.LayoutForViewportAspect);
                 CaptureShortShipwrightPanel(feeCard.Canvas, feeCard.Panel, feeCard.Body,
-                    feeCard.LayoutForViewportAspect, "m09-fee-quote-short", feeCard.ContinueButton);
+                    feeCard.LayoutForViewportAspect, "m09-fee-quote-short" + suffix, feeCard.ContinueButton);
                 Assert.That(feeWrites, Is.Zero, "Opening the quote must not pay it.");
                 Assert.That(events.currentInputModule, Is.TypeOf<InputSystemUIInputModule>());
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(feeCard.ContinueButton.gameObject),
@@ -538,9 +548,9 @@ namespace Rpg.Tests.Editor
                 while (Time.realtimeSinceStartup < settle)
                     yield return Frames(host, 1);
                 CaptureFrames(town.World, table.Panel.GetComponentInParent<Canvas>(),
-                    "m09-table-shipwright-paid", table.LayoutForViewportAspect);
+                    "m09-table-shipwright-paid" + suffix, table.LayoutForViewportAspect);
                 CaptureShortShipwrightPanel(table.Panel.GetComponentInParent<Canvas>(), table.Panel,
-                    table.Summary, table.LayoutForViewportAspect, "m09-fee-paid-short",
+                    table.Summary, table.LayoutForViewportAspect, "m09-fee-paid-short" + suffix,
                     table.HanQiaoButton, table.ShipwrightButton, table.QiQueButton, table.SettleButton);
                 Assert.That(feeWrites, Is.EqualTo(1), "Readjusting the paid screen is not a second charge.");
             }
