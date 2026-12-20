@@ -12622,6 +12622,70 @@ MonoBehaviour:
     m_Localized: "It matches. Yi Lei picks up her seal.\nMiner: \"That line on the roll. Could you change it too?\"\nYi Lei: \"I can't change that line. I can write down that you arrived today.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270490
+    m_Localized: "In West Lane, Aunt Jiang and Xiaodou are airing quilts. A whole row hangs over the bamboo poles, the covers hot from the sun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270491
+    m_Localized: " Aunt Jiang has set the iron box on the windowsill with the lid open. Inside are the instalment slips, one payment after another, and the top one has been crossed out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270492
+    m_Localized: " Aunt Jiang has set the iron box on the windowsill with the lid shut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270493
+    m_Localized: "Standing on a stone bench, Xiaodou teaches a crowd of smaller children in the lane their lines, one at a time.\nXiaodou: \"What the people on the bridge shouted was: who has spare rope!\"\nThe children shout it after her, all over the place. One of them shouts \"who has a spare table,\" and Xiaodou stamps her foot and teaches it again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270494
+    m_Localized: "Standing on a stone bench, Xiaodou teaches a crowd of smaller children in the lane their lines, one at a time.\nXiaodou: \"While the bridge stands, so do I!\"\nThe children shout it after her, all over the place. Xiaodou stamps her foot and teaches it again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270495
+    m_Localized: "Over at the harbor office there's still a line at the window, and beside every entry in the books is a space left for someone to check it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270496
+    m_Localized: "Over at the harbor office, Han Qiao still sits in the same chair, but now there's an oversight register on his desk, and every entry needs someone to check it. He looks up at you, nods, and goes back to working out how many days of grain things come to."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270497
+    m_Localized: "Over at the harbor office, Han Qiao's old desk stands empty, cleared down to the bare wood. There's still a line at the window."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270498
+    m_Localized: "In the next room Yi Lei is sorting case files into two piles, one for Rus and one for Lu Jun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270499
+    m_Localized: " Rus was arrested and his case is being heard; the ledgers and the statements are all in the file."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270500
+    m_Localized: " Rus ran. His file holds the orders to bring him in and the ledgers he left behind."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270501
+    m_Localized: " Rus lost his contract, and his file holds the papers claiming back what he owns."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270502
+    m_Localized: " Someone is sheltering Rus, and his file is still open."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270503
+    m_Localized: " Yida's statement is in there too, and the time he opened the sluice in secret is written down as well, not a line more and not a line less."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270504
+    m_Localized: " Lu Jun's pile is thicker. Page by page, it has all been kept."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270505
+    m_Localized: "Yi Lei: \"An ending doesn't wipe out the accounts. I'll keep them, always.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
