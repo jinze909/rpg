@@ -10931,7 +10931,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270066
-    m_Localized: " (screened: your blows count half)"
+    m_Localized: " (screened: hits count half)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270067
@@ -12455,74 +12455,138 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270448
-    m_Localized: "You"
+    m_Localized: "As planned: take the pier"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270449
-    m_Localized: "Sang Jing"
+    m_Localized: "Shen Li: \"I'll mind the ones in cover. You go take the pier.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270450
-    m_Localized: "Meng Hui"
+    m_Localized: "Red Salt Pier"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270451
-    m_Localized: "Larger adult"
+    m_Localized: "Take the pier. The escort blocks the gangway; the miners are in cover behind you. Drive back the escort's lead and the rest give way; while another guard stands in front of him, blows on him count half."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270452
-    m_Localized: "Smaller adult"
+    m_Localized: "You"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270453
-    m_Localized: "Hunt down both adults"
+    m_Localized: "Volunteer A"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270454
-    m_Localized: "Lead them home up the ridge"
+    m_Localized: "Volunteer B"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270455
-    m_Localized: "Drive them off the road"
+    m_Localized: "Escort guard (lead)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270456
-    m_Localized: "Hunting the Adults"
+    m_Localized: "Escort guard A"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270457
-    m_Localized: "It ends when both adults are down. Each card shows who it lunges at this round, and how hard. Call where one comes from and that lunge misses; Sang Jing can stand in front of Meng Hui."
+    m_Localized: "Escort guard B"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270458
-    m_Localized: "The larger adult lunges one last time, strikes the stone troughs and lies still. The smaller one goes down after it. In the changed echoes there is only the sound of water."
+    m_Localized: "The escort still holds the pier. Regroup and try again."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270459
-    m_Localized: "All three of you are pushed back against the rock. Nobody is badly hurt, but both adults still circle in the dark, chasing your echoes."
+    m_Localized: "Regroup"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270460
-    m_Localized: "Holding the Adults Off"
+    m_Localized: "Blocked. Go with Yi Lei's handover"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270461
-    m_Localized: "Meng Hui rings the half-muffled bell, so both adults go for her first. Drive both back and they leave you to follow its dull note. Sang Jing can stand in front of her; you can call where they come from."
+    m_Localized: "Back under the pier"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270462
-    m_Localized: "Both adults lunge at nothing a few times and circle. Then they leave you and follow the dull note of Meng Hui's bell away."
+    m_Localized: "The pier is ours. The escort men drop their lamps and fall back behind the salt heaps."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270463
-    m_Localized: "All three of you are pushed back against the rock. Nobody is badly hurt. Meng Hui still has the bell, and both adults are still here."
+    m_Localized: "You make sure the way out is open and the miners who won't fight are in cover, then take the pier and the patrol boat with the volunteers; the craftsmen who stayed keep the main pump running. A stretch of the dock is wrecked; the wounded need care, and repairs cost money."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270464
-    m_Localized: "Fall back to the narrows"
+    m_Localized: "You"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270465
+    m_Localized: "Sang Jing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270466
+    m_Localized: "Meng Hui"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270467
+    m_Localized: "Larger adult"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270468
+    m_Localized: "Smaller adult"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270469
+    m_Localized: "Hunt down both adults"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270470
+    m_Localized: "Lead them home up the ridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270471
+    m_Localized: "Drive them off the road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270472
+    m_Localized: "Hunting the Adults"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270473
+    m_Localized: "It ends when both adults are down. Each card shows who it lunges at this round, and how hard. Call where one comes from and that lunge misses; Sang Jing can stand in front of Meng Hui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270474
+    m_Localized: "The larger adult lunges one last time, strikes the stone troughs and lies still. The smaller one goes down after it. In the changed echoes there is only the sound of water."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270475
+    m_Localized: "All three of you are pushed back against the rock. Nobody is badly hurt, but both adults still circle in the dark, chasing your echoes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270476
+    m_Localized: "Holding the Adults Off"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270477
+    m_Localized: "Meng Hui rings the half-muffled bell, so both adults go for her first. Drive both back and they leave you to follow its dull note. Sang Jing can stand in front of her; you can call where they come from."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270478
+    m_Localized: "Both adults lunge at nothing a few times and circle. Then they leave you and follow the dull note of Meng Hui's bell away."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270479
+    m_Localized: "All three of you are pushed back against the rock. Nobody is badly hurt. Meng Hui still has the bell, and both adults are still here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270480
+    m_Localized: "Fall back to the narrows"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270481
     m_Localized: "You fall back to the narrows and catch your breath.\n"
     m_Metadata:
       m_Items: []

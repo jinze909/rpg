@@ -45,6 +45,7 @@ from collect_unity_p0 import (
     ST02_LUTING_FRAMES,
     ST03_ZHONGLING_FRAMES,
     ST04_ZHONGLING_FRAMES,
+    M07_PIER_BATTLE_FRAMES,
     M00_PAUSE_FRAMES,
     validate_sized_story_frames,
     validate_m06_story_frames,
@@ -1561,10 +1562,18 @@ class TitleContinueFrameEvidenceTests(unittest.TestCase):
                 (story / f"st01-playbill-card-{language}-portrait.png").write_bytes(self.png(960, 2400))
             for name, width, height in (*M10_JINGWAN_FRAMES, *M16_JINGWAN_FRAMES, *RC03_BAIJI_FRAMES,
                                         *RC04_REEF_FRAMES, *RC04_BEAST_FRAMES, *ST02_LUTING_FRAMES,
-                                        *ST03_ZHONGLING_FRAMES, *ST04_ZHONGLING_FRAMES):
+                                        *ST03_ZHONGLING_FRAMES, *ST04_ZHONGLING_FRAMES, *M07_PIER_BATTLE_FRAMES):
                 (story / name).write_bytes(self.png(width, height))
             def errors():
                 return validate_sized_story_frames(evidence, CAMPAIGN_MAP_FRAMES, "Campaign map")
+            self.assertEqual(errors(), [])
+            # The pier battle: five stages, both languages, 16:9 and portrait.
+            self.assertEqual(len(M07_PIER_BATTLE_FRAMES), 20)
+            self.assertIn(("m07-pier-battle-defeat-en-320x800.png", 320, 800), M07_PIER_BATTLE_FRAMES)
+            (story / "m07-pier-battle-victory-zh-320x800.png").write_bytes(self.png(960, 540))
+            self.assertEqual(errors(), ["Campaign map GameView frame m07-pier-battle-victory-zh-320x800.png "
+                                        "must be 320x800, got 960x540."])
+            (story / "m07-pier-battle-victory-zh-320x800.png").write_bytes(self.png(320, 800))
             self.assertEqual(errors(), [])
             (story / "campaign-map-320x800-en.png").write_bytes(self.png(960, 540))
             (story / "campaign-map-1260x540-zh.png").unlink()
