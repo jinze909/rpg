@@ -8,8 +8,9 @@ using UnityEngine.UI;
 namespace Rpg.Tests.Editor
 {
     /// <summary>
-    /// SCENE_SCRIPT_M16 来信: settled RC-03 (Baiji), RC-04 (Ding Yue) and
-    /// ST-03 (Zhongling) cases each leave one letter on the desk, worded by
+    /// SCENE_SCRIPT_M16 来信: settled RC-03 (Baiji), RC-04 (Ding Yue),
+    /// ST-03 (Zhongling bathhouse) and ST-04 (Zhongling road) cases each leave
+    /// one letter on the desk, worded by
     /// the outcome actually saved; unsettled ones leave none.
     /// </summary>
     public sealed class M16RegionalLettersTests
@@ -40,6 +41,30 @@ namespace Rpg.Tests.Editor
                 choice, true, true, true, true), read, write), Is.True);
         }
 
+        private static Action<Func<string, int>, Action<string, int>> Valley(
+            ST04RoadResolution resolution, bool otherQuarry = false, bool stoneDelivered = false) =>
+            (read, write) =>
+            {
+                ST04BeastHandling handling =
+                    resolution == ST04RoadResolution.KillAdultsAndCloseWell ? ST04BeastHandling.Slain
+                    : resolution == ST04RoadResolution.ReturnBeastsAndUseCostlyLongRoad
+                        ? ST04BeastHandling.LedBackToOldHabitat
+                        : ST04BeastHandling.ContainedAwayFromClosedRoad;
+                Assert.That(ST04EchoValleyFacts.TryRecord(new ST04EchoValleyRecord(
+                    ST04ValleyEntry.EnterQuietly, ST04ChamberEntry.ClearGuardBeast, handling, resolution,
+                    rescuedSurveyors: 2, echoRulesVerified: true, companionsMarked: true, drainOpened: true,
+                    longRoadFunded: resolution == ST04RoadResolution.ReturnBeastsAndUseCostlyLongRoad,
+                    alternativeWorksiteReady: resolution == ST04RoadResolution.PreserveRainWallAndCloseRoad),
+                    read, write), Is.True);
+                if (otherQuarry)
+                    Assert.That(ST04EchoValleyFacts.TryVerifyAdditionalStoneTransport(read, write), Is.True);
+                if (stoneDelivered)
+                {
+                    Assert.That(ST04EchoValleyFacts.TryMarkStoneOrderAccepted(read, write), Is.True);
+                    Assert.That(ST04EchoValleyFacts.TryMarkStoneDelivered(read, write), Is.True);
+                }
+            };
+
         [Test]
         public void OnlySettledCasesPutALetterOnTheDesk()
         {
@@ -47,7 +72,8 @@ namespace Rpg.Tests.Editor
             M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(none);
             M16DeliveredLettersFlags plain = M16EpilogueFacts.EvaluateEligibleLetters(Reader(none));
             Assert.That(plain & (M16DeliveredLettersFlags.RC03Baiji | M16DeliveredLettersFlags.RC04DingYue |
-                M16DeliveredLettersFlags.ST03Bathhouse), Is.EqualTo(M16DeliveredLettersFlags.None));
+                M16DeliveredLettersFlags.ST03Bathhouse | M16DeliveredLettersFlags.ST04EchoValley),
+                Is.EqualTo(M16DeliveredLettersFlags.None));
 
             var all = new Dictionary<string, int>();
             M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(all, moreCases: (read, write) =>
@@ -55,11 +81,13 @@ namespace Rpg.Tests.Editor
                 RecordBaiji(RC03Resolution.AmendCharterWithSuccessors, read, write);
                 RecordReef(RC04Resolution.BringDingYueBack, read, write);
                 RecordBathhouse(ST03BathhouseChoice.ReopenWithSubsidizedHours, read, write);
+                Valley(ST04RoadResolution.ReturnBeastsAndUseCostlyLongRoad)(read, write);
             });
             M16DeliveredLettersFlags eligible = M16EpilogueFacts.EvaluateEligibleLetters(Reader(all));
             Assert.That(eligible & M16DeliveredLettersFlags.RC03Baiji, Is.Not.EqualTo(M16DeliveredLettersFlags.None));
             Assert.That(eligible & M16DeliveredLettersFlags.RC04DingYue, Is.Not.EqualTo(M16DeliveredLettersFlags.None));
             Assert.That(eligible & M16DeliveredLettersFlags.ST03Bathhouse, Is.Not.EqualTo(M16DeliveredLettersFlags.None));
+            Assert.That(eligible & M16DeliveredLettersFlags.ST04EchoValley, Is.Not.EqualTo(M16DeliveredLettersFlags.None));
             Assert.That(eligible & ~M16DeliveredLettersFlags.AllTracked, Is.EqualTo(M16DeliveredLettersFlags.None));
         }
 
@@ -103,6 +131,62 @@ namespace Rpg.Tests.Editor
             AssertLetter(M16DeliveredLettersFlags.ST03Bathhouse,
                 (r, w) => RecordBathhouse(ST03BathhouseChoice.SellAndRelocateToCareHome, r, w),
                 "钟岭来信", "原址没有再挂新牌", "no new sign went up", null);
+        }
+
+        // ST-04: the corrected board in every ending; the road by the saved
+        // resolution; stone only once it actually reached Linchao.
+        [Test]
+        public void EchoValleyLettersFollowTheSavedRoad()
+        {
+            AssertLetter(M16DeliveredLettersFlags.ST04EchoValley,
+                Valley(ST04RoadResolution.ReturnBeastsAndUseCostlyLongRoad),
+                "孟茴和桑荆来信", "山背的长路修好了", "The long road over the ridge is finished", "m16-letter-echo-valley");
+            AssertLetter(M16DeliveredLettersFlags.ST04EchoValley,
+                Valley(ST04RoadResolution.KillAdultsAndCloseWell),
+                "孟茴和桑荆来信", "驿摊又开了", "The short road is open again", null);
+            AssertLetter(M16DeliveredLettersFlags.ST04EchoValley,
+                Valley(ST04RoadResolution.PreserveRainWallAndCloseRoad),
+                "孟茴和桑荆来信", "山下没有石料运出来", "No stone comes down the mountain now", null);
+            AssertLetter(M16DeliveredLettersFlags.ST04EchoValley,
+                Valley(ST04RoadResolution.PreserveRainWallAndCloseRoad, otherQuarry: true),
+                "孟茴和桑荆来信", "那边的运路已经落实", "its haul route is settled", null);
+            AssertLetter(M16DeliveredLettersFlags.ST04EchoValley,
+                Valley(ST04RoadResolution.ReturnBeastsAndUseCostlyLongRoad, stoneDelivered: true),
+                "孟茴和桑荆来信", "石料已经运到临潮", "the stone has reached Linchao", null);
+            AssertLetterLacks(Valley(ST04RoadResolution.KillAdultsAndCloseWell), "石料已经运到临潮",
+                "Stone is not mentioned before it reaches Linchao.");
+            AssertLetterLacks(Valley(ST04RoadResolution.PreserveRainWallAndCloseRoad), "石料已经运到临潮",
+                "A closed road with no other quarry sends no stone.");
+        }
+
+        private static void AssertLetterLacks(Action<Func<string, int>, Action<string, int>> record,
+            string absentZh, string why)
+        {
+            var root = new GameObject("M16 echo valley letter");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values, moreCases: record);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                    (key, value) => values[key] = value))
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    for (int i = 0; i < 12 && view.LastReadLetter != M16DeliveredLettersFlags.ST04EchoValley; i++)
+                        view.ReadNextLetterButton.onClick.Invoke();
+                    Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.ST04EchoValley));
+                    Assert.That(view.Pager.FullText.Replace("\n", ""), Does.Not.Contain(absentZh), why);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
 
         private static Action<Func<string, int>, Action<string, int>> LiuLing(ST01TheaterChoice choice) =>
@@ -227,7 +311,7 @@ namespace Rpg.Tests.Editor
                     var view = host.ActiveView;
                     view.ProceedToDeskButton.onClick.Invoke();
                     bool opened = false;
-                    for (int i = 0; i < 10 && !opened; i++)
+                    for (int i = 0; i < 12 && !opened; i++)
                     {
                         string label = view.ReadNextLetterButton.GetComponentInChildren<Text>().text;
                         view.ReadNextLetterButton.onClick.Invoke();

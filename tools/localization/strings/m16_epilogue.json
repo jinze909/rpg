@@ -129,5 +129,12 @@
   "m16.epilogue.afternoon.office_rus_sheltered": {"en": " Someone is sheltering Rus, and his file is still open.", "zh": "鲁斯有人护着，他那一摞还开着，没有结。"},
   "m16.epilogue.afternoon.office_yida": {"en": " Yida's statement is in there too, and the time he opened the sluice in secret is written down as well, not a line more and not a line less.", "zh": "易达的证词也在里面，那一次他偷偷开闸，也记在里面，一笔没有少，一笔也没有多。"},
   "m16.epilogue.afternoon.office_lu_jun": {"en": " Lu Jun's pile is thicker. Page by page, it has all been kept.", "zh": "陆钧那一摞更厚，一页一页，都留着。"},
-  "m16.epilogue.afternoon.office_yi_lei_line": {"en": "Yi Lei: \"An ending doesn't wipe out the accounts. I'll keep them, always.\"", "zh": "伊蕾：“账不会因为结局就消掉。我会一直留着。”"}
+  "m16.epilogue.afternoon.office_yi_lei_line": {"en": "Yi Lei: \"An ending doesn't wipe out the accounts. I'll keep them, always.\"", "zh": "伊蕾：“账不会因为结局就消掉。我会一直留着。”"},
+  "m16.epilogue.letter_button.echo_valley": {"en": "Read the letter from Meng Hui and Sang Jing", "zh": "拆读孟茴和桑荆来信"},
+  "m16.epilogue.letter.echo_valley_board": {"en": "A letter from Zhongling, signed by Meng Hui and Sang Jing together.\nInside is a copy of the board at the pass: every error in her father's old survey and her own, corrected one by one, with her name signed below.", "zh": "孟茴和桑荆从钟岭来信，两个人一起署的名。\n信里夹着山口那块展板的抄件：她父亲旧测绘里和她自己错的地方，一条一条改过来了，底下署着她的名字。"},
+  "m16.epilogue.letter.echo_valley_short_road": {"en": "\nThe short road is open again, and the post stall sells hot tea and flatbread once more. Half the rain wall has fallen.", "zh": "\n近道已经通车，路边的驿摊又开了，卖热茶和饼。听雨壁塌了一半。"},
+  "m16.epilogue.letter.echo_valley_long_road": {"en": "\nThe long road over the ridge is finished: dearer than the old one, and safer. At the end Sang Jing reckons up what the long way costs each year in labor and materials.", "zh": "\n山背的长路修好了，比原来贵，也比原来安全。桑荆在信末算了一笔账：这条长路一年多花多少工料。"},
+  "m16.epilogue.letter.echo_valley_closed": {"en": "\nThe haul road is closed for good. The device stands whole, and the ruin is open to a few. No stone comes down the mountain now, and the letter does not say when it will.", "zh": "\n那段运输道永久关了，听雨装置完整留着，遗迹只有限地开放。山下没有石料运出来，信里没说什么时候能再运。"},
+  "m16.epilogue.letter.echo_valley_closed_other_quarry": {"en": "\nThe haul road is closed for good. The device stands whole, and the ruin is open to a few. The stonecutters work another quarry now, and its haul route is settled.", "zh": "\n那段运输道永久关了，听雨装置完整留着，遗迹只有限地开放。石匠们去了替代的石场，那边的运路已经落实。"},
+  "m16.epilogue.letter.echo_valley_stone": {"en": "\nThey took Linchao's stone order, and the stone has reached Linchao.", "zh": "\n临潮的采石订单他们接了，石料已经运到临潮。"}
 }

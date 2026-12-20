@@ -38,6 +38,12 @@ namespace Rpg.Runtime
         public RC03Resolution? BaijiLetterResolution { get; private set; }
         public RC04Resolution? DingYueLetterResolution { get; private set; }
         public ST03BathhouseChoice? BathhouseLetterChoice { get; private set; }
+        /// <summary>The road Meng Hui and Sang Jing settled on (ST-04), when their letter is on the desk.</summary>
+        public ST04RoadResolution? EchoValleyLetterResolution { get; private set; }
+        /// <summary>A stone route other than the closed road was proven (ST-04, closed-road ending).</summary>
+        public bool EchoValleyLetterAlternativeRoute { get; private set; }
+        /// <summary>Zhongling stone actually reached Linchao over a proven route.</summary>
+        public bool EchoValleyLetterStoneDelivered { get; private set; }
         public ST01TheaterChoice? LiuLingLetterTheater { get; private set; }
         public ST05HomeArrangement? TwoDoorsLetterArrangement { get; private set; }
         public ST05ChengAssignment? TwoDoorsLetterAssignment { get; private set; }
@@ -206,6 +212,14 @@ namespace Rpg.Runtime
             session.BaijiLetterResolution = baijiResolution;
             session.DingYueLetterResolution = dingYueResolution;
             session.BathhouseLetterChoice = bathhouseChoice;
+            if ((eligible & M16DeliveredLettersFlags.ST04EchoValley) != 0 &&
+                ST04EchoValleyFacts.TryRead(getInt, out ST04EchoValleyOutcome? valley) &&
+                valley.HasValue)
+            {
+                session.EchoValleyLetterResolution = valley.Value.Story.Resolution;
+                session.EchoValleyLetterAlternativeRoute = valley.Value.AlternativeStoneTransportVerified;
+                session.EchoValleyLetterStoneDelivered = valley.Value.ShowZhonglingStoneOnM15Monument;
+            }
             if ((eligible & M16DeliveredLettersFlags.ST01LiuLing) != 0 &&
                 ST01RegionalStoryFacts.TryRead(getInt, out ST01RegionalOutcome liuLing))
                 session.LiuLingLetterTheater = liuLing.Theater;
@@ -265,7 +279,8 @@ namespace Rpg.Runtime
                 letter != M16DeliveredLettersFlags.RC04DingYue &&
                 letter != M16DeliveredLettersFlags.ST03Bathhouse &&
                 letter != M16DeliveredLettersFlags.ST01LiuLing &&
-                letter != M16DeliveredLettersFlags.ST05TwoDoors)
+                letter != M16DeliveredLettersFlags.ST05TwoDoors &&
+                letter != M16DeliveredLettersFlags.ST04EchoValley)
                 return false;
             if ((EligibleLetters & letter) == 0 || (LettersRead & letter) != 0)
                 return false;

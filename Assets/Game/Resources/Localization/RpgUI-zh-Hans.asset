@@ -12726,6 +12726,34 @@ MonoBehaviour:
     m_Localized: "去陆钧营地"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270517
+    m_Localized: "拆读孟茴和桑荆来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270518
+    m_Localized: "孟茴和桑荆从钟岭来信，两个人一起署的名。\n信里夹着山口那块展板的抄件：她父亲旧测绘里和她自己错的地方，一条一条改过来了，底下署着她的名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270519
+    m_Localized: "\n近道已经通车，路边的驿摊又开了，卖热茶和饼。听雨壁塌了一半。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270520
+    m_Localized: "\n山背的长路修好了，比原来贵，也比原来安全。桑荆在信末算了一笔账：这条长路一年多花多少工料。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270521
+    m_Localized: "\n那段运输道永久关了，听雨装置完整留着，遗迹只有限地开放。山下没有石料运出来，信里没说什么时候能再运。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270522
+    m_Localized: "\n那段运输道永久关了，听雨装置完整留着，遗迹只有限地开放。石匠们去了替代的石场，那边的运路已经落实。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270523
+    m_Localized: "\n临潮的采石订单他们接了，石料已经运到临潮。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

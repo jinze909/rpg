@@ -12727,6 +12727,34 @@ MonoBehaviour:
     m_Key: m02.side_trips.go_on
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270517
+    m_Key: m16.epilogue.letter_button.echo_valley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270518
+    m_Key: m16.epilogue.letter.echo_valley_board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270519
+    m_Key: m16.epilogue.letter.echo_valley_short_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270520
+    m_Key: m16.epilogue.letter.echo_valley_long_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270521
+    m_Key: m16.epilogue.letter.echo_valley_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270522
+    m_Key: m16.epilogue.letter.echo_valley_closed_other_quarry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270523
+    m_Key: m16.epilogue.letter.echo_valley_stone
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

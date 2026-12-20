@@ -27,8 +27,9 @@ namespace Rpg.Runtime
         ST03Bathhouse = 1 << 6,
         ST01LiuLing = 1 << 7,
         ST05TwoDoors = 1 << 8,
+        ST04EchoValley = 1 << 9,
         AllTracked = RC01ChenYan | RC02ZhengYuan | RC05ThirdSquad | ST02RiverLanterns |
-            RC03Baiji | RC04DingYue | ST03Bathhouse | ST01LiuLing | ST05TwoDoors
+            RC03Baiji | RC04DingYue | ST03Bathhouse | ST01LiuLing | ST05TwoDoors | ST04EchoValley
     }
 
     public enum M16StandingSpot
@@ -119,6 +120,9 @@ namespace Rpg.Runtime
                 mask |= M16DeliveredLettersFlags.RC04DingYue;
             if (ST03BathhouseFacts.TryRead(getInt, out ST03BathhouseRecord? st03) && st03.HasValue)
                 mask |= M16DeliveredLettersFlags.ST03Bathhouse;
+            // Meng Hui and Sang Jing write once the valley's road is settled.
+            if (ST04EchoValleyFacts.TryRead(getInt, out ST04EchoValleyOutcome? st04) && st04.HasValue)
+                mask |= M16DeliveredLettersFlags.ST04EchoValley;
             // Liu Ling writes only while you are still in touch: after the
             // public boycott she sends nothing (SCENE_SCRIPT_ST01 三·M15).
             if (ST01RegionalStoryFacts.TryRead(getInt, out ST01RegionalOutcome st01) &&
