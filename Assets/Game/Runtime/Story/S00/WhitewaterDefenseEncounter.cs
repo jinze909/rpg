@@ -1348,7 +1348,8 @@ namespace Rpg.Runtime
             bool picking = commandsShown && IsLive(attackButton) && !tutorial.HasCommitted;
             bool aiming = picking && EventSystem.current?.currentSelectedGameObject == attackButton.gameObject;
             intentMarkers.Sync(camera, canvas, hero, markerAnchors, markerTexts,
-                markerStyles, markerActing, now, uiScale, picking, aiming ? attackTarget : -1);
+                markerStyles, markerActing, now, uiScale, picking, aiming ? attackTarget : -1,
+                screen.x / screen.y < PortraitAspect ? screen.x / canvas.x : 0f);
         }
 
         /// <summary>The overhead plates, for tests and captures (null without a HUD).</summary>
