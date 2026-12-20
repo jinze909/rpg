@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Rpg.Runtime;
@@ -360,6 +361,68 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TheQuayGoalAfterTheMatchSaysBusinessIsLeftWhileAnErrandIsOpen()
+        {
+            string[] reminders =
+            {
+                M10JingwanArrival.HallIntakeOpenKey, M10JingwanArrival.HallTheaterOpenKey,
+                M10JingwanArrival.HallBothOpenKey, M10JingwanArrival.HallCourtyardOpenKey,
+                M10JingwanArrival.HallIntakeCourtyardOpenKey, M10JingwanArrival.HallTheaterCourtyardOpenKey,
+                M10JingwanArrival.HallAllOpenKey
+            };
+            // Before the registry desk and before the match, the old goals stand.
+            foreach (string reminder in reminders.Append(null))
+            {
+                Assert.That(M10JingwanArrival.QuayGoalFor(false, false, reminder),
+                    Is.EqualTo(M10JingwanArrival.RegistryGoalKey), reminder);
+                Assert.That(M10JingwanArrival.QuayGoalFor(true, false, reminder),
+                    Is.EqualTo(M10JingwanArrival.BenchGoalKey), reminder);
+            }
+            // After it, any open case the hall door would warn about keeps the
+            // player on the quay; with none open the goal is the hall itself.
+            foreach (string reminder in reminders)
+                Assert.That(M10JingwanArrival.QuayGoalFor(true, true, reminder),
+                    Is.EqualTo(M10JingwanArrival.HallErrandsGoalKey), reminder);
+            Assert.That(M10JingwanArrival.QuayGoalFor(true, true, null), Is.EqualTo(M10JingwanArrival.HallGoalKey));
+
+            // The live trip reads the same: on landing, the registry desk.
+            Dictionary<string, int> values = SeedThroughBerthTable();
+            M06MineCampSceneHost host = Resume(root.transform, values, new List<string>(), () => { });
+            try
+            {
+                M10JingwanArrival trip = BoardForJingwan(host);
+                Assert.That(trip.HallReminderKey, Is.Not.Null);
+                Assert.That(trip.QuayGoalKey, Is.EqualTo(M10JingwanArrival.RegistryGoalKey));
+                Assert.That(trip.Quay.Hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.RegistryGoalKey)));
+            }
+            finally
+            {
+                host.Dispose();
+            }
+        }
+
+        [Test]
+        public void TheQuayErrandsGoalNamesNoPlaceTheHallDoorWouldName()
+        {
+            // The goal only says business is left; which business, the
+            // player finds on the quay or hears at the hall door.
+            string en = En(M10JingwanArrival.HallErrandsGoalKey);
+            string zh = RpgUiLocalization.Get(M10JingwanArrival.HallErrandsGoalKey, RpgUiLocalization.Chinese);
+            Assert.That(en, Is.Not.EqualTo(M10JingwanArrival.HallErrandsGoalKey));
+            Assert.That(zh, Is.Not.EqualTo(M10JingwanArrival.HallErrandsGoalKey));
+            Assert.That(en, Does.Contain("merchants' hall"));
+            Assert.That(zh, Does.Contain("商会大厅"));
+            foreach (string place in new[] { "theater", "Theater", "intake", "Intake", "17", "Tide Road", "Zheng" })
+                Assert.That(en, Does.Not.Contain(place), place);
+            foreach (string place in new[] { "剧院", "戏院", "接纳", "十七", "潮路", "郑沅" })
+                Assert.That(zh, Does.Not.Contain(place), place);
+            // No longer than goal lines the walking HUD already fits.
+            Assert.That(en.Length, Is.LessThanOrEqualTo(En("walk.m08.qi_que.goal").Length));
+            Assert.That(zh.Length, Is.LessThanOrEqualTo(
+                RpgUiLocalization.Get("walk.m08.qi_que.goal", RpgUiLocalization.Chinese).Length));
+        }
+
+        [Test]
         public void JiangShensGateStillOpensTheLedgerAndClosingItReturnsToTheFerryTown()
         {
             Dictionary<string, int> values = SeedThroughBerthTable();
@@ -388,6 +451,216 @@ namespace Rpg.Tests.Editor
             finally
             {
                 host.Dispose();
+            }
+        }
+
+        // ------------------------------------------- Ruiya not on this crossing
+
+        private static readonly M09RuiyaOutcome?[] RuiyaOutcomes =
+        {
+            null, M09RuiyaOutcome.Rescued, M09RuiyaOutcome.Deferred, M09RuiyaOutcome.NotRescued
+        };
+
+        /// <summary>Through the berth table, with Ruiya's M09 crossing settled (null: left unset).</summary>
+        private static Dictionary<string, int> SeedWithRuiya(M09RuiyaOutcome? outcome)
+        {
+            Dictionary<string, int> values = SeedThroughBerthTable();
+            if (outcome.HasValue)
+                Assert.That(M09BerthTableFacts.TryRecordRuiyaOutcome(outcome.Value,
+                    M08LinchaoNightTownTests.Reader(values), (k, v) => values[k] = v), Is.True);
+            return values;
+        }
+
+        private static string Zh(string key) => RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+
+        private static string Label(RpgStoryChoiceCardView card, int index) =>
+            card.Choice(index).GetComponentInChildren<Text>().text;
+
+        // Whether the live quay (the only one) shows the named figure.
+        private static bool FigureShown(string name)
+        {
+            Transform[] found = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include)
+                .Where(t => t != null && t.name == name && t.root.name == "Jingwan quay").ToArray();
+            Assert.That(found.Length, Is.EqualTo(1), name);
+            return found[0].gameObject.activeSelf;
+        }
+
+        [Test]
+        public void TheRegistryAndBenchFollowRuiyasM09Outcome()
+        {
+            foreach (M09RuiyaOutcome? outcome in RuiyaOutcomes)
+            {
+                string label = outcome?.ToString() ?? "unset";
+                bool aboard = outcome == M09RuiyaOutcome.Rescued;
+                Dictionary<string, int> values = SeedWithRuiya(outcome);
+                var written = new List<string>();
+                M06MineCampSceneHost host = Resume(root.transform, values, written, () => { });
+                try
+                {
+                    M10JingwanArrival trip = BoardForJingwan(host);
+                    Assert.That(trip.RuiyaOutcome, Is.EqualTo(outcome ?? M09RuiyaOutcome.Deferred), label);
+                    Assert.That(trip.RuiyaAboard, Is.EqualTo(aboard), label);
+
+                    // The quay: Ruiya at the registry only when she came over.
+                    Assert.That(FigureShown("Ruiya"), Is.EqualTo(aboard), label);
+                    Assert.That(FigureShown("Stopped miner"), Is.EqualTo(!aboard), label);
+
+                    // The registry desk.
+                    var registry = (RpgStoryChoiceCardView)trip.OpenRegistry();
+                    string registryKey = outcome == M09RuiyaOutcome.Rescued ? M10JingwanArrival.RegistryBodyKey
+                        : outcome == M09RuiyaOutcome.NotRescued ? M10JingwanArrival.RegistryNotRescuedBodyKey
+                        : M10JingwanArrival.RegistryDeferredBodyKey;
+                    Assert.That(registry.BodyKey, Is.EqualTo(registryKey), label);
+                    Assert.That(registry.Body.text, Is.EqualTo(En(registryKey)), label);
+                    if (!aboard)
+                    {
+                        Assert.That(registry.Body.text, Does.Contain("miner").And.Contain("war-dead roll"), label);
+                        Assert.That(registry.Body.text, Does.EndWith(outcome == M09RuiyaOutcome.NotRescued
+                            ? "\"not fetched this crossing.\"" : "\"to be fetched.\""), label);
+                        Assert.That(Zh(registryKey), Does.EndWith(outcome == M09RuiyaOutcome.NotRescued
+                            ? "“这班未接”。" : "“待接”。"), label);
+                    }
+                    registry.Choice(0).onClick.Invoke();
+                    Assert.That(trip.RegistryVisited, Is.True, label);
+
+                    // Yi Lei's bench: the same heading, three buttons in the same
+                    // order, and only the second matches.
+                    var bench = (RpgStoryChoiceCardView)trip.OpenBench();
+                    Assert.That(bench.Heading.text, Is.EqualTo(En(M10JingwanArrival.BenchHeadingKey)), label);
+                    Assert.That(bench.BodyKey, Is.EqualTo(aboard
+                        ? M10JingwanArrival.BenchBodyKey : M10JingwanArrival.MinerBenchBodyKey), label);
+                    Assert.That(bench.ChoiceCount, Is.EqualTo(3), label);
+                    string[] choices = aboard
+                        ? new[] { M10JingwanArrival.OwnNameKey, M10JingwanArrival.FamilyKey, M10JingwanArrival.BerthKey }
+                        : new[] { M10JingwanArrival.MinerNameKey, M10JingwanArrival.CampTagKey, M10JingwanArrival.BerthKey };
+                    for (int i = 0; i < choices.Length; i++)
+                        Assert.That(Label(bench, i), Is.EqualTo(En(choices[i])), label + " choice " + i);
+                    Assert.That(M10JingwanArrival.CampTagChoice, Is.EqualTo(M10JingwanArrival.FamilyChoice));
+
+                    var beforeBench = new Dictionary<string, int>(values);
+                    string mismatch = aboard ? M10JingwanArrival.MismatchKey : M10JingwanArrival.MinerMismatchKey;
+                    foreach (int wrong in new[] { M10JingwanArrival.OwnNameChoice, M10JingwanArrival.BerthChoice })
+                    {
+                        bench.Choice(wrong).onClick.Invoke();
+                        Assert.That(bench.BodyKey, Is.EqualTo(mismatch), label + " wrong " + wrong);
+                        Assert.That(trip.ThreeRecordsMatched, Is.False, label);
+                        Assert.That(bench.ChoiceCount, Is.EqualTo(3), label + ": the same three records, again.");
+                    }
+                    bench.Choice(M10JingwanArrival.FamilyChoice).onClick.Invoke();
+                    string matched = aboard ? M10JingwanArrival.MatchedKey : M10JingwanArrival.MinerMatchedKey;
+                    Assert.That(trip.ThreeRecordsMatched, Is.True, label);
+                    Assert.That(bench.BodyKey, Is.EqualTo(matched), label);
+                    Assert.That(bench.ChoiceCount, Is.EqualTo(1), label);
+                    Assert.That(values, Is.EquivalentTo(beforeBench), label + ": matching is not saved.");
+                    bench.Choice(0).onClick.Invoke();
+                    host.Tick(0.016f);
+
+                    // Back at the bench, the same settled exchange.
+                    var again = (RpgStoryChoiceCardView)trip.OpenBench();
+                    Assert.That(again.BodyKey, Is.EqualTo(matched), label);
+                    again.Choice(0).onClick.Invoke();
+                    Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), label + ": only the notice is written.");
+                }
+                finally
+                {
+                    host.Dispose();
+                }
+            }
+        }
+
+        [Test]
+        public void TheMinerIsClearedWithoutRuiyaAndNothingIsSaved()
+        {
+            // 落印: the miner and the verified people of his crossing are
+            // cleared; nothing he is shown names Ruiya, and her clearance line
+            // is not played. The hall then opens on the matched name as before.
+            foreach (string key in new[]
+            {
+                M10JingwanArrival.MinerBenchBodyKey, M10JingwanArrival.MinerNameKey, M10JingwanArrival.CampTagKey,
+                M10JingwanArrival.MinerMismatchKey, M10JingwanArrival.MinerMatchedKey
+            })
+            {
+                Assert.That(En(key), Does.Not.Contain("Ruiya"), key);
+                Assert.That(Zh(key), Does.Not.Contain("蕊亚"), key);
+            }
+            Assert.That(En(M10JingwanArrival.MinerMatchedKey), Does.Not.Contain("cleaner"));
+            Assert.That(Zh(M10JingwanArrival.MinerMatchedKey), Does.Not.Contain("干净"));
+
+            foreach (M09RuiyaOutcome outcome in new[] { M09RuiyaOutcome.Deferred, M09RuiyaOutcome.NotRescued })
+            {
+                Dictionary<string, int> values = SeedWithRuiya(outcome);
+                var written = new List<string>();
+                M06MineCampSceneHost host = Resume(root.transform, values, written, () => { });
+                try
+                {
+                    M10JingwanArrival trip = BoardForJingwan(host);
+                    Assert.That(trip.QuayGoalKey, Is.EqualTo(M10JingwanArrival.RegistryGoalKey), outcome.ToString());
+                    ((RpgStoryChoiceCardView)trip.OpenRegistry()).Choice(0).onClick.Invoke();
+                    Assert.That(trip.QuayGoalKey, Is.EqualTo(M10JingwanArrival.BenchGoalKey), outcome.ToString());
+                    var bench = (RpgStoryChoiceCardView)trip.OpenBench();
+                    bench.Choice(M10JingwanArrival.CampTagChoice).onClick.Invoke();
+                    Assert.That(trip.ThreeRecordsMatched, Is.True, outcome.ToString());
+                    Assert.That(bench.Body.text, Does.StartWith(En(M10JingwanArrival.MatchedKey)));
+                    Assert.That(bench.Body.text, Does.Contain("Miner: ").And.Contain("Yi Lei: "));
+                    bench.Choice(0).onClick.Invoke();
+                    host.Tick(0.016f);
+                    Assert.That(trip.QuayGoalKey, Is.EqualTo(M10JingwanArrival.HallErrandsGoalKey), outcome.ToString());
+                    Assert.That(written.Distinct(), Is.EquivalentTo(NoticeKeys), outcome.ToString());
+                    Assert.That(M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(M08LinchaoNightTownTests.Reader(values)),
+                        Is.EqualTo(outcome), "The quay only reads Ruiya's outcome.");
+                }
+                finally
+                {
+                    host.Dispose();
+                }
+            }
+        }
+
+        [Test]
+        public void TheMinerTextIsTheCanonText()
+        {
+            // SCENE_SCRIPT_M10 二·补 (CD 2026-12-19): new lines verbatim,
+            // reused lines unchanged, zh and en.
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "docs", "narrative", "SCENE_SCRIPT_M10.md");
+            Assert.That(File.Exists(path), Is.True, path);
+            string script = File.ReadAllText(path);
+            foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+            {
+                string Get(string key) => RpgUiLocalization.Get(key, language);
+                foreach (string key in new[]
+                {
+                    M10JingwanArrival.RegistryDeferredBodyKey, M10JingwanArrival.MinerBenchBodyKey,
+                    M10JingwanArrival.MinerNameKey, M10JingwanArrival.CampTagKey, M10JingwanArrival.MinerMatchedKey
+                })
+                {
+                    Assert.That(Get(key), Is.Not.EqualTo(key), key);
+                    foreach (string line in Get(key).Split('\n'))
+                        Assert.That(script, Does.Contain(line), $"{key} ({language})");
+                }
+
+                // Not fetched: the deferred text with only its last sentence changed.
+                string deferred = Get(M10JingwanArrival.RegistryDeferredBodyKey);
+                string notFetched = Get(M10JingwanArrival.RegistryNotRescuedBodyKey);
+                string last = language == RpgUiLocalization.English
+                    ? "At the bottom of the list, Ruiya's family is marked \"not fetched this crossing.\""
+                    : "名单末尾，蕊亚一家那一行记着“这班未接”。";
+                Assert.That(script, Does.Contain(last));
+                Assert.That(notFetched, Does.EndWith(last), language);
+                string head = notFetched.Substring(0, notFetched.Length - last.Length);
+                Assert.That(head.Length, Is.GreaterThan(0));
+                Assert.That(deferred, Does.StartWith(head), language);
+
+                // A wrong match: the first three standard lines, then the new last line.
+                string[] standard = Get(M10JingwanArrival.MismatchKey).Split('\n');
+                string[] miner = Get(M10JingwanArrival.MinerMismatchKey).Split('\n');
+                Assert.That(miner.Length, Is.EqualTo(standard.Length), language);
+                Assert.That(miner.Take(3), Is.EqualTo(standard.Take(3)), language);
+                Assert.That(miner.Last(), Is.Not.EqualTo(standard.Last()), language);
+                Assert.That(script, Does.Contain(miner.Last()), language);
+
+                // The match: the standard seal line, then the exchange.
+                Assert.That(Get(M10JingwanArrival.MinerMatchedKey).Split('\n')[0],
+                    Is.EqualTo(Get(M10JingwanArrival.MatchedKey)), language);
             }
         }
 
@@ -549,7 +822,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(values, Is.EquivalentTo(beforeChoice), "Matching the name is not saved.");
                 bench.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
-                Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallGoalKey)));
+                // RC-02, ST-01 and ST-05 are still open: business is left before the hall.
+                Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallErrandsGoalKey)));
 
                 // RC-02, ST-01 and ST-05 are all open: the first push at the hall
                 // door says the assembly ends them for this visit; nothing is written.
