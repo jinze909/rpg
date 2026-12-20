@@ -59,6 +59,10 @@
     "en": "Enter the merchants' hall.",
     "zh": "进商会大厅。"
   },
+  "m10.jingwan.goal.hall_errands": {
+    "en": "Business is left on the quay. Then the merchants' hall.",
+    "zh": "码头上还有事没办完，办完再进商会大厅。"
+  },
   "m10.jingwan.place.berths": {
     "en": "Jingwan Berths",
     "zh": "镜湾泊位"

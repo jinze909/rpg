@@ -883,102 +883,12 @@ namespace Rpg.Tests.Editor
             foreach (var button in new[] { view.HanQiaoButton, view.ShipwrightButton,
                 view.QiQueButton, view.ReconcileButton, view.SettleButton })
             {
+                // Actions not on offer are hidden and take no room.
+                if (!button.gameObject.activeSelf)
+                    continue;
                 var rect = (RectTransform)button.transform;
                 Assert.That(body.anchoredPosition.y + bounds.yMin,
                     Is.GreaterThan(rect.anchoredPosition.y + rect.rect.yMax), context + " " + button.name);
-            }
-        }
-
-        [Test]
-        public void FirstVisitEnglishCargoQuoteFitsWithoutMovingTheControls()
-        {
-            VerifyFirstVisitEnglishCargoQuote(960, 540);
-            VerifyFirstVisitEnglishCargoQuote(320, 800);
-            VerifyFirstVisitEnglishCargoQuote(320, 568);
-        }
-
-        private static void VerifyFirstVisitEnglishCargoQuote(int width, int height)
-        {
-            string previousLanguage = RpgUiLocalization.Language;
-            var root = new GameObject("M09 first visit without Shen Li");
-            M09BerthTableView view = null;
-            try
-            {
-                const M07RouteCostFlags costs =
-                    M07RouteCostFlags.PierRepairAndInjuryCost | M07RouteCostFlags.FallbackTransferCost;
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                var session = new M09BerthTableSession(shenLiPresent: false, m07RouteCosts: costs);
-                view = new M09BerthTableView(root.transform, session, _ => { }, showSecondWorldNotice: true);
-                view.LayoutForViewportAspect((float)width / height);
-                int before = session.TotalBerths;
-                int ink = view.Summary.fontSize;
-                var settle = (RectTransform)view.SettleButton.transform;
-                var absoluteSettle = view.Panel.anchoredPosition + settle.anchoredPosition;
-                float authoredHeight = view.Panel.sizeDelta.y;
-                AssertSummaryFits(view, "first visit, before conversation");
-                Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
-                    $"m09-berth-first-visit-before-qi-que-en-{width}x{height}", width, height);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(session.QiDebtDisclosedHere, Is.False, "Language must not perform a cargo deal.");
-                Assert.That(session.TotalBerths, Is.EqualTo(before));
-                Assert.That(view.Summary.text, Does.Contain(M09BerthTableView.RouteCostRow(costs, true)));
-                Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
-                AssertSummaryFits(view, "Chinese before the cargo deal");
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
-                    $"m09-berth-first-visit-before-qi-que-zh-{width}x{height}", width, height);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                Assert.That(session.TotalBerths, Is.EqualTo(before));
-                Assert.That(view.QiQueButton.IsActive() && view.QiQueButton.IsInteractable(), Is.True);
-                view.QiQueButton.OnSubmit(new UnityEngine.EventSystems.BaseEventData(
-                    UnityEngine.EventSystems.EventSystem.current));
-                Assert.That(session.QiDebtDisclosedHere, Is.True);
-                Assert.That(view.QiQueButton.IsInteractable(), Is.False,
-                    "A second keyboard/pad submit cannot make another cargo promise.");
-                view.QiQueButton.OnSubmit(new UnityEngine.EventSystems.BaseEventData(
-                    UnityEngine.EventSystems.EventSystem.current));
-                Assert.That(session.TotalBerths, Is.EqualTo(before + 3));
-                Assert.That(session.CurrentShortfall, Is.GreaterThan(0));
-                Assert.That(view.Summary.text, Does.Contain(M09BerthTableView.RouteCostRow(costs, false)));
-                Assert.That(view.Summary.text, Does.Contain(RpgUiLocalization.Get(
-                    "m09.berth_table.debt_moment", RpgUiLocalization.English)));
-                AssertSummaryFits(view, "first visit after Qi Que's cargo deal");
-                Assert.That(view.Summary.fontSize, Is.EqualTo(ink), "Fit must not shrink body text.");
-                Assert.That(view.Summary.lineSpacing, Is.EqualTo(width < height ? 1.125f : 1f),
-                    "Only the dense English portrait passage needs additional leading.");
-                Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
-                    $"m09-berth-first-visit-after-qi-que-en-{width}x{height}", width, height);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(view.Panel.sizeDelta.y, Is.EqualTo(authoredHeight), "No English-only height leaks into Chinese.");
-                Assert.That(view.Summary.lineSpacing, Is.EqualTo(1f), "English leading must not leak into Chinese.");
-                Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
-                AssertSummaryFits(view, "Chinese after the same cargo deal");
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
-                    $"m09-berth-first-visit-after-qi-que-zh-{width}x{height}", width, height);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                AssertSummaryFits(view, "English restored after the language round trip");
-                Assert.That(session.TotalBerths, Is.EqualTo(before + 3));
-
-                if (width == 320 && height == 568)
-                {
-                    view.LayoutForViewportAspect(960f / 540f);
-                    AssertSummaryFits(view, "short phone rotated wide after the cargo deal");
-                    Assert.That(view.Summary.lineSpacing, Is.EqualTo(1f));
-                    view.LayoutForViewportAspect(320f / 568f);
-                    AssertSummaryFits(view, "short phone rotated back after the cargo deal");
-                    Assert.That(view.Summary.lineSpacing, Is.EqualTo(1.125f));
-                    Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
-                    Assert.That(session.QiDebtDisclosedHere, Is.True);
-                    Assert.That(session.TotalBerths, Is.EqualTo(before + 3),
-                        "Changing orientation must not replay Qi Que’s cargo deal.");
-                }
-            }
-            finally
-            {
-                view?.Dispose();
-                RpgUiLocalization.SetLanguage(previousLanguage);
-                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -1055,6 +965,219 @@ namespace Rpg.Tests.Editor
                     {
                         noticeView?.Dispose();
                         UnityEngine.Object.DestroyImmediate(noticeRoot);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        private const M07RouteCostFlags EveryRouteCost =
+            M07RouteCostFlags.HarborSupplyDebt | M07RouteCostFlags.FreightCapacityLoss |
+            M07RouteCostFlags.PumpOverhaulShiftCost | M07RouteCostFlags.PierRepairAndInjuryCost |
+            M07RouteCostFlags.FallbackTransferCost;
+
+        private static void AssertActionsClearAndPanelUnchanged(M09BerthTableView view, bool portrait, string context)
+        {
+            Assert.That(view.Panel.sizeDelta,
+                Is.EqualTo(portrait ? new Vector2(904f, 980f) : new Vector2(904f, 328f)),
+                "The panel never grows over the quay: " + context);
+            Rect panel = view.Panel.rect;
+            var shown = new List<RectTransform>();
+            foreach (var button in new[] { view.HanQiaoButton, view.ShipwrightButton,
+                view.QiQueButton, view.ReconcileButton, view.SettleButton })
+            {
+                if (!button.gameObject.activeSelf)
+                    continue;
+                var rect = (RectTransform)button.transform;
+                Rect r = new Rect(rect.anchoredPosition + rect.rect.position, rect.rect.size);
+                Assert.That(r.xMin, Is.GreaterThanOrEqualTo(panel.xMin), context + " " + button.name);
+                Assert.That(r.xMax, Is.LessThanOrEqualTo(panel.xMax), context + " " + button.name);
+                Assert.That(r.yMin, Is.GreaterThanOrEqualTo(panel.yMin), context + " " + button.name);
+                Assert.That(r.yMax, Is.LessThanOrEqualTo(panel.yMax), context + " " + button.name);
+                foreach (var other in shown)
+                {
+                    Rect o = new Rect(other.anchoredPosition + other.rect.position, other.rect.size);
+                    Assert.That(r.Overlaps(o), Is.False, context + " " + button.name + " vs " + other.name);
+                }
+                shown.Add(rect);
+            }
+        }
+
+        private static void AssertLongestBodyFits(M09BerthTableView view, string name, string suffix, bool capture)
+        {
+            Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+            view.LayoutForViewportAspect(16f / 9f);
+            AssertSummaryFits(view, "16:9 " + name + " " + suffix);
+            AssertActionsClearAndPanelUnchanged(view, false, "16:9 " + name + " " + suffix);
+            if (capture)
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "m09-berth-longest-" + name + "-" + suffix);
+            view.LayoutForViewportAspect(320f / 800f);
+            AssertSummaryFits(view, "320x800 " + name + " " + suffix);
+            AssertActionsClearAndPanelUnchanged(view, true, "320x800 " + name + " " + suffix);
+            if (capture)
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m09-berth-longest-" + name + "-320x800-" + suffix, 320, 800);
+            Assert.That(view.Summary.fontSize, Is.EqualTo(26), "No shrinking below the portrait body size.");
+            Assert.That(view.Summary.resizeTextForBestFit, Is.False);
+
+            view.LayoutForViewportAspect(320f / 568f);
+            AssertSummaryFits(view, "320x568 " + name + " " + suffix);
+            AssertActionsClearAndPanelUnchanged(view, true, "320x568 " + name + " " + suffix);
+            if (capture)
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m09-berth-longest-" + name + "-320x568-" + suffix, 320, 568);
+            Assert.That(view.Summary.fontSize, Is.EqualTo(26), "No shrinking on a short phone.");
+
+            view.LayoutForViewportAspect(16f / 9f);
+            Assert.That(view.Summary.fontSize, Is.EqualTo(15), "No shrinking below the landscape body size.");
+        }
+
+        [Test]
+        public void LongestTableBodyFitsEveryLayoutInBothLanguages()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    string notice = RpgUiLocalization.Get("m09.berth_table.second_world_notice", language);
+                    string debt = RpgUiLocalization.Get("m09.berth_table.debt_moment", language);
+                    string costRow = M09BerthTableView.RouteCostRow(EveryRouteCost,
+                        language == RpgUiLocalization.Chinese);
+                    string tableLine = RpgUiLocalization.Get("m09.berth_table.table.short", language)
+                        .Split('{')[0];
+
+                    // First visit without Shen Li, after Qi Que's cargo deal, with
+                    // every M07 bill: the runner's news shares the body. A
+                    // paid shipwright deal adds a fourth action on offer.
+                    foreach (bool feePaid in new[] { false, true })
+                    {
+                        var root = new GameObject("M09 berth longest table without Shen Li");
+                        M09BerthTableView view = null;
+                        try
+                        {
+                            var session = new M09BerthTableSession(shenLiPresent: false,
+                                officialRegistrationEffective: true, m07RouteCosts: EveryRouteCost);
+                            view = new M09BerthTableView(root.transform, session, _ => { },
+                                shipwrightFeePaidInWorld: () => feePaid, showSecondWorldNotice: true);
+                            // Reach the offer through the visible UI control and inspect the
+                            // native short-phone screen before and after the one-time deal.
+                            view.LayoutForViewportAspect(320f / 568f);
+                            AssertSummaryFits(view, "320x568 before the cargo deal " + suffix);
+                            AssertActionsClearAndPanelUnchanged(view, true, "320x568 before the cargo deal " + suffix);
+                            if (!feePaid)
+                            {
+                                Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "m09-berth-longest-before-320x568-" + suffix, 320, 568);
+                            }
+                            Assert.That(view.QiQueButton.IsActive() && view.QiQueButton.IsInteractable(), Is.True);
+                            var submit = new UnityEngine.EventSystems.BaseEventData(
+                                UnityEngine.EventSystems.EventSystem.current);
+                            int startingBerths = session.TotalBerths;
+                            view.QiQueButton.OnSubmit(submit);
+                            Assert.That(session.QiDebtDisclosedHere, Is.True);
+                            Assert.That(session.NegotiatedExchanges,
+                                Is.EqualTo(M09BerthExchangeFlags.QiQueCargoVoyage));
+                            int acceptedBerths = session.TotalBerths;
+                            Assert.That(acceptedBerths, Is.EqualTo(startingBerths + 3),
+                                "The first submit really accepts the offer.");
+                            Assert.That(view.QiQueButton.IsActive() && view.QiQueButton.IsInteractable(), Is.False);
+                            view.QiQueButton.OnSubmit(submit);
+                            Assert.That(session.TotalBerths, Is.EqualTo(acceptedBerths),
+                                "A second submit cannot add the cargo bunks again.");
+                            Assert.That(session.CurrentShortfall, Is.GreaterThan(0));
+                            Assert.That(view.ShipwrightButton.gameObject.activeSelf, Is.EqualTo(feePaid));
+                            Assert.That(view.ReconcileButton.gameObject.activeSelf, Is.False);
+                            Assert.That(view.Summary.text, Does.Contain(notice).And.Contain(debt)
+                                .And.Contain(costRow).And.Contain(tableLine));
+                            AssertLongestBodyFits(view, feePaid ? "shen-absent-paid" : "shen-absent",
+                                suffix, capture: !feePaid);
+                        }
+                        finally
+                        {
+                            view?.Dispose();
+                            UnityEngine.Object.DestroyImmediate(root);
+                        }
+                    }
+
+                    // First visit with Shen Li: the news was on the opening page;
+                    // after Continue both conversations and every bill share the
+                    // body under all five actions.
+                    var presentRoot = new GameObject("M09 berth longest table with Shen Li");
+                    M09BerthTableView presentView = null;
+                    try
+                    {
+                        var session = new M09BerthTableSession(shenLiPresent: true,
+                            officialRegistrationEffective: true, m07RouteCosts: EveryRouteCost);
+                        presentView = new M09BerthTableView(presentRoot.transform, session, _ => { },
+                            showSecondWorldNotice: true, showOpeningExchange: true);
+                        presentView.OpeningContinueButton.onClick.Invoke();
+                        presentView.QiQueButton.onClick.Invoke();
+                        presentView.ReconcileButton.onClick.Invoke();
+                        Assert.That(session.QiDebtDisclosedHere && session.ShenReconciled, Is.True);
+                        Assert.That(presentView.Summary.text, Does.Contain(debt).And.Contain(costRow)
+                            .And.Contain(RpgUiLocalization.Get("m09.berth_table.shen_moment", language)));
+                        AssertLongestBodyFits(presentView, "shen-present", suffix, capture: false);
+                    }
+                    finally
+                    {
+                        presentView?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(presentRoot);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+            }
+        }
+
+        [Test]
+        public void SecondWorldNoticeIsNotRepeatedAfterTheOpeningPage()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string notice = RpgUiLocalization.Get("m09.berth_table.second_world_notice", language);
+                    var root = new GameObject("M09 berth notice read once");
+                    M09BerthTableView view = null;
+                    try
+                    {
+                        view = new M09BerthTableView(root.transform,
+                            new M09BerthTableSession(shenLiPresent: true), _ => { },
+                            showSecondWorldNotice: true, showOpeningExchange: true);
+                        Assert.That(view.OpeningExchangePending, Is.True);
+                        Assert.That(view.Summary.text, Does.Contain(notice));
+                        view.OpeningContinueButton.onClick.Invoke();
+                        Assert.That(view.Summary.text, Does.Not.Contain(notice),
+                            "Read once on the opening page, not again in the table.");
+                        RpgUiLocalization.SetLanguage(language == RpgUiLocalization.Chinese
+                            ? RpgUiLocalization.English : RpgUiLocalization.Chinese);
+                        Assert.That(view.Summary.text, Does.Not.Contain(RpgUiLocalization.Get(
+                            "m09.berth_table.second_world_notice", RpgUiLocalization.Language)));
+                        view.Dispose();
+
+                        // Without the opening page the table body carries it.
+                        RpgUiLocalization.SetLanguage(language);
+                        view = new M09BerthTableView(root.transform,
+                            new M09BerthTableSession(shenLiPresent: false), _ => { },
+                            showSecondWorldNotice: true, showOpeningExchange: true);
+                        Assert.That(view.OpeningExchangePending, Is.False);
+                        Assert.That(view.Summary.text, Does.Contain(notice));
+                    }
+                    finally
+                    {
+                        view?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(root);
                     }
                 }
             }

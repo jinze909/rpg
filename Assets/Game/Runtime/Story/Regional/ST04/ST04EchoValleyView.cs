@@ -36,13 +36,33 @@ namespace Rpg.Runtime
         private ST04RoadClue? lastClue;
         private ST04ValleyEntry? lastEntry;
         private ST04ChamberEntry? lastChamber;
+        // The adult-beast story battle (docs/gameplay/STORY_ENCOUNTERS.md).
+        // Offered only while the world has not already settled the beasts;
+        // reports true once ORK ended it won.
+        private readonly Func<ST04BeastHandling, Action<bool>, IDisposable> startBeastFight;
+        private IDisposable activeBeastFight;
+        private bool fellBack;
 
         public ST04EchoValleyView(Transform parent,
             ST04EchoValleySession session,
             IST04EchoValleyWorldEvidence world,
             Func<ST04RoadResolution, bool> canChooseRoad,
             Action<ST04RoadResolution> onRoadChoice)
+            : this(parent, session, world, canChooseRoad, onRoadChoice, null)
         {
+        }
+
+        /// <param name="startBeastFight">Starts the adult-beast fight for the
+        /// chosen handling and reports true once it was won; null when this
+        /// scene has no story battle.</param>
+        public ST04EchoValleyView(Transform parent,
+            ST04EchoValleySession session,
+            IST04EchoValleyWorldEvidence world,
+            Func<ST04RoadResolution, bool> canChooseRoad,
+            Action<ST04RoadResolution> onRoadChoice,
+            Func<ST04BeastHandling, Action<bool>, IDisposable> startBeastFight)
+        {
+            this.startBeastFight = startBeastFight;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.world = world ?? throw new ArgumentNullException(nameof(world));
@@ -119,6 +139,12 @@ namespace Rpg.Runtime
         public Button SecondOption => buttons[1];
         public Button ThirdOption => buttons[2];
         public bool IsDisposed => disposed || CanvasDestroyed();
+        /// <summary>The adult-beast fight is on screen in place of this panel.</summary>
+        public bool BeastFightActive => activeBeastFight != null;
+        /// <summary>The beast choices start the story battle (the world has not settled them).</summary>
+        public bool OffersBeastFight =>
+            startBeastFight != null && session.Phase == ST04EchoValleyPhase.HandleBeasts &&
+            !WorldSettledBeasts();
 
         public void LayoutForViewportAspect(float aspect)
         {
@@ -196,7 +222,7 @@ namespace Rpg.Runtime
         }
 
         private string CurrentPassageKey() =>
-            $"{session.Phase}:{lastClue}:{lastEntry}:{lastChamber}:{submitting}";
+            $"{session.Phase}:{lastClue}:{lastEntry}:{lastChamber}:{fellBack}:{submitting}";
 
         private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
         {
@@ -289,6 +315,15 @@ namespace Rpg.Runtime
                     Choice(0, Copy("st04.echo_valley.choice.mark_and_drain", zh),
                         present && world.CompanionsMarkedBeforeDrain &&
                         world.DrainActuallyOpened);
+                    break;
+                case ST04EchoValleyPhase.HandleBeasts when OffersBeastFight:
+                    // The choice comes first; the fight decides whether it holds.
+                    heading.text = Copy("st04.echo_valley.title.changed_echo", zh);
+                    body.text = (fellBack ? Copy("st04.beast_fight.fell_back", zh) : string.Empty) +
+                        Copy("st04.echo_valley.changed_echo.body", zh);
+                    Choice(0, Copy("st04.beast_fight.choice.hunt", zh), present && activeBeastFight == null);
+                    Choice(1, Copy("st04.beast_fight.choice.lead_home", zh), present && activeBeastFight == null);
+                    Choice(2, Copy("st04.beast_fight.choice.wall_off", zh), present && activeBeastFight == null);
                     break;
                 case ST04EchoValleyPhase.HandleBeasts:
                     heading.text = Copy("st04.echo_valley.title.changed_echo", zh);
@@ -459,6 +494,8 @@ namespace Rpg.Runtime
                         var beast = (ST04BeastHandling)(index + 1);
                         if (world.HasResolvedBeastsAs(beast))
                             session.TryResolveBeasts(beast);
+                        else if (OffersBeastFight && activeBeastFight == null)
+                            BeginBeastFight(beast);
                         break;
                     case ST04EchoValleyPhase.DecideRoadAndRainWall:
                         var resolution = (ST04RoadResolution)(index + 1);
@@ -472,6 +509,48 @@ namespace Rpg.Runtime
                 submitting = false;
                 if (!disposed) Refresh();
             }
+        }
+
+        private bool WorldSettledBeasts() =>
+            world.HasResolvedBeastsAs(ST04BeastHandling.Slain) ||
+            world.HasResolvedBeastsAs(ST04BeastHandling.LedBackToOldHabitat) ||
+            world.HasResolvedBeastsAs(ST04BeastHandling.ContainedAwayFromClosedRoad);
+
+        private void BeginBeastFight(ST04BeastHandling handling)
+        {
+            canvasObject.SetActive(false);
+            IDisposable started = null;
+            try
+            {
+                started = startBeastFight(handling, won => HandleBeastFightFinished(handling, won));
+            }
+            finally
+            {
+                if (started == null && canvasObject != null)
+                    canvasObject.SetActive(true);
+            }
+            activeBeastFight = started;
+        }
+
+        // Won: the chosen handling holds, written by the session exactly as
+        // the world-settled button does. Fell back: nothing is written and
+        // the three choices are open again.
+        private void HandleBeastFightFinished(ST04BeastHandling handling, bool won)
+        {
+            activeBeastFight = null;
+            if (disposed || CanvasDestroyed()) return;
+            canvasObject.SetActive(true);
+            if (won && session.Phase == ST04EchoValleyPhase.HandleBeasts &&
+                world.AtValley && world.SangJingAndMengHuiPresent)
+            {
+                fellBack = false;
+                session.TryResolveBeasts(handling);
+            }
+            else
+            {
+                fellBack = true;
+            }
+            Refresh();
         }
 
         private bool CanvasDestroyed()
@@ -492,6 +571,9 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             onRoadChoice = null;
+            IDisposable fight = activeBeastFight;
+            activeBeastFight = null;
+            fight?.Dispose();
             RpgUiLocalization.Changed -= Refresh;
             for (int i = 0; i < buttons.Length; i++)
                 if (buttons[i] != null)

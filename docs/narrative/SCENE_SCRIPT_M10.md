@@ -199,6 +199,25 @@
 | 二·落印 | 对上之后 | 伊蕾当场落印；实际核验通过且到场的归还者正式获准通关；只有蕊亚确已接出并到场时才包括她 |
 | 二·玩法替代 | 玩法侧不做名册对账 | 按事实表第三节，可由伊蕾与矿工的对话完成同一事件 |
 
+### 二·补：蕊亚不在这班船上时的登记台与长凳（2026-12-19 定稿）
+
+`survivor_ruiya` = 延后或未接（缺省按延后）时，被拦在登记台前的是同一班船上一名第三旅旧兵：十二年前在白水渡登记战死，后来在赤盐矿营做工。按上表“受阻的是曾被报作战死的矿工”核对。这一班总有赤盐矿工到岸，所以不走“把存疑的那行留下”那条路。标“暂定”的是新写的内容，其余沿用标准路径的文字或按键次序。
+
+| 位置 | 条件 | 中文 | English |
+| --- | --- | --- | --- |
+| 登记台·正文 | `survivor_ruiya` = 延后 | 书记员顺着名单往下划，停在一个矿工那一行：战死名册上有这个名字，登船簿上是另一种写法。“名册上死了的人，不能登记上岸。对上之前，他先在外面等。伊蕾在大厅旁那条长凳上核名字。”名单末尾，蕊亚一家那一行写着“待接”。（暂定） | The clerk runs a finger down the berth list and stops at a miner: the war-dead roll has his name, and the boarding log spells it another way. "A man the roll calls dead can't be registered ashore. Until it matches, he waits outside. Yi Lei is checking names on the bench by the hall." At the bottom of the list, Ruiya's family is marked "to be fetched." (provisional) |
+| 登记台·正文 | `survivor_ruiya` = 未接 | 前半同上；末句换成：名单末尾，蕊亚一家那一行记着“这班未接”。（暂定） | Same as above; the last sentence becomes: At the bottom of the list, Ruiya's family is marked "not fetched this crossing." (provisional) |
+| 长凳·标题 | 延后或未接 | 三份记录（沿用） | Three Records (unchanged) |
+| 长凳·正文 | 延后或未接 | 战死名册上，他十二年前就死在白水渡了；矿营记录和登船簿上，他的名字又是另外两种写法。他把手腕上磨亮的工号牌解下来，搁在凳子上。（暂定） | The war-dead roll says he died at Whitewater twelve years ago; the camp record and the boarding log spell his name two more ways. He unties the worn tag plate from his wrist and sets it on the bench. (provisional) |
+| 长凳·选项一 | 对不上 | 比他报的名字（暂定）：三份记录三种写法，名字本身对不起来 | Compare the name he gives (provisional) |
+| 长凳·选项二 | 对上（沿用标准路径的第二个按键位） | 比矿营工号牌（暂定）：工号牌上的号码在矿营记录里，那一行写着“第三旅，白水渡俘”，正接上战死名册 | Compare his camp tag number (provisional) |
+| 长凳·选项三 | 对不上 | 比登船铺位号（沿用）：战死名册和矿营记录上没有铺位号 | Compare berth numbers (unchanged) |
+| 长凳·比错 | 选项一或三 | 前三句沿用标准路径（音译走了样，挪回队尾，“补上证据，再排一次。不急，人还在这儿。”）；末句换成：你们把战死名册、矿营记录和他本人的口供，重新摊开。（暂定） | The first three lines are unchanged; the last becomes: You spread out the war-dead roll, the camp record and the man's own testimony once more. (provisional) |
+| 长凳·对上 | 选项二 | 对上了。伊蕾拿起印章。（沿用）接两句（暂定）：矿工：“名册上那一行，劳驾也改一改。”／伊蕾：“那一行我改不了。我只能写下你今天到了。” | It matches. Yi Lei picks up her seal. (unchanged) Then (provisional): Miner: "That line on the roll. Could you change it too?" / Yi Lei: "I can't change that line. I can write down that you arrived today." |
+| 落印 | 延后或未接 | 获准通关的是这名矿工和同班到场、核验通过的人；不出蕊亚“你们这儿的账，比晏国人的干净” | Cleared: this miner and everyone on the crossing who arrived and was verified; Ruiya's line is not played |
+| 目标与大厅门 | 延后或未接 | “去登记台。”“帮伊蕾对名字。”“名字还没对上，进去也是空手。”都不点名，照用 | The existing goal and hall-door lines name nobody and are reused |
+| 码头人物 | 延后或未接 | 登记台旁不站蕊亚，站这名矿工（暂借第三旅老兵的占位美术）；其余码头人物不变 | No Ruiya at the registry; the miner stands in her place (placeholder: a Third Brigade veteran's sprite); the rest of the quay is unchanged |
+
 ### 三、对质韩峤
 
 | 位置 | 条件 | 处理 |

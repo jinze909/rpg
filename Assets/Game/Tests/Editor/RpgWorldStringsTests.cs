@@ -526,6 +526,7 @@ namespace Rpg.Tests.Editor
             "m10.jingwan.goal.registry",
             "m10.jingwan.goal.bench",
             "m10.jingwan.goal.hall",
+            "m10.jingwan.goal.hall_errands",
             "m10.jingwan.place.berths",
             "m10.jingwan.place.quay",
             "m10.jingwan.place.hall",

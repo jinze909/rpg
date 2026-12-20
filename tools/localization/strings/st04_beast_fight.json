@@ -1,0 +1,20 @@
+{
+  "st04.beast_fight.unit.you": {"en": "You", "zh": "你"},
+  "st04.beast_fight.unit.sang_jing": {"en": "Sang Jing", "zh": "桑荆"},
+  "st04.beast_fight.unit.meng_hui": {"en": "Meng Hui", "zh": "孟茴"},
+  "st04.beast_fight.unit.larger": {"en": "Larger adult", "zh": "大成兽"},
+  "st04.beast_fight.unit.smaller": {"en": "Smaller adult", "zh": "小成兽"},
+  "st04.beast_fight.choice.hunt": {"en": "Hunt down both adults", "zh": "猎杀两只成兽"},
+  "st04.beast_fight.choice.lead_home": {"en": "Lead them home up the ridge", "zh": "用半闷的铃引它们回上岭"},
+  "st04.beast_fight.choice.wall_off": {"en": "Drive them off the road", "zh": "把它们赶开，隔在路外"},
+  "st04.beast_fight.hunt.title": {"en": "Hunting the Adults", "zh": "猎杀成兽"},
+  "st04.beast_fight.hunt.objective": {"en": "It ends when both adults are down. Each card shows who it lunges at this round, and how hard. Call where one comes from and that lunge misses; Sang Jing can stand in front of Meng Hui.", "zh": "两只成兽都倒下，这一仗才算完。牌上写着它这一回合扑谁、多重。你喊出它从哪边来，那一扑就落空；桑荆能挡在孟茴前面。"},
+  "st04.beast_fight.hunt.won": {"en": "The larger adult lunges one last time, strikes the stone troughs and lies still. The smaller one goes down after it. In the changed echoes there is only the sound of water.", "zh": "大成兽最后扑了一次，撞在石槽上，不再动了。小的那只跟着倒下。变了调的回声里，只剩下水声。"},
+  "st04.beast_fight.hunt.lost": {"en": "All three of you are pushed back against the rock. Nobody is badly hurt, but both adults still circle in the dark, chasing your echoes.", "zh": "三个人都被逼到了石壁边上，没有人伤得重。两只成兽还在暗处打转，追着你们的回声。"},
+  "st04.beast_fight.drive_off.title": {"en": "Holding the Adults Off", "zh": "牵制成兽"},
+  "st04.beast_fight.drive_off.objective": {"en": "Meng Hui rings the half-muffled bell, so both adults go for her first. Drive both back and they leave you to follow its dull note. Sang Jing can stand in front of her; you can call where they come from.", "zh": "孟茴摇着包了一半的铃，两只成兽先扑她。把它们都逼退，它们就丢下你们，只追那半闷的铃声。桑荆能挡在她前面，你能喊出它们从哪边来。"},
+  "st04.beast_fight.drive_off.won": {"en": "Both adults lunge at nothing a few times and circle. Then they leave you and follow the dull note of Meng Hui's bell away.", "zh": "两只成兽扑了几次空，转了几圈，丢下你们，追着孟茴那半闷的铃声走远了。"},
+  "st04.beast_fight.drive_off.lost": {"en": "All three of you are pushed back against the rock. Nobody is badly hurt. Meng Hui still has the bell, and both adults are still here.", "zh": "三个人都被逼到了石壁边上，没有人伤得重。铃还在孟茴手里，两只成兽还没有走。"},
+  "st04.beast_fight.back_off": {"en": "Fall back to the narrows", "zh": "退回狭道，另想办法"},
+  "st04.beast_fight.fell_back": {"en": "You fall back to the narrows and catch your breath.\n", "zh": "你们退回狭道，喘了口气。\n"}
+}

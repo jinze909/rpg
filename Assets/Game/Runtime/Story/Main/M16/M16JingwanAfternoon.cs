@@ -138,8 +138,7 @@ namespace Rpg.Runtime
                 quayRoot = new GameObject("M16 Jingwan afternoon");
                 quayRoot.transform.SetParent(parent, false);
                 Map = quayRoot.AddComponent<RpgMapPlayModeController>();
-                Map.InitializeCampaign(0, Evening, ReturnKey,
-                    new RpgJingwanQuayPlace(() => GoalKey));
+                Map.InitializeCampaign(0, Evening, ReturnKey, Place(getInt));
                 // The evening is the end of the story: a stray Interact on
                 // the quay must not end it. Only its own button does.
                 Map.CampaignRoute.LeaveOnInteract = false;
@@ -154,6 +153,28 @@ namespace Rpg.Runtime
                 Debug.LogWarning("M16 Jingwan quay unavailable: " + error);
                 ReleaseQuay();
             }
+        }
+
+        /// <summary>
+        /// The Jingwan quay a year on, peopled from the save (read only):
+        /// Ruiya, Yi Lei and Qi Que are in Linchao; Shi Leng is at his shack
+        /// if RC-02 kept him, the old woman sits alone by the intake window
+        /// if the impostor was exposed, neither without an RC-02 record;
+        /// Cheng Wu is away if ST-05 sent him on the outside survey.
+        /// </summary>
+        internal static RpgJingwanQuayPlace Place(Func<string, int> getInt)
+        {
+            RC02Resolution? rc02 = getInt != null &&
+                RC02ZhengYuanFacts.TryRead(getInt, out RC02ZhengYuanRecord? record) && record.HasValue
+                    ? record.Value.Resolution : (RC02Resolution?)null;
+            bool shiLengKept = rc02 == RC02Resolution.AdoptAsShiLeng || rc02 == RC02Resolution.AllowByException;
+            bool exposed = rc02 == RC02Resolution.ExposeImpostor;
+            bool chengAway = getInt != null &&
+                ST05TwoDoorsFacts.TryRead(getInt, out ST05TwoDoorsOutcome? twoDoors) && twoDoors.HasValue &&
+                twoDoors.Value.Assignment == ST05ChengAssignment.AcceptOutsideSurvey;
+            return new RpgJingwanQuayPlace(() => GoalKey,
+                pairAtShack: () => shiLengKept, chengWuAway: () => chengAway,
+                shiLengShown: () => shiLengKept, oldWomanAtWindow: () => exposed, m16: true);
         }
 
         private IRpgCampaignStopView StopCard(string heading, string body)
