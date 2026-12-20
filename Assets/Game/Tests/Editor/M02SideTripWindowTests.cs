@@ -171,6 +171,32 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 AssertShortPortraitChoices(card, "en");
                 RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m02-side-trips-card-en-320x568", 320, 568);
+                // Diagnose the same middle-line clipping observed on M02
+                // and the M10 bench: distinguish text truncation from a
+                // vertical pixel position, without changing shipped UI.
+                Text middle = card.Choice(ReturnM02SideTripWindow.ZhonglingChoice)
+                    .GetComponentInChildren<Text>();
+                VerticalWrapMode previousOverflow = middle.verticalOverflow;
+                Vector2 previousOffset = middle.rectTransform.anchoredPosition;
+                try
+                {
+                    middle.verticalOverflow = VerticalWrapMode.Overflow;
+                    Canvas.ForceUpdateCanvases();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                        "m02-middle-choice-overflow-en-320x568", 320, 568);
+
+                    middle.verticalOverflow = previousOverflow;
+                    middle.rectTransform.anchoredPosition = previousOffset + Vector2.up * 12f;
+                    Canvas.ForceUpdateCanvases();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                        "m02-middle-choice-shift-en-320x568", 320, 568);
+                }
+                finally
+                {
+                    middle.verticalOverflow = previousOverflow;
+                    middle.rectTransform.anchoredPosition = previousOffset;
+                    Canvas.ForceUpdateCanvases();
+                }
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 yield return null;
 
