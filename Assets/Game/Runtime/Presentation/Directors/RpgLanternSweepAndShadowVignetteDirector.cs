@@ -181,14 +181,14 @@ namespace Rpg.Runtime
             _disposed = true;
             IsActive = false;
 
-            DestroyAsset(_poolSprite);
-            DestroyAsset(_shadowSprite);
-            DestroyAsset(_poolTexture);
-            DestroyAsset(_shadowTexture);
+            RpgPresentationMath.DestroySafe(_poolSprite);
+            RpgPresentationMath.DestroySafe(_shadowSprite);
+            RpgPresentationMath.DestroySafe(_poolTexture);
+            RpgPresentationMath.DestroySafe(_shadowTexture);
 
             if (_rootObject != null)
             {
-                DestroyAsset(_rootObject);
+                RpgPresentationMath.DestroySafe(_rootObject);
             }
         }
 
@@ -329,23 +329,6 @@ namespace Rpg.Runtime
 
             texture.Apply(false, false);
             return texture;
-        }
-
-        private static void DestroyAsset(UnityEngine.Object asset)
-        {
-            if (asset == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(asset);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(asset);
-            }
         }
     }
 }
