@@ -934,6 +934,14 @@ namespace Rpg.Tests.Editor
                             if (capture)
                                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                                     "m09-berth-route-costs-full-320x800-" + suffix, 320, 800);
+                            // The tall portrait capture does not cover a short
+                            // handset. Keep the same ledger and focusable actions.
+                            view.LayoutForViewportAspect(320f / 568f);
+                            AssertSummaryFits(view, "320x568 full table " + costs + " " + suffix);
+                            AssertActionsClearAndPanelUnchanged(view, true, "320x568 full table " + costs + " " + suffix);
+                            if (capture)
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "m09-berth-route-costs-full-320x568-" + suffix, 320, 568);
                         }
                         finally
                         {
@@ -960,6 +968,19 @@ namespace Rpg.Tests.Editor
                         AssertSummaryFits(noticeView, "320x800 notice " + suffix);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                             "m09-berth-route-costs-notice-320x800-" + suffix, 320, 800);
+                        // On first entry both the inherited cost and the
+                        // no-Shen notice must remain readable above the actions.
+                        noticeView.LayoutForViewportAspect(320f / 568f);
+                        Assert.That(noticeView.Summary.text, Does.Contain(prefix));
+                        Assert.That(noticeView.Summary.text, Does.Contain(RpgUiLocalization.Get(
+                            "m09.berth_table.second_world_notice", language)),
+                            "The short viewport must preserve the same first-visit notice.");
+                        AssertSummaryFits(noticeView, "320x568 notice " + suffix);
+                        AssertActionsClearAndPanelUnchanged(noticeView, true, "320x568 notice " + suffix);
+                        Assert.That(noticeView.HanQiaoButton.interactable, Is.False,
+                            "Viewing the notice cannot make an unstamped request available.");
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            "m09-berth-route-costs-notice-320x568-" + suffix, 320, 568);
                     }
                     finally
                     {
