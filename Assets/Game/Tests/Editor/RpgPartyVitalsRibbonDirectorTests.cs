@@ -138,5 +138,25 @@ namespace Rpg.Tests.Editor
             Assert.That(director.HeartTexture, Is.Null);
             Assert.That(director.BellTexture, Is.Null);
         }
+
+        [Test]
+        public void CleanupVisuals_IsIdempotentAndDestroysCanvasImmediatelyOutsidePlayMode()
+        {
+            director.SetVitals(70, 100, 25, 40);
+            Canvas createdCanvas = director.OverlayCanvas;
+            Texture2D createdHeart = director.HeartTexture;
+            Texture2D createdBell = director.BellTexture;
+
+            Assert.That(createdCanvas, Is.Not.Null);
+            Assert.That(createdHeart, Is.Not.Null);
+            Assert.That(createdBell, Is.Not.Null);
+
+            director.CleanupVisuals();
+
+            Assert.That(createdCanvas == null, Is.True);
+            Assert.That(createdHeart == null, Is.True);
+            Assert.That(createdBell == null, Is.True);
+            Assert.DoesNotThrow(() => director.CleanupVisuals());
+        }
     }
 }
