@@ -118,6 +118,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(workshop.Session.IsCompleted, Is.True);
                 yield return ClickWhenReady(host, workshop.Pager, () => workshop.FinishButton);
                 yield return Frames(host, 2);
+                // The courtyard supper comes first, still by day.
+                M08CourtyardDinnerView dinner = host.ActiveCourtyardDinner;
+                Assert.That(dinner, Is.Not.Null, "The courtyard supper comes before night falls.");
+                Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Backdrop));
+                yield return ClickWhenReady(host, dinner.Pager, () => dinner.OfferNamesButton);
+                yield return ClickWhenReady(host, dinner.Pager, () => dinner.FinishButton);
+                yield return Frames(host, 2);
                 // Night falls behind the Linchao curtain; the walk waits for it.
                 yield return WaitOutCurtain(host, town, input, gamepad, LinchaoTimeOfDay.Day);
 

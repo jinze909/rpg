@@ -50,6 +50,7 @@ namespace Rpg.Runtime
         private ReturnMidgameFlowContext midgameContext;
         private M08LinchaoNightTown nightTown;
         private M08NightTownCardView shipwrightFeeCard;
+        private M08CourtyardDinnerView courtyardDinner;
         private M10JingwanArrival jingwan;
         private M11HuilanArrival huilanArrival;
         private RpgStoryChoiceCardView huilanFerryCard;
@@ -127,6 +128,9 @@ namespace Rpg.Runtime
         /// <summary>RC-04: Qi Que's boat from the M09-day quay into the fog, and the reef.</summary>
         public RC04DingYueVoyage ActiveReefVoyage =>
             reefVoyage != null && !reefVoyage.IsDisposed ? reefVoyage : null;
+        /// <summary>The M08 courtyard supper, open between the paid workshop and nightfall.</summary>
+        public M08CourtyardDinnerView ActiveCourtyardDinner =>
+            courtyardDinner != null && !courtyardDinner.IsDisposed ? courtyardDinner : null;
         public M08NightTownCardView ActiveShipwrightFeeCard =>
             shipwrightFeeCard != null && !shipwrightFeeCard.IsDisposed ? shipwrightFeeCard : null;
         public bool IsDisposed =>
@@ -1312,6 +1316,40 @@ namespace Rpg.Runtime
             return true;
         }
 
+        // SCENE_SCRIPT_M08 一·小院饭桌. Tao Ji wedges the table leg only when
+        // she came home on the voyage; the family reads the full-page reply
+        // only when the letters were carried in M06. Closing the supper lets
+        // night fall: the held town goes on through ContinueNightTownAfterPanel.
+        private bool TryOpenCourtyardDinner()
+        {
+            if (disposed || parent == null || ActiveCourtyardDinner != null)
+                return false;
+            bool taoJiHome = M07ExtractionFacts.TryReadReturnVoyage(getInt, out M07ReturnVoyageOutcome voyage) &&
+                (voyage == M07ReturnVoyageOutcome.PlayedWithTaoJiAtRudder ||
+                 voyage == M07ReturnVoyageOutcome.PlayedWithTaoJiOnReceiverVessel);
+            bool letters = M06RescuePlanFacts.TryRead(getInt, out M06ReunionRecord? m06) && m06.HasValue &&
+                m06.Value.LetterDelivery == M06LetterDeliveryOutcome.DeliveredWithPending;
+            try
+            {
+                courtyardDinner = new M08CourtyardDinnerView(parent, taoJiHome, letters,
+                    advice => M08CourtyardDinnerFacts.TryRecord(advice, getInt, setInt),
+                    () =>
+                    {
+                        M08CourtyardDinnerView closing = courtyardDinner;
+                        courtyardDinner = null;
+                        closing?.Dispose();
+                    });
+                return true;
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("[M08] Courtyard supper unavailable: " + error);
+                courtyardDinner?.Dispose();
+                courtyardDinner = null;
+                return false;
+            }
+        }
+
         private bool OpenShipwrightFeeFromNightTown()
         {
             if (disposed || parent == null || campaignEntry == null || campaignEntry.IsDisposed ||
@@ -1523,6 +1561,8 @@ namespace Rpg.Runtime
         {
             shipwrightFeeCard?.Dispose();
             shipwrightFeeCard = null;
+            courtyardDinner?.Dispose();
+            courtyardDinner = null;
             M08LinchaoNightTown town = nightTown;
             nightTown = null;
             town?.Dispose();
@@ -1754,6 +1794,8 @@ namespace Rpg.Runtime
         {
             if (shipwrightFeeCard != null && shipwrightFeeCard.IsDisposed)
                 shipwrightFeeCard = null;
+            if (courtyardDinner != null && courtyardDinner.IsDisposed)
+                courtyardDinner = null;
             if (nightTown.IsDisposed)
             {
                 // The town went away under us (e.g. its world was destroyed).
@@ -1790,7 +1832,7 @@ namespace Rpg.Runtime
                 OfferReefBoat();
                 return;
             }
-            if (nightTown.HasCard || ActiveShipwrightFeeCard != null ||
+            if (nightTown.HasCard || ActiveShipwrightFeeCard != null || ActiveCourtyardDinner != null ||
                 (nightTown.IsHoldingForPanel && campaignEntry.HasAnyActivePanel))
             {
                 if (PostMineCampPauseRequested())
@@ -1837,6 +1879,11 @@ namespace Rpg.Runtime
         private void ContinueNightTownAfterPanel()
         {
             ReturnMidgameStage next = campaignEntry.MidgameHub.EvaluateNextRequiredStage();
+            // The workshop is paid and it is still evening: the courtyard
+            // supper comes before night falls, once per voyage.
+            if (next == ReturnMidgameStage.M08FirstWorldNotice && nightTown.IsBackdrop &&
+                M08CourtyardDinnerFacts.IsPending(getInt) && TryOpenCourtyardDinner())
+                return;
             if ((next == ReturnMidgameStage.M08FirstWorldNotice || next == ReturnMidgameStage.M09BerthTable) &&
                 nightTown.TryResumeWalking())
                 return;
@@ -1864,7 +1911,8 @@ namespace Rpg.Runtime
                     (campaignEntry != null && campaignEntry.HasAnyActivePanel) ||
                     walkingTown || (nightTown != null && nightTown.HasCard) ||
                     (jingwan != null && !jingwan.IsDisposed) ||
-                    ActiveShipwrightFeeCard != null || ActiveHuilanFerryCard != null ||
+                    ActiveShipwrightFeeCard != null || ActiveCourtyardDinner != null ||
+                    ActiveHuilanFerryCard != null ||
                     ActiveBellTowerCard != null || ActiveDockEveCard != null ||
                     ActiveStraitCard != null || ActiveHomecomingCard != null ||
                     ActiveBanquetCard != null || ActiveAfternoonCard != null ||
@@ -1931,6 +1979,7 @@ namespace Rpg.Runtime
             jingwan?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM10Host?.ActiveWorldNoticeView?.LayoutForViewportAspect(aspect);
             ActiveShipwrightFeeCard?.LayoutForViewportAspect(aspect);
+            ActiveCourtyardDinner?.LayoutForViewportAspect(aspect);
             ActiveHuilanFerryCard?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM11Host?.ActiveView?.LayoutForViewportAspect(aspect);
             ActiveBellTowerCard?.LayoutForViewportAspect(aspect);

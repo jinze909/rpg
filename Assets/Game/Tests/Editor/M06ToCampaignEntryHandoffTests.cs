@@ -316,6 +316,7 @@ namespace Rpg.Tests.Editor
                 M08LinchaoNightTown town = sceneHost.ActiveNightTown;
                 Assert.That(town, Is.Not.Null);
                 Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Backdrop));
+                M08LinchaoNightTownTests.EatCourtyardDinner(sceneHost);
                 sceneHost.Tick(0.016f);
                 Assert.That(town.IsWalking, Is.True);
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
