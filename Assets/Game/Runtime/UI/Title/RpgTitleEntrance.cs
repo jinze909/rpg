@@ -83,10 +83,11 @@ namespace Rpg.Runtime
         public ReturnStoryAutosaveDecision LastAutosaveDecision { get; private set; } =
             ReturnStoryAutosaveDecision.NoResumePoint;
 
-        public bool IsTitleMenuVisible =>
+        private bool EntryMenuOnScreen =>
             entryCanvas != null && entryCanvas.isActiveAndEnabled && currentPrelude == null &&
-            currentMemorial == null && currentResume == null && sceneLoad == null && !checkpointLoading &&
-            !fileContinuePending;
+            currentMemorial == null && currentResume == null && sceneLoad == null;
+
+        public bool IsTitleMenuVisible => EntryMenuOnScreen && !checkpointLoading && !fileContinuePending;
 
         public bool SceneLoadRequested => sceneLoad != null;
         internal AsyncOperation PendingSceneLoad => sceneLoad;
@@ -590,12 +591,16 @@ namespace Rpg.Runtime
             if (changed)
                 ConfigureEntrySettingsNavigation(layoutAspect >= 2.55f);
 
-            if ((!retiringSave && !retiringLoad) || !IsTitleMenuVisible ||
-                events == null || events != EventSystem.current || events.alreadySelecting ||
+            // A manual read disables both checkpoint buttons but leaves
+            // the settings on screen. Continue and modals still own focus
+            // while they transition or await input.
+            if ((!retiringSave && !retiringLoad) || !EntryMenuOnScreen || fileContinuePending ||
+                startOverDialog != null || events == null || events != EventSystem.current || events.alreadySelecting ||
                 (events.currentSelectedGameObject != null && events.currentSelectedGameObject != selected))
                 return;
 
-            Button fallback = retiringLoad && Focusable(saveCheckpointButton) ? saveCheckpointButton : DefaultStoryButton;
+            Button fallback = retiringLoad && Focusable(saveCheckpointButton) ? saveCheckpointButton
+                : checkpointLoading ? languageButton : DefaultStoryButton;
             if (Focusable(fallback))
                 events.SetSelectedGameObject(fallback.gameObject);
         }

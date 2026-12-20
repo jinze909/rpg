@@ -158,12 +158,15 @@ namespace Rpg.Tests.Editor
                 busy.SetValue(title, true);
                 refresh.Invoke(title, null);
                 Assert.That(load.IsInteractable(), Is.False);
-                Assert.That(events.currentSelectedGameObject, Is.Not.Null.And.Not.SameAs(load.gameObject),
-                    "A pending load must not leave directional focus on its disabled button.");
+                Assert.That(save.IsInteractable(), Is.False);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(language.gameObject),
+                    "While the checkpoint is busy, directional focus belongs to an enabled setting.");
                 string loadingLabel = loadLabel.text;
                 yield return null;
                 Assert.That(load.IsInteractable(), Is.False, "Do not unlock on the first idle frame.");
                 yield return Until(() => load.IsInteractable(), "a silent manual load re-enables checkpoint controls");
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(language.gameObject),
+                    "Recovery must not move focus back to a file action without input.");
                 Assert.That(loadLabel.text, Is.Not.EqualTo(loadingLabel).And.Not.EqualTo(normalLoadLabel));
                 Assert.That(files.Writes, Is.Zero);
                 Assert.That(files.Contents, Is.EqualTo(prior));
