@@ -12759,6 +12759,34 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.done.xiaodou_answer_grow_up
     m_Metadata:
       m_Items: []
+  - m_Id: 7657145301185857
+    m_Key: m16.epilogue.letter_button.echo_valley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7386113018327412
+    m_Key: m16.epilogue.letter.echo_valley_board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7482413854987649
+    m_Key: m16.epilogue.letter.echo_valley_short_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6864039399052200
+    m_Key: m16.epilogue.letter.echo_valley_long_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8783035069195670
+    m_Key: m16.epilogue.letter.echo_valley_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7873382834679609
+    m_Key: m16.epilogue.letter.echo_valley_closed_other_quarry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6637375430808217
+    m_Key: m16.epilogue.letter.echo_valley_stone
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
