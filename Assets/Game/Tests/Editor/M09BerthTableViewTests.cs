@@ -944,11 +944,14 @@ namespace Rpg.Tests.Editor
                     "m09.berth_table.debt_moment", RpgUiLocalization.English)));
                 AssertSummaryFits(view, "first visit after Qi Que's cargo deal");
                 Assert.That(view.Summary.fontSize, Is.EqualTo(ink), "Fit must not shrink body text.");
+                Assert.That(view.Summary.lineSpacing, Is.EqualTo(width < height ? 1.125f : 1f),
+                    "Only the dense English portrait passage needs additional leading.");
                 Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                     $"m09-berth-first-visit-after-qi-que-en-{width}x{height}", width, height);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(view.Panel.sizeDelta.y, Is.EqualTo(authoredHeight), "No English-only height leaks into Chinese.");
+                Assert.That(view.Summary.lineSpacing, Is.EqualTo(1f), "English leading must not leak into Chinese.");
                 Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
                 AssertSummaryFits(view, "Chinese after the same cargo deal");
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
@@ -961,8 +964,10 @@ namespace Rpg.Tests.Editor
                 {
                     view.LayoutForViewportAspect(960f / 540f);
                     AssertSummaryFits(view, "short phone rotated wide after the cargo deal");
+                    Assert.That(view.Summary.lineSpacing, Is.EqualTo(1f));
                     view.LayoutForViewportAspect(320f / 568f);
                     AssertSummaryFits(view, "short phone rotated back after the cargo deal");
+                    Assert.That(view.Summary.lineSpacing, Is.EqualTo(1.125f));
                     Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
                     Assert.That(session.QiDebtDisclosedHere, Is.True);
                     Assert.That(session.TotalBerths, Is.EqualTo(before + 3),

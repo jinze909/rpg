@@ -267,10 +267,16 @@ namespace Rpg.Runtime
 
         private void FitFirstVisitCargoCopy()
         {
+            summary.lineSpacing = 1f;
             if (openingExchangePending || !showSecondWorldNotice || session.ShenLiPresent ||
                 !session.QiDebtDisclosedHere || RpgUiLocalization.Language != RpgUiLocalization.English ||
                 summary.font == null || summary.pixelsPerUnit <= 0f)
                 return;
+
+            // The first-visit English notice has dense leading at native
+            // portrait resolution. Separate its lines without shrinking the
+            // ink or moving any control, then include that leading in the fit.
+            if (portraitLayout) summary.lineSpacing = 1.125f;
 
             // Keep the original ink size and panel foot. Raise the heading
             // only by the space the settled cargo quote actually needs.
