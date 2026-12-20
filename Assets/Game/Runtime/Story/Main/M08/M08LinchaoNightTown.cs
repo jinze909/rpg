@@ -206,7 +206,7 @@ namespace Rpg.Runtime
 
         private bool NeedsShipwrightFeePath => IsShipwrightFeePathPending(getInt, openShipwrightFee);
 
-        /// <summary>The player has approached the HarborRepairer beside the notice board on this arrival.</summary>
+        /// <summary>The player has approached the shipwright's post beside the notice board on this arrival.</summary>
         public bool AtShipwright
         {
             get
@@ -216,7 +216,7 @@ namespace Rpg.Runtime
                     return false;
                 LinchaoSquareWorld world = World;
                 return world != null && !world.IsDisposed && world.TimeOfDay == LinchaoTimeOfDay.Day &&
-                    world.HasResidentAt(ShipwrightKey) &&
+                    world.Map != null && world.Map.TryGetMarker(NoticeBoardMarker, out _) &&
                     getInt(M05LandingFacts.ArrivalSequenceKey) == shipwrightArrival.Value;
             }
         }
@@ -466,7 +466,8 @@ namespace Rpg.Runtime
                 walk.RemoveSpot(NoticeBoardSpot);
             // Only when Shen Li has gone her own way does the player settle
             // the shipwright's quoted fee personally before the M09 table.
-            if (afterNotice && NeedsShipwrightFeePath && World.HasResidentAt(ShipwrightKey))
+            // The quay post remains a valid target if the optional boatman sprite is missing.
+            if (afterNotice && NeedsShipwrightFeePath)
                 walk.AddSpot(ShipwrightSpot, NoticeBoardMarker, ShipwrightApproachOffset,
                     Text(ShipwrightArriveKey, RpgUiLocalization.English),
                     Text(ShipwrightArriveKey, RpgUiLocalization.Chinese), OnShipwright);
@@ -623,8 +624,7 @@ namespace Rpg.Runtime
 
         private void OnShipwright()
         {
-            if (IsDisposed || !IsAfterNotice || !NeedsShipwrightFeePath ||
-                openShipwrightFee == null || !World.HasResidentAt(ShipwrightKey))
+            if (IsDisposed || !IsAfterNotice || !NeedsShipwrightFeePath)
             {
                 ResumeWalking();
                 return;
