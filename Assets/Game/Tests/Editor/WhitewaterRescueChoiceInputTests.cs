@@ -2939,6 +2939,19 @@ namespace Rpg.Tests.Editor
                 Assert.That(Time.frameCount, Is.GreaterThan(warmedFrame));
                 layout.Invoke(defence, new object[] { (float)width / height });
                 world.CutCameraToFocus();
+                // The live frame can restore the 640x480 view between the
+                // first warm-up and this tick. Rebuild the URP pixel state
+                // after restoring portrait framing, in the same frame as
+                // the brain will read it, not before yielding.
+                Assert.That(camera.targetTexture, Is.SameAs(portraitTarget));
+                Assert.That(world.PortraitBattleContentWidth, Is.EqualTo(240));
+                camera.Render();
+                float expectedLens = height / (2f * RpgCameraRig.PixelsPerUnit);
+                Debug.Log($"S00 short before tick {name}: target={camera.targetTexture.width}x{camera.targetTexture.height}, " +
+                    $"pixelLens={pixelPerfect.orthographicSize:R}, " +
+                    $"reference={pixelPerfect.refResolutionX}x{pixelPerfect.refResolutionY}, crop={pixelPerfect.cropFrame}");
+                Assert.That(pixelPerfect.orthographicSize, Is.EqualTo(expectedLens).Within(0.0625f),
+                    "The pixel camera must be warmed after reapplying the portrait layout on the tick frame.");
                 brain.ManualUpdate();
                 var activeCamera = brain.ActiveVirtualCamera;
                 float stateLens = activeCamera != null ? activeCamera.State.Lens.OrthographicSize : float.NaN;
