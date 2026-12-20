@@ -29,6 +29,24 @@ namespace Rpg.Runtime
     }
 
     /// <summary>
+    /// Roster-case records that the M10 hall lays on Yi Lei's table or shows
+    /// at the witness bench (SCENE_SCRIPT_M10.md 一·补). Read-only: derived
+    /// from each case's saved outcome, never persisted, never a bargaining chip.
+    /// </summary>
+    [Flags]
+    public enum M10RosterEvidence
+    {
+        None = 0,
+        RC01RestoredName = 1 << 0,
+        RC01NewName = 1 << 1,
+        RC03RevisedCharter = 1 << 2,
+        RC04DingYueStatement = 1 << 3,
+        RC05EmptyWitnessBench = 1 << 4,
+        RC05CountedUnderLuJun = 1 << 5,
+        OnYiLeisTable = RC01RestoredName | RC01NewName | RC03RevisedCharter | RC04DingYueStatement
+    }
+
+    /// <summary>
     /// Immutable M10 ("靖湾会盟") assembly outcome persisted in Makinom.
     /// Enforces SCENE_SCRIPT_M10.md v1.2:
     /// - Strictly gated on verified M09BerthTableFacts (second-batch arrival).
@@ -125,6 +143,42 @@ namespace Rpg.Runtime
 
             needed = rc05.Value.NeedsM10SupplyContract;
             return true;
+        }
+
+        /// <summary>
+        /// Which roster-case records the hall shows. Each case is read only
+        /// through its own TryRead; an unreadable, torn or absent record
+        /// counts as not done and shows nothing. Kept-dead (RC-01), the two
+        /// uncharted Baiji outcomes, the beast kills, the beacon and the
+        /// pardon add no line here.
+        /// </summary>
+        public static M10RosterEvidence ReadRosterEvidence(Func<string, int> getInt)
+        {
+            var evidence = M10RosterEvidence.None;
+            if (getInt == null)
+                return evidence;
+
+            if (RC01ChenYanFacts.TryRead(getInt, out RC01ChenYanRecord? rc01) && rc01.HasValue)
+            {
+                if (rc01.Value.Outcome == RC01ChenYanOutcome.RestoreLivingName)
+                    evidence |= M10RosterEvidence.RC01RestoredName;
+                else if (rc01.Value.Outcome == RC01ChenYanOutcome.IssueNewReturneeName)
+                    evidence |= M10RosterEvidence.RC01NewName;
+            }
+            if (RC03BaijiMineFacts.TryRead(getInt, out RC03BaijiMineRecord? rc03) && rc03.HasValue &&
+                rc03.Value.Resolution == RC03Resolution.AmendCharterWithSuccessors)
+                evidence |= M10RosterEvidence.RC03RevisedCharter;
+            if (RC04DingYueReefFacts.TryRead(getInt, out RC04ReefRecord? rc04) && rc04.HasValue &&
+                rc04.Value.Resolution == RC04Resolution.BringDingYueBack)
+                evidence |= M10RosterEvidence.RC04DingYueStatement;
+            if (RC05ThirdSquadFacts.TryRead(getInt, out RC05ThirdSquadRecord? rc05) && rc05.HasValue)
+            {
+                if (rc05.Value.Resolution == RC05Resolution.ContinueSmuggling)
+                    evidence |= M10RosterEvidence.RC05EmptyWitnessBench;
+                else if (rc05.Value.Resolution == RC05Resolution.EnlistUnderLuJun)
+                    evidence |= M10RosterEvidence.RC05CountedUnderLuJun;
+            }
+            return evidence;
         }
 
         public static bool EvaluateRC02LeveragePenalty(Func<string, int> getInt)
