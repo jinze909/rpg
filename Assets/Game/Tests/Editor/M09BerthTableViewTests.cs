@@ -1027,6 +1027,93 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ShortPortraitPointerChoosesTheCargoOfferAndCannotRepeatIt()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                Assert.Ignore("Native-size pointer raycasts require the graphics device used by story evidence.");
+            var root = new GameObject("M09 short portrait native pointer");
+            var cameraHost = new GameObject("M09 portrait raycast camera", typeof(Camera));
+            var camera = cameraHost.GetComponent<Camera>();
+            camera.enabled = false;
+            camera.orthographic = true;
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            var target = RenderTexture.GetTemporary(320, 568, 24);
+            GameObject eventOwner = null;
+            M09BerthTableView view = null;
+            try
+            {
+                var events = UnityEngine.EventSystems.EventSystem.current;
+                if (events == null)
+                {
+                    eventOwner = new GameObject("M09 test events", typeof(UnityEngine.EventSystems.EventSystem));
+                    events = eventOwner.GetComponent<UnityEngine.EventSystems.EventSystem>();
+                }
+                var session = new M09BerthTableSession(shenLiPresent: false,
+                    officialRegistrationEffective: false, m07RouteCosts: EveryRouteCost);
+                view = new M09BerthTableView(root.transform, session, _ => { }, showSecondWorldNotice: true);
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                view.LayoutForViewportAspect(320f / 568f);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                Canvas.ForceUpdateCanvases();
+                Assert.That(camera.pixelWidth, Is.EqualTo(320));
+                Assert.That(camera.pixelHeight, Is.EqualTo(568));
+
+                var initial = session.TotalBerths;
+                ClickShortPortraitButton(canvas, camera, events, view.HanQiaoButton);
+                Assert.That(session.TotalBerths, Is.EqualTo(initial),
+                    "A pointer over the visible unstamped offer cannot trade.");
+                Assert.That(session.NegotiatedExchanges, Is.EqualTo(M09BerthExchangeFlags.None));
+
+                ClickShortPortraitButton(canvas, camera, events, view.QiQueButton);
+                Assert.That(session.TotalBerths, Is.EqualTo(initial + 3));
+                Assert.That(session.NegotiatedExchanges, Is.EqualTo(M09BerthExchangeFlags.QiQueCargoVoyage));
+                Assert.That(view.QiQueButton.IsInteractable(), Is.False);
+
+                // The burned offer is still rendered. Resolve the hit again
+                // from its live post-trade bounds before retrying the click.
+                ClickShortPortraitButton(canvas, camera, events, view.QiQueButton);
+                Assert.That(session.TotalBerths, Is.EqualTo(initial + 3));
+                Assert.That(session.NegotiatedExchanges, Is.EqualTo(M09BerthExchangeFlags.QiQueCargoVoyage));
+                Assert.That(session.IsSettled, Is.False, "Adjacent Confirm was not hit.");
+            }
+            finally
+            {
+                view?.Dispose();
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(cameraHost);
+                UnityEngine.Object.DestroyImmediate(root);
+                if (eventOwner != null)
+                    UnityEngine.Object.DestroyImmediate(eventOwner);
+            }
+        }
+
+        private static void ClickShortPortraitButton(Canvas canvas, Camera camera,
+            UnityEngine.EventSystems.EventSystem events, UnityEngine.UI.Button expected)
+        {
+            Canvas.ForceUpdateCanvases();
+            var rect = (RectTransform)expected.transform;
+            var pointer = new UnityEngine.EventSystems.PointerEventData(events)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center)),
+                button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
+            };
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            canvas.GetComponent<UnityEngine.UI.GraphicRaycaster>().Raycast(pointer, hits);
+            Assert.That(hits, Is.Not.Empty, expected.name);
+            Assert.That(UnityEngine.EventSystems.ExecuteEvents.GetEventHandler<
+                UnityEngine.EventSystems.IPointerClickHandler>(hits[0].gameObject),
+                Is.SameAs(expected.gameObject), "The actual 320 x 568 hit must resolve to " + expected.name);
+            UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer,
+                UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+        }
+
         private static void AssertLongestBodyFits(M09BerthTableView view, string name, string suffix, bool capture)
         {
             Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
