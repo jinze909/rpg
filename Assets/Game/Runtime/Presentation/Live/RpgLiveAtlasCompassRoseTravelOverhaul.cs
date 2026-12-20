@@ -376,32 +376,15 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroyUnityObject(s_compassSprite);
-            DestroyUnityObject(s_compassTexture);
-            DestroyUnityObject(s_moteSprite);
-            DestroyUnityObject(s_moteTexture);
+            RpgPresentationMath.DestroySafe(s_compassSprite);
+            RpgPresentationMath.DestroySafe(s_compassTexture);
+            RpgPresentationMath.DestroySafe(s_moteSprite);
+            RpgPresentationMath.DestroySafe(s_moteTexture);
 
             s_compassSprite = null;
             s_compassTexture = null;
             s_moteSprite = null;
             s_moteTexture = null;
-        }
-
-        private static void DestroyUnityObject(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
         }
     }
 }

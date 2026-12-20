@@ -23,6 +23,7 @@ namespace Rpg.Runtime
             M16DeliveredLettersFlags.ST01LiuLing,
             M16DeliveredLettersFlags.ST02RiverLanterns,
             M16DeliveredLettersFlags.ST03Bathhouse,
+            M16DeliveredLettersFlags.ST04EchoValley,
             M16DeliveredLettersFlags.ST05TwoDoors
         };
 
@@ -701,9 +702,37 @@ namespace Rpg.Runtime
                     return Copy("m16.epilogue.letter_button.liu_ling", zh);
                 case M16DeliveredLettersFlags.ST05TwoDoors:
                     return Copy("m16.epilogue.letter_button.two_doors", zh);
+                case M16DeliveredLettersFlags.ST04EchoValley:
+                    return Copy("m16.epilogue.letter_button.echo_valley", zh);
                 default:
                     return Copy("m16.epilogue.letter_button.all_read", zh);
             }
+        }
+
+        // SCENE_SCRIPT_M16 来信, ST-04: the corrected notice board comes in
+        // every ending; the road follows the saved resolution, and stone is
+        // mentioned only once it actually reached Linchao over a proven route.
+        private string FormatEchoValleyLetter(bool zh)
+        {
+            string road;
+            switch (session.EchoValleyLetterResolution)
+            {
+                case ST04RoadResolution.KillAdultsAndCloseWell:
+                    road = "m16.epilogue.letter.echo_valley_short_road";
+                    break;
+                case ST04RoadResolution.PreserveRainWallAndCloseRoad:
+                    road = session.EchoValleyLetterAlternativeRoute
+                        ? "m16.epilogue.letter.echo_valley_closed_other_quarry"
+                        : "m16.epilogue.letter.echo_valley_closed";
+                    break;
+                default:
+                    road = "m16.epilogue.letter.echo_valley_long_road";
+                    break;
+            }
+            string letter = Copy("m16.epilogue.letter.echo_valley_board", zh) + Copy(road, zh);
+            if (session.EchoValleyLetterStoneDelivered)
+                letter += Copy("m16.epilogue.letter.echo_valley_stone", zh);
+            return letter;
         }
 
         private string FormatDeliveredLetterBody(M16DeliveredLettersFlags letter, bool zh)
@@ -795,6 +824,8 @@ namespace Rpg.Runtime
                         default:
                             return Copy("m16.epilogue.letter.zhongling_sign", zh);
                     }
+                case M16DeliveredLettersFlags.ST04EchoValley:
+                    return FormatEchoValleyLetter(zh);
                 case M16DeliveredLettersFlags.ST01LiuLing:
                     return Copy(session.LiuLingLetterTheater == ST01TheaterChoice.KeepContractAndHearResidents
                         ? "m16.epilogue.letter.liu_ling_grand_theater"

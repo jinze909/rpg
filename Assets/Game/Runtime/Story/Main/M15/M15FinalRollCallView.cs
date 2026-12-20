@@ -148,7 +148,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -457,6 +457,19 @@ namespace Rpg.Runtime
             return stone + Copy("m15.final_roll_call.stele.old_line", zh) + consent;
         }
 
+        private static string XiaodouAnswerKey(M12TruthDisclosure disclosure)
+        {
+            switch (disclosure)
+            {
+                case M12TruthDisclosure.WillingKnowersLedger:
+                    return "m15.final_roll_call.done.xiaodou_answer_ask_me";
+                case M12TruthDisclosure.PublishTruth:
+                    return "m15.final_roll_call.done.xiaodou_answer_truth";
+                default:
+                    return "m15.final_roll_call.done.xiaodou_answer_grow_up";
+            }
+        }
+
         private string FormatCompletedBody(bool zh)
         {
             M15SteleInscription? cut = session.CompletedRecord.HasValue
@@ -466,7 +479,11 @@ namespace Rpg.Runtime
             switch (cut)
             {
                 case M15SteleInscription.CarveConsentedVerifiedNames:
-                    stele = Copy("m15.final_roll_call.done.carved", zh);
+                    // SCENE_SCRIPT_M15 五·小豆的问题: she reads the old line and the
+                    // new names, asks which is true; your answer follows M12.
+                    stele = Copy("m15.final_roll_call.done.carved", zh) + "\n" +
+                        Copy("m15.final_roll_call.done.xiaodou_question", zh) + "\n" +
+                        Copy(XiaodouAnswerKey(session.TruthDisclosure), zh);
                     break;
                 case M15SteleInscription.AddReturnedAliveLine:
                     stele = Copy("m15.final_roll_call.done.alive_line", zh);

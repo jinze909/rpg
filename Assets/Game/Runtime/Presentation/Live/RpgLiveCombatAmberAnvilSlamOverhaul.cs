@@ -190,12 +190,18 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroyObjectSafe(ref s_shockwaveSprite);
-            DestroyObjectSafe(ref s_shockwaveTexture);
-            DestroyObjectSafe(ref s_strikeFlashSprite);
-            DestroyObjectSafe(ref s_strikeFlashTexture);
-            DestroyObjectSafe(ref s_sparkSprite);
-            DestroyObjectSafe(ref s_sparkTexture);
+            RpgPresentationMath.DestroySafe(s_shockwaveSprite);
+            RpgPresentationMath.DestroySafe(s_shockwaveTexture);
+            RpgPresentationMath.DestroySafe(s_strikeFlashSprite);
+            RpgPresentationMath.DestroySafe(s_strikeFlashTexture);
+            RpgPresentationMath.DestroySafe(s_sparkSprite);
+            RpgPresentationMath.DestroySafe(s_sparkTexture);
+            s_shockwaveSprite = null;
+            s_shockwaveTexture = null;
+            s_strikeFlashSprite = null;
+            s_strikeFlashTexture = null;
+            s_sparkSprite = null;
+            s_sparkTexture = null;
         }
 
         private void TriggerInternal(Vector3 worldOrigin, float durationSeconds)
@@ -494,25 +500,6 @@ namespace Rpg.Runtime
             tex.SetPixels32(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static void DestroyObjectSafe<T>(ref T obj) where T : Object
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
-
-            obj = null;
         }
     }
 }
