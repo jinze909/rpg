@@ -468,9 +468,11 @@ namespace Rpg.Runtime
             y -= cardH + (portrait ? 12f : 6f);
             if (portrait)
             {
-                // Give the dense M07 pier battle log more room in the same portrait band.
-                int logFont = copy.TitleKey == "m07.pier_battle.title" ? 17 : 14;
-                Place(log, 0f, y - 100f, inner, 200f, Size(logFont, k));
+                // The English victory log needs 204 units at 32pt. Use part of the
+                // existing gap without moving the prompt or the command buttons.
+                bool pierBattle = copy.TitleKey == "m07.pier_battle.title";
+                float logHeight = pierBattle ? 212f : 200f;
+                Place(log, 0f, y - logHeight / 2f, inner, logHeight, Size(pierBattle ? 17 : 14, k));
                 y -= 212f;
                 Place(prompt, 0f, y - 28f, inner, 56f, Size(15, k));
                 y -= 64f;
