@@ -300,16 +300,16 @@ namespace Rpg.Tests.Editor
 
         private static IEnumerator RunWalk()
         {
+            // No InputTestFixture: Bootstrap's input adapter has already enabled
+            // its actions, and swapping the input manager under them throws.
+            // The road is walked through ProcessInputFrame directly.
             float typing = RpgDialoguePager.CharactersPerSecond;
             RpgDialoguePager.CharactersPerSecond = 0f;
-            var input = new InputTestFixture();
             var owner = new GameObject("ST04 Zhongling walk");
             string language = RpgUiLocalization.Language;
             ReturnZhonglingEchoValleyDetour detour = null;
-            input.Setup();
             try
             {
-                InputSystem.AddDevice<Gamepad>();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var values = new Dictionary<string, int>();
                 Func<string, int> read = Reader(values);
@@ -461,7 +461,6 @@ namespace Rpg.Tests.Editor
                 Object.Destroy(owner);
                 RpgUiLocalization.SetLanguage(language);
                 RpgDialoguePager.CharactersPerSecond = typing;
-                input.TearDown();
             }
         }
 
