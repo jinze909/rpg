@@ -140,5 +140,9 @@
   "m16.epilogue.letter.echo_valley_long_road": {"en": "\nThe long road over the ridge is finished: dearer than the old one, and safer. At the end Sang Jing reckons up what the long way costs each year in labor and materials.", "zh": "\n山背的长路修好了，比原来贵，也比原来安全。桑荆在信末算了一笔账：这条长路一年多花多少工料。"},
   "m16.epilogue.letter.echo_valley_closed": {"en": "\nThe haul road is closed for good. The device stands whole, and the ruin is open to a few. No stone comes down the mountain now, and the letter does not say when it will.", "zh": "\n那段运输道永久关了，听雨装置完整留着，遗迹只有限地开放。山下没有石料运出来，信里没说什么时候能再运。"},
   "m16.epilogue.letter.echo_valley_closed_other_quarry": {"en": "\nThe haul road is closed for good. The device stands whole, and the ruin is open to a few. The stonecutters work another quarry now, and its haul route is settled.", "zh": "\n那段运输道永久关了，听雨装置完整留着，遗迹只有限地开放。石匠们去了替代的石场，那边的运路已经落实。"},
-  "m16.epilogue.letter.echo_valley_stone": {"en": "\nThey took Linchao's stone order, and the stone has reached Linchao.", "zh": "\n临潮的采石订单他们接了，石料已经运到临潮。"}
+  "m16.epilogue.letter.echo_valley_stone": {"en": "\nThey took Linchao's stone order, and the stone has reached Linchao.", "zh": "\n临潮的采石订单他们接了，石料已经运到临潮。"},
+  "m16.epilogue.letter_button.tao_ji": {"en": "Read Tao Ji's letter", "zh": "拆读陶霁来信"},
+  "m16.epilogue.letter.tao_ji": {"en": "A letter from Tao Ji, a long way from home. She is a traveling mender now, and half the letter is complaints about the wood out there and how hard it is to work.", "zh": "陶霁从外地来信。她如今做流动修补匠，信里一半在抱怨新地方的木头难伺候。"},
+  "m16.epilogue.letter.tao_ji_ticket": {"en": "\nTucked inside is a ticket back to Qiaoxi for the market.", "zh": "\n信里夹着一张车票，是回桥西镇赶乡集的。"},
+  "m16.epilogue.letter.tao_ji_chairs": {"en": "\nAt the end she asks after the shop. Xiaoman is still going to those two customers, explaining and paying them back. The matter of the two chairs is not over yet.", "zh": "\n信末她问起铺里：小满还在一家一家去找那两位顾客，说明、赔钱。那两把椅子的事还没有了。"}
 }

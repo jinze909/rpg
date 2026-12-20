@@ -12790,6 +12790,58 @@ MonoBehaviour:
     m_Localized: "\nThey took Linchao's stone order, and the stone has reached Linchao."
     m_Metadata:
       m_Items: []
+  - m_Id: 8926698640297412
+    m_Localized: "Some days later, go back to the shop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4825213370530528
+    m_Localized: "QIAOXI — SOME DAYS LATER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6077576854829081
+    m_Localized: "Some days later you go back to the old shop. Tao Ji says she will settle her work and lodging herself. First she wants to hear what you think.\nTao Ji: \"So how should I live now?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6814632653063078
+    m_Localized: "Keep the shop going with Xiaoman"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5351128717910243
+    m_Localized: "Set up a stall across the street"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8519451385673305
+    m_Localized: "Learn the hives from your father, then go"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7669362208902723
+    m_Localized: "Tao Ji goes and settles her work and lodging herself. She and Xiaoman sign a partnership. Over the old shop door two signs hang side by side, with the names of two generations."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4928674422312735
+    m_Localized: "Tao Ji goes and settles her work and lodging herself. Across the street there is one more bench now, just for mending old furniture."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8328619048275628
+    m_Localized: "Tao Ji goes and settles her work and lodging herself. She learns the hives from her father and becomes a traveling mender, and goes far. She says she will write home."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7644916280243313
+    m_Localized: "Read Tao Ji's letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7096617610880231
+    m_Localized: "A letter from Tao Ji, a long way from home. She is a traveling mender now, and half the letter is complaints about the wood out there and how hard it is to work."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8032851803964414
+    m_Localized: "\nTucked inside is a ticket back to Qiaoxi for the market."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7619118870674316
+    m_Localized: "\nAt the end she asks after the shop. Xiaoman is still going to those two customers, explaining and paying them back. The matter of the two chairs is not over yet."
+    m_Metadata:
+      m_Items: []
   - m_Id: 5821126075873068
     m_Localized: "Shen Li sits beside you and says nothing until the fire is nearly out. Then, quietly:\nShen Li: \"Nobody crossed out a name today.\"\nYou: \"Mm.\"\nShen Li: \"Good.\""
     m_Metadata:

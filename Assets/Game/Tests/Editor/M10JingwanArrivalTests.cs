@@ -1569,8 +1569,19 @@ namespace Rpg.Tests.Editor
                     Assert.That(bench.Body.text.Replace("\n", ""), Is.EqualTo(
                         RpgUiLocalization.Get(bodyKey).Replace("\n", "")),
                         "Wrapping must not suppress any of the selected passage.");
+                    float pixelsPerUnit = 320f / RpgUiTheme.LogicalCanvasSize(320f / 568f).x;
+                    float previousBottom = float.PositiveInfinity;
                     foreach (int index in new[] { 0, 1, 2 })
-                        AssertChoiceControlVisibleAndFits(bench.Choice(index), expectedInteractable: true);
+                    {
+                        Button choice = bench.Choice(index);
+                        AssertChoiceControlVisibleAndFits(choice, expectedInteractable: true);
+                        var rect = (RectTransform)choice.transform;
+                        Assert.That(rect.rect.height * pixelsPerUnit, Is.GreaterThanOrEqualTo(44f - 0.01f),
+                            $"{choice.name} has a 44-pixel portrait target.");
+                        float top = rect.anchoredPosition.y + rect.rect.height * 0.5f;
+                        Assert.That(top, Is.LessThan(previousBottom), "Choice targets must not overlap.");
+                        previousBottom = rect.anchoredPosition.y - rect.rect.height * 0.5f;
+                    }
                     Assert.That(bench.Body.preferredHeight,
                         Is.LessThanOrEqualTo(bench.Body.rectTransform.rect.height + 0.1f),
                         "At 320 x 568 none of the three-record or retry text may be clipped.");

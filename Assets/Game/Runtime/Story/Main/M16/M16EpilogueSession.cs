@@ -45,6 +45,10 @@ namespace Rpg.Runtime
         /// <summary>Zhongling stone actually reached Linchao over a proven route.</summary>
         public bool EchoValleyLetterStoneDelivered { get; private set; }
         public ST01TheaterChoice? LiuLingLetterTheater { get; private set; }
+        /// <summary>Tao Ji's letter carries a ticket back for the Qiaoxi market (ST-06).</summary>
+        public bool TaoJiLetterMarketTicket { get; private set; }
+        /// <summary>The chair was covered up and never put right (ST-06).</summary>
+        public bool TaoJiLetterUnremediatedCoverUp { get; private set; }
         public ST05HomeArrangement? TwoDoorsLetterArrangement { get; private set; }
         public ST05ChengAssignment? TwoDoorsLetterAssignment { get; private set; }
         public M15SteleInscription SteleInscription { get; }
@@ -235,6 +239,13 @@ namespace Rpg.Runtime
                 session.EchoValleyLetterAlternativeRoute = valley.Value.AlternativeStoneTransportVerified;
                 session.EchoValleyLetterStoneDelivered = valley.Value.ShowZhonglingStoneOnM15Monument;
             }
+            if ((eligible & M16DeliveredLettersFlags.ST06TaoJi) != 0 &&
+                ST06TaoJiHomecomingFacts.TryRead(getInt, out ST06HomecomingRecord? taoJi) &&
+                taoJi.HasValue)
+            {
+                session.TaoJiLetterMarketTicket = taoJi.Value.MarketTicketEnclosed;
+                session.TaoJiLetterUnremediatedCoverUp = taoJi.Value.HasUnremediatedCoverUpTrustLoss;
+            }
             if ((eligible & M16DeliveredLettersFlags.ST01LiuLing) != 0 &&
                 ST01RegionalStoryFacts.TryRead(getInt, out ST01RegionalOutcome liuLing))
                 session.LiuLingLetterTheater = liuLing.Theater;
@@ -295,7 +306,8 @@ namespace Rpg.Runtime
                 letter != M16DeliveredLettersFlags.ST03Bathhouse &&
                 letter != M16DeliveredLettersFlags.ST01LiuLing &&
                 letter != M16DeliveredLettersFlags.ST05TwoDoors &&
-                letter != M16DeliveredLettersFlags.ST04EchoValley)
+                letter != M16DeliveredLettersFlags.ST04EchoValley &&
+                letter != M16DeliveredLettersFlags.ST06TaoJi)
                 return false;
             if ((EligibleLetters & letter) == 0 || (LettersRead & letter) != 0)
                 return false;

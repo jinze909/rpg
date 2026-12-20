@@ -12787,6 +12787,58 @@ MonoBehaviour:
     m_Key: m16.epilogue.letter.echo_valley_stone
     m_Metadata:
       m_Items: []
+  - m_Id: 8926698640297412
+    m_Key: st06.taoji_homecoming.choice.come_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4825213370530528
+    m_Key: st06.taoji_homecoming.title.livelihood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6077576854829081
+    m_Key: st06.taoji_homecoming.livelihood.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6814632653063078
+    m_Key: st06.taoji_homecoming.choice.livelihood_partner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5351128717910243
+    m_Key: st06.taoji_homecoming.choice.livelihood_stall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8519451385673305
+    m_Key: st06.taoji_homecoming.choice.livelihood_travel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7669362208902723
+    m_Key: st06.taoji_homecoming.livelihood.partner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4928674422312735
+    m_Key: st06.taoji_homecoming.livelihood.stall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8328619048275628
+    m_Key: st06.taoji_homecoming.livelihood.travel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7644916280243313
+    m_Key: m16.epilogue.letter_button.tao_ji
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7096617610880231
+    m_Key: m16.epilogue.letter.tao_ji
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8032851803964414
+    m_Key: m16.epilogue.letter.tao_ji_ticket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7619118870674316
+    m_Key: m16.epilogue.letter.tao_ji_chairs
+    m_Metadata:
+      m_Items: []
   - m_Id: 5821126075873068
     m_Key: m15.final_roll_call.harbor.shen_fire
     m_Metadata:

@@ -536,7 +536,10 @@ namespace Rpg.Runtime
                 return StopCard(BenchHeadingKey, MatchedFor(ruiya));
             string[] choices = BenchChoicesFor(ruiya);
             var bench = new RpgStoryChoiceCardView(parent, BenchHeadingKey, BenchBodyFor(ruiya),
-                (choices[OwnNameChoice], Mismatch), (choices[FamilyChoice], Match), (choices[BerthChoice], Mismatch));
+                (choices[OwnNameChoice], Mismatch), (choices[FamilyChoice], Match), (choices[BerthChoice], Mismatch))
+            {
+                LargePortraitChoiceTargets = true
+            };
             card = bench;
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(bench.Panel);
             RpgInputAdapter.SetUiContext();

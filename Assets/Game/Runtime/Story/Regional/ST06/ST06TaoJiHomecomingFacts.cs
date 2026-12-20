@@ -36,6 +36,19 @@ namespace Rpg.Runtime
         TheirOwnCall = 3
     }
 
+    /// <summary>
+    /// SCENE_SCRIPT_ST06 六·回访: the work and lodging Tao Ji settles for
+    /// herself after you tell her what you think. NotDecided covers older
+    /// saves and visits that left before going back to see her.
+    /// </summary>
+    public enum ST06Livelihood
+    {
+        NotDecided = 0,
+        PartnerWithXiaoman = 1,
+        RepairStallAcrossTheStreet = 2,
+        TravelingMender = 3
+    }
+
     public enum ST06LetterStatus
     {
         NotSent = 0,
@@ -52,6 +65,7 @@ namespace Rpg.Runtime
     /// - CoverUp retains UnremediatedTrustLoss until explicitly remediated
     ///   (hanging a new shop sign never erases it).
     /// - M16 desk letter appears only when LetterStatus == Delivered.
+    /// - A settled livelihood fixes TaoJiTraveledFar: only the traveling mender is away.
     /// - MarketTicketEnclosed is valid only when Delivered AND TaoJiTraveledFar.
     /// </summary>
     public readonly struct ST06HomecomingRecord
@@ -64,7 +78,8 @@ namespace Rpg.Runtime
             ST06LetterStatus letterStatus,
             bool marketTicketEnclosed,
             ST06PlaneKeeper planeKeeper = ST06PlaneKeeper.NotDecided,
-            ST06PavilionRepair pavilionRepair = ST06PavilionRepair.NotDecided)
+            ST06PavilionRepair pavilionRepair = ST06PavilionRepair.NotDecided,
+            ST06Livelihood livelihood = ST06Livelihood.NotDecided)
         {
             ChairResolution = chairResolution;
             CoverUpRemediated = coverUpRemediated;
@@ -74,6 +89,7 @@ namespace Rpg.Runtime
             MarketTicketEnclosed = marketTicketEnclosed;
             PlaneKeeper = planeKeeper;
             PavilionRepair = pavilionRepair;
+            Livelihood = livelihood;
         }
 
         public ST06ChairResolution ChairResolution { get; }
@@ -84,6 +100,7 @@ namespace Rpg.Runtime
         public bool MarketTicketEnclosed { get; }
         public ST06PlaneKeeper PlaneKeeper { get; }
         public ST06PavilionRepair PavilionRepair { get; }
+        public ST06Livelihood Livelihood { get; }
 
         public bool HasUnremediatedCoverUpTrustLoss =>
             ChairResolution == ST06ChairResolution.CoverUp && !CoverUpRemediated;
@@ -103,6 +120,7 @@ namespace Rpg.Runtime
         public const string MarketTicketKey = "rpg.story.st06.market-ticket-enclosed";
         public const string PlaneKeeperKey = "rpg.story.st06.plane-keeper";
         public const string PavilionRepairKey = "rpg.story.st06.pavilion-repair";
+        public const string LivelihoodKey = "rpg.story.st06.livelihood";
 
         /// <summary>True when any ST-06 fact, settled or torn, is in the save.</summary>
         public static bool HasAnyPersistedFacts(Func<string, int> getInt)
@@ -116,7 +134,8 @@ namespace Rpg.Runtime
                 getInt(LetterStatusKey) != 0 ||
                 getInt(MarketTicketKey) != 0 ||
                 getInt(PlaneKeeperKey) != 0 ||
-                getInt(PavilionRepairKey) != 0);
+                getInt(PavilionRepairKey) != 0 ||
+                getInt(LivelihoodKey) != 0);
         }
 
         public static bool HasOrphanedDownstreamFacts(Func<string, int> getInt)
@@ -145,7 +164,8 @@ namespace Rpg.Runtime
                 CompatiblePending(getInt, LetterStatusKey, (int)record.LetterStatus) &&
                 CompatiblePending(getInt, MarketTicketKey, record.MarketTicketEnclosed ? 1 : 0) &&
                 CompatiblePending(getInt, PlaneKeeperKey, (int)record.PlaneKeeper) &&
-                CompatiblePending(getInt, PavilionRepairKey, (int)record.PavilionRepair);
+                CompatiblePending(getInt, PavilionRepairKey, (int)record.PavilionRepair) &&
+                CompatiblePending(getInt, LivelihoodKey, (int)record.Livelihood);
         }
 
         public static bool TryRecord(ST06HomecomingRecord record)
@@ -175,6 +195,7 @@ namespace Rpg.Runtime
             setInt(MarketTicketKey, record.MarketTicketEnclosed ? 1 : 0);
             setInt(PlaneKeeperKey, (int)record.PlaneKeeper);
             setInt(PavilionRepairKey, (int)record.PavilionRepair);
+            setInt(LivelihoodKey, (int)record.Livelihood);
             setInt(ConfirmedKey, 1);
             return true;
         }
@@ -202,6 +223,7 @@ namespace Rpg.Runtime
             int rawTicket = getInt(MarketTicketKey);
             int rawPlane = getInt(PlaneKeeperKey);
             int rawPavilion = getInt(PavilionRepairKey);
+            int rawLivelihood = getInt(LivelihoodKey);
 
             if (!Enum.IsDefined(typeof(ST06ChairResolution), rawChair) ||
                 !Enum.IsDefined(typeof(ST06LetterStatus), rawLetter) ||
@@ -210,7 +232,8 @@ namespace Rpg.Runtime
                 (rawTraveled != 0 && rawTraveled != 1) ||
                 (rawTicket != 0 && rawTicket != 1) ||
                 !Enum.IsDefined(typeof(ST06PlaneKeeper), rawPlane) ||
-                !Enum.IsDefined(typeof(ST06PavilionRepair), rawPavilion))
+                !Enum.IsDefined(typeof(ST06PavilionRepair), rawPavilion) ||
+                !Enum.IsDefined(typeof(ST06Livelihood), rawLivelihood))
                 return true;
 
             var saved = new ST06HomecomingRecord(
@@ -221,7 +244,8 @@ namespace Rpg.Runtime
                 (ST06LetterStatus)rawLetter,
                 rawTicket == 1,
                 (ST06PlaneKeeper)rawPlane,
-                (ST06PavilionRepair)rawPavilion);
+                (ST06PavilionRepair)rawPavilion,
+                (ST06Livelihood)rawLivelihood);
             if (IsValidRecord(saved, getInt))
                 record = saved;
             return true;
@@ -240,6 +264,7 @@ namespace Rpg.Runtime
             setInt(MarketTicketKey, 0);
             setInt(PlaneKeeperKey, 0);
             setInt(PavilionRepairKey, 0);
+            setInt(LivelihoodKey, 0);
             return true;
         }
 
@@ -248,7 +273,14 @@ namespace Rpg.Runtime
             if (!Enum.IsDefined(typeof(ST06ChairResolution), record.ChairResolution) ||
                 !Enum.IsDefined(typeof(ST06LetterStatus), record.LetterStatus) ||
                 !Enum.IsDefined(typeof(ST06PlaneKeeper), record.PlaneKeeper) ||
-                !Enum.IsDefined(typeof(ST06PavilionRepair), record.PavilionRepair))
+                !Enum.IsDefined(typeof(ST06PavilionRepair), record.PavilionRepair) ||
+                !Enum.IsDefined(typeof(ST06Livelihood), record.Livelihood))
+                return false;
+
+            // Once she has settled her work, only the traveling mender is
+            // away from home; the other two stay in Qiaoxi.
+            if (record.Livelihood != ST06Livelihood.NotDecided &&
+                record.TaoJiTraveledFar != (record.Livelihood == ST06Livelihood.TravelingMender))
                 return false;
 
             // The plane comes out of the cabinet the night of the supper.
