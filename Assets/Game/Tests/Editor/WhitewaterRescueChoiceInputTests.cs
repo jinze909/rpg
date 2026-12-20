@@ -2214,7 +2214,18 @@ namespace Rpg.Tests.Editor
             // same call, before any frame (or screenshot) can show them stale.
             Text heroLabel = hud.transform.Find("S00 hero health").GetComponentInChildren<Text>();
             Text help = hud.transform.Find("S00 battle command hint").GetComponent<Text>();
+            Assert.That(HpOf(hero), Is.Zero, "The defeated hero must be at zero ORK HP.");
+            // Model a same-frame refresh with a damage trail that has not yet decayed.
+            // A delayed screenshot alone could miss a false living bar.
+            object defeatedHeroCard = typeof(WhitewaterDefenseEncounter)
+                .GetField("heroCard", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(defence);
+            FieldInfo lagFraction = defeatedHeroCard.GetType().GetField("LagFraction");
+            var lagRect = (RectTransform)defeatedHeroCard.GetType().GetField("Lag").GetValue(defeatedHeroCard);
+            lagFraction.SetValue(defeatedHeroCard, 0.25f);
             RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+            Assert.That(lagRect.sizeDelta.x, Is.Zero,
+                "A defeated hero must show no stale health trail while Retry is offered.");
+            Assert.That((float)lagFraction.GetValue(defeatedHeroCard), Is.Zero);
             Assert.That(CardName(0).text, Does.StartWith("矛兵1"), "Cards re-localize after a defeat.");
             Assert.That(CardName(1).text, Does.StartWith("矛兵2"));
             Assert.That(CardIntent(0).text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.intent.down",
