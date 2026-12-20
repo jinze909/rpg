@@ -11,7 +11,11 @@ namespace Rpg.Runtime
         LandingObservation,
         OuterHarbor,
         FogFailed,
-        Completed
+        Completed,
+        /// <summary>The first night's talk before the listening (ShowFogNightDialogue).</summary>
+        FogPrelude,
+        /// <summary>The reef is behind you; the night's last words before the outer harbor.</summary>
+        FogEpilogue
     }
 
     /// <summary>
@@ -43,6 +47,8 @@ namespace Rpg.Runtime
         private M04SailedFogLegHost fogHost;
         private M05OuterHarborFlowHost outerHarborHost;
         private M05LandingObservationView landingObservationView;
+        private M05FogNightCard fogNightCard;
+        private bool fogEpilogueShown;
         private M04ToM05SeaCrossingStage stage;
         private float? lastAspect;
         private bool finishedDelivered;
@@ -58,6 +64,15 @@ namespace Rpg.Runtime
                 ? landingObservationView
                 : null;
         public bool IsDisposed => disposed;
+        /// <summary>The first night's talk at sea, open before or after the listening.</summary>
+        public M05FogNightCard FogNightCard =>
+            fogNightCard != null && !fogNightCard.IsDisposed ? fogNightCard : null;
+        /// <summary>
+        /// SCENE_SCRIPT_M05 一·海峡听雾 around the listening: the night's talk
+        /// before it and the last words after a cleared reef. The story sets
+        /// it; a crossing resumed past the cast-off plays only the ending.
+        /// </summary>
+        public bool ShowFogNightDialogue { get; set; }
 
         public static bool TryOpen(
             Transform parent,
@@ -303,6 +318,7 @@ namespace Rpg.Runtime
             lastAspect = aspect;
             castOffView?.LayoutForViewportAspect(aspect);
             fogHost?.LayoutForViewportAspect(aspect);
+            FogNightCard?.LayoutForViewportAspect(aspect);
             landingObservationView?.LayoutForViewportAspect(aspect);
             outerHarborHost?.LayoutForViewportAspect(aspect);
         }
@@ -320,6 +336,20 @@ namespace Rpg.Runtime
             if (disposed || parent == null || stage != M04ToM05SeaCrossingStage.CastOff)
                 return;
 
+            if (ShowFogNightDialogue)
+            {
+                // The first night falls before the listening begins.
+                fogNightCard = new M05FogNightCard(parent, ComposeFogPrelude,
+                    "m05.fog_night.prelude.continue", BeginFogAfterPrelude);
+                if (lastAspect.HasValue)
+                    fogNightCard.LayoutForViewportAspect(lastAspect.Value);
+                stage = M04ToM05SeaCrossingStage.FogPrelude;
+                openedSailingSequence = getInt(M04DepartureFacts.SailingSequenceKey);
+                castOffView?.Dispose();
+                castOffView = null;
+                return;
+            }
+
             // Open the fog host before releasing castOffView so a failed
             // handoff keeps M04CastOffView armed for a clean retry without
             // double-sailing or stranding the player with zero canvases.
@@ -332,6 +362,46 @@ namespace Rpg.Runtime
             openedSailingSequence = getInt(M04DepartureFacts.SailingSequenceKey);
             castOffView?.Dispose();
             castOffView = null;
+        }
+
+        private bool BeginFogAfterPrelude()
+        {
+            if (disposed || parent == null || stage != M04ToM05SeaCrossingStage.FogPrelude)
+                return false;
+            if (!TryOpenFogPassage())
+                return false;
+            M05FogNightCard closing = fogNightCard;
+            fogNightCard = null;
+            closing?.Dispose();
+            return true;
+        }
+
+        // Qi Que sails only on her own boat (her merchant route, or the
+        // civilian half of a mixed one); otherwise the pilot teaches.
+        private bool QiQueAboard =>
+            departure.Route == M03VoyageChoice.QiQueMerchant ||
+            departure.Route == M03VoyageChoice.MixedWithCivilian;
+
+        private string ComposeFogPrelude(bool chinese)
+        {
+            string lang = chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English;
+            string L(string key) => RpgUiLocalization.Get(key, lang);
+            bool qiQue = QiQueAboard;
+            return L("m05.fog_night.prelude.nightfall") +
+                (qiQue ? L("m05.fog_night.prelude.song") : string.Empty) +
+                L(qiQue ? "m05.fog_night.prelude.name" : "m05.fog_night.prelude.thud") +
+                L("m05.fog_night.prelude.reef") +
+                L(qiQue ? "m05.fog_night.prelude.teach_qi_que" : "m05.fog_night.prelude.teach_pilot");
+        }
+
+        private string ComposeFogEpilogue(bool chinese)
+        {
+            string lang = chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English;
+            string L(string key) => RpgUiLocalization.Get(key, lang);
+            bool qiQue = QiQueAboard;
+            return L(qiQue ? "m05.fog_night.epilogue.fee" : "m05.fog_night.epilogue.clear") +
+                L("m05.fog_night.epilogue.a_yuan") +
+                (qiQue ? L("m05.fog_night.epilogue.song") : string.Empty);
         }
 
         private bool TryOpenFogPassage()
@@ -382,6 +452,19 @@ namespace Rpg.Runtime
                 return;
             }
 
+            if (ShowFogNightDialogue && !fogEpilogueShown)
+            {
+                // The reef is behind you: the night's last words play over
+                // the cleared fog before the outer harbor.
+                fogEpilogueShown = true;
+                stage = M04ToM05SeaCrossingStage.FogEpilogue;
+                fogNightCard = new M05FogNightCard(parent, ComposeFogEpilogue,
+                    "m05.fog_night.epilogue.continue", FinishFogEpilogue);
+                if (lastAspect.HasValue)
+                    fogNightCard.LayoutForViewportAspect(lastAspect.Value);
+                return;
+            }
+
             // Open M05 before disposing fogHost so a failed outer-harbor
             // handoff leaves FogListeningView's Continue button armed for
             // retry without double-writing FogListeningFacts.
@@ -391,6 +474,20 @@ namespace Rpg.Runtime
 
             fogHost?.Dispose();
             fogHost = null;
+        }
+
+        private bool FinishFogEpilogue()
+        {
+            if (disposed || parent == null || stage != M04ToM05SeaCrossingStage.FogEpilogue)
+                return false;
+            if (!TryOpenOuterHarbor())
+                return false;
+            fogHost?.Dispose();
+            fogHost = null;
+            M05FogNightCard closing = fogNightCard;
+            fogNightCard = null;
+            closing?.Dispose();
+            return true;
         }
 
         private bool TryOpenOuterHarbor()
@@ -583,6 +680,8 @@ namespace Rpg.Runtime
             onFogFailed = null;
             castOffView?.Dispose();
             castOffView = null;
+            fogNightCard?.Dispose();
+            fogNightCard = null;
             fogHost?.Dispose();
             fogHost = null;
             landingObservationView?.Dispose();
