@@ -23,7 +23,9 @@ namespace Rpg.Tests.Editor
             RC01ChenYanOutcome chenYanOutcome = RC01ChenYanOutcome.KeepMarkedDead,
             Action<Func<string, int>, Action<string, int>> moreCases = null,
             M15FinalIdentityResponse identity = M15FinalIdentityResponse.PublicTrueName,
-            M15PensionClosure pension = M15PensionClosure.StoppedAndReconciled)
+            M15PensionClosure pension = M15PensionClosure.StoppedAndReconciled,
+            M07RusFate rusFate = M07RusFate.Arrested,
+            M07YidaChoice yida = M07YidaChoice.HandToInspector)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -53,9 +55,9 @@ namespace Rpg.Tests.Editor
                 M07RouteCostFlags.HarborSupplyDebt,
                 boardedFirstBatchCount: 10,
                 lowerLevelEvacuatedCount: 0,
-                M07RusFate.Arrested, M07LedgerState.Preserved,
+                rusFate, M07LedgerState.Preserved,
                 M07LiangChoice.StayOnIsland,
-                M07YidaChoice.HandToInspector,
+                yida,
                 taoJiRescued: true), read, write), Is.True);
 
             var winch = new M08FirstWinchOrderSession();

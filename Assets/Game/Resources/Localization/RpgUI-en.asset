@@ -12542,6 +12542,46 @@ MonoBehaviour:
     m_Localized: "Over at the harbor office there's still a line at the window, and beside every entry in the books is a space left for someone to check it."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270470
+    m_Localized: "Over at the harbor office, Han Qiao still sits in the same chair, but now there's an oversight register on his desk, and every entry needs someone to check it. He looks up at you, nods, and goes back to working out how many days of grain things come to."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270471
+    m_Localized: "Over at the harbor office, Han Qiao's old desk stands empty, cleared down to the bare wood. There's still a line at the window."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270472
+    m_Localized: "In the next room Yi Lei is sorting case files into two piles, one for Rus and one for Lu Jun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270473
+    m_Localized: " Rus was arrested and his case is being heard; the ledgers and the statements are all in the file."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270474
+    m_Localized: " Rus ran. His file holds the orders to bring him in and the ledgers he left behind."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270475
+    m_Localized: " Rus lost his contract, and his file holds the papers claiming back what he owns."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270476
+    m_Localized: " Someone is sheltering Rus, and his file is still open."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270477
+    m_Localized: " Yida's statement is in there too, and the time he opened the sluice in secret is written down as well, not a line more and not a line less."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270478
+    m_Localized: " Lu Jun's pile is thicker. Page by page, it has all been kept."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270479
+    m_Localized: "Yi Lei: \"An ending doesn't wipe out the accounts. I'll keep them, always.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

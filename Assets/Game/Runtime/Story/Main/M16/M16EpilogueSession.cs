@@ -72,6 +72,15 @@ namespace Rpg.Runtime
         /// stage line.
         /// </summary>
         public bool XiaodouKnowsTheRealLine { get; private set; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 一·韩峤: M10 published his battle-report draft,
+        /// so he has lost his seat and his desk at the harbor office is empty.
+        /// </summary>
+        public bool HanQiaoLostHisSeat { get; private set; }
+        /// <summary>SCENE_SCRIPT_M16 一·伊蕾: Rus's file follows his M07 fate.</summary>
+        public M07RusFate? RusFate { get; private set; }
+        /// <summary>M07 handed Yida to the inspector, so his testimony is in the file.</summary>
+        public bool YidaTestimonyInFile { get; private set; }
         public M16QiQueCupChoice QiQueCupChoice { get; private set; }
         /// <summary>
         /// At the warehouse with the cup in your bag and nothing decided yet;
@@ -184,6 +193,14 @@ namespace Rpg.Runtime
                 m15.Value.PensionClosure == M15PensionClosure.StoppedAndReconciled;
             session.XiaodouKnowsTheRealLine =
                 M04XiaodouFarewellFacts.TryRead(getInt, out bool taughtRealLine) && taughtRealLine;
+            session.HanQiaoLostHisSeat =
+                M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10) &&
+                m10.HasValue && m10.Value.ExposedHanQiaoPublicly;
+            if (M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) && m07.HasValue)
+            {
+                session.RusFate = m07.Value.RusFate;
+                session.YidaTestimonyInFile = m07.Value.YidaChoice == M07YidaChoice.HandToInspector;
+            }
             session.RuiyaAtOulinsTable =
                 M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued;
             session.BaijiLetterResolution = baijiResolution;

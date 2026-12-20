@@ -12538,6 +12538,46 @@ MonoBehaviour:
     m_Localized: "港务署那边，窗口前还排着队。账簿上每一笔旁边，都留着让人复核的空格。"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270470
+    m_Localized: "港务署那边，韩峤还坐在原来那把椅子上，只是桌上多了一本监察的登记册，每一笔都要有人复核。他抬头看了你一眼，点了点头，又低下头去算他的“几日粮”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270471
+    m_Localized: "港务署那边，韩峤原来那张办公桌空了出来，桌面收拾得干干净净。窗口前还排着队。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270472
+    m_Localized: "伊蕾在隔壁的屋子里整理卷宗。两摞，一摞是鲁斯的，一摞是陆钧的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270473
+    m_Localized: "鲁斯被捕了，案子在审，账册和证词都在卷里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270474
+    m_Localized: "鲁斯跑了，卷里是追他的公文和他留下的账册。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270475
+    m_Localized: "鲁斯丢了合同，卷里是追索他资产的文书。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270476
+    m_Localized: "鲁斯有人护着，他那一摞还开着，没有结。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270477
+    m_Localized: "易达的证词也在里面，那一次他偷偷开闸，也记在里面，一笔没有少，一笔也没有多。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270478
+    m_Localized: "陆钧那一摞更厚，一页一页，都留着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270479
+    m_Localized: "伊蕾：“账不会因为结局就消掉。我会一直留着。”"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

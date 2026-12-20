@@ -525,11 +525,41 @@ namespace Rpg.Runtime
                         Copy(session.XiaodouKnowsTheRealLine
                             ? "m16.epilogue.afternoon.west_lane_xiaodou_rope"
                             : "m16.epilogue.afternoon.west_lane_xiaodou_stage", zh) + "\n" +
-                        Copy("m16.epilogue.afternoon.west_lane_office", zh);
+                        FormatHarborOffice(zh);
 
                 default:
                     return Copy("m16.epilogue.afternoon.free", zh);
             }
+        }
+
+        // SCENE_SCRIPT_M16 一·港务署和案卷: Han Qiao by the M10 battle-report
+        // choice, Yi Lei's two files by Rus's M07 fate and Yida's testimony.
+        // Lu Jun's file and any hearing are not drawn from the save yet.
+        private string FormatHarborOffice(bool zh)
+        {
+            string text = Copy(session.HanQiaoLostHisSeat
+                ? "m16.epilogue.afternoon.office_han_empty_desk"
+                : "m16.epilogue.afternoon.office_han_register", zh);
+            text += "\n" + Copy("m16.epilogue.afternoon.office_yi_lei_files", zh);
+            switch (session.RusFate)
+            {
+                case M07RusFate.Arrested:
+                    text += Copy("m16.epilogue.afternoon.office_rus_arrested", zh);
+                    break;
+                case M07RusFate.Fled:
+                    text += Copy("m16.epilogue.afternoon.office_rus_fled", zh);
+                    break;
+                case M07RusFate.LostContract:
+                    text += Copy("m16.epilogue.afternoon.office_rus_lost_contract", zh);
+                    break;
+                case M07RusFate.Sheltered:
+                    text += Copy("m16.epilogue.afternoon.office_rus_sheltered", zh);
+                    break;
+            }
+            if (session.YidaTestimonyInFile)
+                text += Copy("m16.epilogue.afternoon.office_yida", zh);
+            return text + Copy("m16.epilogue.afternoon.office_lu_jun", zh) + "\n" +
+                Copy("m16.epilogue.afternoon.office_yi_lei_line", zh);
         }
 
         // SCENE_SCRIPT_M16 一·祁雀: she is at her table stamping the ledger;
