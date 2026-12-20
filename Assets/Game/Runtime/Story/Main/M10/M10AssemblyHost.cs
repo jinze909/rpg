@@ -144,7 +144,9 @@ namespace Rpg.Runtime
                 () => M10AssemblyFacts.EvaluateRC05SupplyNeed(getInt),
                 HandleCommitRequested,
                 // The hall opens at the quay only after Yi Lei's bench matched the names.
-                matchedAtBench: threeRecordsMatched);
+                matchedAtBench: threeRecordsMatched,
+                // Read-only: the hall shows the roster cases already settled.
+                rosterEvidence: () => M10AssemblyFacts.ReadRosterEvidence(getInt));
             return true;
         }
 
