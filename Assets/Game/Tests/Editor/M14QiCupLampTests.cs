@@ -20,11 +20,14 @@ namespace Rpg.Tests.Editor
         public void TheCupShadesTheLampOnlyWhenItCameAlong()
         {
             AssertLamp(M13ApproachRoute.RouteCOldCanalNightRun, 1, true, "m14-canal-qi-cup-lamp");
-            AssertLamp(M13ApproachRoute.RouteCOldCanalNightRun, 0, false, null);
+            AssertLamp(M13ApproachRoute.RouteCOldCanalNightRun, 0, false, "m14-canal-plain-lamp");
             AssertLamp(M13ApproachRoute.RouteCOldCanalNightRun, 2, false, null);
             AssertLamp(M13ApproachRoute.RouteCOldCanalNightRun, 3, false, null);
             AssertLamp(M13ApproachRoute.RouteASupervisedCivilian, 1, false, null);
         }
+
+        private static string Compact(string text) =>
+            System.Text.RegularExpressions.Regex.Replace(text, @"\s+", "");
 
         private static void AssertLamp(M13ApproachRoute route, int cupRecorded, bool shaded, string capture)
         {
@@ -44,26 +47,36 @@ namespace Rpg.Tests.Editor
             M14FinalPassageHost host = null;
             try
             {
-                host = new M14FinalPassageHost(root.transform,
-                    () => true, () => false, () => false, () => false, () => false, () => false,
-                    () => new M14CivilianCounts(12, 3, 2), read, write);
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(host.TryOpen(), Is.True);
-                var view = host.ActiveView;
-                string zh = view.Pager.FullText.Replace("\n", "");
-                StringAssert.Contains("浅底船队一条接一条滑进旧运渠", zh);
-                Assert.That(zh.Contains("黑泥丑杯挡住了"), Is.EqualTo(shaded));
-                Assert.That(zh.Contains("灯遮去了大半"), Is.EqualTo(!shaded));
-                var canvas = view.Body.GetComponentInParent<Canvas>();
-                view.Pager.FinishAll();
-                if (capture != null)
-                    RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-zh");
-                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                string en = view.Pager.FullText.Replace("\n", " ");
-                Assert.That(en.Contains("ugly black clay cup is set over the lamp"), Is.EqualTo(shaded));
-                view.Pager.FinishAll();
-                if (capture != null)
-                    RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-en");
+                foreach (bool chinese in new[] { true, false })
+                {
+                    string locale = chinese ? "zh" : "en";
+                    RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                    host = new M14FinalPassageHost(root.transform,
+                        () => true, () => false, () => false, () => false, () => false, () => false,
+                        () => new M14CivilianCounts(12, 3, 2), read, write);
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    var pager = view.Pager;
+                    string body = Compact(pager.FullText);
+                    string cup = chinese ? "黑泥丑杯挡住了" : "ugly black clay cup is set over the lamp";
+                    string plain = chinese ? "灯遮去了大半" : "lamp is shaded";
+                    if (chinese)
+                        StringAssert.Contains("浅底船队一条接一条滑进旧运渠", body);
+                    Assert.That(body.Contains(Compact(plain)), Is.EqualTo(!shaded));
+                    Assert.That(body.Contains(Compact(cup)), Is.EqualTo(shaded));
+                    if (capture != null)
+                    {
+                        var canvas = view.Body.GetComponentInParent<Canvas>();
+                        pager.RevealPage();
+                        Assert.That(pager.PageIndex, Is.Zero, "The lamp is described on the first page.");
+                        Assert.That(Compact(pager.PageText.text),
+                            Does.Contain(Compact(shaded ? cup : plain)));
+                        Canvas.ForceUpdateCanvases();
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-" + locale);
+                    }
+                    host.Dispose();
+                    host = null;
+                }
             }
             finally
             {

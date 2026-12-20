@@ -280,19 +280,7 @@ namespace Rpg.Runtime
 
         private static void DestroyAsset(UnityEngine.Object asset)
         {
-            if (asset == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(asset);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(asset);
-            }
+            RpgPresentationMath.DestroySafe(asset);
         }
     }
 }
