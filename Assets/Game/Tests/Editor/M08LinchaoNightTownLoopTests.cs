@@ -436,10 +436,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(written.Distinct(), Is.EquivalentTo(new[]
                 {
                     M08WorkshopDepositFacts.CompletedKey,
+                    M08CourtyardDinnerFacts.NameAdviceKey,
                     M08DockTruthFacts.ConfirmedKey, M08DockTruthFacts.ShenRelationResponseKey,
                     M08FirstWorldNoticeFacts.ShenDivisionKey, M08FirstWorldNoticeFacts.ConfirmedKey,
                     M09SecondWorldNoticeFacts.ConfirmedArrivalKey,
-                }), "Only the workshop, dock-truth and notice facts (with Shen Li's division) were written.");
+                }), "Only the workshop, supper answer, dock-truth and notice facts (with Shen Li's division) were written.");
 
                 // The next Continue starts on the day quay, walking to Qi Que.
                 Assert.That(ReturnStoryResume.Evaluate(read), Is.EqualTo(ReturnStoryResumePoint.CampaignEntry));
