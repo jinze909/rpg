@@ -95,8 +95,7 @@ namespace Rpg.Runtime
             if (!_worldOwned) return;
             StopRestRecovery();
             ReleaseResourceOwner();
-            if (Application.isPlaying) Destroy(gameObject);
-            else DestroyImmediate(gameObject);
+            RpgPresentationMath.DestroySafe(gameObject);
         }
 
         private void RegisterResourceOwner()
@@ -228,14 +227,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
+            RpgPresentationMath.DestroySafe(obj);
 
             obj = null;
         }
