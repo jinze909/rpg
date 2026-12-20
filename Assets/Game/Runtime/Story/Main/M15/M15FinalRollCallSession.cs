@@ -34,6 +34,12 @@ namespace Rpg.Runtime
         /// passage home, so she sits by you at the dock fire that night.
         /// </summary>
         public bool ShenLiAtTheFire { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M15 四·对白: at the M00 memorial you answered only on
+        /// the third call (identity_reveal = 应声第3遍), so Han Qiao notes that
+        /// this time you did not wait for three.
+        /// </summary>
+        public bool AnsweredOnThirdCallAtM00 { get; }
         public bool IsCompleted { get; private set; }
         public M15FinalRollCallRecord? CompletedRecord { get; private set; }
         private bool committing;
@@ -44,7 +50,8 @@ namespace Rpg.Runtime
             string xiaoqiCustomName = null,
             int taoJiEarlierAnswers = 0,
             M12TruthDisclosure? truthDisclosure = null,
-            bool shenLiAtTheFire = false)
+            bool shenLiAtTheFire = false,
+            bool answeredOnThirdCallAtM00 = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -62,7 +69,13 @@ namespace Rpg.Runtime
                 ? M12TruthDisclosure.SealTruth
                 : truthDisclosure.Value;
             ShenLiAtTheFire = shenLiAtTheFire;
+            AnsweredOnThirdCallAtM00 = answeredOnThirdCallAtM00;
         }
+
+        /// <summary>Whether the saved M00 roll call was answered on the third call.</summary>
+        public static bool ReadAnsweredOnThirdCallAtM00(Func<string, int> getInt) =>
+            M00RollCallFacts.TryRead(getInt, out M00RollCallOutcome outcome) &&
+            outcome == M00RollCallOutcome.AnsweredThird;
 
         /// <summary>The saved M12 bridge-truth handling, or null without one.</summary>
         public static M12TruthDisclosure? ReadTruthDisclosure(Func<string, int> getInt) =>

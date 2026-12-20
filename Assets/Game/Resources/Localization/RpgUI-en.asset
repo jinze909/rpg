@@ -12846,6 +12846,10 @@ MonoBehaviour:
     m_Localized: "Shen Li sits beside you and says nothing until the fire is nearly out. Then, quietly:\nShen Li: \"Nobody crossed out a name today.\"\nYou: \"Mm.\"\nShen Li: \"Good.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 7230862642103490
+    m_Localized: "Han Qiao: \"You didn't wait for three this time.\"\nYou say: \"This time I knew how to answer.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
