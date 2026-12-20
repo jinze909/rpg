@@ -2930,6 +2930,9 @@ namespace Rpg.Tests.Editor
                         Assert.That(captured.pixelRect.width, Is.GreaterThanOrEqualTo(width - 2));
                         Assert.That(captured.pixelRect.height, Is.GreaterThanOrEqualTo(height - 2));
                         evidenceLens = captured.orthographicSize;
+                        // At 320 wide the configured 240px content budget implies zoom 1.
+                        Assert.That(evidenceLens, Is.EqualTo(height / (2f * RpgCameraRig.PixelsPerUnit)).Within(0.0625f),
+                            "The rendered lens must use the portrait battle integer zoom, not the walking lens.");
                         var figures = new Rect[4];
                         int count = defence.IntentMarkers.CopyFigureRects(figures);
                         Assert.That(count, Is.GreaterThanOrEqualTo(1), "The hero must have a live battle anchor.");

@@ -171,6 +171,13 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 AssertShortPortraitChoices(card, "en");
                 RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m02-side-trips-card-en-320x568", 320, 568);
+                card.LayoutForViewportAspect(320f / 800f);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(card.Choice(ReturnM02SideTripWindow.ZhonglingChoice).GetComponentInChildren<Text>()
+                    .rectTransform.anchoredPosition.y, Is.EqualTo(0f).Within(0.01f),
+                    "The taller portrait layout restores the centered label even without an orientation change.");
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m02-side-trips-card-en-320x800", 320, 800);
+                card.LayoutForViewportAspect(320f / 568f);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 yield return null;
 
@@ -263,6 +270,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(button.gameObject.activeInHierarchy && button.IsInteractable(), Is.True);
                 Text label = button.GetComponentInChildren<Text>();
                 Assert.That(label.text, Is.Not.Empty);
+                float expectedCenterY = choice == ReturnM02SideTripWindow.ZhonglingChoice ? 12f : 0f;
+                Assert.That(label.rectTransform.anchoredPosition.y,
+                    Is.EqualTo(expectedCenterY).Within(0.01f), locale + " short choice " + choice);
+                RectTransform hitBox = (RectTransform)button.transform;
+                Assert.That(label.preferredHeight + Mathf.Abs(expectedCenterY) * 2f,
+                    Is.LessThanOrEqualTo(hitBox.rect.height),
+                    "The centered single line must keep breathing room inside its unchanged button.");
                 Assert.That(label.preferredHeight,
                     Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
                     locale + " choice " + choice + " shows its last line.");
