@@ -1,7 +1,9 @@
+using System.Collections;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.TestTools;
 
 namespace Rpg.Tests.Editor
 {
@@ -107,6 +109,50 @@ namespace Rpg.Tests.Editor
             Assert.That(_director.CurtainCanvas, Is.Null);
             Assert.That(_director.DitherFringeTexture, Is.Null);
             Assert.That(_director.CrestTexture, Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator ReflowTrimInSameTransitionAndRestoreWideThickness()
+        {
+            yield return new EnterPlayMode(expectDomainReload: true);
+            var director = RpgSceneTransitionCurtainDirector.Instance;
+            Assert.That(director, Is.Not.Null);
+            director.TriggerTransition(TransitionCurtainMood.TideMist, 0.20f, 0.40f, 0.20f);
+            director.StepTransition(0.20f);
+            var canvas = director.CurtainCanvas;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var scaleWas = canvas.scaleFactor;
+            bool enabledWas = scaler.enabled;
+            try
+            {
+                scaler.enabled = false;
+                var trims = System.Array.FindAll(canvas.GetComponentsInChildren<Image>(true),
+                    img => img.name.EndsWith("_BrassTrim", System.StringComparison.Ordinal));
+                Assert.That(trims.Length, Is.EqualTo(2));
+                float position = director.ClosedProgress;
+                var c = new[] { 0.5f, 320f / 1920f, 0.5f };
+                var wanted = new[] { 2f, 6f, 2f };
+                for (int i = 0; i < c.Length; i++)
+                {
+                    canvas.scaleFactor = c[i];
+                    Canvas.ForceUpdateCanvases();
+                    foreach (var trim in trims)
+                    {
+                        Assert.That(trim.rectTransform.rect.height, Is.EqualTo(wanted[i]).Within(0.03f));
+                        Assert.That(trim.rectTransform.rect.height * c[i], Is.GreaterThanOrEqualTo(0.99f));
+                        Assert.That(trim.raycastTarget, Is.False);
+                    }
+                    Assert.That(director.ClosedProgress, Is.EqualTo(position));
+                    Assert.That(canvas.GetComponent<GraphicRaycaster>(), Is.Null);
+                }
+            }
+            finally
+            {
+                scaler.enabled = enabledWas;
+                canvas.scaleFactor = scaleWas;
+                director.CancelTransition();
+            }
+            yield return new ExitPlayMode();
         }
 
         [Test]

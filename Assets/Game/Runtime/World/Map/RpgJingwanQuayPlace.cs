@@ -52,6 +52,7 @@ namespace Rpg.Runtime
         private readonly Func<bool> shiLengShown;
         private readonly Func<bool> oldWomanAtWindow;
         private readonly bool m16;
+        private readonly Func<bool> ruiyaShown;
 
         /// <param name="yiLeiAtWindow">Yi Lei has left the bench for the intake window (RC-02).</param>
         /// <param name="pairAtShack">Shi Leng and the old woman were sent home to the shack.</param>
@@ -60,9 +61,12 @@ namespace Rpg.Runtime
         /// <param name="oldWomanAtWindow">The old woman sits outside the intake window
         /// (default: until the pair is sent home, as in M10).</param>
         /// <param name="m16">A year on (M16 route C): Ruiya, Yi Lei and Qi Que are in Linchao.</param>
+        /// <param name="ruiyaShown">Ruiya came over on this crossing (M09 Rescued; default: yes).
+        /// Otherwise the miner held at the registry stands in her place.</param>
         public RpgJingwanQuayPlace(Func<string> directionKey, Func<bool> liuLingAtStageDoor = null,
             Func<bool> yiLeiAtWindow = null, Func<bool> pairAtShack = null, Func<bool> chengWuAway = null,
-            Func<bool> shiLengShown = null, Func<bool> oldWomanAtWindow = null, bool m16 = false)
+            Func<bool> shiLengShown = null, Func<bool> oldWomanAtWindow = null, bool m16 = false,
+            Func<bool> ruiyaShown = null)
         {
             this.chengWuAway = chengWuAway ?? (() => false);
             this.directionKey = directionKey;
@@ -72,6 +76,7 @@ namespace Rpg.Runtime
             this.shiLengShown = shiLengShown ?? (() => true);
             this.oldWomanAtWindow = oldWomanAtWindow ?? (() => !this.pairAtShack());
             this.m16 = m16;
+            this.ruiyaShown = ruiyaShown ?? (() => true);
         }
 
         public override string WorldName => "Jingwan quay";
@@ -169,7 +174,12 @@ namespace Rpg.Runtime
             // bookkeeper, borrows the evacuee hugging a bundle (her ledgers)
             // so she never shares Liu Ling's look at the theater door.
             yield return new Figure("Ruiya", art.WhitewaterRetreatCook, new Vector2(18.2f, 18.4f), Vector2Int.left,
-                shown: inM10);
+                shown: () => !m16 && ruiyaShown());
+            // Ruiya was not fetched on this crossing (SCENE_SCRIPT_M10 二·补):
+            // the Third Brigade miner the war-dead roll lists waits there instead.
+            // PLACEHOLDER (ART_REVIEW_REQUIRED): a Third Brigade veteran's sprite.
+            yield return new Figure("Stopped miner", art.M03VeteranStandardBearer, new Vector2(18.2f, 18.4f),
+                Vector2Int.left, shown: () => !m16 && !ruiyaShown());
             yield return new Figure("Yi Lei", art.M00MemorialWoman, new Vector2(27.3f, 17.4f), Vector2Int.left,
                 shown: () => !m16 && !yiLeiAtWindow());
             yield return new Figure("Yi Lei at the window", art.M00MemorialWoman, new Vector2(20.5f, 19.7f),

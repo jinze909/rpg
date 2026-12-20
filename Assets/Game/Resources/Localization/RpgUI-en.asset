@@ -12594,6 +12594,34 @@ MonoBehaviour:
     m_Localized: "Business is left on the quay. Then the merchants' hall."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270483
+    m_Localized: "The clerk runs a finger down the berth list and stops at a miner: the war-dead roll has his name, and the boarding log spells it another way. \"A man the roll calls dead can't be registered ashore. Until it matches, he waits outside. Yi Lei is checking names on the bench by the hall.\" At the bottom of the list, Ruiya's family is marked \"to be fetched.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270484
+    m_Localized: "The clerk runs a finger down the berth list and stops at a miner: the war-dead roll has his name, and the boarding log spells it another way. \"A man the roll calls dead can't be registered ashore. Until it matches, he waits outside. Yi Lei is checking names on the bench by the hall.\" At the bottom of the list, Ruiya's family is marked \"not fetched this crossing.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270485
+    m_Localized: "The war-dead roll says he died at Whitewater twelve years ago; the camp record and the boarding log spell his name two more ways. He unties the worn tag plate from his wrist and sets it on the bench."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270486
+    m_Localized: "Compare the name he gives"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270487
+    m_Localized: "Compare his camp tag number"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270488
+    m_Localized: "Halfway down, one of the miners taps a character and shakes his head: the transliteration drifted, and you matched the wrong person.\nYi Lei doesn't strike the line. She moves it to the back of the queue.\nYi Lei: \"Bring the evidence and we'll go again. No hurry. The person is still here.\"\nYou spread out the war-dead roll, the camp record and the man's own testimony once more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270489
+    m_Localized: "It matches. Yi Lei picks up her seal.\nMiner: \"That line on the roll. Could you change it too?\"\nYi Lei: \"I can't change that line. I can write down that you arrived today.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
