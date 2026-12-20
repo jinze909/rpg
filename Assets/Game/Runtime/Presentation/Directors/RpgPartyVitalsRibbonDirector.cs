@@ -158,7 +158,7 @@ namespace Rpg.Runtime
         {
             if (instance != null && instance != this && Application.isPlaying)
             {
-                Destroy(gameObject);
+                RpgPresentationMath.DestroySafe(gameObject);
                 return;
             }
 
@@ -340,7 +340,7 @@ namespace Rpg.Runtime
 
             if (overlayCanvas != null)
             {
-                DestroyImmediateOrRuntime(overlayCanvas.gameObject);
+                RpgPresentationMath.DestroySafe(overlayCanvas.gameObject);
                 overlayCanvas = null;
             }
 
@@ -731,23 +731,6 @@ namespace Rpg.Runtime
             return Mathf.Clamp(value, min, max);
         }
 
-        private static void DestroyImmediateOrRuntime(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
-        }
-
         private static void DestroyAsset<T>(ref T asset) where T : UnityEngine.Object
         {
             if (asset == null)
@@ -755,7 +738,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            DestroyImmediateOrRuntime(asset);
+            RpgPresentationMath.DestroySafe(asset);
             asset = null;
         }
     }
