@@ -153,9 +153,13 @@ namespace Rpg.Tests.Editor
                 Assert.That(refresh, Is.Not.Null);
                 var loadLabel = load.GetComponentInChildren<Text>();
                 string normalLoadLabel = loadLabel.text;
+                title.LayoutForViewportAspect(16f / 9f);
+                events.SetSelectedGameObject(load.gameObject);
                 busy.SetValue(title, true);
                 refresh.Invoke(title, null);
                 Assert.That(load.IsInteractable(), Is.False);
+                Assert.That(events.currentSelectedGameObject, Is.Not.Null.And.Not.SameAs(load.gameObject),
+                    "A pending load must not leave directional focus on its disabled button.");
                 string loadingLabel = loadLabel.text;
                 yield return null;
                 Assert.That(load.IsInteractable(), Is.False, "Do not unlock on the first idle frame.");
@@ -164,8 +168,35 @@ namespace Rpg.Tests.Editor
                 Assert.That(files.Writes, Is.Zero);
                 Assert.That(files.Contents, Is.EqualTo(prior));
                 Assert.That(saves.LastIndex, Is.Not.EqualTo(0), "Recovery does not retry or apply the file.");
-                RpgFrameCapture.CaptureOverlayCanvasAt(load.GetComponentInParent<Canvas>(),
+                var titleCanvas = load.GetComponentInParent<Canvas>();
+                RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas,
                     "entry-title-manual-load-interrupted-en", 960, 540);
+                title.LayoutForViewportAspect(320f / 568f);
+                foreach (string locale in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    string suffix = locale == RpgUiLocalization.Chinese ? "zh" : "en";
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(loadLabel.text, Is.EqualTo(
+                        RpgUiLocalization.Get("ui.title.checkpoint.read_failed", locale)));
+                    Assert.That(WorldRect(load.transform).Overlaps(WorldRect(save.transform)), Is.False);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas,
+                        "entry-title-manual-load-interrupted-320x568-" + suffix, 320, 568);
+                }
+
+                // Navigate back to the same file after recovery. The first
+                // Submit requests new consent and Cancel never applies it.
+                Move(events, language, MoveDirection.Right, load);
+                Submit(events, load);
+                Assert.That(loadLabel.text, Is.EqualTo(RpgUiLocalization.Get("ui.title.checkpoint.confirm_load")));
+                Assert.That(ExecuteEvents.Execute(load.gameObject,
+                    new BaseEventData(events), ExecuteEvents.cancelHandler), Is.True);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(load.gameObject));
+                Assert.That(loadLabel.text, Is.EqualTo(normalLoadLabel));
+                Assert.That(files.Writes, Is.Zero);
+                Assert.That(files.Contents, Is.EqualTo(prior));
+                Assert.That(saves.LastIndex, Is.Not.EqualTo(0));
+                title.LayoutForViewportAspect(16f / 9f);
                 Submit(events, save);
                 Assert.That(files.Writes, Is.Zero, "Canceled consent must never carry over.");
                 Submit(events, save);
