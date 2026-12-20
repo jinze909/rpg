@@ -110,8 +110,11 @@ namespace Rpg.Tests.Editor
         public void AllFourRegions_FastTravelBeaconHud_TracksNetworkSummaryLocksWarpUnderCanvasGroupAndDisposesCleanly()
         {
             var root = new GameObject("FourRegionBeaconHudRoot");
+            string previousLanguage = RpgUiLocalization.Language;
             try
             {
+                // This sweep exercises the default English UI. The locale tests cover live switching.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 // Warm up one-time UGUI/font caches before steady-state leak baseline.
                 using (var warmupBoot = new RpgMapSceneBootstrapper(
                     initialMapId: RpgWorldMapId.EchoWell,
@@ -149,7 +152,7 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(total, panel.DisplayedBeaconRowCount);
                             Assert.AreEqual(total, panel.LastNetworkSummary.TotalBeaconCount);
                             Assert.AreEqual(initialUnlocked, panel.LastNetworkSummary.DiscoveredBeaconCount);
-                            StringAssert.Contains(spec.DisplayNameZh, panel.HeaderText);
+                            StringAssert.Contains(spec.DisplayNameEn, panel.HeaderText);
                             StringAssert.Contains("【传送烽火】", panel.NetworkSummaryText);
 
                             string targetUndiscoveredId = panel.NearestUndiscoveredBeaconId;
@@ -176,7 +179,7 @@ namespace Rpg.Tests.Editor
                                 $"Beacon warp failed after CanvasGroup unlock on {spec.MapId}.");
                             Assert.AreEqual(targetUndiscoveredId, panel.NearestDiscoveredBeaconId);
                             Assert.GreaterOrEqual(panel.NearestDiscoveredBeaconDistanceTiles, 0f);
-                            StringAssert.Contains((RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "已传送至" : "Warped to"), panel.StatusText);
+                            StringAssert.Contains("Warped to", panel.StatusText);
 
                             Assert.IsTrue(panel.Hide());
                             Assert.IsFalse(panel.IsVisible);
@@ -197,6 +200,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(previousLanguage);
             }
         }
     }

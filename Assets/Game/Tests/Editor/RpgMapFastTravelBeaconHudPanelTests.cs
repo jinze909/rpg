@@ -51,7 +51,8 @@ namespace Rpg.Tests.Editor
                 var targetDetails = targetRow.Find("RouteDetails").GetComponent<Text>();
                 StringAssert.StartsWith("[已点亮] ", targetLabel.text);
                 StringAssert.Contains("坐标 ", targetDetails.text);
-                string authoredTitle = targetLabel.text.Substring("[已点亮] ".Length);
+                var authoredTitle = System.Linq.Enumerable.Single(host.Layout.Markers, item => item.Id == marker);
+                Assert.That(targetLabel.text, Is.EqualTo("[已点亮] " + authoredTitle.TitleZh));
                 var start = host.CurrentTile;
                 int unlocked = panel.UnlockedBeaconCount;
                 events.SetSelectedGameObject(warp.gameObject);
@@ -65,7 +66,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(Caption(locked).text, Is.EqualTo("Locked"));
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(warp.gameObject));
                 Assert.That(rows.Find("BeaconRow_" + marker), Is.SameAs(targetRow));
-                Assert.That(targetLabel.text, Is.EqualTo("[Lit] " + authoredTitle));
+                Assert.That(targetLabel.text, Is.EqualTo("[Lit] " + authoredTitle.TitleEn));
                 StringAssert.Contains("Tile ", targetDetails.text);
                 StringAssert.Contains("tiles straight", targetDetails.text);
                 Assert.That(host.CurrentTile, Is.EqualTo(start));

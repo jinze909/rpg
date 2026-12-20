@@ -2905,6 +2905,7 @@ namespace Rpg.Tests.Editor
             Vector3 previousPosition = camera.transform.position;
             Quaternion previousRotation = camera.transform.rotation;
             float previousLens = camera.orthographicSize;
+            CinemachineBrain.UpdateMethods previousUpdateMethod = brain.UpdateMethod;
             var portraitTarget = RenderTexture.GetTemporary(width, height, 24);
             try
             {
@@ -2916,7 +2917,11 @@ namespace Rpg.Tests.Editor
                 camera.ResetAspect();
                 layout.Invoke(defence, new object[] { (float)width / height });
                 world.CutCameraToFocus();
+                // Cinemachine requires manual mode for an explicit camera tick.
+                // Scope it to the off-screen probe so normal game timing is unchanged.
+                brain.UpdateMethod = CinemachineBrain.UpdateMethods.ManualUpdate;
                 brain.ManualUpdate();
+                Debug.Log($"S00 short probe {name}: lens={camera.orthographicSize:R}, position={camera.transform.position}");
                 defence.RefreshIntentMarkers();
                 float evidenceLens = float.NaN;
                 RpgFrameCapture.CaptureWorldWithNativePixelCrop(world, name, width, height,
@@ -2939,6 +2944,7 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
+                brain.UpdateMethod = previousUpdateMethod;
                 camera.targetTexture = previousTarget;
                 camera.rect = previousRect;
                 camera.ResetAspect();
