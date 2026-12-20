@@ -9,6 +9,7 @@ using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -468,12 +469,19 @@ namespace Rpg.Tests.Editor
             try
             {
                 Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
+                var events = RpgInputAdapter.EnsureEventSystem(root.transform);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Dictionary<string, int> values = M08LinchaoNightTownTests.SeedAfterVoyage(payDeposit: true);
                 values[M08FirstWorldNoticeFacts.ConfirmedKey] = 1;
                 values[M08FirstWorldNoticeFacts.ShenDivisionKey] = (int)M08ShenDivision.SplitPaths;
                 Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
-                Action<string, int> write = (key, value) => values[key] = value;
+                int feeWrites = 0;
+                Action<string, int> write = (key, value) =>
+                {
+                    values[key] = value;
+                    if (key == M09BerthTableFacts.ShipwrightFeePaidInWorldKey && value == 1)
+                        feeWrites++;
+                };
                 int exits = 0;
 
                 Assert.That(ReturnStoryResume.Evaluate(read), Is.EqualTo(ReturnStoryResumePoint.CampaignEntry));
@@ -496,9 +504,16 @@ namespace Rpg.Tests.Editor
                 Assert.That(feeCard, Is.Not.Null);
                 CaptureFrames(town.World, feeCard.Canvas, "m09-shipwright-fee-card",
                     feeCard.LayoutForViewportAspect);
-                feeCard.ContinueButton.onClick.Invoke();
+                Assert.That(feeWrites, Is.Zero, "Opening the quote must not pay it.");
+                Assert.That(events.currentInputModule, Is.TypeOf<InputSystemUIInputModule>());
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(feeCard.ContinueButton.gameObject),
+                    "The quote has to focus its own Continue button, without manual selection.");
+                yield return PressAndWait(host, gamepad, GamepadButton.South,
+                    () => host.ActiveShipwrightFeeCard == null && town.ShipwrightFeePaidInWorld);
                 yield return Frames(host, 2);
+                Assert.That(host.ActiveShipwrightFeeCard, Is.Null);
                 Assert.That(town.ShipwrightFeePaidInWorld, Is.True);
+                Assert.That(feeWrites, Is.EqualTo(1), "One fresh Submit writes exactly one receipt.");
                 Assert.That(town.IsWalking, Is.True);
 
                 Assert.That(town.Walk.PlaceAtSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
@@ -508,6 +523,7 @@ namespace Rpg.Tests.Editor
                 M09BerthTableView table = host.ActiveCampaignEntry.MidgameHub.ActiveBerthTableHost.ActiveView;
                 Assert.That(table, Is.Not.Null);
                 Assert.That(table.ShipwrightButton.interactable, Is.True);
+                Assert.That(feeWrites, Is.EqualTo(1), "Opening the paid table must not write the fee again.");
                 float settle = Time.realtimeSinceStartup + 0.15f;
                 while (Time.realtimeSinceStartup < settle)
                     yield return Frames(host, 1);
