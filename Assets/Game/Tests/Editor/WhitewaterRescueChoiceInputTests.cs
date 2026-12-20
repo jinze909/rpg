@@ -2886,7 +2886,7 @@ namespace Rpg.Tests.Editor
             stage == "s00-tutorial-t1-intents" || stage == "s00-tutorial-t4-steady-sway";
 
         private static IEnumerator CaptureShortPortraitBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
-            string name, Action<float> receiveLens)
+            string name, global::System.Action<float> receiveLens)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 yield break;
