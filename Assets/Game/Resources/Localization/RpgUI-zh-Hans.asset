@@ -12842,6 +12842,10 @@ MonoBehaviour:
     m_Localized: "沈砾坐在你旁边，一直没说话，直到火快灭了，她才低声开口。\n沈砾：“今天没有人划名字。”\n你：“嗯。”\n沈砾：“挺好。”"
     m_Metadata:
       m_Items: []
+  - m_Id: 7230862642103490
+    m_Localized: "韩峤：“你这次没有等三遍。”\n你：“这次我知道该怎么答了。”"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

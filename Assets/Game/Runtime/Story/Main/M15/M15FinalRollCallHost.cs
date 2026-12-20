@@ -106,7 +106,8 @@ namespace Rpg.Runtime
 
             session = new M15FinalRollCallSession(
                 sealedTruth, consentedCount, customName, taoJiEarlierAnswers, truthDisclosure,
-                M16AfternoonArrival.ShenLiStillAround(getInt));
+                M16AfternoonArrival.ShenLiStillAround(getInt),
+                M15FinalRollCallSession.ReadAnsweredOnThirdCallAtM00(getInt));
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);

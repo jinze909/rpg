@@ -447,6 +447,10 @@ namespace Rpg.Runtime
                 string after = Copy(han ? "m15.final_roll_call.answer.after_han"
                     : jiang ? "m15.final_roll_call.answer.after_jiang"
                     : "m15.final_roll_call.answer.after_self", zh);
+                // SCENE_SCRIPT_M15 四·对白: only when M00 was answered on the
+                // third call, and only where Han Qiao is the one writing in his ledger.
+                if (han && session.AnsweredOnThirdCallAtM00)
+                    after += "\n" + Copy("m15.final_roll_call.answer.han_third_call", zh);
                 return called + Copy("m15.final_roll_call.answer.voice", zh) + after;
             }
 
