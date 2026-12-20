@@ -12622,6 +12622,18 @@ MonoBehaviour:
     m_Localized: "It matches. Yi Lei picks up her seal.\nMiner: \"That line on the roll. Could you change it too?\"\nYi Lei: \"I can't change that line. I can write down that you arrived today.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270490
+    m_Localized: "LINCHAO — WORD FROM TWO PLACES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270491
+    m_Localized: "Word has come from two places these past days. Luting holds its lantern festival tomorrow night, and two workshops there each want to hire you to buy up the same batch of lantern frames. Zhongling has sent word too: something there needs a hand.\nEither trip takes a few days. Lu Jun's camp is waiting as well."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270492
+    m_Localized: "On to Lu Jun's Camp"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
