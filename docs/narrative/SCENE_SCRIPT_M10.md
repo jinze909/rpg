@@ -217,6 +217,7 @@
 | 落印 | 延后或未接 | 获准通关的是这名矿工和同班到场、核验通过的人；不出蕊亚“你们这儿的账，比晏国人的干净” | Cleared: this miner and everyone on the crossing who arrived and was verified; Ruiya's line is not played |
 | 目标与大厅门 | 延后或未接 | “去登记台。”“帮伊蕾对名字。”“名字还没对上，进去也是空手。”都不点名，照用 | The existing goal and hall-door lines name nobody and are reused |
 | 码头人物 | 延后或未接 | 登记台旁不站蕊亚，站这名矿工（暂借第三旅老兵的占位美术）；其余码头人物不变 | No Ruiya at the registry; the miner stands in her place (placeholder: a Third Brigade veteran's sprite); the rest of the quay is unchanged |
+
 ### 一·补：三张长桌上的名册案材料（2026-12-20 定稿）
 
 给一·RC-01 至 RC-05 那几行补上取值和台词。玩家在这一页看到的是：查过的名册案，在镜湾变成了伊蕾桌上的一样东西；没查、或者当初选了别的路，桌上就没有。不新增事实，只读四个名册案已经存的结果；读不到、读到残缺记录，一律按“未做”处理，桌上不出现任何东西。不出现数字，除了原案已定的“十年前”“十二个”。
@@ -257,7 +258,6 @@
 蕊亚的标准路径没有工号牌，欧林那句不出；沈砾那句两条路径都能用，它只排除“比登船铺位号”，不告诉玩家该比哪一项。
 
 建议的字符串键（下一批实现时用，本稿不改字符串表）：`m10.assembly.one_name.evidence_lead`、`…rc01_restored`、`…rc01_new_name`、`…rc03_charter`、`…rc04_statement`、`…rc05_empty_bench`、`…rc05_enlisted`；`m10.jingwan.bench.oulin_tag`、`m10.jingwan.bench.shen_manifest`。
-
 
 ### 三、对质韩峤
 
