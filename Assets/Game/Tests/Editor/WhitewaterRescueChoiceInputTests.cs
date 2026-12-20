@@ -6,6 +6,7 @@ using GamingIsLove.Makinom;
 using System.Linq;
 using NUnit.Framework;
 using Rpg.Runtime;
+using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -2856,15 +2857,139 @@ namespace Rpg.Tests.Editor
                 // The same moment on an upright 320x800 phone (its 960x2400
                 // logical canvas: the HUD lays out and scales for that shape).
                 CaptureBridgeBattle(stage, bridge, hud, name + "-zh-portrait", 960, 2400);
+                float chineseShortLens = float.NaN;
+                if (NeedsShortPortraitBattleEvidence(name))
+                    yield return CaptureShortPortraitBattle(stage, bridge, hud, name + "-zh-320x568",
+                        lens => chineseShortLens = lens);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 yield return null;
                 CaptureBridgeBattle(stage, bridge, hud, name + "-en");
                 CaptureBridgeBattle(stage, bridge, hud, name + "-en-portrait", 960, 2400);
+                if (NeedsShortPortraitBattleEvidence(name))
+                {
+                    float englishShortLens = float.NaN;
+                    yield return CaptureShortPortraitBattle(stage, bridge, hud, name + "-en-320x568",
+                        lens => englishShortLens = lens);
+                    if (!float.IsNaN(chineseShortLens))
+                        Assert.That(englishShortLens, Is.EqualTo(chineseShortLens).Within(0.01f),
+                            "A language change must not alter the live 320x568 battle camera lens.");
+                }
             }
             finally
             {
                 RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static bool NeedsShortPortraitBattleEvidence(string stage) =>
+            stage == "s00-tutorial-t1-intents" || stage == "s00-tutorial-t4-steady-sway";
+
+        private static IEnumerator CaptureShortPortraitBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
+            string name, global::System.Action<float> receiveLens)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                yield break;
+            const int width = 320;
+            const int height = 568;
+            RpgStageWorld world = stage.CrossingWorld;
+            Assert.That(world != null && world.Presents(bridge), Is.True,
+                "The short frame must come from the live combat world, not the fallback canvas.");
+            var defence = hud.GetComponentInParent<WhitewaterDefenseEncounter>();
+            Assert.That(defence, Is.Not.Null);
+            var layout = typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(layout, Is.Not.Null);
+            Camera camera = world.WorldCamera;
+            var brain = camera.GetComponent<CinemachineBrain>();
+            Assert.That(brain, Is.Not.Null);
+            RenderTexture previousTarget = camera.targetTexture;
+            Rect previousRect = camera.rect;
+            Vector3 previousPosition = camera.transform.position;
+            Quaternion previousRotation = camera.transform.rotation;
+            float previousLens = camera.orthographicSize;
+            CinemachineBrain.UpdateMethods previousUpdateMethod = brain.UpdateMethod;
+            var portraitTarget = RenderTexture.GetTemporary(width, height, 24);
+            try
+            {
+                // The runner window stays 640x480. Give the actual camera rig
+                // its native destination before it computes its lens and pan,
+                // then tick the live brain rather than retaining the previous
+                // landscape capture's lens or overriding Pixel Perfect.
+                camera.targetTexture = portraitTarget;
+                camera.ResetAspect();
+                layout.Invoke(defence, new object[] { (float)width / height });
+                world.CutCameraToFocus();
+                // Cinemachine requires manual mode for an explicit camera tick.
+                // Scope it to the off-screen probe so normal game timing is unchanged.
+                brain.UpdateMethod = CinemachineBrain.UpdateMethods.ManualUpdate;
+                var pixelPerfect = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+                Assert.That(pixelPerfect != null && pixelPerfect.enabled, Is.True);
+                // The URP component refreshes its cached target dimensions during rendering.
+                // Warm the real portrait target before Cinemachine corrects the virtual lens;
+                // otherwise the manual tick can use the preceding 640x480 Game view's size.
+                camera.Render();
+                Debug.Log($"S00 portrait pixel warm-up {name}: target={width}x{height}, " +
+                    $"pixelLens={pixelPerfect.orthographicSize:R}, reference={pixelPerfect.refResolutionX}x{pixelPerfect.refResolutionY}");
+                int warmedFrame = Time.frameCount;
+                // A camera already evaluated by Cinemachine this frame will
+                // retain its previous state even if the target has changed.
+                // Keep the probe target alive, then tick on the next frame.
+                yield return null;
+                Assert.That(Time.frameCount, Is.GreaterThan(warmedFrame));
+                layout.Invoke(defence, new object[] { (float)width / height });
+                world.CutCameraToFocus();
+                // The live frame can restore the 640x480 view between the
+                // first warm-up and this tick. Rebuild the URP pixel state
+                // after restoring portrait framing, in the same frame as
+                // the brain will read it, not before yielding.
+                Assert.That(camera.targetTexture, Is.SameAs(portraitTarget));
+                Assert.That(world.PortraitBattleContentWidth, Is.EqualTo(240));
+                camera.Render();
+                float expectedLens = height / (2f * RpgCameraRig.PixelsPerUnit);
+                Debug.Log($"S00 short before tick {name}: target={camera.targetTexture.width}x{camera.targetTexture.height}, " +
+                    $"pixelLens={pixelPerfect.orthographicSize:R}, " +
+                    $"reference={pixelPerfect.refResolutionX}x{pixelPerfect.refResolutionY}, crop={pixelPerfect.cropFrame}");
+                Assert.That(pixelPerfect.orthographicSize, Is.EqualTo(expectedLens).Within(0.0625f),
+                    "The pixel camera must be warmed after reapplying the portrait layout on the tick frame.");
+                brain.ManualUpdate();
+                var activeCamera = brain.ActiveVirtualCamera;
+                float stateLens = activeCamera != null ? activeCamera.State.Lens.OrthographicSize : float.NaN;
+                Debug.Log($"S00 short probe {name}: warmFrame={warmedFrame}, tickFrame={Time.frameCount}, " +
+                    $"virtualLens={stateLens:R}, lens={camera.orthographicSize:R}, position={camera.transform.position}");
+                defence.RefreshIntentMarkers();
+                float evidenceLens = float.NaN;
+                RpgFrameCapture.CaptureWorldWithNativePixelCrop(world, name, width, height,
+                    requirePictureAtVerticalEdges: true, inspectRenderedCamera: captured =>
+                    {
+                        Assert.That(captured.pixelRect.width, Is.GreaterThanOrEqualTo(width - 2));
+                        Assert.That(captured.pixelRect.height, Is.GreaterThanOrEqualTo(height - 2));
+                        evidenceLens = captured.orthographicSize;
+                        // At 320 wide the configured 240px content budget implies zoom 1.
+                        Assert.That(evidenceLens, Is.EqualTo(height / (2f * RpgCameraRig.PixelsPerUnit)).Within(0.0625f),
+                            "The rendered lens must use the portrait battle integer zoom, not the walking lens.");
+                        var figures = new Rect[4];
+                        int count = defence.IntentMarkers.CopyFigureRects(figures);
+                        Assert.That(count, Is.GreaterThanOrEqualTo(1), "The hero must have a live battle anchor.");
+                        Vector2 canvasSize = RpgUiTheme.LogicalCanvasSize((float)width / height);
+                        Rect bounds = new Rect(-canvasSize * 0.5f, canvasSize);
+                        for (int i = 0; i < count; i++)
+                            Assert.That(bounds.Contains(figures[i].min) && bounds.Contains(figures[i].max),
+                                Is.True, $"Figure {i} leaves native capture {name}: {figures[i]}.");
+                        AssertIntentPlatesInFrame(defence, hud, width, height);
+                    }, overlayCanvas: hud);
+                receiveLens(evidenceLens);
+            }
+            finally
+            {
+                brain.UpdateMethod = previousUpdateMethod;
+                camera.targetTexture = previousTarget;
+                camera.rect = previousRect;
+                camera.ResetAspect();
+                layout.Invoke(defence, new object[] { 960f / 2400f });
+                camera.transform.SetPositionAndRotation(previousPosition, previousRotation);
+                camera.orthographicSize = previousLens;
+                RenderTexture.ReleaseTemporary(portraitTarget);
             }
         }
 

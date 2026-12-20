@@ -33,6 +33,7 @@ namespace Rpg.Runtime
         private bool worldMapFraming;
         private bool fillPortraitWorld;
         private bool fitPortraitLens;
+        private bool fitPortraitContentLens;
         private int portraitContentWidth;
         private Vector2 framingBias;
         private bool disposed;
@@ -145,8 +146,11 @@ namespace Rpg.Runtime
         private static float FiniteOrDefault(float value, float fallback) =>
             float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
 
-        public void SetPortraitContentWidth(int artPixels) =>
+        public void SetPortraitContentWidth(int artPixels, bool matchLensToZoom = false)
+        {
             portraitContentWidth = Mathf.Clamp(artPixels, 0, ReferenceWidth);
+            fitPortraitContentLens = portraitContentWidth > 0 && matchLensToZoom;
+        }
 
         /// <summary>True while a portrait screen is filled with world at the content width's zoom.</summary>
         public bool FillsPortrait => fillPortraitWorld;
@@ -262,7 +266,7 @@ namespace Rpg.Runtime
             float visibleHalfHeight = Mathf.Max(desiredSize, portraitClampSize);
             // With no crop the Pixel Perfect extension otherwise rounds the landscape
             // lens to a higher integer zoom, even though pan used the wider portrait view.
-            if (fitPortraitLens && portraitClampSize > 0f)
+            if ((fitPortraitLens || fitPortraitContentLens) && portraitClampSize > 0f)
                 desiredSize = portraitClampSize;
             // The same holds for a landscape screen that is taller than 16:9:
             // a 5.625 lens on 960x720 would round to 4x and crop the sides.

@@ -746,7 +746,10 @@ namespace Rpg.Runtime
             bool finite = !float.IsNaN(focusShift.x) && !float.IsInfinity(focusShift.x) &&
                 !float.IsNaN(focusShift.y) && !float.IsInfinity(focusShift.y);
             cameraRig.SetFillPortrait(framing || FillPortraitWorldCamera);
-            cameraRig.SetPortraitContentWidth(framing ? battlePortraitContentWidth : scenePortraitContentWidth);
+            // Battle framing budgets for an authored width; use that same pixel zoom for
+            // the virtual lens so Pixel Perfect cannot round back to a tighter landscape lens.
+            cameraRig.SetPortraitContentWidth(framing ? battlePortraitContentWidth : scenePortraitContentWidth,
+                matchLensToZoom: framing);
             cameraRig.SetFramingBias(framing && finite ? focusShift : Vector2.zero);
             Sync();
         }
