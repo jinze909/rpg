@@ -171,10 +171,14 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroyObjectSafe(ref s_haloSprite);
-            DestroyObjectSafe(ref s_haloTexture);
-            DestroyObjectSafe(ref s_mothSprite);
-            DestroyObjectSafe(ref s_mothTexture);
+            RpgPresentationMath.DestroySafe(s_haloSprite);
+            RpgPresentationMath.DestroySafe(s_haloTexture);
+            RpgPresentationMath.DestroySafe(s_mothSprite);
+            RpgPresentationMath.DestroySafe(s_mothTexture);
+            s_haloSprite = null;
+            s_haloTexture = null;
+            s_mothSprite = null;
+            s_mothTexture = null;
         }
 
         private void ActivateInternal(Vector3 lampHeadWorld)
@@ -392,25 +396,6 @@ namespace Rpg.Runtime
             tex.SetPixels32(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static void DestroyObjectSafe<T>(ref T obj) where T : Object
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
-
-            obj = null;
         }
     }
 }
