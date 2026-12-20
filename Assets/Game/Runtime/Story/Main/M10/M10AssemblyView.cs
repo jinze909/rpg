@@ -27,6 +27,7 @@ namespace Rpg.Runtime
         private readonly Func<bool> carriesM02BattleReport;
         private readonly Func<bool> rc02LeverageWeakened;
         private readonly Func<bool> rc05NeedsSupplyContract;
+        private readonly Func<M10RosterEvidence> rosterEvidence;
         private Action onCommitRequested;
         private bool submitting;
         private bool commitNotConfirmed;
@@ -64,7 +65,8 @@ namespace Rpg.Runtime
             Func<bool> rc02LeverageWeakened,
             Func<bool> rc05NeedsSupplyContract,
             Action onCommitRequested,
-            Func<bool> matchedAtBench = null)
+            Func<bool> matchedAtBench = null,
+            Func<M10RosterEvidence> rosterEvidence = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -79,6 +81,7 @@ namespace Rpg.Runtime
             this.onCommitRequested = onCommitRequested ??
                 throw new ArgumentNullException(nameof(onCommitRequested));
             this.matchedAtBench = matchedAtBench;
+            this.rosterEvidence = rosterEvidence;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M10 assembly canvas", 150).gameObject;
 
@@ -232,7 +235,9 @@ namespace Rpg.Runtime
                     heading.text = Copy("m10.assembly.title.one_name", zh);
                     body.text = session.HadReconciliationDelay
                         ? Copy("m10.assembly.one_name.delay", zh)
-                        : Copy("m10.assembly.one_name.body", zh);
+                        : ComposeReconciliationBody(
+                            Copy("m10.assembly.one_name.body", zh), CurrentRosterEvidence(), zh,
+                            pager?.Speakers);
                     // On the quay the names were already matched at Yi Lei's
                     // bench, so the hall asks for that line, not a second match.
                     ShowChoice(0, Copy(!session.HadReconciliationDelay &&
@@ -342,7 +347,58 @@ namespace Rpg.Runtime
             $"{(int)session.Phase}:{(session.HadReconciliationDelay ? 1 : 0)}:" +
             $"{(session.BattleReportSource.HasValue ? (int)session.BattleReportSource.Value : -1)}:" +
             $"{(carriesM02BattleReport() ? 1 : 0)}:{(rc02LeverageWeakened() ? 1 : 0)}:{(rc05NeedsSupplyContract() ? 1 : 0)}:" +
-            $"{(session.BellTowerSeizureHeard ? 1 : 0)}:{(commitNotConfirmed ? 1 : 0)}";
+            $"{(session.BellTowerSeizureHeard ? 1 : 0)}:{(commitNotConfirmed ? 1 : 0)}:" +
+            $"{(int)CurrentRosterEvidence()}";
+
+        private M10RosterEvidence CurrentRosterEvidence() =>
+            rosterEvidence != null ? rosterEvidence() : M10RosterEvidence.None;
+
+        /// <summary>
+        /// SCENE_SCRIPT_M10.md 一·补: the roster-case records the player
+        /// actually settled go on Yi Lei's table right after her
+        /// death-certificate line, one per line, with a lead-in only when
+        /// something from RC-01/03/04 is laid down. The witness-bench line
+        /// (RC-05) stands on its own. Nothing settled leaves the body as is.
+        /// </summary>
+        public static string ComposeReconciliationBody(
+            string body, M10RosterEvidence evidence, bool chinese,
+            System.Collections.Generic.ICollection<string> speakers)
+        {
+            body = body ?? string.Empty;
+            var lines = new System.Collections.Generic.List<string>();
+            if ((evidence & M10RosterEvidence.OnYiLeisTable) != M10RosterEvidence.None)
+                lines.Add(Copy("m10.assembly.one_name.evidence_lead", chinese));
+            if ((evidence & M10RosterEvidence.RC01RestoredName) != 0)
+                lines.Add(Copy("m10.assembly.one_name.rc01_restored", chinese));
+            else if ((evidence & M10RosterEvidence.RC01NewName) != 0)
+                lines.Add(Copy("m10.assembly.one_name.rc01_new_name", chinese));
+            if ((evidence & M10RosterEvidence.RC03RevisedCharter) != 0)
+                lines.Add(Copy("m10.assembly.one_name.rc03_charter", chinese));
+            if ((evidence & M10RosterEvidence.RC04DingYueStatement) != 0)
+                lines.Add(Copy("m10.assembly.one_name.rc04_statement", chinese));
+            if ((evidence & M10RosterEvidence.RC05EmptyWitnessBench) != 0)
+                lines.Add(Copy("m10.assembly.one_name.rc05_empty_bench", chinese));
+            else if ((evidence & M10RosterEvidence.RC05CountedUnderLuJun) != 0)
+                lines.Add(Copy("m10.assembly.one_name.rc05_enlisted", chinese));
+            if (lines.Count == 0)
+                return body;
+
+            // After the first spoken line (Yi Lei: the death certificate),
+            // before the registry desk turns someone back.
+            string[] paragraphs = body.Split('\n');
+            int at = paragraphs.Length;
+            for (int i = 0; i < paragraphs.Length; i++)
+            {
+                if (RpgDialoguePager.SpeakerOf(paragraphs[i], speakers) != null)
+                {
+                    at = i + 1;
+                    break;
+                }
+            }
+            var composed = new System.Collections.Generic.List<string>(paragraphs);
+            composed.InsertRange(at, lines);
+            return string.Join("\n", composed);
+        }
 
         // M9: copy lives in tools/localization/strings/m10_assembly.json and the saved
         // "Rpg UI" tables. Callers pass the language so tests can read either one.
