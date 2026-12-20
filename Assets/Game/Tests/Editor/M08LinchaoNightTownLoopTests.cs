@@ -597,27 +597,35 @@ namespace Rpg.Tests.Editor
                 Assert.That(frame.width, Is.EqualTo(width), stage);
                 Assert.That(frame.height, Is.EqualTo(height), stage);
                 Color32[] pixels = frame.GetPixels32();
-                int largestSpan = 0;
+                bool hasBothWingsOnSameRow = false;
                 const int trimSearchRadius = 20;
                 int half = height / 2;
                 int edge = width == 320 ? 10 : 20;
                 int crestHalfWidth = width == 320 ? 10 : 20;
+                int minPerWing = Mathf.CeilToInt((width / 2 - edge - crestHalfWidth - 1) * 0.90f);
                 for (int y = half - trimSearchRadius; y <= half + trimSearchRadius; y++)
                 {
-                    int span = 0;
+                    int left = 0, right = 0;
                     for (int x = edge; x < width - edge; x++)
                     {
                         if (Mathf.Abs(x - width / 2) <= crestHalfWidth)
                             continue; // The crest alone is not evidence of a visible trim.
                         Color32 c = pixels[y * frame.width + x];
-                        if (c.b >= 130 && c.g >= 100 && c.b - c.r > 60)
-                            span++;
+                        if (c.b < 130 || c.g < 100 || c.b - c.r <= 60)
+                            continue;
+                        if (x < width / 2)
+                            left++;
+                        else
+                            right++;
                     }
-                    largestSpan = Mathf.Max(largestSpan, span);
+                    if (left >= minPerWing && right >= minPerWing)
+                    {
+                        hasBothWingsOnSameRow = true;
+                        break;
+                    }
                 }
-                int inspectable = width - 2 * edge - (2 * crestHalfWidth + 1);
-                Assert.That(largestSpan, Is.GreaterThanOrEqualTo(Mathf.CeilToInt(inspectable * 0.82f)),
-                    stage + ": TideMist trim must cross the frame outside the crest.");
+                Assert.That(hasBothWingsOnSameRow, Is.True,
+                    stage + ": TideMist trim must span both wings outside the crest on the same row.");
             }
             finally
             {
