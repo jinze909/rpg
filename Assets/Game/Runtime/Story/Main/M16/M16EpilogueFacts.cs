@@ -28,8 +28,10 @@ namespace Rpg.Runtime
         ST01LiuLing = 1 << 7,
         ST05TwoDoors = 1 << 8,
         ST04EchoValley = 1 << 9,
+        ST06TaoJi = 1 << 10,
         AllTracked = RC01ChenYan | RC02ZhengYuan | RC05ThirdSquad | ST02RiverLanterns |
-            RC03Baiji | RC04DingYue | ST03Bathhouse | ST01LiuLing | ST05TwoDoors | ST04EchoValley
+            RC03Baiji | RC04DingYue | ST03Bathhouse | ST01LiuLing | ST05TwoDoors | ST04EchoValley |
+            ST06TaoJi
     }
 
     public enum M16StandingSpot
@@ -133,6 +135,11 @@ namespace Rpg.Runtime
             if (ST05TwoDoorsFacts.TryRead(getInt, out ST05TwoDoorsOutcome? st05) &&
                 st05.HasValue && st05.Value.Assignment.HasValue)
                 mask |= M16DeliveredLettersFlags.ST05TwoDoors;
+            // Tao Ji writes only once she has gone far and her letter has
+            // actually arrived (SCENE_SCRIPT_ST06 六·来信).
+            if (ST06TaoJiHomecomingFacts.TryRead(getInt, out ST06HomecomingRecord? st06) &&
+                st06.HasValue && st06.Value.ShouldPlaceLetterOnM16Desk)
+                mask |= M16DeliveredLettersFlags.ST06TaoJi;
             return mask;
         }
 

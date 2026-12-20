@@ -19,6 +19,7 @@ namespace Rpg.Runtime
         public bool MarketTicketEnclosed { get; private set; }
         public ST06PlaneKeeper PlaneKeeper { get; private set; }
         public ST06PavilionRepair PavilionRepair { get; private set; }
+        public ST06Livelihood Livelihood { get; private set; }
         public bool IsSettled { get; private set; }
 
         public bool HasUnremediatedCoverUpTrustLoss =>
@@ -96,6 +97,26 @@ namespace Rpg.Runtime
             return true;
         }
 
+        /// <summary>
+        /// 六·回访: Tao Ji settles her own work and lodging after hearing
+        /// what you think. Decided once. Only the traveling mender goes far
+        /// and writes home; her letter reaches you before the epilogue, with
+        /// a ticket back for the market if you were there on market day.
+        /// </summary>
+        public bool TryChooseLivelihood(ST06Livelihood livelihood)
+        {
+            if (IsSettled || Livelihood != ST06Livelihood.NotDecided ||
+                livelihood == ST06Livelihood.NotDecided ||
+                !Enum.IsDefined(typeof(ST06Livelihood), livelihood))
+                return false;
+            Livelihood = livelihood;
+            bool traveled = livelihood == ST06Livelihood.TravelingMender;
+            TaoJiTraveledFar = traveled;
+            LetterStatus = traveled ? ST06LetterStatus.Delivered : ST06LetterStatus.NotSent;
+            MarketTicketEnclosed = traveled && PavilionRepair != ST06PavilionRepair.NotDecided;
+            return true;
+        }
+
         public void SetPostReturnLetterProgress(
             bool taoJiTraveledFar,
             ST06LetterStatus letterStatus,
@@ -127,7 +148,8 @@ namespace Rpg.Runtime
                 LetterStatus,
                 MarketTicketEnclosed,
                 PlaneKeeper,
-                PavilionRepair);
+                PavilionRepair,
+                Livelihood);
 
             if (!ST06TaoJiHomecomingFacts.TryRecord(record, getInt, setInt))
                 return false;

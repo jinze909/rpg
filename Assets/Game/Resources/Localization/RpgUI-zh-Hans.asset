@@ -12786,6 +12786,58 @@ MonoBehaviour:
     m_Localized: "\n临潮的采石订单他们接了，石料已经运到临潮。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8926698640297412
+    m_Localized: "过些日子，再去旧铺看看"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4825213370530528
+    m_Localized: "桥西镇 · 过些日子"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6077576854829081
+    m_Localized: "过了些日子，你又去了一趟旧铺。往后做什么、住在哪儿，陶霁说她要自己去谈，只想先听听你怎么看。\n陶霁：“你说，我往后该怎么过？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6814632653063078
+    m_Localized: "跟小满把铺子一起做下去"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5351128717910243
+    m_Localized: "在对街支个摊，专修旧家具"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8519451385673305
+    m_Localized: "跟你父亲学蜂箱，出去走走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7669362208902723
+    m_Localized: "陶霁自己去谈了工作和住处。她和小满签了一份合伙约定。旧铺门上，两块招牌并排挂着，写的是两代人的名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4928674422312735
+    m_Localized: "陶霁自己去谈了工作和住处。对街多出一张专修旧家具的凳子。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8328619048275628
+    m_Localized: "陶霁自己去谈了工作和住处。她跟父亲学了蜂箱，做了流动修补匠，走得远了。她说会寄信回来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7644916280243313
+    m_Localized: "拆读陶霁来信"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7096617610880231
+    m_Localized: "陶霁从外地来信。她如今做流动修补匠，信里一半在抱怨新地方的木头难伺候。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8032851803964414
+    m_Localized: "\n信里夹着一张车票，是回桥西镇赶乡集的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7619118870674316
+    m_Localized: "\n信末她问起铺里：小满还在一家一家去找那两位顾客，说明、赔钱。那两把椅子的事还没有了。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
