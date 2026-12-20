@@ -47,6 +47,19 @@ class CandidateIdTests(unittest.TestCase):
         self.assertEqual(find_collisions(self.old, [("a", self.old, a), ("b", self.old, b)])[0]["kind"],
                          "different-new-translation")
 
+    def test_parallel_addition_cannot_silently_disagree_with_landed_translation(self):
+        main = table([(1, "unchanged", "updated", "已改"),
+                      (2, "diagnostic.fallback", "fallback", None),
+                      (3, "m09.notice", "Ship arrived", "船到了")])
+        stale = table([(1, "unchanged", "ok", "好"),
+                       (2, "diagnostic.fallback", "fallback", None),
+                       (3, "m09.notice", "Ship delayed", "船晚到")])
+        self.assertEqual(find_collisions(main, [("quay", self.old, stale)]),
+                         [{"kind": "different-new-translation", "id": 3,
+                           "key": "m09.notice", "candidates": ["main", "quay"]}])
+        self.assertEqual(find_collisions(main, [("synced", self.old, main)]), [])
+        self.assertEqual(find_collisions(main, [("inherited", self.old, self.old)]), [])
+
     def test_incomplete_candidate_and_malformed_yaml_fail_closed(self):
         incomplete = table([(3, "west", "Street", None)])
         with self.assertRaisesRegex(ValueError, "lacks a language"):

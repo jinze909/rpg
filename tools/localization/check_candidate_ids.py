@@ -71,6 +71,13 @@ def find_collisions(base, candidates):
         by_key[claim.key].add((claim.candidate, claim.number))
         if claim.translations is not None:
             by_translation[(claim.number, claim.key)].add((claim.candidate, claim.translations))
+            # A candidate may have independently added exactly the key/ID
+            # now on main. Compare its bilingual values with the landed
+            # values, without flagging inherited translations on stale heads.
+            if (base["keys"].get(claim.number) == claim.key
+                    and all(claim.number in base[language] for language in ("en", "zh"))):
+                landed = tuple(base[language][claim.number] for language in ("en", "zh"))
+                by_translation[(claim.number, claim.key)].add(("main", landed))
     findings = []
     for number, entries in sorted(by_id.items()):
         if len({key for _, key in entries}) > 1:
