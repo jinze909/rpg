@@ -12714,6 +12714,10 @@ MonoBehaviour:
     m_Localized: "When Lu Jun's men give their count, they include the Third Squad. The twelve names from the old squad roll are written under that banner now."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270513
+    m_Localized: "Fog. The shallow boats slip one after another into the old canal. At the lead boat's bow, the ugly black clay cup is set over the lamp, and the light shows only through its chipped rim, a single sliver toward the side where help is waiting.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

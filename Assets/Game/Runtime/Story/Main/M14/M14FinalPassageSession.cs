@@ -27,6 +27,12 @@ namespace Rpg.Runtime
         public M14LuJunDisposition LuJunDisposition { get; private set; } =
             M14LuJunDisposition.NotSettledInRouteA;
         public bool FogMasteryBonusApplied { get; private set; }
+        /// <summary>
+        /// SCENE_SCRIPT_M14 C·识别灯: the M04 save says Qi Que's chipped black
+        /// clay cup came along, so on the old-canal run the lead boat's lamp
+        /// is shaded with it and shows light only through the chip.
+        /// </summary>
+        public bool LeadLampShadedByQiCup { get; private set; }
         public bool RouteExecutionCleared { get; private set; }
         public bool CivilianExitVerified { get; private set; }
         public int VerifiedDepartingCount { get; private set; }
@@ -76,6 +82,9 @@ namespace Rpg.Runtime
                 departure.Value,
                 yiLeiPresentWithAuthority,
                 luJunPresentAtPass);
+            session.LeadLampShadedByQiCup =
+                departure.Value.Route == M13ApproachRoute.RouteCOldCanalNightRun &&
+                M04QiQueCupFacts.TryRead(getInt, out bool carryingCup) && carryingCup;
             return true;
         }
 
