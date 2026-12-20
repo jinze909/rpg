@@ -105,6 +105,7 @@ namespace Rpg.Runtime
         private bool confirmCheckpointOverwrite, confirmCheckpointLoad;
         private bool checkpointReadFailed;
         private bool checkpointLoading, checkpointSaved;
+        private float checkpointLoadIdleSince = -1f;
         private Canvas entryCanvas;
         private WhitewaterPrelude currentPrelude;
         private M00MemorialSquare currentMemorial;
@@ -883,6 +884,7 @@ namespace Rpg.Runtime
                 if (!CanReadCheckpoint(saves.LoadFile(0)))
                     throw new System.IO.InvalidDataException("The checkpoint is incomplete or its scene is unavailable.");
                 checkpointLoading = true;
+                checkpointLoadIdleSince = -1f;
                 saves.GameLoaded += OnCheckpointLoaded;
                 saves.Load(0);
                 if (checkpointLoading && !saves.IsLoading)
@@ -892,6 +894,7 @@ namespace Rpg.Runtime
             {
                 saves.GameLoaded -= OnCheckpointLoaded;
                 checkpointLoading = false;
+                checkpointLoadIdleSince = -1f;
                 checkpointReadFailed = true;
                 Debug.LogWarning("ORK checkpoint could not be read. " + ex.Message);
             }
@@ -916,6 +919,7 @@ namespace Rpg.Runtime
         {
             Maki.SaveGame.GameLoaded -= OnCheckpointLoaded;
             checkpointLoading = false;
+            checkpointLoadIdleSince = -1f;
             checkpointReadFailed = false;
             confirmCheckpointOverwrite = confirmCheckpointLoad = checkpointSaved = false;
             // The manual checkpoint is now the live story: it does not grant
@@ -1379,6 +1383,21 @@ namespace Rpg.Runtime
             if (ContinueLoadLostItsCallback(Time.unscaledTime, fileContinuePending,
                     fileContinueLoaded, FrameworksReady, SaveGameLoading, ref fileContinueIdleSince))
                 RecoverSilentContinueFailure();
+
+            // Manual checkpoint load shares the busy UI but owns a different
+            // callback. Never let its watchdog release a pending Continue.
+            if (ContinueLoadLostItsCallback(Time.unscaledTime,
+                    checkpointLoading && !fileContinuePending, false, FrameworksReady,
+                    SaveGameLoading, ref checkpointLoadIdleSince))
+            {
+                Maki.SaveGame.GameLoaded -= OnCheckpointLoaded;
+                checkpointLoading = false;
+                checkpointReadFailed = true;
+                checkpointLoadIdleSince = -1f;
+                RefreshSavedFiles();
+                RefreshCheckpointControls();
+                RefreshContinueOffer();
+            }
 
             // ORK can create or reactivate its own EventSystem after this
             // component's Awake. While Entry is visible, restore the single

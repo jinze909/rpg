@@ -142,6 +142,30 @@ namespace Rpg.Tests.Editor
                     }
                 }
 
+                // Simulate a native load that returned idle but lost its
+                // completion callback. This does not call the serializer or
+                // risk touching a real slot; the title Update runs normally.
+                var busy = typeof(RpgTitleEntrance).GetField("checkpointLoading",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var refresh = typeof(RpgTitleEntrance).GetMethod("RefreshCheckpointControls",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(busy, Is.Not.Null);
+                Assert.That(refresh, Is.Not.Null);
+                var loadLabel = load.GetComponentInChildren<Text>();
+                string normalLoadLabel = loadLabel.text;
+                busy.SetValue(title, true);
+                refresh.Invoke(title, null);
+                Assert.That(load.IsInteractable(), Is.False);
+                string loadingLabel = loadLabel.text;
+                yield return null;
+                Assert.That(load.IsInteractable(), Is.False, "Do not unlock on the first idle frame.");
+                yield return Until(() => load.IsInteractable(), "a silent manual load re-enables checkpoint controls");
+                Assert.That(loadLabel.text, Is.Not.EqualTo(loadingLabel).And.Not.EqualTo(normalLoadLabel));
+                Assert.That(files.Writes, Is.Zero);
+                Assert.That(files.Contents, Is.EqualTo(prior));
+                Assert.That(saves.LastIndex, Is.Not.EqualTo(0), "Recovery does not retry or apply the file.");
+                RpgFrameCapture.CaptureOverlayCanvasAt(load.GetComponentInParent<Canvas>(),
+                    "entry-title-manual-load-interrupted-en", 960, 540);
                 Submit(events, save);
                 Assert.That(files.Writes, Is.Zero, "Canceled consent must never carry over.");
                 Submit(events, save);
