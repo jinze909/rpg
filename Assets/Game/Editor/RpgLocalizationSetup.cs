@@ -803,6 +803,7 @@ namespace Rpg.Editor
             ("m10.jingwan.goal.registry", "Go to the registry desk.", "去登记台。"),
             ("m10.jingwan.goal.bench", "Help Yi Lei match the name.", "帮伊蕾对名字。"),
             ("m10.jingwan.goal.hall", "Enter the merchants' hall.", "进商会大厅。"),
+            ("m10.jingwan.goal.hall_errands", "Business is left on the quay. Then the merchants' hall.", "码头上还有事没办完，办完再进商会大厅。"),
             ("m10.jingwan.place.berths", "Jingwan Berths", "镜湾泊位"),
             ("m10.jingwan.place.quay", "Jingwan Quay", "镜湾码头"),
             ("m10.jingwan.place.hall", "Merchants' Hall", "商会大厅"),
