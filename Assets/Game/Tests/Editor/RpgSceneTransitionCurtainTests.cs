@@ -1,3 +1,4 @@
+using System.Collections;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -111,7 +112,7 @@ namespace Rpg.Tests.Editor
         }
 
         [UnityTest]
-        public System.Collections.IEnumerator ReflowTrimInSameTransitionAndRestoreWideThickness()
+        public IEnumerator ReflowTrimInSameTransitionAndRestoreWideThickness()
         {
             yield return new EnterPlayMode(expectDomainReload: true);
             var director = RpgSceneTransitionCurtainDirector.Instance;
