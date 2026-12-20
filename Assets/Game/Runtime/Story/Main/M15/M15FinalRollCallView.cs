@@ -148,7 +148,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -380,7 +380,21 @@ namespace Rpg.Runtime
             string xiaoqiLine = session.XiaoqiHasCustomName
                 ? string.Format(Copy("m15.final_roll_call.harbor.xiaoqi_named", zh), session.XiaoqiCustomName)
                 : Copy("m15.final_roll_call.harbor.xiaoqi_number", zh);
-            return string.Format(Copy("m15.final_roll_call.harbor.body", zh), xiaoqiLine);
+            string body = string.Format(Copy("m15.final_roll_call.harbor.body", zh), xiaoqiLine);
+            if (!session.ShenLiAtTheFire)
+                return body;
+            // SCENE_SCRIPT_M15 二·对白: by the dying fire that night, after the
+            // line about the people wiping their eyes (the body's fifth line).
+            int index = 0;
+            for (int i = 0; i < 5; i++)
+            {
+                int next = body.IndexOf('\n', index);
+                if (next < 0)
+                    return body;
+                index = next + 1;
+            }
+            return body.Substring(0, index) + Copy("m15.final_roll_call.harbor.shen_fire", zh) + "\n" +
+                body.Substring(index);
         }
 
         // Part two: the roll call itself, read by whoever the player asked,

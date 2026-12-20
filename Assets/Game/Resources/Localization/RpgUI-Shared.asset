@@ -12759,6 +12759,10 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.done.xiaodou_answer_grow_up
     m_Metadata:
       m_Items: []
+  - m_Id: 5821126075873068
+    m_Key: m15.final_roll_call.harbor.shen_fire
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

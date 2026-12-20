@@ -29,6 +29,11 @@ namespace Rpg.Runtime
         /// and it is always SealTruth when the caller says the truth is sealed.
         /// </summary>
         public M12TruthDisclosure TruthDisclosure { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M15 二·对白: Shen Li is still with you after the
+        /// passage home, so she sits by you at the dock fire that night.
+        /// </summary>
+        public bool ShenLiAtTheFire { get; }
         public bool IsCompleted { get; private set; }
         public M15FinalRollCallRecord? CompletedRecord { get; private set; }
         private bool committing;
@@ -38,7 +43,8 @@ namespace Rpg.Runtime
             int consentedVerifiedNamesCount,
             string xiaoqiCustomName = null,
             int taoJiEarlierAnswers = 0,
-            M12TruthDisclosure? truthDisclosure = null)
+            M12TruthDisclosure? truthDisclosure = null,
+            bool shenLiAtTheFire = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -55,6 +61,7 @@ namespace Rpg.Runtime
             TruthDisclosure = bridgeTruthSealed || !truthDisclosure.HasValue
                 ? M12TruthDisclosure.SealTruth
                 : truthDisclosure.Value;
+            ShenLiAtTheFire = shenLiAtTheFire;
         }
 
         /// <summary>The saved M12 bridge-truth handling, or null without one.</summary>

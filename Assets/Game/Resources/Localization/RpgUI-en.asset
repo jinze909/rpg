@@ -12762,6 +12762,10 @@ MonoBehaviour:
     m_Localized: "You say: \"Come and ask me when you're older.\"\nXiaodou thinks about it, nods, and goes back to reading the line below."
     m_Metadata:
       m_Items: []
+  - m_Id: 5821126075873068
+    m_Localized: "Shen Li sits beside you and says nothing until the fire is nearly out. Then, quietly:\nShen Li: \"Nobody crossed out a name today.\"\nYou: \"Mm.\"\nShen Li: \"Good.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
