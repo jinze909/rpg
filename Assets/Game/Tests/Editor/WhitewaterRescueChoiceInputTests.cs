@@ -2920,6 +2920,14 @@ namespace Rpg.Tests.Editor
                 // Cinemachine requires manual mode for an explicit camera tick.
                 // Scope it to the off-screen probe so normal game timing is unchanged.
                 brain.UpdateMethod = CinemachineBrain.UpdateMethods.ManualUpdate;
+                var pixelPerfect = camera.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+                Assert.That(pixelPerfect != null && pixelPerfect.enabled, Is.True);
+                // The URP component refreshes its cached target dimensions during rendering.
+                // Warm the real portrait target before Cinemachine corrects the virtual lens;
+                // otherwise the manual tick can use the preceding 640x480 Game view's size.
+                camera.Render();
+                Debug.Log($"S00 portrait pixel warm-up {name}: target={width}x{height}, " +
+                    $"pixelLens={pixelPerfect.orthographicSize:R}, reference={pixelPerfect.refResolutionX}x{pixelPerfect.refResolutionY}");
                 brain.ManualUpdate();
                 Debug.Log($"S00 short probe {name}: lens={camera.orthographicSize:R}, position={camera.transform.position}");
                 defence.RefreshIntentMarkers();

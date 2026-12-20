@@ -238,16 +238,16 @@ namespace Rpg.Runtime
             IsActive = false;
             ActiveIntensity = 0f;
 
-            DestroyAsset(_bodySprite);
-            DestroyAsset(_haloSprite);
-            DestroyAsset(_reflectionSprite);
-            DestroyAsset(_bodyTexture);
-            DestroyAsset(_haloTexture);
-            DestroyAsset(_reflectionTexture);
+            RpgPresentationMath.DestroySafe(_bodySprite);
+            RpgPresentationMath.DestroySafe(_haloSprite);
+            RpgPresentationMath.DestroySafe(_reflectionSprite);
+            RpgPresentationMath.DestroySafe(_bodyTexture);
+            RpgPresentationMath.DestroySafe(_haloTexture);
+            RpgPresentationMath.DestroySafe(_reflectionTexture);
 
             if (_rootObject != null)
             {
-                DestroyAsset(_rootObject);
+                RpgPresentationMath.DestroySafe(_rootObject);
             }
         }
 
@@ -430,23 +430,6 @@ namespace Rpg.Runtime
 
             texture.Apply(false, false);
             return texture;
-        }
-
-        private static void DestroyAsset(UnityEngine.Object asset)
-        {
-            if (asset == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(asset);
-            }
-            else
-            {
-                UnityEngine.Object.DestroyImmediate(asset);
-            }
         }
     }
 }
