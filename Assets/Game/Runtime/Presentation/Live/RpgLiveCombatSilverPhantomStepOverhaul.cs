@@ -491,21 +491,10 @@ namespace Rpg.Runtime
             }
 
             Texture2D tex = sprite.texture;
-            if (Application.isPlaying)
+            RpgPresentationMath.DestroySafe(sprite);
+            if (tex != null)
             {
-                Destroy(sprite);
-                if (tex != null)
-                {
-                    Destroy(tex);
-                }
-            }
-            else
-            {
-                DestroyImmediate(sprite);
-                if (tex != null)
-                {
-                    DestroyImmediate(tex);
-                }
+                RpgPresentationMath.DestroySafe(tex);
             }
 
             sprite = null;
