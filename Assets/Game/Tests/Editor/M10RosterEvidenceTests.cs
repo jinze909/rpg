@@ -413,7 +413,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 foreach (bool chinese in new[] { false, true })
-                foreach (float aspect in new[] { 16f / 9f, 320f / 800f })
+                foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
                 foreach (bool alternative in new[] { false, true })
                     AssertEvidencePagesFit(chinese, aspect, alternative);
             }
@@ -462,6 +462,14 @@ namespace Rpg.Tests.Editor
                 var generator = new TextGenerator();
 
                 var pages = new List<string>();
+                bool captureShortPortrait = !alternative && Mathf.Approximately(aspect, 320f / 568f);
+                string[] capturedEvidence = captureShortPortrait
+                    ? new[] { Lead, Restored, Charter, Statement, EmptyBench }
+                    : Array.Empty<string>();
+                string locale = chinese ? "zh" : "en";
+                Canvas canvas = captureShortPortrait ? page.GetComponentInParent<Canvas>() : null;
+                if (captureShortPortrait)
+                    Assert.That(canvas, Is.Not.Null, label);
                 int count = pager.PageCount;
                 Assert.That(count, Is.GreaterThan(1), label);
                 for (int i = 0; i < count; i++)
@@ -471,6 +479,13 @@ namespace Rpg.Tests.Editor
                     Assert.That(height, Is.LessThanOrEqualTo(size.y + 0.5f),
                         label + " page " + i + " overflows the body: " + pager.CurrentPage);
                     pager.RevealPage();
+                    if (captureShortPortrait && Array.Exists(capturedEvidence, key =>
+                        pager.CurrentPage.Contains(Text(key, chinese))))
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            $"m10-roster-evidence-{locale}-320x568-page-{i + 1}", 320, 568);
+                    }
                     pager.Continue();
                 }
 

@@ -54,40 +54,52 @@ namespace Rpg.Tests.Editor
             string language = RpgUiLocalization.Language;
             try
             {
-                var values = new Dictionary<string, int>();
-                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values,
-                    moreCases: record, rusFate: rus, yida: yida);
-                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
-                    () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
-                    (key, value) => values[key] = value))
+                foreach (bool zh in new[] { true, false })
+                foreach (int portraitHeight in capture == null ? new[] { 800 } : new[] { 800, 568 })
                 {
-                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                    Assert.That(host.TryOpen(), Is.True);
-                    Assert.That(host.Session.HanQiaoLostHisSeat, Is.EqualTo(emptyDesk));
-                    Assert.That(host.Session.RusFate, Is.EqualTo(rus));
-                    Assert.That(host.Session.YidaTestimonyInFile, Is.EqualTo(yidaInFile));
-                    var view = host.ActiveView;
-                    view.VisitOulinAndWestLaneButton.onClick.Invoke();
-                    view.VisitOulinAndWestLaneButton.onClick.Invoke();
-                    string zh = view.Pager.FullText.Replace("\n", "");
-                    Assert.That(zh.Contains("监察的登记册"), Is.EqualTo(!emptyDesk));
-                    Assert.That(zh.Contains("办公桌空了出来"), Is.EqualTo(emptyDesk));
-                    StringAssert.Contains("一摞是鲁斯的，一摞是陆钧的", zh);
-                    StringAssert.Contains(rusZh, zh);
-                    Assert.That(zh.Contains("易达的证词"), Is.EqualTo(yidaInFile));
-                    StringAssert.Contains("账不会因为结局就消掉。我会一直留着。", zh);
-                    var canvas = view.Body.GetComponentInParent<Canvas>();
-                    view.Pager.FinishAll();
-                    if (capture != null)
-                        RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-zh");
-                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                    string en = view.Pager.FullText.Replace("\n", " ");
-                    Assert.That(en.Contains("oversight register"), Is.EqualTo(!emptyDesk));
-                    Assert.That(en.Contains("old desk stands empty"), Is.EqualTo(emptyDesk));
-                    StringAssert.Contains("I'll keep them, always.", en);
-                    view.Pager.FinishAll();
-                    if (capture != null)
-                        RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-en");
+                    // A finished passage survives language changes, so open a fresh host for each locale.
+                    var values = new Dictionary<string, int>();
+                    M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values,
+                        moreCases: record, rusFate: rus, yida: yida);
+                    RpgUiLocalization.SetLanguage(zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                    using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                        () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                        (key, value) => values[key] = value))
+                    {
+                        Assert.That(host.TryOpen(), Is.True);
+                        Assert.That(host.Session.HanQiaoLostHisSeat, Is.EqualTo(emptyDesk));
+                        Assert.That(host.Session.RusFate, Is.EqualTo(rus));
+                        Assert.That(host.Session.YidaTestimonyInFile, Is.EqualTo(yidaInFile));
+                        var view = host.ActiveView;
+                        view.VisitOulinAndWestLaneButton.onClick.Invoke();
+                        view.VisitOulinAndWestLaneButton.onClick.Invoke();
+                        string body = view.Pager.FullText.Replace("\n", zh ? "" : " ");
+                        if (zh)
+                        {
+                            Assert.That(body.Contains("监察的登记册"), Is.EqualTo(!emptyDesk));
+                            Assert.That(body.Contains("办公桌空了出来"), Is.EqualTo(emptyDesk));
+                            StringAssert.Contains("一摞是鲁斯的，一摞是陆钧的", body);
+                            StringAssert.Contains(rusZh, body);
+                            Assert.That(body.Contains("易达的证词"), Is.EqualTo(yidaInFile));
+                            StringAssert.Contains("账不会因为结局就消掉。我会一直留着。", body);
+                        }
+                        else
+                        {
+                            Assert.That(body.Contains("oversight register"), Is.EqualTo(!emptyDesk));
+                            Assert.That(body.Contains("old desk stands empty"), Is.EqualTo(emptyDesk));
+                            StringAssert.Contains("I'll keep them, always.", body);
+                        }
+                        var canvas = view.Body.GetComponentInParent<Canvas>();
+                        if (capture != null)
+                            CaptureLaneAndOffice(view, canvas, capture, zh ? "zh" : "en", portraitHeight,
+                                zh ? "姜婶和小豆在晒被子" : "Aunt Jiang and Xiaodou are airing quilts",
+                                zh ? (emptyDesk ? "办公桌空了出来" : "监察的登记册")
+                                    : (emptyDesk ? "old desk stands empty" : "oversight register"),
+                                zh ? "我会一直留着" : "I'll keep them, always.");
+                        view.Pager.FinishAll();
+                        if (capture != null && portraitHeight == 800)
+                            RpgFrameCapture.CaptureStoryCanvas(canvas, capture + (zh ? "-zh" : "-en"));
+                    }
                 }
             }
             finally
@@ -96,5 +108,53 @@ namespace Rpg.Tests.Editor
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        private static void CaptureLaneAndOffice(M16EpilogueView view, Canvas canvas, string capture, string locale, int portraitHeight,
+            string lane, string desk, string file)
+        {
+            view.LayoutForViewportAspect(320f / portraitHeight);
+            try
+            {
+                var pager = view.Pager;
+                pager.RevealPage();
+                Assert.That(pager.PageIndex, Is.Zero, "Start at the West Lane opening, not the file conclusion.");
+                var visible = new System.Text.StringBuilder();
+                int pages = pager.PageCount;
+                for (int i = 0; i < pages; i++)
+                {
+                    pager.RevealPage();
+                    Assert.That(pager.PageIndex, Is.EqualTo(i));
+                    Assert.That(pager.PageText.text, Is.Not.Empty);
+                    visible.Append(pager.PageText.text);
+                    // Capture every real page: a marker can straddle a line or page break.
+                    string stage = portraitHeight == 800 ? "-portrait-p" : "-320x568-p";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, capture + stage + (i + 1)
+                        + "-" + locale, 320, portraitHeight);
+                    if (!pager.HasMorePages)
+                        break;
+                    Assert.That(pager.NextButton.gameObject.activeInHierarchy && pager.NextButton.IsInteractable(),
+                        Is.True, "The next page must be reachable from the visible control.");
+                    pager.NextButton.onClick.Invoke();
+                    Assert.That(pager.PageIndex, Is.EqualTo(i + 1), "One click advances one page.");
+                }
+                string body = Compact(visible.ToString());
+                Assert.That(body, Is.EqualTo(Compact(pager.FullText)),
+                    "All authored text must survive native short portrait pagination in real page order.");
+                int laneAt = body.IndexOf(Compact(lane), StringComparison.Ordinal);
+                int deskAt = body.IndexOf(Compact(desk), StringComparison.Ordinal);
+                int fileAt = body.IndexOf(Compact(file), StringComparison.Ordinal);
+                Assert.That(laneAt, Is.GreaterThanOrEqualTo(0));
+                Assert.That(deskAt, Is.GreaterThan(laneAt), "Han's outcome follows the West Lane prose.");
+                Assert.That(fileAt, Is.GreaterThan(deskAt), "Yi Lei closes the passage after Han's outcome.");
+                Assert.That(pager.PageIndex, Is.EqualTo(pages - 1));
+            }
+            finally
+            {
+                view.LayoutForViewportAspect(16f / 9f);
+            }
+        }
+
+        private static string Compact(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\s+", "");
+
     }
 }
