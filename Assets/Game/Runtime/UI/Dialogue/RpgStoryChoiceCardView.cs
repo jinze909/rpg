@@ -35,6 +35,7 @@ namespace Rpg.Runtime
         private string bodyKey;
         private bool? portraitLayout;
         private bool tall;
+        private bool largePortraitChoiceTargets;
         private float layoutAspect;
         // The scale and box the body was last wrapped for.
         private float wrappedPixelsPerUnit = -1f;
@@ -143,6 +144,19 @@ namespace Rpg.Runtime
             }
         }
 
+        internal bool LargePortraitChoiceTargets
+        {
+            get => largePortraitChoiceTargets;
+            set
+            {
+                if (largePortraitChoiceTargets == value || disposed || IsDestroyedExternally())
+                    return;
+                largePortraitChoiceTargets = value;
+                portraitLayout = null;
+                LayoutForViewportAspect(layoutAspect);
+            }
+        }
+
         public void LayoutForViewportAspect(float aspect)
         {
             if (disposed || IsDestroyedExternally()) return;
@@ -157,6 +171,7 @@ namespace Rpg.Runtime
             layoutAspect = aspect;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
+            bool largeTargets = portrait && largePortraitChoiceTargets && shown > 1;
             // The 9:16 three-choice stack needs a small optical lift for
             // the middle label. Keep the button and its focus target fixed;
             // the taller portrait and landscape layouts retain their center.
@@ -164,7 +179,7 @@ namespace Rpg.Runtime
             {
                 RectTransform middleLabel = labels[1].rectTransform;
                 Vector2 labelCenter = middleLabel.anchoredPosition;
-                labelCenter.y = shown == 3 && portrait && aspect >= 0.54f ? 12f : 0f;
+                labelCenter.y = shown == 3 && portrait && !largeTargets && aspect >= 0.54f ? 12f : 0f;
                 middleLabel.anchoredPosition = labelCenter;
             }
             if (portraitLayout == portrait)
@@ -177,9 +192,12 @@ namespace Rpg.Runtime
             bool large = portrait && largePortraitCopy && count == 1;
             if (largePortraitCopy)
                 heading.resizeTextForBestFit = !large;
-            // Portrait stacks the choices under the body, 84 apart.
-            float stack = portrait ? 84f * (count - 1) : 0f;
-            float height = large ? 696f : portrait ? 556f + stack + (tall ? 360f : 0f) : tall ? 300f : 208f;
+            // Add exactly the extra choice space to the panel, keeping
+            // the body the same height and the lowest button aligned.
+            float spacing = largeTargets ? 144f : 84f;
+            float stack = portrait ? spacing * (count - 1) : 0f;
+            float height = large ? 696f : portrait ?
+                556f + stack + (largeTargets ? 60f : 0f) + (tall ? 360f : 0f) : tall ? 300f : 208f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             // Landscape keeps the panel's bottom edge where it always was
@@ -192,8 +210,8 @@ namespace Rpg.Runtime
                 large ? 70f : portrait ? 56f : 28f);
             SetType(heading, large ? 42 : portrait ? 32 : 19);
             float bodyTop = top - (large ? 112f : portrait ? 96f : 44f);
-            float firstButton = large ? -top + 106f : portrait ? -top + 76f + stack : -top + 28f;
-            float bodyBottom = firstButton + (large ? 83f : portrait ? 46f : 24f);
+            float firstButton = large ? -top + 106f : portrait ? -top + (largeTargets ? 106f : 76f) + stack : -top + 28f;
+            float bodyBottom = firstButton + (large ? 83f : portrait ? (largeTargets ? 76f : 46f) : 24f);
             SetRect(body.rectTransform, 0f, (bodyTop + bodyBottom) * 0.5f, 842f, bodyTop - bodyBottom);
             SetType(body, large ? 40 : portrait ? 29 : 16);
             ApplyBodyText();
@@ -204,8 +222,8 @@ namespace Rpg.Runtime
                     : count == 1 ? 271f
                     : count == 2 ? (i == 0 ? -212f : 212f)
                     : -286f + 286f * i;
-                SetRect((RectTransform)buttons[i].transform, x, portrait ? firstButton - 84f * i : firstButton,
-                    portrait ? 842f : width, large ? 132f : portrait ? 72f : 34f);
+                SetRect((RectTransform)buttons[i].transform, x, portrait ? firstButton - spacing * i : firstButton,
+                    portrait ? 842f : width, large || largeTargets ? 132f : portrait ? 72f : 34f);
                 SetType(labels[i], large ? 40 : portrait ? 28 : 15);
                 if (largePortraitCopy)
                     labels[i].resizeTextForBestFit = !large;
