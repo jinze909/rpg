@@ -191,6 +191,11 @@ namespace Rpg.Runtime
             int fontSize = pixelScale > 0f && !float.IsInfinity(pixelScale)
                 ? Mathf.CeilToInt(Mathf.Clamp(PortraitMinFontPixels / pixelScale, FontSize, 28f))
                 : FontSize;
+            // UGUI rasterizes dynamic glyphs for the Text size and Canvas scale,
+            // not the plate's transform. Rasterize the larger portrait glyph,
+            // and counter-scale the Text child to keep the same on-screen size.
+            float textRasterScale = pixelScale > 0f && !float.IsInfinity(pixelScale) ? scale : 1f;
+            int rasterFontSize = Mathf.CeilToInt(fontSize * textRasterScale);
             float height = PlateHeight + fontSize - FontSize;
             float warningWidth = Mathf.Ceil(WarningGlyphWidth * fontSize / FontSize);
             figureCount = 0;
@@ -223,15 +228,15 @@ namespace Rpg.Runtime
                             Mathf.Round(figure.yMin - size * 0.5f));
                     }
                 }
-                if (plate.Label.fontSize != fontSize)
+                if (plate.Label.fontSize != rasterFontSize)
                 {
-                    plate.Label.fontSize = fontSize;
-                    plate.Glyph.fontSize = fontSize;
+                    plate.Label.fontSize = rasterFontSize;
+                    plate.Glyph.fontSize = rasterFontSize;
                 }
                 if (plate.Label.text != texts[i])
                     plate.Label.text = texts[i];
                 bool warning = styles[i] == S00IntentMarkerStyle.Warning;
-                float textWidth = Mathf.Ceil(plate.Label.preferredWidth);
+                float textWidth = Mathf.Ceil(plate.Label.preferredWidth / textRasterScale);
                 float width = textWidth + 2f * PadX + (warning ? warningWidth : 0f);
                 sizes[i] = new Vector2(Mathf.Ceil(width * scale), Mathf.Ceil(height * scale));
                 heads[i] = new Vector2(figure.center.x, figure.yMax);
@@ -267,10 +272,13 @@ namespace Rpg.Runtime
                 plate.Rect.localScale = new Vector3(scale, scale, 1f);
                 bool warning = styles[i] == S00IntentMarkerStyle.Warning;
                 float glyph = warning ? warningWidth : 0f;
-                plate.Glyph.rectTransform.sizeDelta = new Vector2(warningWidth, height);
+                Vector3 textScale = new Vector3(1f / textRasterScale, 1f / textRasterScale, 1f);
+                plate.Glyph.rectTransform.localScale = textScale;
+                plate.Label.rectTransform.localScale = textScale;
+                plate.Glyph.rectTransform.sizeDelta = new Vector2(warningWidth, height) * textRasterScale;
                 plate.Glyph.gameObject.SetActive(warning);
                 plate.Glyph.rectTransform.anchoredPosition = new Vector2(-design.x * 0.5f + PadX + glyph * 0.5f - 1f, 0f);
-                plate.Label.rectTransform.sizeDelta = new Vector2(design.x - 2f * PadX - glyph + 2f, height);
+                plate.Label.rectTransform.sizeDelta = new Vector2(design.x - 2f * PadX - glyph + 2f, height) * textRasterScale;
                 plate.Label.rectTransform.anchoredPosition = new Vector2(glyph * 0.5f, 0f);
             }
         }
