@@ -107,6 +107,33 @@ namespace Rpg.Runtime
             }
         }
 
+        private void OnEnable() => Canvas.preWillRenderCanvases += ResolveTrimRenderThickness;
+
+        private void OnDisable() => Canvas.preWillRenderCanvases -= ResolveTrimRenderThickness;
+
+        // Let the authored trim keep its design units at ordinary scales, but do not let
+        // a narrow native canvas shrink it below one rendered pixel.
+        private void ResolveTrimRenderThickness()
+        {
+            if (_canvas == null || !_canvas.isActiveAndEnabled ||
+                _topTrimImage == null || _bottomTrimImage == null)
+                return;
+
+            float canvasScale = _canvas.scaleFactor;
+            if (canvasScale <= 0f || float.IsNaN(canvasScale) || float.IsInfinity(canvasScale))
+                return;
+
+            float height = Mathf.Max(TrimHeightPx, 1f / canvasScale);
+            ApplyTrimHeight(_topTrimImage.rectTransform, height);
+            ApplyTrimHeight(_bottomTrimImage.rectTransform, height);
+        }
+
+        private static void ApplyTrimHeight(RectTransform trim, float height)
+        {
+            if (!Mathf.Approximately(trim.sizeDelta.y, height))
+                trim.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        }
+
         private void OnDestroy()
         {
             CleanupVisuals();

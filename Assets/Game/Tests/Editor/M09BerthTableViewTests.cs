@@ -934,6 +934,14 @@ namespace Rpg.Tests.Editor
                             if (capture)
                                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                                     "m09-berth-route-costs-full-320x800-" + suffix, 320, 800);
+                            // The tall portrait capture does not cover a short
+                            // handset. Keep the same ledger and focusable actions.
+                            view.LayoutForViewportAspect(320f / 568f);
+                            AssertSummaryFits(view, "320x568 full table " + costs + " " + suffix);
+                            AssertActionsClearAndPanelUnchanged(view, true, "320x568 full table " + costs + " " + suffix);
+                            if (capture)
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "m09-berth-route-costs-full-320x568-" + suffix, 320, 568);
                         }
                         finally
                         {
@@ -960,6 +968,19 @@ namespace Rpg.Tests.Editor
                         AssertSummaryFits(noticeView, "320x800 notice " + suffix);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                             "m09-berth-route-costs-notice-320x800-" + suffix, 320, 800);
+                        // On first entry both the inherited cost and the
+                        // no-Shen notice must remain readable above the actions.
+                        noticeView.LayoutForViewportAspect(320f / 568f);
+                        Assert.That(noticeView.Summary.text, Does.Contain(prefix));
+                        Assert.That(noticeView.Summary.text, Does.Contain(RpgUiLocalization.Get(
+                            "m09.berth_table.second_world_notice", language)),
+                            "The short viewport must preserve the same first-visit notice.");
+                        AssertSummaryFits(noticeView, "320x568 notice " + suffix);
+                        AssertActionsClearAndPanelUnchanged(noticeView, true, "320x568 notice " + suffix);
+                        Assert.That(noticeView.HanQiaoButton.interactable, Is.False,
+                            "Viewing the notice cannot make an unstamped request available.");
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            "m09-berth-route-costs-notice-320x568-" + suffix, 320, 568);
                     }
                     finally
                     {
@@ -1022,6 +1043,15 @@ namespace Rpg.Tests.Editor
                     "m09-berth-longest-" + name + "-320x800-" + suffix, 320, 800);
             Assert.That(view.Summary.fontSize, Is.EqualTo(26), "No shrinking below the portrait body size.");
             Assert.That(view.Summary.resizeTextForBestFit, Is.False);
+
+            view.LayoutForViewportAspect(320f / 568f);
+            AssertSummaryFits(view, "320x568 " + name + " " + suffix);
+            AssertActionsClearAndPanelUnchanged(view, true, "320x568 " + name + " " + suffix);
+            if (capture)
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m09-berth-longest-" + name + "-320x568-" + suffix, 320, 568);
+            Assert.That(view.Summary.fontSize, Is.EqualTo(26), "No shrinking on a short phone.");
+
             view.LayoutForViewportAspect(16f / 9f);
             Assert.That(view.Summary.fontSize, Is.EqualTo(15), "No shrinking below the landscape body size.");
         }
@@ -1056,10 +1086,32 @@ namespace Rpg.Tests.Editor
                                 officialRegistrationEffective: true, m07RouteCosts: EveryRouteCost);
                             view = new M09BerthTableView(root.transform, session, _ => { },
                                 shipwrightFeePaidInWorld: () => feePaid, showSecondWorldNotice: true);
-                            // The bunks stay unclaimed: taking them would fill
-                            // every berth and shorten the table line.
-                            view.QiQueButton.onClick.Invoke();
+                            // Reach the offer through the visible UI control and inspect the
+                            // native short-phone screen before and after the one-time deal.
+                            view.LayoutForViewportAspect(320f / 568f);
+                            AssertSummaryFits(view, "320x568 before the cargo deal " + suffix);
+                            AssertActionsClearAndPanelUnchanged(view, true, "320x568 before the cargo deal " + suffix);
+                            if (!feePaid)
+                            {
+                                Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "m09-berth-longest-before-320x568-" + suffix, 320, 568);
+                            }
+                            Assert.That(view.QiQueButton.IsActive() && view.QiQueButton.IsInteractable(), Is.True);
+                            var submit = new UnityEngine.EventSystems.BaseEventData(
+                                UnityEngine.EventSystems.EventSystem.current);
+                            int startingBerths = session.TotalBerths;
+                            view.QiQueButton.OnSubmit(submit);
                             Assert.That(session.QiDebtDisclosedHere, Is.True);
+                            Assert.That(session.NegotiatedExchanges,
+                                Is.EqualTo(M09BerthExchangeFlags.QiQueCargoVoyage));
+                            int acceptedBerths = session.TotalBerths;
+                            Assert.That(acceptedBerths, Is.EqualTo(startingBerths + 3),
+                                "The first submit really accepts the offer.");
+                            Assert.That(view.QiQueButton.IsActive() && view.QiQueButton.IsInteractable(), Is.False);
+                            view.QiQueButton.OnSubmit(submit);
+                            Assert.That(session.TotalBerths, Is.EqualTo(acceptedBerths),
+                                "A second submit cannot add the cargo bunks again.");
                             Assert.That(session.CurrentShortfall, Is.GreaterThan(0));
                             Assert.That(view.ShipwrightButton.gameObject.activeSelf, Is.EqualTo(feePaid));
                             Assert.That(view.ReconcileButton.gameObject.activeSelf, Is.False);
