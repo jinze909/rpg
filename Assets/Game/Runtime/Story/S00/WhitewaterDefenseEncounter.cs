@@ -2045,7 +2045,7 @@ namespace Rpg.Runtime
             heroCard.Root.SetActive(true);
             heroCard.Label.text = $"{RpgUiLocalization.Get("s00.bridgehead.card.hero")}  {hp}/{max}";
             heroCard.Label.color = hit ? new Color(1f, 0.58f, 0.45f) : Ink;
-            SetBar(heroCard, hp, max);
+            SetBar(heroCard, hp, max, down: hp <= 0);
             heroCard.Portrait.color = hit ? new Color(1f, 0.55f, 0.5f) : Color.white;
         }
 
