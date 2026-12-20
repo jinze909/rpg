@@ -885,6 +885,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(trip.ThreeRecordsMatched, Is.True);
                 Assert.That(bench.ChoiceCount, Is.EqualTo(1));
                 Assert.That(bench.Body.text, Does.Contain("seal"));
+                hud.LayoutCaseForViewportAspect(bench, 320f / 568f);
+                Canvas.ForceUpdateCanvases();
+                Button settled = bench.Choice(0);
+                AssertChoiceControlVisibleAndFits(settled, expectedInteractable: true);
+                Assert.That(((RectTransform)settled.transform).rect.height, Is.EqualTo(72f).Within(0.01f),
+                    "Settling the three-choice bench must keep its prior one-choice layout.");
                 Assert.That(values, Is.EquivalentTo(beforeChoice), "Matching the name is not saved.");
                 bench.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
