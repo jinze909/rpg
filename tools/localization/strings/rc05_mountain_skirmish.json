@@ -116,8 +116,8 @@
     "zh": "{0}报数：一、二、三。"
   },
   "battle.skirmish.log.call_out": {
-    "en": "{0}: call out where {1}'s stick will fall.",
-    "zh": "{0}抢先喊出{1}棍子落下的方向。"
+    "en": "{0}: call out where {1} is coming from.",
+    "zh": "{0}抢先喊出{1}从哪边来。"
   },
   "battle.skirmish.log.strike": {
     "en": "{0}: hit {1} for {2}.",

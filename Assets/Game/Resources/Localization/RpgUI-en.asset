@@ -11031,7 +11031,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270091
-    m_Localized: "{0}: call out where {1}'s stick will fall."
+    m_Localized: "{0}: call out where {1} is coming from."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270092
@@ -12519,66 +12519,138 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270464
-    m_Localized: "In West Lane, Aunt Jiang and Xiaodou are airing quilts. A whole row hangs over the bamboo poles, the covers hot from the sun."
+    m_Localized: "You"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270465
-    m_Localized: " Aunt Jiang has set the iron box on the windowsill with the lid open. Inside are the instalment slips, one payment after another, and the top one has been crossed out."
+    m_Localized: "Sang Jing"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270466
-    m_Localized: " Aunt Jiang has set the iron box on the windowsill with the lid shut."
+    m_Localized: "Meng Hui"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270467
-    m_Localized: "Standing on a stone bench, Xiaodou teaches a crowd of smaller children in the lane their lines, one at a time.\nXiaodou: \"What the people on the bridge shouted was: who has spare rope!\"\nThe children shout it after her, all over the place. One of them shouts \"who has a spare table,\" and Xiaodou stamps her foot and teaches it again."
+    m_Localized: "Larger adult"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270468
-    m_Localized: "Standing on a stone bench, Xiaodou teaches a crowd of smaller children in the lane their lines, one at a time.\nXiaodou: \"While the bridge stands, so do I!\"\nThe children shout it after her, all over the place. Xiaodou stamps her foot and teaches it again."
+    m_Localized: "Smaller adult"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270469
-    m_Localized: "Over at the harbor office there's still a line at the window, and beside every entry in the books is a space left for someone to check it."
+    m_Localized: "Hunt down both adults"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270470
-    m_Localized: "Over at the harbor office, Han Qiao still sits in the same chair, but now there's an oversight register on his desk, and every entry needs someone to check it. He looks up at you, nods, and goes back to working out how many days of grain things come to."
+    m_Localized: "Lead them home up the ridge"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270471
-    m_Localized: "Over at the harbor office, Han Qiao's old desk stands empty, cleared down to the bare wood. There's still a line at the window."
+    m_Localized: "Drive them off the road"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270472
-    m_Localized: "In the next room Yi Lei is sorting case files into two piles, one for Rus and one for Lu Jun."
+    m_Localized: "Hunting the Adults"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270473
-    m_Localized: " Rus was arrested and his case is being heard; the ledgers and the statements are all in the file."
+    m_Localized: "It ends when both adults are down. Each card shows who it lunges at this round, and how hard. Call where one comes from and that lunge misses; Sang Jing can stand in front of Meng Hui."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270474
-    m_Localized: " Rus ran. His file holds the orders to bring him in and the ledgers he left behind."
+    m_Localized: "The larger adult lunges one last time, strikes the stone troughs and lies still. The smaller one goes down after it. In the changed echoes there is only the sound of water."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270475
-    m_Localized: " Rus lost his contract, and his file holds the papers claiming back what he owns."
+    m_Localized: "All three of you are pushed back against the rock. Nobody is badly hurt, but both adults still circle in the dark, chasing your echoes."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270476
-    m_Localized: " Someone is sheltering Rus, and his file is still open."
+    m_Localized: "Holding the Adults Off"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270477
-    m_Localized: " Yida's statement is in there too, and the time he opened the sluice in secret is written down as well, not a line more and not a line less."
+    m_Localized: "Meng Hui rings the half-muffled bell, so both adults go for her first. Drive both back and they leave you to follow its dull note. Sang Jing can stand in front of her; you can call where they come from."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270478
-    m_Localized: " Lu Jun's pile is thicker. Page by page, it has all been kept."
+    m_Localized: "Both adults lunge at nothing a few times and circle. Then they leave you and follow the dull note of Meng Hui's bell away."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270479
+    m_Localized: "All three of you are pushed back against the rock. Nobody is badly hurt. Meng Hui still has the bell, and both adults are still here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270480
+    m_Localized: "Fall back to the narrows"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270481
+    m_Localized: "You fall back to the narrows and catch your breath.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270482
+    m_Localized: "In West Lane, Aunt Jiang and Xiaodou are airing quilts. A whole row hangs over the bamboo poles, the covers hot from the sun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270483
+    m_Localized: " Aunt Jiang has set the iron box on the windowsill with the lid open. Inside are the instalment slips, one payment after another, and the top one has been crossed out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270484
+    m_Localized: " Aunt Jiang has set the iron box on the windowsill with the lid shut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270485
+    m_Localized: "Standing on a stone bench, Xiaodou teaches a crowd of smaller children in the lane their lines, one at a time.\nXiaodou: \"What the people on the bridge shouted was: who has spare rope!\"\nThe children shout it after her, all over the place. One of them shouts \"who has a spare table,\" and Xiaodou stamps her foot and teaches it again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270486
+    m_Localized: "Standing on a stone bench, Xiaodou teaches a crowd of smaller children in the lane their lines, one at a time.\nXiaodou: \"While the bridge stands, so do I!\"\nThe children shout it after her, all over the place. Xiaodou stamps her foot and teaches it again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270487
+    m_Localized: "Over at the harbor office there's still a line at the window, and beside every entry in the books is a space left for someone to check it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270488
+    m_Localized: "Over at the harbor office, Han Qiao still sits in the same chair, but now there's an oversight register on his desk, and every entry needs someone to check it. He looks up at you, nods, and goes back to working out how many days of grain things come to."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270489
+    m_Localized: "Over at the harbor office, Han Qiao's old desk stands empty, cleared down to the bare wood. There's still a line at the window."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270490
+    m_Localized: "In the next room Yi Lei is sorting case files into two piles, one for Rus and one for Lu Jun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270491
+    m_Localized: " Rus was arrested and his case is being heard; the ledgers and the statements are all in the file."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270492
+    m_Localized: " Rus ran. His file holds the orders to bring him in and the ledgers he left behind."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270493
+    m_Localized: " Rus lost his contract, and his file holds the papers claiming back what he owns."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270494
+    m_Localized: " Someone is sheltering Rus, and his file is still open."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270495
+    m_Localized: " Yida's statement is in there too, and the time he opened the sluice in secret is written down as well, not a line more and not a line less."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270496
+    m_Localized: " Lu Jun's pile is thicker. Page by page, it has all been kept."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270497
     m_Localized: "Yi Lei: \"An ending doesn't wipe out the accounts. I'll keep them, always.\""
     m_Metadata:
       m_Items: []
