@@ -35,5 +35,12 @@
   "m10.assembly.action.retry_confirm": {"en": "Retry assembly confirmation", "zh": "重试确认会盟"},
   "m10.assembly.action.set_out": {"en": "Set out for Huilan Pass", "zh": "动身，去回澜关"},
   "m10.assembly.title.assembly": {"en": "THE JINGWAN ASSEMBLY", "zh": "镜湾会盟"},
-  "m10.assembly.assembly.completed": {"en": "The assembly tables are still standing, and you are already on your way to the docks.", "zh": "会盟的桌子还没撤，你已经往码头走了。"}
+  "m10.assembly.assembly.completed": {"en": "The assembly tables are still standing, and you are already on your way to the docks.", "zh": "会盟的桌子还没撤，你已经往码头走了。"},
+  "m10.assembly.one_name.evidence_lead": {"en": "You lay what you gathered on the road on Yi Lei's table.", "zh": "你把这一路攒下的东西，摆到伊蕾那张桌上。"},
+  "m10.assembly.one_name.rc01_restored": {"en": "Chen Yan's registration: \"killed in action\" is struck through, \"living\" written beside it, under the registry seal. Yi Lei glances at the death certificate, then at this page.", "zh": "陈砚的户籍：“战死”两个字划掉了，旁边写着“在世”，盖着官署的印。伊蕾看了一眼那份死亡证明，又看了一眼这一页。"},
+  "m10.assembly.one_name.rc01_new_name": {"en": "A new registration under a returnee's new name. The approval never says \"Chen Yan,\" but it went through, and neither household was overturned.", "zh": "一份新户籍，登的是一个归还者的新名字。批文上没有“陈砚”两个字，可它批下来了，两个家谁也没被推翻。"},
+  "m10.assembly.one_name.rc03_charter": {"en": "The Baiji mutual-aid charter, revised. The last page is covered in red thumbprints; the newest is Lan Ruo's. It reads: whoever wants to leave may go, once they have taught a successor.", "zh": "白矶互助会的会章修订本。最后一页按满了红手印，新添的一个是蓝箬的。上面写着：愿走者，教会了接班人，就可以走。"},
+  "m10.assembly.one_name.rc04_statement": {"en": "Ding Yue's statement from the reef, in the case file under his thumbprint: ten years ago he was forced to pilot a Seran merchant ship; it sank, and he lived on the reef. The line that read \"whereabouts unknown\" has an answer now.", "zh": "丁岳在礁上说的话，记在卷宗里，按了手印：十年前他被逼着给瑟兰商船当渡引，船沉了，他在礁上活了下来。名册上“下落待查”那一行，有了下落。"},
+  "m10.assembly.one_name.rc05_empty_bench": {"en": "The last bench of the witness stand is empty. It was kept for the Third Squad. Hao Lie is still in the hills; if he came down, he would be a deserter.", "zh": "证人席最末那条长凳空着，那是给第三班留的。郝烈还在山上；下山，他就是逃兵。"},
+  "m10.assembly.one_name.rc05_enlisted": {"en": "When Lu Jun's men give their count, they include the Third Squad. The twelve names from the old squad roll are written under that banner now.", "zh": "陆钧的人报人数的时候，把第三班也算了进去。旧班册上那十二个名字，如今记在那面旗底下。"}
 }
