@@ -50,7 +50,9 @@ namespace Rpg.Tests.Editor
                             Assert.AreEqual(4, panel.DisplayedRowCount);
                             Assert.AreEqual(4, panel.LastCards.Count);
                             Assert.IsFalse(panel.PreferSafestRoute);
-                            StringAssert.Contains(spec.DisplayNameZh, panel.StatusText);
+                            StringAssert.Contains(RpgUiLocalization.Language == RpgUiLocalization.Chinese
+                                ? spec.DisplayNameZh
+                                : spec.DisplayNameEn, panel.StatusText);
                             StringAssert.Contains(
                                 RpgUiLocalization.Language == RpgUiLocalization.Chinese ? "路径：最短耗时" : "Route: fastest",
                                 panel.StatusText);

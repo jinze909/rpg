@@ -29,10 +29,13 @@ namespace Rpg.Tests.Editor
                         var rows = modal.Find("GazetteerRows");
                         Assert.AreEqual(4, rows.childCount);
 
-                        string mapName = boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh;
+                        var spec = boot.Driver.Facade.Session.Host.Layout.Spec;
+                        string mapName = spec.DisplayNameZh;
+                        string mapNameEn = spec.DisplayNameEn;
+                        Assert.That(mapNameEn, Is.Not.Empty.And.Not.EqualTo(mapName));
                         string expectedFastestZh = $"当前所在：{mapName}｜共收录 4 处 world-map 巨幅区域｜路径：最短耗时";
-                        string expectedFastestEn = $"Current location: {mapName} | 4 large world-map regions recorded | Route: fastest";
-                        string expectedSafestEn = $"Current location: {mapName} | 4 large world-map regions recorded | Route: safest first";
+                        string expectedFastestEn = $"Current location: {mapNameEn} | 4 large world-map regions recorded | Route: fastest";
+                        string expectedSafestEn = $"Current location: {mapNameEn} | 4 large world-map regions recorded | Route: safest first";
                         string expectedSafestZh = $"当前所在：{mapName}｜共收录 4 处 world-map 巨幅区域｜路径：避险优先";
 
                         Assert.AreEqual(expectedFastestZh, panel.StatusText);
@@ -45,13 +48,13 @@ namespace Rpg.Tests.Editor
                         Transform firstRow = rows.GetChild(0);
                         Text firstRowLabel = firstRow.Find("Label").GetComponent<Text>();
                         Text firstRowDetail = firstRow.Find("Detail").GetComponent<Text>();
-                        StringAssert.StartsWith("[当前] ", firstRowLabel.text);
+                        Assert.AreEqual("[当前] " + mapName, firstRowLabel.text);
                         StringAssert.Contains("｜环境微事件 ", firstRowDetail.text);
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.AreEqual(expectedFastestEn, panel.StatusText);
                         StringAssert.StartsWith("[Four-Region Gazetteer]", panel.HeaderText);
-                        StringAssert.StartsWith("[Here] ", firstRowLabel.text);
+                        Assert.AreEqual("[Here] " + mapNameEn, firstRowLabel.text);
                         StringAssert.Contains(" | Ambient events ", firstRowDetail.text);
                         Assert.AreSame(firstRow, rows.GetChild(0));
                         Assert.AreEqual(RpgMapGazetteerHudTab.RegionOverview, panel.ActiveTab);
@@ -74,12 +77,12 @@ namespace Rpg.Tests.Editor
                         Transform safestRow = rows.GetChild(0);
                         Text safestRowLabel = safestRow.Find("Label").GetComponent<Text>();
                         Text safestRowDetail = safestRow.Find("Detail").GetComponent<Text>();
-                        StringAssert.StartsWith("[Here] ", safestRowLabel.text);
+                        Assert.AreEqual("[Here] " + mapNameEn, safestRowLabel.text);
                         StringAssert.Contains(" | Ambient events ", safestRowDetail.text);
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         Assert.AreEqual(expectedSafestZh, panel.StatusText);
                         StringAssert.StartsWith("【四境风物总录】", panel.HeaderText);
-                        StringAssert.StartsWith("[当前] ", safestRowLabel.text);
+                        Assert.AreEqual("[当前] " + mapName, safestRowLabel.text);
                         StringAssert.Contains("｜环境微事件 ", safestRowDetail.text);
                         Assert.AreSame(safestRow, rows.GetChild(0));
                     }
