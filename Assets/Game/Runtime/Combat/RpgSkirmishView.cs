@@ -382,11 +382,19 @@ namespace Rpg.Runtime
             if (IsDisposed || float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
+            float height = portrait ? 1640f : (arena != null ? 530f : 500f);
+            if (portrait)
+            {
+                // Near 3:5 the expanded canvas is shorter than the tall template.
+                // Refit on every viewport change, even when the portrait mode is unchanged.
+                float logicalHeight = RpgUiTheme.LogicalCanvasSize(aspect).y;
+                float fit = Mathf.Min(1f, (logicalHeight - 8f) / height);
+                panel.localScale = new Vector3(fit, fit, 1f);
+            }
             if (portraitLayout == portrait) return;
             portraitLayout = portrait;
             float k = portrait ? 1.9f : 1f;
             float width = 904f;
-            float height = portrait ? 1640f : (arena != null ? 530f : 500f);
             panel.sizeDelta = border.rectTransform.sizeDelta = new Vector2(width, height);
             backing.rectTransform.sizeDelta = new Vector2(width - 4f, height - 4f);
             panel.anchoredPosition = Vector2.zero;
@@ -460,7 +468,11 @@ namespace Rpg.Runtime
             y -= cardH + (portrait ? 12f : 6f);
             if (portrait)
             {
-                Place(log, 0f, y - 100f, inner, 200f, Size(14, k));
+                // The English victory log needs 204 units at 32pt. Use part of the
+                // existing gap without moving the prompt or the command buttons.
+                bool pierBattle = copy.TitleKey == "m07.pier_battle.title";
+                float logHeight = pierBattle ? 212f : 200f;
+                Place(log, 0f, y - logHeight / 2f, inner, logHeight, Size(pierBattle ? 17 : 14, k));
                 y -= 212f;
                 Place(prompt, 0f, y - 28f, inner, 56f, Size(15, k));
                 y -= 64f;
