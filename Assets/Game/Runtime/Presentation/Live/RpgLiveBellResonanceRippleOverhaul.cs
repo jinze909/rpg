@@ -99,13 +99,7 @@ namespace Rpg.Runtime
 
         private static void DestroyUnityObject<T>(ref T obj) where T : UnityEngine.Object
         {
-            if (obj == null)
-                return;
-
-            if (Application.isPlaying)
-                Destroy(obj);
-            else
-                DestroyImmediate(obj);
+            RpgPresentationMath.DestroySafe(obj);
             obj = null;
         }
 

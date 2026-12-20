@@ -96,6 +96,12 @@ namespace Rpg.Runtime
             Phase == M16Phase.AfternoonWalk && CarriesQiQueCup &&
             (StopsVisited & M16WalkStops.QiQueWarehouseStop) != 0 &&
             QiQueCupChoice == M16QiQueCupChoice.None;
+        /// <summary>
+        /// SCENE_SCRIPT_M16 二·小七写名: the M15 roll call read out the name
+        /// Xiaoqi chose himself (not his number), so he has written it on
+        /// the workshop wall in his own hand.
+        /// </summary>
+        public bool XiaoqiChoseHisName { get; private set; }
         public M16WalkStops StopsVisited { get; private set; } = M16WalkStops.None;
         public M16DeliveredLettersFlags LettersRead { get; private set; } = M16DeliveredLettersFlags.None;
         public bool DeskRegisterReviewed { get; private set; }
@@ -194,6 +200,7 @@ namespace Rpg.Runtime
             session = new M16EpilogueSession(eligible, chenYanOutcome, lanternBidMode, borrowedNameResolution,
                 thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone,
                 EvaluateTaoJiLeftWoodRack(getInt));
+            session.XiaoqiChoseHisName = !m15.Value.XiaoqiCalledByNumberSeventyTwo;
             session.CarriesQiQueCup = M04QiQueCupFacts.TryRead(getInt, out bool carryingCup) && carryingCup;
             session.PensionReconciled =
                 m15.Value.PensionClosure == M15PensionClosure.StoppedAndReconciled;

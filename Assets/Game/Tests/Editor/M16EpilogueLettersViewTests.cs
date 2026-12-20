@@ -25,7 +25,8 @@ namespace Rpg.Tests.Editor
             M15FinalIdentityResponse identity = M15FinalIdentityResponse.PublicTrueName,
             M15PensionClosure pension = M15PensionClosure.StoppedAndReconciled,
             M07RusFate rusFate = M07RusFate.Arrested,
-            M07YidaChoice yida = M07YidaChoice.HandToInspector)
+            M07YidaChoice yida = M07YidaChoice.HandToInspector,
+            bool xiaoqiByNumber = false)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -94,7 +95,7 @@ namespace Rpg.Tests.Editor
                 pension,
                 inscription,
                 consentedVerifiedNamesCount: 0,
-                xiaoqiCalledByNumberSeventyTwo: false), read, write), Is.True);
+                xiaoqiCalledByNumberSeventyTwo: xiaoqiByNumber), read, write), Is.True);
         }
 
         [Test]
