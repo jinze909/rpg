@@ -103,7 +103,22 @@ def check_repository(repo, base, candidates):
     labels = [label for label, _ in candidates]
     if "main" in labels or len(set(labels)) != len(labels) or any(not label for label in labels):
         raise ValueError("Use a unique nonempty candidate label other than 'main'.")
+    def is_strict_ancestor(older, newer):
+        if older == newer:
+            return False
+        result = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
+                                capture_output=True, text=True, encoding="utf-8")
+        if result.returncode == 1:
+            return False
+        result.check_returncode()
+        return True
+
     cache = {sha: tables(sha) for sha in dict.fromkeys(all_heads)}
+    covered_by = {
+        label: sorted(other for other, head in candidates if is_strict_ancestor(sha, head))
+        for label, sha in candidates
+    }
+    tip_labels = {label for label, heads in covered_by.items() if not heads}
     rows = []
     sources = []
     for label, sha in candidates:
@@ -113,8 +128,13 @@ def check_repository(repo, base, candidates):
         ancestor = merges[0]
         if ancestor not in cache:
             cache[ancestor] = tables(ancestor)
-        rows.append((label, cache[ancestor], cache[sha]))
-        sources.append({"label": label, "sha": sha, "merge_base": ancestor})
+        # A selected descendant represents the final table for its stack.
+        if label in tip_labels:
+            rows.append((label, cache[ancestor], cache[sha]))
+        source = {"label": label, "sha": sha, "merge_base": ancestor}
+        if label not in tip_labels:
+            source["covered_by"] = sorted(other for other in covered_by[label] if other in tip_labels)
+        sources.append(source)
     return {"base": base, "candidates": sources, "collisions": find_collisions(cache[base], rows)}
 
 

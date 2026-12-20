@@ -89,4 +89,18 @@ class CandidateIdTests(unittest.TestCase):
             report = check_repository(root, main, [("pending", pending)])
             self.assertEqual(report["candidates"][0]["merge_base"], ancestor)
             self.assertEqual(report["collisions"][0]["id"], 2)
+            descendant = put((3, "new.pending", "Pending", "待定"))
+            tip = check_repository(root, main, [("pending", pending), ("remapped", descendant)])
+            self.assertEqual(tip["collisions"], [])
+            self.assertEqual(tip["candidates"][0]["covered_by"], ["remapped"])
+
+            git("checkout", "-q", "--detach", ancestor)
+            independent = put((3, "new.independent", "Unrelated", "无关"))
+            with_other = check_repository(root, main, [
+                ("pending", pending), ("remapped", descendant), ("independent", independent)
+            ])
+            self.assertEqual(with_other["collisions"], [{
+                "kind": "same-id-different-key", "id": 3,
+                "claims": [("independent", "new.independent"), ("remapped", "new.pending")],
+            }])
             self.assertEqual(git("status", "--porcelain"), "")

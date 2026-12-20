@@ -14,8 +14,11 @@ python3 tools/localization/check_candidate_ids.py \
 Use full local commit SHAs. Fetching and changing Git refs is outside this
 command. It compares each candidate with its own merge base, then checks
 new or reassigned entries against current main and other candidates. An
-identical stacked addition is allowed; missing translations on new keys and
-conflicting new bilingual values are reported rather than silently overwritten.
+ancestor of another supplied candidate is reported under covered_by, but its
+superseded IDs are not compared separately. Pass only the older SHA to check
+landing it by itself. Independent candidates and current main are still checked;
+missing translations on new keys and conflicting new bilingual values are reported
+rather than silently overwritten.
 The existing fallback-only diagnostic entry is not a new-key error.
 
 Exit 0 means no conflicts were found, 1 means the JSON report contains a
