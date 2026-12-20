@@ -628,6 +628,10 @@ ADDITIONAL_UNITY_TESTS = {
         "ReadSteleChoicesStayImmediatelyAvailableAfterLiveLanguageAndAspectSwitch":
             "Rpg.Tests.Editor.M15FinalRollCallViewTests.ReadSteleChoicesStayImmediatelyAvailableAfterLiveLanguageAndAspectSwitch",
     },
+    "Assets/Game/Tests/Editor/RpgSceneTransitionCurtainTests.cs": {
+        "ReflowTrimInSameTransitionAndRestoreWideThickness":
+            "Rpg.Tests.Editor.RpgSceneTransitionCurtainTests.ReflowTrimInSameTransitionAndRestoreWideThickness",
+    },
     "Assets/Game/Tests/Editor/M08LinchaoNightTownLoopTests.cs": {
         "NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView":
             "Rpg.Tests.Editor.M08LinchaoNightTownLoopTests.NightTownLoopFromTheWorkshopToTheNoticeCapturesGameView",

@@ -109,10 +109,19 @@ namespace Rpg.Tests.Editor
         private static readonly (float aspect, int width, int height, string size)[] Sizes =
         {
             (16f / 9f, 960, 540, "960x540"),
-            (320f / 800f, 320, 800, "320x800")
+            (320f / 800f, 320, 800, "320x800"),
+            (320f / 568f, 320, 568, "320x568")
         };
 
-        /// <summary>The fight panel at both sizes and languages: m07-pier-battle-&lt;stage&gt;-&lt;lang&gt;-&lt;size&gt;.</summary>
+        private static readonly (float aspect, int width, int height, string size)[] FightSizes =
+        {
+            Sizes[0],
+            Sizes[1],
+            Sizes[2],
+            (360f / 600f, 360, 600, "360x600")
+        };
+
+        /// <summary>The fight panel at each named size and both languages: m07-pier-battle-&lt;stage&gt;-&lt;lang&gt;-&lt;size&gt;.</summary>
         private static void CaptureFight(RpgSkirmishView view, string stage, Action<string> check = null)
         {
             Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
@@ -124,13 +133,24 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(language);
                     string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
-                    foreach (var size in Sizes)
+                    foreach (var size in FightSizes)
                     {
                         view.LayoutForViewportAspect(size.aspect);
                         view.Refresh();
                         Canvas.ForceUpdateCanvases();
                         check?.Invoke(language);
                         M07PierBattleTests.AssertHudClearsArena(view, $"{stage} {suffix} {size.size}");
+                        Assert.That(view.Panel.rect.height * view.Panel.localScale.y,
+                            Is.LessThanOrEqualTo(RpgUiTheme.LogicalCanvasSize(size.aspect).y),
+                            $"the battle frame must not clip at {size.size}");
+                        if (size.aspect <= 0.60f && !string.IsNullOrWhiteSpace(view.Log.text))
+                        {
+                            Assert.That(view.Log.fontSize, Is.EqualTo(32),
+                                $"M07 portrait log type: {stage} {suffix}");
+                            Assert.That(view.Log.preferredHeight,
+                                Is.LessThanOrEqualTo(view.Log.rectTransform.rect.height + 0.5f),
+                                $"M07 portrait log must remain entirely visible: {stage} {suffix}");
+                        }
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                             $"m07-pier-battle-{stage}-{suffix}-{size.size}", size.width, size.height);
                     }
