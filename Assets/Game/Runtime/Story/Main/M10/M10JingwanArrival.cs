@@ -67,6 +67,9 @@ namespace Rpg.Runtime
         public const string RegistryGoalKey = "m10.jingwan.goal.registry";
         public const string BenchGoalKey = "m10.jingwan.goal.bench";
         public const string HallGoalKey = "m10.jingwan.goal.hall";
+        /// <summary>Goal after the match while RC-02, ST-01 or ST-05 is still open
+        /// on the quay: business is left before the hall. Names no place.</summary>
+        public const string HallErrandsGoalKey = "m10.jingwan.goal.hall_errands";
         public const string RegistryHeadingKey = "m10.jingwan.registry.heading";
         public const string RegistryBodyKey = "m10.jingwan.registry.body";
         public const string BenchHeadingKey = "m10.jingwan.bench.heading";
@@ -199,7 +202,20 @@ namespace Rpg.Runtime
         /// </summary>
         public bool ThreeRecordsMatched => !disposed && matched && SameArrival;
 
-        public string QuayGoalKey => !registryVisited ? RegistryGoalKey : !ThreeRecordsMatched ? BenchGoalKey : HallGoalKey;
+        public string QuayGoalKey => QuayGoalFor(registryVisited, ThreeRecordsMatched, HallReminderKey);
+
+        /// <summary>
+        /// The quay goal: the registry desk, then Yi Lei's bench, then the
+        /// hall. While the hall door would still warn about an open quay case
+        /// (hallReminderKey), the goal says business is left first, so a
+        /// player who never walked west or down the house row hears it
+        /// before the door, not only at it.
+        /// </summary>
+        internal static string QuayGoalFor(bool registryVisited, bool matched, string hallReminderKey) =>
+            !registryVisited ? RegistryGoalKey
+            : !matched ? BenchGoalKey
+            : hallReminderKey != null ? HallErrandsGoalKey
+            : HallGoalKey;
 
         private bool NoticeRead() =>
             M10WorldNoticeThreeFacts.TryReadForCurrentArrival(getInt, out bool read) && read;

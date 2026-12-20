@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEditor.SceneManagement;
@@ -51,6 +52,72 @@ namespace Rpg.Tests.Editor
             var linchao = new M16EpilogueRecord(M16WalkStops.None, M16DeliveredLettersFlags.None, false,
                 M16StandingSpot.MemorialSteleSunset, true, M16RespectAgencyTone.RespectedOthersChoices);
             Assert.That(linchao.ShenLiSpokeClosingLine, Is.True);
+        }
+
+        [Test]
+        public void TheJingwanQuayShowsWhoTheSavePutsThere()
+        {
+            RpgPixelArtManifest art = RpgPixelArtManifest.LoadDefault();
+            Assert.That(art, Is.Not.Null);
+
+            // No RC-02 or ST-05 record: neither Shi Leng nor the old woman,
+            // Cheng Wu at home; nobody who is in Linchao a year on.
+            string[] none = QuayCast(new Dictionary<string, int>(), art);
+            Assert.That(none, Has.No.Member("Shi Leng").And.No.Member("Shi Leng at the shack")
+                .And.No.Member("Old woman"));
+            Assert.That(none, Has.Member("Cheng Wu").And.Member("Yu He").And.Member("Registry clerk"));
+            Assert.That(none, Has.No.Member("Ruiya").And.No.Member("Yi Lei").And.No.Member("Yi Lei at the window")
+                .And.No.Member("Qi Que"));
+
+            foreach (RC02Resolution kept in new[] { RC02Resolution.AdoptAsShiLeng, RC02Resolution.AllowByException })
+            {
+                string[] cast = QuayCast(WithRC02(kept), art);
+                Assert.That(cast, Has.Member("Shi Leng at the shack"), kept.ToString());
+                Assert.That(cast, Has.No.Member("Shi Leng").And.No.Member("Old woman"), kept.ToString());
+            }
+            string[] exposed = QuayCast(WithRC02(RC02Resolution.ExposeImpostor), art);
+            Assert.That(exposed, Has.Member("Old woman"));
+            Assert.That(exposed, Has.No.Member("Shi Leng").And.No.Member("Shi Leng at the shack"));
+
+            Assert.That(QuayCast(WithST05(ST05ChengAssignment.AcceptOutsideSurvey), art), Has.No.Member("Cheng Wu"));
+            Assert.That(QuayCast(WithST05(ST05ChengAssignment.StayLocal), art), Has.Member("Cheng Wu"));
+        }
+
+        // Builds the M16 quay from saved facts and lists who stands there;
+        // building it must not write or change a fact.
+        private static string[] QuayCast(Dictionary<string, int> facts, RpgPixelArtManifest art)
+        {
+            var before = new Dictionary<string, int>(facts);
+            Func<string, int> read = key => facts.TryGetValue(key, out int value) ? value : 0;
+            string[] shown = M16JingwanAfternoon.Place(read).Cast(art)
+                .Where(f => f.Shown == null || f.Shown()).Select(f => f.Name).ToArray();
+            Assert.That(facts, Is.EqualTo(before), "The M16 quay only reads the save.");
+            return shown;
+        }
+
+        private static Dictionary<string, int> WithRC02(RC02Resolution resolution)
+        {
+            var facts = new Dictionary<string, int>();
+            RC05ThirdSquadViewHostTests.SeedM08RosterCasesAvailable(facts);
+            Func<string, int> read = key => facts.TryGetValue(key, out int value) ? value : 0;
+            bool adopt = resolution == RC02Resolution.AdoptAsShiLeng;
+            Assert.That(RC02ZhengYuanFacts.TryRecord(new RC02ZhengYuanRecord(
+                RC02IntakeChecks.All, true, resolution,
+                motherCalledShiLeng: adopt, shiLengConsented: adopt,
+                realZhengYuanFound: false), read, (key, value) => facts[key] = value), Is.True);
+            return facts;
+        }
+
+        private static Dictionary<string, int> WithST05(ST05ChengAssignment assignment)
+        {
+            var facts = new Dictionary<string, int>();
+            Func<string, int> read = key => facts.TryGetValue(key, out int value) ? value : 0;
+            Action<string, int> write = (key, value) => facts[key] = value;
+            Assert.That(ST05TwoDoorsFacts.TryRecordHome(new ST05HouseholdRecord(
+                ST05BedResolution.ConvertBedToCourtyardBenches,
+                ST05HomeArrangement.KeepTwoDoorsAndCourtyardTable, false), read, write), Is.True);
+            Assert.That(ST05TwoDoorsFacts.TryRecordAssignment(assignment, read, write), Is.True);
+            return facts;
         }
 
         [UnityTest]

@@ -12590,6 +12590,10 @@ MonoBehaviour:
     m_Localized: "You fall back to the narrows and catch your breath.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270482
+    m_Localized: "Business is left on the quay. Then the merchants' hall."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

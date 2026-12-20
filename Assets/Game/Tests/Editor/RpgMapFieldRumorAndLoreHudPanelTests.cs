@@ -88,10 +88,17 @@ namespace Rpg.Tests.Editor
                 Button Find(string id) => rows.Find("RumorRow_" + id + "/TrackButton").GetComponent<Button>();
                 var track = Find(heard.Id);
                 var disabled = Find(unheard.Id);
+                Assert.That(RpgWorldLandmarkCatalog.TryGetMarker(
+                    RpgWorldMapId.EchoWell, heard.RumorTargetMarkerId, out var target), Is.True);
+                Assert.That(target.TitleEn, Is.Not.Empty.And.Not.EqualTo(target.TitleZh));
+                var title = rows.Find("RumorRow_" + heard.Id + "/Title").GetComponent<Text>();
+                var detail = rows.Find("RumorRow_" + heard.Id + "/Detail").GetComponent<Text>();
                 var trackCaption = track.GetComponentInChildren<Text>(true);
                 var disabledCaption = disabled.GetComponentInChildren<Text>(true);
                 Assert.That(trackCaption.text, Is.EqualTo("追踪地标"));
                 Assert.That(disabledCaption.text, Is.EqualTo("未获取"));
+                StringAssert.Contains(heard.DisplayNameZh, title.text);
+                StringAssert.Contains(target.TitleZh, detail.text);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-track-actions-320x568-zh", 320, 568);
 
                 string trackedBefore = tracker.TrackedMarkerId;
@@ -102,6 +109,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(panel.HeardRumorCount, Is.EqualTo(1));
                 Assert.That(trackCaption.text, Is.EqualTo("Track landmark"));
                 Assert.That(disabledCaption.text, Is.EqualTo("No lead"));
+                StringAssert.Contains(heard.DisplayNameEn, title.text);
+                StringAssert.DoesNotContain(heard.DisplayNameZh, title.text);
+                StringAssert.Contains(target.TitleEn, detail.text);
                 Assert.That(track.IsInteractable(), Is.True);
                 Assert.That(disabled.IsInteractable(), Is.False);
                 Assert.That(tracker.TrackedMarkerId, Is.EqualTo(trackedBefore));
@@ -111,6 +121,17 @@ namespace Rpg.Tests.Editor
 
                 track.onClick.Invoke();
                 Assert.That(tracker.TrackedMarkerId, Is.EqualTo(heard.RumorTargetMarkerId));
+                StringAssert.Contains(target.TitleEn, panel.StatusText);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-target-tracked-320x568-en", 320, 568);
+
+                var trackedRowButton = Find(heard.Id);
+                var trackedDetail = rows.Find("RumorRow_" + heard.Id + "/Detail").GetComponent<Text>();
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(Find(heard.Id), Is.SameAs(trackedRowButton));
+                Assert.That(tracker.TrackedMarkerId, Is.EqualTo(heard.RumorTargetMarkerId));
+                StringAssert.Contains(target.TitleZh, trackedDetail.text);
+                StringAssert.Contains(target.TitleZh, panel.StatusText);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-rumor-target-tracked-320x568-zh", 320, 568);
                 Assert.That(panel.TrySelectTab(RpgMapRumorLoreTab.StorySpots), Is.True);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 Assert.That(panel.ActiveTab, Is.EqualTo(RpgMapRumorLoreTab.StorySpots));
