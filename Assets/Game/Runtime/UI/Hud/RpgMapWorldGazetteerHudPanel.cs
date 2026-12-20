@@ -31,6 +31,7 @@ namespace Rpg.Runtime
             public readonly bool IsOverviewRow;
             public readonly bool HasPrefixTag;
             public readonly string RawTitle;
+            public readonly string MapNameEn;
             public readonly string BaseDetail;
             public readonly int AmbientZoneCount;
             public readonly int ConnectedRouteCount;
@@ -46,7 +47,8 @@ namespace Rpg.Runtime
                 string baseDetail,
                 int ambientZoneCount,
                 int connectedRouteCount,
-                int campDiscountPercent)
+                int campDiscountPercent,
+                string mapNameEn = null)
             {
                 TitleText = titleText;
                 DetailText = detailText;
@@ -54,6 +56,7 @@ namespace Rpg.Runtime
                 IsOverviewRow = isOverviewRow;
                 HasPrefixTag = hasPrefixTag;
                 RawTitle = rawTitle;
+                MapNameEn = mapNameEn;
                 BaseDetail = baseDetail;
                 AmbientZoneCount = ambientZoneCount;
                 ConnectedRouteCount = connectedRouteCount;
@@ -107,6 +110,7 @@ namespace Rpg.Runtime
         private List<RpgMapRegionGazetteerCard> _lastCards = new List<RpgMapRegionGazetteerCard>();
         private RpgMapGazetteerHudTab _activeTab = RpgMapGazetteerHudTab.RegionOverview;
         private string _displayedMapNameZh = string.Empty;
+        private string _displayedMapNameEn = string.Empty;
         private string _searchQuery = string.Empty;
         private bool _filterActiveMapOnly;
         private bool _preferSafestRoute;
@@ -374,7 +378,8 @@ namespace Rpg.Runtime
                 GazetteerRowBinding binding = _rowBindings[i];
                 if (binding.IsOverviewRow)
                 {
-                    string title = FormatOverviewRowTitle(binding.HasPrefixTag, binding.RawTitle);
+                    string title = FormatOverviewRowTitle(binding.HasPrefixTag,
+                        ResolveMapName(binding.RawTitle, binding.MapNameEn));
                     string detail = FormatOverviewRowDetail(
                         binding.BaseDetail,
                         binding.AmbientZoneCount,
@@ -417,6 +422,18 @@ namespace Rpg.Runtime
             }
         }
 
+        private static string ResolveMapName(string zh, string en) =>
+            RpgUiLocalization.Language == RpgUiLocalization.English && !string.IsNullOrEmpty(en) ? en : zh;
+
+        private static string FindMapNameEn(RpgWorldMapId mapId)
+        {
+            foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
+            {
+                if (spec.MapId == mapId) return spec.DisplayNameEn;
+            }
+            return string.Empty;
+        }
+
         private static string FormatOverviewRowTitle(bool isCurrent, string mapDisplayName)
         {
             return (isCurrent ? RpgUiLocalization.Get("map.gazetteer.current_tag") : string.Empty) + mapDisplayName;
@@ -454,7 +471,7 @@ namespace Rpg.Runtime
 
             _statusText.text = string.Format(
                     RpgUiLocalization.Get("map.gazetteer.overview_status"),
-                    _displayedMapNameZh) +
+                    ResolveMapName(_displayedMapNameZh, _displayedMapNameEn)) +
                 RpgUiLocalization.Get("map.gazetteer.separator") +
                 RpgUiLocalization.Get(RoutePreferenceCaptionKey);
         }
@@ -744,6 +761,7 @@ namespace Rpg.Runtime
             {
                 _searchPager.SetActive(false);
                 _displayedMapNameZh = facade.Session.Host.Layout.Spec.DisplayNameZh;
+                _displayedMapNameEn = facade.Session.Host.Layout.Spec.DisplayNameEn;
                 RefreshOverviewStatusCaption();
 
                 for (int i = 0; i < cards.Count; i++)
@@ -756,7 +774,8 @@ namespace Rpg.Runtime
                         : c.FormattedCardZh;
                     string detail = FormatOverviewRowDetail(
                         baseDetail, c.AmbientZoneCount, c.ConnectedRouteCount, c.CampDiscountPercent);
-                    string title = FormatOverviewRowTitle(isCurrent, c.MapDisplayNameZh);
+                    string mapNameEn = FindMapNameEn(c.MapId);
+                    string title = FormatOverviewRowTitle(isCurrent, ResolveMapName(c.MapDisplayNameZh, mapNameEn));
                     Color rowColor = isCurrent
                         ? new Color(0.16f, 0.25f, 0.34f, 0.94f)
                         : new Color(0.12f, 0.14f, 0.20f, 0.90f);
@@ -775,7 +794,8 @@ namespace Rpg.Runtime
                         baseDetail: baseDetail,
                         ambientZoneCount: c.AmbientZoneCount,
                         connectedRouteCount: c.ConnectedRouteCount,
-                        campDiscountPercent: c.CampDiscountPercent));
+                        campDiscountPercent: c.CampDiscountPercent,
+                        mapNameEn: mapNameEn));
                 }
             }
             else

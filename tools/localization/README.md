@@ -4,6 +4,15 @@ Counted collision means two different keys claim the same Unity StringTable ID,
 or the same key claims different IDs. Inspect the exact candidates before
 merging independently generated tables.
 
+`add_ui_strings.py` keeps all IDs already in the shared table. For an
+unseen key it derives a positive 53-bit ID from the exact, case-sensitive key
+in the Return UI table namespace. Taking the same key to two branches gives
+the same ID; distinct keys no longer compete for a branch-local next number.
+A collision stops before modifying any table instead of guessing another ID.
+This does not repair IDs already assigned on existing branches; the preflight
+below still matters, including for bilingual content disagreements. Do not
+regenerate the already assigned IDs just to adopt this allocator.
+
 ```sh
 python3 tools/localization/check_candidate_ids.py \
   --base "$DEV_SHA" \

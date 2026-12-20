@@ -585,7 +585,23 @@ namespace Rpg.Runtime
             }
             if (session.YidaTestimonyInFile)
                 text += Copy("m16.epilogue.afternoon.office_yida", zh);
-            return text + Copy("m16.epilogue.afternoon.office_lu_jun", zh) + "\n" +
+            string luJun;
+            switch (session.LuJunDisposition)
+            {
+                case M14LuJunDisposition.WithdrewWithVolunteers:
+                    luJun = "m16.epilogue.afternoon.office_lu_jun_withdrew";
+                    break;
+                case M14LuJunDisposition.RelievedOfCommand:
+                    luJun = "m16.epilogue.afternoon.office_lu_jun_relieved";
+                    break;
+                case M14LuJunDisposition.Detained:
+                    luJun = "m16.epilogue.afternoon.office_lu_jun_detained";
+                    break;
+                default:
+                    luJun = "m16.epilogue.afternoon.office_lu_jun";
+                    break;
+            }
+            return text + Copy(luJun, zh) + "\n" +
                 Copy("m16.epilogue.afternoon.office_yi_lei_line", zh);
         }
 
