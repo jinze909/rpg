@@ -82,7 +82,14 @@ namespace Rpg.Tests.Editor
 
                 Assert.That(night.gameObject.activeInHierarchy, Is.False,
                     "The finished night should not remain interactive.");
-                SkipThePlaybill(opening);
+                int liveSideTripCaptures = 0;
+                SkipThePlaybill(opening, (continuation, card) =>
+                {
+                    CaptureSideTripsOverHeldTown(continuation, card);
+                    liveSideTripCaptures++;
+                });
+                Assert.That(liveSideTripCaptures, Is.EqualTo(1),
+                    "This visit must offer both destinations over the still-held Linchao map.");
                 Assert.That(opening.ActiveSceneBackdrop, Is.Null, "Leaving Qi Que leaves Linchao.");
                 yield return WalkToLuJunsTable(opening);
                 Button roll = FindButton(owner, "M03 Lu Jun advance");
@@ -258,14 +265,15 @@ namespace Rpg.Tests.Editor
         // The next day's playbill (ST-01's first encounter) waits before
         // M03 while the troupe can still be met; missing the show writes
         // nothing (ST01PlaybillDetourTests walks the other way).
-        internal static void SkipThePlaybill(ReturnOpeningContinuation opening)
+        internal static void SkipThePlaybill(ReturnOpeningContinuation opening,
+            Action<ReturnOpeningContinuation, RpgStoryChoiceCardView> inspectSideTrips = null)
         {
             ReturnWhiteReedDetour detour = opening.ActiveWhiteReedDetour;
             if (detour == null)
             {
                 Assert.That(ST01RegionalStoryFacts.TryRead(out ST01RegionalOutcome settled) &&
                     settled.Departure.HasValue, Is.True, "Only a settled White Reed night skips the playbill.");
-                SkipTheLanternWord(opening);
+                SkipTheLanternWord(opening, inspectSideTrips);
                 return;
             }
             Assert.That(detour.Card, Is.Not.Null);
@@ -275,13 +283,14 @@ namespace Rpg.Tests.Editor
             Assert.That(opening.ActiveWhiteReedDetour, Is.Null);
             Assert.That(Maki.Game.Variables.GetInt(ST01RegionalStoryFacts.DepartureConfirmedKey),
                 Is.EqualTo(departure), "Missing the show is not a saved fact.");
-            SkipTheLanternWord(opening);
+            SkipTheLanternWord(opening, inspectSideTrips);
         }
 
         // Then the word from Luting (ST-02) waits in the same window while
         // its festival can still be met; not going writes nothing
         // (ST02LutingLanternDetourTests goes to Luting).
-        internal static void SkipTheLanternWord(ReturnOpeningContinuation opening)
+        internal static void SkipTheLanternWord(ReturnOpeningContinuation opening,
+            Action<ReturnOpeningContinuation, RpgStoryChoiceCardView> inspectSideTrips = null)
         {
             // While both Luting and Zhongling can still be visited, one card
             // names both; going straight on skips every side trip and writes
@@ -293,6 +302,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(sideTrips.Luting, Is.Null);
                 Assert.That(sideTrips.Bathhouse, Is.Null);
                 Assert.That(sideTrips.EchoValley, Is.Null);
+                inspectSideTrips?.Invoke(opening, sideTrips.Card);
                 int lanterns = Maki.Game.Variables.GetInt(ST02RiverLanternsFacts.ConfirmedKey);
                 int bathhouse = Maki.Game.Variables.GetInt(ST03BathhouseFacts.ConfirmedKey);
                 int valley = Maki.Game.Variables.GetInt(ST04EchoValleyFacts.ConfirmedKey);
@@ -385,6 +395,38 @@ namespace Rpg.Tests.Editor
             Assert.That(opening.ActiveCampWalk, Is.SameAs(walk));
             Assert.That(walk.IsHolding, Is.True);
             Assert.That(walk.World.HostsScene, Is.True);
+        }
+
+        private static void CaptureSideTripsOverHeldTown(ReturnOpeningContinuation opening,
+            RpgStoryChoiceCardView card)
+        {
+            const int width = 320, height = 568;
+            LinchaoTownWalk backdrop = opening.ActiveSceneBackdrop;
+            Assert.That(backdrop, Is.Not.Null, "The actual side-trip prompt should keep Linchao visible.");
+            Assert.That(backdrop.IsHolding && backdrop.World != null && backdrop.World.HostsScene, Is.True,
+                "Capture the same held map that presented Qi Que, not an isolated overlay canvas.");
+            Button middle = card.Choice(ReturnM02SideTripWindow.ZhonglingChoice);
+            Assert.That(middle.gameObject.activeInHierarchy && middle.IsInteractable(), Is.True);
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                card.LayoutForViewportAspect((float)width / height);
+                foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(middle.GetComponentInChildren<Text>().text, Is.Not.Empty);
+                    string suffix = language == RpgUiLocalization.English ? "en" : "zh";
+                    RpgFrameCapture.CaptureWorldWithNativePixelCrop(backdrop.World,
+                        "m02-live-side-trips-native-" + suffix + "-320x568", width, height,
+                        overlayCanvas: card.Canvas);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                card.LayoutForViewportAspect((float)Screen.width / Mathf.Max(1, Screen.height));
+            }
         }
 
         private static void CaptureQiCupRefusalChoice(GameObject owner)
