@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -183,6 +184,26 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EvidenceTextIsTheCanonText()
+        {
+            // SCENE_SCRIPT_M10 一·补 (CD 2026-12-20): each line verbatim, zh
+            // and en on the same table row; nothing beyond the script.
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "docs", "narrative", "SCENE_SCRIPT_M10.md");
+            Assert.That(File.Exists(path), Is.True, path);
+            string[] rows = File.ReadAllLines(path);
+            foreach (string key in AllEvidenceKeys)
+            {
+                string zh = Text(key, true), en = Text(key, false);
+                Assert.That(zh, Is.Not.EqualTo(key), key);
+                Assert.That(en, Is.Not.EqualTo(key), key);
+                Assert.That(zh.Contains("\n") || en.Contains("\n"), Is.False, key + " is one line");
+                string row = Array.Find(rows, r => r.StartsWith("|") && r.Contains("| " + zh + "（暂定"));
+                Assert.That(row, Is.Not.Null, key + " zh is in the script table");
+                Assert.That(row, Does.Contain("| " + en + " (provisional) |"), key + " en is on the same row");
+            }
+        }
+
+        [Test]
         public void UnplayedOrTornCasesShowNothing()
         {
             Assert.That(M10AssemblyFacts.ReadRosterEvidence(null), Is.EqualTo(M10RosterEvidence.None));
@@ -289,6 +310,7 @@ namespace Rpg.Tests.Editor
         {
             var values = SeedAllOnTable();
             var root = new GameObject("M10 roster evidence retry");
+            string language = RpgUiLocalization.Language;
             M10AssemblyHost host = null;
             try
             {
@@ -299,12 +321,19 @@ namespace Rpg.Tests.Editor
                 view.ObserveNoticeButton.onClick.Invoke();
                 view.ReconcileRecordsButton.onClick.Invoke();
                 Assert.That(host.Session.HadReconciliationDelay, Is.True);
+                Assert.That(host.Session.Phase, Is.EqualTo(M10AssemblyPhase.ThreeRecordReconciliation));
                 foreach (bool chinese in new[] { false, true })
-                foreach (string key in AllEvidenceKeys)
-                    Assert.That(view.Body.text, Does.Not.Contain(Text(key, chinese)), key);
+                {
+                    RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                    view.Refresh();
+                    Assert.That(view.Body.text, Is.EqualTo(Text("m10.assembly.one_name.delay", chinese)));
+                    foreach (string key in AllEvidenceKeys)
+                        Assert.That(view.Body.text, Does.Not.Contain(Text(key, chinese)), key);
+                }
             }
             finally
             {
+                RpgUiLocalization.SetLanguage(language);
                 host?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
             }
@@ -344,16 +373,20 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ReadingEvidenceWritesNothingAndKeepsAssemblyOutcome()
         {
-            // RC-05 enlisted keeps the supply contract free of a pardon note,
+            // No roster case played versus every case on the table. RC-05
+            // enlisted (not the pardon) keeps the supply contract unchanged,
             // so both runs differ only in the evidence shown.
             var plain = SeedThroughM09();
-            RecordRC05(plain, RC05Resolution.EnlistUnderLuJun);
+            Assert.That(M10AssemblyFacts.ReadRosterEvidence(Reader(plain)), Is.EqualTo(M10RosterEvidence.None));
             var withEvidence = SeedThroughM09();
             RC01TestFacts.SeedCompleted(Reader(withEvidence), (k, v) => withEvidence[k] = v,
                 RC01ChenYanOutcome.IssueNewReturneeName);
             RecordRC03(withEvidence, RC03Resolution.AmendCharterWithSuccessors);
             RecordRC04(withEvidence, RC04Resolution.BringDingYueBack);
             RecordRC05(withEvidence, RC05Resolution.EnlistUnderLuJun);
+            Assert.That(M10AssemblyFacts.ReadRosterEvidence(Reader(withEvidence)), Is.EqualTo(
+                M10RosterEvidence.RC01NewName | M10RosterEvidence.RC03RevisedCharter |
+                M10RosterEvidence.RC04DingYueStatement | M10RosterEvidence.RC05CountedUnderLuJun));
             var before = new Dictionary<string, int>(withEvidence);
 
             var (plainRecord, plainWrites) = PlayAssembly(plain);
@@ -381,16 +414,30 @@ namespace Rpg.Tests.Editor
             {
                 foreach (bool chinese in new[] { false, true })
                 foreach (float aspect in new[] { 16f / 9f, 320f / 800f })
-                    AssertEvidencePagesFit(chinese, aspect);
+                foreach (bool alternative in new[] { false, true })
+                    AssertEvidencePagesFit(chinese, aspect, alternative);
             }
             finally { RpgUiLocalization.SetLanguage(language); }
         }
 
-        private static void AssertEvidencePagesFit(bool chinese, float aspect)
+        // The longest bodies: every case on the table, with either RC-01
+        // registration and either witness-bench line.
+        private static Dictionary<string, int> SeedAllOnTableAlternative()
         {
-            string label = (chinese ? "zh " : "en ") + aspect.ToString("0.00");
+            var values = SeedThroughM09();
+            RC01TestFacts.SeedCompleted(Reader(values), (k, v) => values[k] = v,
+                RC01ChenYanOutcome.IssueNewReturneeName);
+            RecordRC03(values, RC03Resolution.AmendCharterWithSuccessors);
+            RecordRC04(values, RC04Resolution.BringDingYueBack);
+            RecordRC05(values, RC05Resolution.EnlistUnderLuJun);
+            return values;
+        }
+
+        private static void AssertEvidencePagesFit(bool chinese, float aspect, bool alternative)
+        {
+            string label = (chinese ? "zh " : "en ") + aspect.ToString("0.00") + (alternative ? " alt" : "");
             RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
-            var values = SeedAllOnTable();
+            var values = alternative ? SeedAllOnTableAlternative() : SeedAllOnTable();
             var root = new GameObject("M10 roster evidence fit " + label);
             M10AssemblyHost host = null;
             try
@@ -428,7 +475,10 @@ namespace Rpg.Tests.Editor
                 }
 
                 // Each evidence line is read whole on one page, never split.
-                foreach (string key in new[] { Lead, Restored, Charter, Statement, EmptyBench })
+                string[] shown = alternative
+                    ? new[] { Lead, NewName, Charter, Statement, Enlisted }
+                    : new[] { Lead, Restored, Charter, Statement, EmptyBench };
+                foreach (string key in shown)
                 {
                     string line = Text(key, chinese);
                     Assert.That(pages.Exists(p => p.Contains(line)), Is.True, label + " " + key);
