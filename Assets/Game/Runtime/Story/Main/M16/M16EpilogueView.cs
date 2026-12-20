@@ -470,6 +470,33 @@ namespace Rpg.Runtime
                 Copy("m16.epilogue.afternoon.taoji_wood_rack", zh));
         }
 
+        // SCENE_SCRIPT_M16 二·小七写名: the open workshop's second line (a
+        // name chalked crooked on the wall) becomes Xiaoqi's own scene when he
+        // chose a name at M15; with no name of his own, nobody writes one for
+        // him and the line is left out. The wood rack follows either way.
+        private string WithXiaoqiAndWoodRack(string workshop, bool zh)
+        {
+            if (string.IsNullOrEmpty(workshop))
+                return workshop;
+            var lines = new System.Collections.Generic.List<string>(workshop.Split('\n'));
+            int afterLines = 2;
+            if (lines.Count > 1)
+            {
+                if (session.XiaoqiChoseHisName)
+                {
+                    string xiaoqi = Copy("m16.epilogue.afternoon.workshop_xiaoqi", zh);
+                    lines[1] = xiaoqi;
+                    afterLines = 1 + xiaoqi.Split('\n').Length;
+                }
+                else
+                {
+                    lines.RemoveAt(1);
+                    afterLines = 1;
+                }
+            }
+            return WithTaoJiWoodRack(string.Join("\n", lines), afterLines, zh);
+        }
+
         private static string InsertLineAfter(string text, int afterLines, string line)
         {
             if (string.IsNullOrEmpty(line))
@@ -493,8 +520,8 @@ namespace Rpg.Runtime
                     if (session.ShenLiWillingToMeet &&
                         session.ClosingTone != M16RespectAgencyTone.PartedWaysWithClosure)
                     {
-                        // After the chalked name on the wall, before Shen Li comes out.
-                        return WithTaoJiWoodRack(Copy("m16.epilogue.afternoon.workshop_open", zh), 2, zh);
+                        // After the name on the wall, before Shen Li comes out.
+                        return WithXiaoqiAndWoodRack(Copy("m16.epilogue.afternoon.workshop_open", zh), zh);
                     }
                     if (session.ShenLiWillingToMeet)
                     {
