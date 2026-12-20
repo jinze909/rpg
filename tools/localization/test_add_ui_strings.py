@@ -61,3 +61,26 @@ class StableStringIdTests(unittest.TestCase):
                 self.assertEqual(shared.read_text(encoding="utf-8"), saved)
                 self.assertIn(f'm_Id: {got["new"]}\n    m_Localized: "B"', rtl["en"].read_text(encoding="utf-8"))
                 self.assertIn(f'm_Id: {got["new"]}\n    m_Localized: "乙"', rtl["zh"].read_text(encoding="utf-8"))
+
+    def test_failed_render_leaves_every_table_unchanged(self):
+        for failing_chinese in (None, "invalid Chinese table"):
+            with self.subTest(failing_chinese=failing_chinese), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                shared = folder / "shared"
+                en = folder / "en"
+                zh = folder / "zh"
+                input_file = folder / "source.json"
+                tables = {"en": en, "zh": zh}
+                old = {
+                    shared: "  - m_Id: 12\n    m_Key: old\n  m_Metadata:\n    m_Items: []\n  m_KeyGenerator:\n",
+                    en: "  references:\n",
+                    zh: failing_chinese or "  references:\n",
+                }
+                for path, content in old.items():
+                    path.write_text(content, encoding="utf-8")
+                values = {"en": "A", **({"zh": "甲"} if failing_chinese else {})}
+                input_file.write_text(json.dumps({"story.new": values}), encoding="utf-8")
+                with patch.multiple(strings, SHARED=shared, TABLES=tables):
+                    with self.assertRaises((KeyError, ValueError)):
+                        strings.main(str(input_file))
+                self.assertEqual({path: path.read_text(encoding="utf-8") for path in old}, old)

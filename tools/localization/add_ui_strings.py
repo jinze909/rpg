@@ -72,7 +72,9 @@ def main(path: str) -> None:
             added += f"  - m_Id: {ids[key]}\n    m_Key: {key}\n    m_Metadata:\n      m_Items: []\n"
     if added:
         shared = insert_before(shared, "  m_Metadata:\n    m_Items: []\n  m_KeyGenerator:", added)
-        SHARED.write_text(shared, encoding="utf-8")
+    # Render every table before writing any; an incomplete translation or
+    # unexpected YAML in one locale must not leave the saved tables out of sync.
+    rendered = {SHARED: shared} if added else {}
     for lang, table_path in TABLES.items():
         table = table_path.read_text(encoding="utf-8")
         for key, values in strings.items():
@@ -85,6 +87,8 @@ def main(path: str) -> None:
             else:
                 table = insert_before(table, "  references:\n",
                                       line + "    m_Metadata:\n      m_Items: []\n")
+        rendered[table_path] = table
+    for table_path, table in rendered.items():
         table_path.write_text(table, encoding="utf-8")
 
 
