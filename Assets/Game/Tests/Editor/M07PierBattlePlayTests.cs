@@ -109,17 +109,19 @@ namespace Rpg.Tests.Editor
         private static readonly (float aspect, int width, int height, string size)[] Sizes =
         {
             (16f / 9f, 960, 540, "960x540"),
-            (320f / 800f, 320, 800, "320x800")
+            (320f / 800f, 320, 800, "320x800"),
+            (320f / 568f, 320, 568, "320x568")
         };
 
         private static readonly (float aspect, int width, int height, string size)[] FightSizes =
         {
             Sizes[0],
             Sizes[1],
+            Sizes[2],
             (360f / 600f, 360, 600, "360x600")
         };
 
-        /// <summary>The fight panel at both sizes and languages: m07-pier-battle-&lt;stage&gt;-&lt;lang&gt;-&lt;size&gt;.</summary>
+        /// <summary>The fight panel at each named size and both languages: m07-pier-battle-&lt;stage&gt;-&lt;lang&gt;-&lt;size&gt;.</summary>
         private static void CaptureFight(RpgSkirmishView view, string stage, Action<string> check = null)
         {
             Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
