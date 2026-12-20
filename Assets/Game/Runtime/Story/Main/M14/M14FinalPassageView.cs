@@ -332,7 +332,9 @@ namespace Rpg.Runtime
                         string bonusNote = bonusAvailable
                             ? Copy("m14.final_passage.canal.fog_mastery", zh)
                             : string.Empty;
-                        body.text = Copy("m14.final_passage.canal.body", zh) +
+                        body.text = Copy(session.LeadLampShadedByQiCup
+                                ? "m14.final_passage.canal.body_qi_cup"
+                                : "m14.final_passage.canal.body", zh) +
                             bonusNote + Copy("m14.final_passage.canal.relay", zh);
                         ShowChoice(0, Copy("m14.final_passage.choice.relay_land", zh));
                     }

@@ -84,5 +84,6 @@
   "m14.landing.canal.go": {"en": "Steer into the old canal", "zh": "驶进旧运渠"},
   "m14.harbor_office.heading": {"en": "THE HARBOR OFFICE", "zh": "港务署"},
   "m14.harbor_office.body": {"en": "Han Qiao no longer works at the harbor office. The berths the fleet needs have to be guaranteed by whoever is on duty there now. Before the anchor comes up, you take the roster to the harbor office.", "zh": "韩峤已经不在港务署了。船队要靠的泊位，得由现在当值的港务人员出具担保。拔锚以前，你带着名单去了一趟港务署。"},
-  "m14.harbor_office.go": {"en": "Ask the staff on duty for the guarantee", "zh": "请当值的人出具担保"}
+  "m14.harbor_office.go": {"en": "Ask the staff on duty for the guarantee", "zh": "请当值的人出具担保"},
+  "m14.final_passage.canal.body_qi_cup": {"en": "Fog. The shallow boats slip one after another into the old canal. At the lead boat's bow, the ugly black clay cup is set over the lamp, and the light shows only through its chipped rim, a single sliver toward the side where help is waiting.\n", "zh": "大雾。浅底船队一条接一条滑进旧运渠。领航船头那盏灯，用那只黑泥丑杯挡住了，只从杯口的豁口朝接应的一侧露出一线光。\n"}
 }

@@ -12682,6 +12682,10 @@ MonoBehaviour:
     m_Localized: "伊蕾：“账不会因为结局就消掉。我会一直留着。”"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270506
+    m_Localized: "大雾。浅底船队一条接一条滑进旧运渠。领航船头那盏灯，用那只黑泥丑杯挡住了，只从杯口的豁口朝接应的一侧露出一线光。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
