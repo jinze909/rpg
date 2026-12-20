@@ -17,7 +17,7 @@ namespace Rpg.Runtime
     {
         public const float NarrowPortraitAspectThreshold = 0.60f;
 
-        // Authored beacon names stay in their original language.
+        // Authored beacon names follow the active language.
         // Heading, status banners, row labels/details and action labels use the current UI locale without rebuilding the rows.
         private const string EncounterBlockedStatusKey = "map.fast_travel.panel.encounter_blocked";
         private static readonly Vector2 LegacyModalSize = new Vector2(940f, 560f);

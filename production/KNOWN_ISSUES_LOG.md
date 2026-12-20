@@ -190,6 +190,7 @@
   - 占位美术（ART_REVIEW_REQUIRED）。山路用临潮图集：锣代废钟、箱包代散货、树代谷口；桑荆借 `RescueRiggerIdle`，孟茴借 `M00MemorialWoman`。
   - 证据：`ST04ZhonglingEchoValleyDetourTests`（不去只走一次、不写；已结算或残缺不来信；四站步行可达；谷口等痕迹、痕迹只在本次；高地解锁标准路径；只有匹配的路可选且只写 st04 键；PlayMode 走完长路一支并截 `st04-zhongling-*` 七张），开场主线经过这一步由 `M03LiveCoastHandoffTests.SkipTheEchoValleyWord` 覆盖。Unity ORK P0 尚未在本分支运行。
   - 自动化证明不了：① M02→M03 之间现在连着四张可选卡，节奏是否拖沓；② 进谷后整段只按面板按钮推进、没有真实战斗，是否还有“查”的乐趣；③ 英文结尾卡在 960x540 是否放得下（PlayMode 会断言，未跑）。
+- M02 之后的可选卡合并（2026-12-20，分支 `codex/pending/m02-side-trip-word`）。上面 ST-03、ST-04 两条记的“M02→M03 之间连着四张可选卡”：芦汀与钟岭都还能去时，戏单之后改为一张“临潮 · 两处捎来的口信”卡（`ReturnM02SideTripWindow`），去芦汀、去钟岭（先澡堂，再山路口信）或直接去陆钧营地；从卡上选的那处直接出发，回来后只问剩下的那处。直接去营地不写任何事实。证据：`M02SideTripWindowTests`（两处都在只出一张卡、直接去营地只走一次不写；只剩一处时按原口信卡顺序各问一次；都结了不开；PlayMode 从卡上去钟岭和去芦汀各走一遍并截 `m02-side-trips-card-*` 两张），开场主线经过这张卡由 `M03LiveCoastHandoffTests.SkipTheLanternWord` 覆盖。未证明：节奏是否因此更顺，未试玩。
 - 待验证。西路入口只覆盖第一则告示之后、M09 登桌之前。其他区域、角色线、后续主线和特效仍需逐条检查实际入口。静态可达性与自动往返无法证明地图好玩，也无法判断这段路是否打断主线节奏。
 
 ## M07-VOYAGE-001 · M07 回航一节已实现，续玩与 M08 入口已接上，几处剧本出入待办（2026-12-13 更新）
