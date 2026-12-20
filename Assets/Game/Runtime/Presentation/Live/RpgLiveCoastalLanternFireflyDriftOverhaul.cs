@@ -274,27 +274,10 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroyUnityObject(s_fireflySprite);
-            DestroyUnityObject(s_fireflyTexture);
+            RpgPresentationMath.DestroySafe(s_fireflySprite);
+            RpgPresentationMath.DestroySafe(s_fireflyTexture);
             s_fireflySprite = null;
             s_fireflyTexture = null;
-        }
-
-        private static void DestroyUnityObject(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
         }
     }
 }

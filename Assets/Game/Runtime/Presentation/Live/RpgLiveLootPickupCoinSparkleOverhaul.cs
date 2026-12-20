@@ -202,29 +202,14 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroySafe(ref s_coinSprite);
-            DestroySafe(ref s_coinTexture);
-            DestroySafe(ref s_glintSprite);
-            DestroySafe(ref s_glintTexture);
-        }
-
-        private static void DestroySafe<T>(ref T obj) where T : Object
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
-
-            obj = null;
+            RpgPresentationMath.DestroySafe(s_coinSprite);
+            RpgPresentationMath.DestroySafe(s_coinTexture);
+            RpgPresentationMath.DestroySafe(s_glintSprite);
+            RpgPresentationMath.DestroySafe(s_glintTexture);
+            s_coinSprite = null;
+            s_coinTexture = null;
+            s_glintSprite = null;
+            s_glintTexture = null;
         }
 
         private void Awake()

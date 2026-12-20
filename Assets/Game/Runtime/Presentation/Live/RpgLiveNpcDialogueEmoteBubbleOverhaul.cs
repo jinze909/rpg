@@ -484,14 +484,7 @@ namespace Rpg.Runtime
                 return;
             }
 
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
+            RpgPresentationMath.DestroySafe(obj);
         }
     }
 }

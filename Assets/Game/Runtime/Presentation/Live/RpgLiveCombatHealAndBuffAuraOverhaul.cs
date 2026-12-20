@@ -86,22 +86,14 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroyUnityObject(ref cachedRingSprite);
-            DestroyUnityObject(ref cachedRingTexture);
-            DestroyUnityObject(ref cachedSparkleSprite);
-            DestroyUnityObject(ref cachedSparkleTexture);
-        }
-
-        private static void DestroyUnityObject<T>(ref T obj) where T : UnityEngine.Object
-        {
-            if (obj == null)
-                return;
-
-            if (Application.isPlaying)
-                Destroy(obj);
-            else
-                DestroyImmediate(obj);
-            obj = null;
+            RpgPresentationMath.DestroySafe(cachedRingSprite);
+            RpgPresentationMath.DestroySafe(cachedRingTexture);
+            RpgPresentationMath.DestroySafe(cachedSparkleSprite);
+            RpgPresentationMath.DestroySafe(cachedSparkleTexture);
+            cachedRingSprite = null;
+            cachedRingTexture = null;
+            cachedSparkleSprite = null;
+            cachedSparkleTexture = null;
         }
 
         private void Awake()
