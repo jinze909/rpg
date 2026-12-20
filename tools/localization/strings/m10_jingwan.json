@@ -131,6 +131,34 @@
     "en": "It matches. Yi Lei picks up her seal.",
     "zh": "对上了。伊蕾拿起印章。"
   },
+  "m10.jingwan.registry.body_deferred": {
+    "en": "The clerk runs a finger down the berth list and stops at a miner: the war-dead roll has his name, and the boarding log spells it another way. \"A man the roll calls dead can't be registered ashore. Until it matches, he waits outside. Yi Lei is checking names on the bench by the hall.\" At the bottom of the list, Ruiya's family is marked \"to be fetched.\"",
+    "zh": "书记员顺着名单往下划，停在一个矿工那一行：战死名册上有这个名字，登船簿上是另一种写法。“名册上死了的人，不能登记上岸。对上之前，他先在外面等。伊蕾在大厅旁那条长凳上核名字。”名单末尾，蕊亚一家那一行写着“待接”。"
+  },
+  "m10.jingwan.registry.body_not_rescued": {
+    "en": "The clerk runs a finger down the berth list and stops at a miner: the war-dead roll has his name, and the boarding log spells it another way. \"A man the roll calls dead can't be registered ashore. Until it matches, he waits outside. Yi Lei is checking names on the bench by the hall.\" At the bottom of the list, Ruiya's family is marked \"not fetched this crossing.\"",
+    "zh": "书记员顺着名单往下划，停在一个矿工那一行：战死名册上有这个名字，登船簿上是另一种写法。“名册上死了的人，不能登记上岸。对上之前，他先在外面等。伊蕾在大厅旁那条长凳上核名字。”名单末尾，蕊亚一家那一行记着“这班未接”。"
+  },
+  "m10.jingwan.bench.miner_body": {
+    "en": "The war-dead roll says he died at Whitewater twelve years ago; the camp record and the boarding log spell his name two more ways. He unties the worn tag plate from his wrist and sets it on the bench.",
+    "zh": "战死名册上，他十二年前就死在白水渡了；矿营记录和登船簿上，他的名字又是另外两种写法。他把手腕上磨亮的工号牌解下来，搁在凳子上。"
+  },
+  "m10.jingwan.bench.miner_name": {
+    "en": "Compare the name he gives",
+    "zh": "比他报的名字"
+  },
+  "m10.jingwan.bench.camp_tag": {
+    "en": "Compare his camp tag number",
+    "zh": "比矿营工号牌"
+  },
+  "m10.jingwan.bench.miner_mismatch": {
+    "en": "Halfway down, one of the miners taps a character and shakes his head: the transliteration drifted, and you matched the wrong person.\nYi Lei doesn't strike the line. She moves it to the back of the queue.\nYi Lei: \"Bring the evidence and we'll go again. No hurry. The person is still here.\"\nYou spread out the war-dead roll, the camp record and the man's own testimony once more.",
+    "zh": "对到一半，一位矿工指着一个字摇了摇头：音译走了样，你们对错了人。\n伊蕾没有划掉那一行，只把它挪回队尾。\n伊蕾：“补上证据，再排一次。不急，人还在这儿。”\n你们把战死名册、矿营记录和他本人的口供，重新摊开。"
+  },
+  "m10.jingwan.bench.miner_matched": {
+    "en": "It matches. Yi Lei picks up her seal.\nMiner: \"That line on the roll. Could you change it too?\"\nYi Lei: \"I can't change that line. I can write down that you arrived today.\"",
+    "zh": "对上了。伊蕾拿起印章。\n矿工：“名册上那一行，劳驾也改一改。”\n伊蕾：“那一行我改不了。我只能写下你今天到了。”"
+  },
   "m10.jingwan.hall.locked": {
     "en": "Yi Lei: \"The name isn't matched yet. You'd walk in empty-handed.\"",
     "zh": "伊蕾：“名字还没对上，进去也是空手。”"

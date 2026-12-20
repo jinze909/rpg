@@ -12592,30 +12592,58 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270483
-    m_Key: m10.assembly.one_name.evidence_lead
+    m_Key: m10.jingwan.registry.body_deferred
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270484
-    m_Key: m10.assembly.one_name.rc01_restored
+    m_Key: m10.jingwan.registry.body_not_rescued
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270485
-    m_Key: m10.assembly.one_name.rc01_new_name
+    m_Key: m10.jingwan.bench.miner_body
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270486
-    m_Key: m10.assembly.one_name.rc03_charter
+    m_Key: m10.jingwan.bench.miner_name
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270487
-    m_Key: m10.assembly.one_name.rc04_statement
+    m_Key: m10.jingwan.bench.camp_tag
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270488
-    m_Key: m10.assembly.one_name.rc05_empty_bench
+    m_Key: m10.jingwan.bench.miner_mismatch
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270489
+    m_Key: m10.jingwan.bench.miner_matched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270490
+    m_Key: m10.assembly.one_name.evidence_lead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270491
+    m_Key: m10.assembly.one_name.rc01_restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270492
+    m_Key: m10.assembly.one_name.rc01_new_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270493
+    m_Key: m10.assembly.one_name.rc03_charter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270494
+    m_Key: m10.assembly.one_name.rc04_statement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270495
+    m_Key: m10.assembly.one_name.rc05_empty_bench
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270496
     m_Key: m10.assembly.one_name.rc05_enlisted
     m_Metadata:
       m_Items: []
