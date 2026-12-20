@@ -47,6 +47,7 @@ namespace Rpg.Runtime
         private Vector2 renderedSize;
         private int renderedFontSize;
         private Font renderedFont;
+        private float renderedScale;
         private string renderedText = string.Empty;
         private TextGenerator renderGenerator;
         private int page;
@@ -239,18 +240,42 @@ namespace Rpg.Runtime
                 string shown = ShownPage;
                 if (pageText == null || string.IsNullOrEmpty(shown))
                     return shown;
+                float scale = pageText.pixelsPerUnit;
                 if (renderedShown == shown && renderedSize == pagedSize &&
-                    renderedFontSize == pagedFontSize && renderedFont == pagedFont)
+                    renderedFontSize == pagedFontSize && renderedFont == pagedFont &&
+                    Mathf.Approximately(renderedScale, scale))
                     return renderedText;
                 renderedShown = shown;
                 renderedSize = pagedSize;
                 renderedFontSize = pagedFontSize;
                 renderedFont = pagedFont;
+                renderedScale = scale;
                 if (renderGenerator == null)
                     renderGenerator = new TextGenerator();
-                renderedText = WrapChineseKinsoku(shown, renderGenerator, CreatePageGenerationSettings());
+                TextGenerationSettings reference = CreatePageGenerationSettings();
+                renderedText = WrapChineseKinsoku(shown, renderGenerator, reference);
+                // Do not change page boundaries or reveal a line below the page.
+                // A scale-specific wrap is only safe when it fits both the
+                // actual draw and the existing reference layout contract.
+                if (scale > 0f && !Mathf.Approximately(scale, 1f) && pagedSize.y > 1f)
+                {
+                    TextGenerationSettings actual = reference;
+                    actual.scaleFactor = scale;
+                    string candidate = WrapChineseKinsoku(shown, renderGenerator, actual);
+                    if (candidate != renderedText &&
+                        FitsRenderedPage(candidate, renderGenerator, reference, actual, pagedSize.y))
+                        renderedText = candidate;
+                }
                 return renderedText;
             }
+        }
+
+        private static bool FitsRenderedPage(string candidate, TextGenerator generator,
+            TextGenerationSettings reference, TextGenerationSettings actual, float height)
+        {
+            const float layoutTolerance = 0.5f;
+            return generator.GetPreferredHeight(candidate, actual) / actual.scaleFactor <= height + layoutTolerance &&
+                   generator.GetPreferredHeight(candidate, reference) <= height + layoutTolerance;
         }
 
         /// <summary>Raised when the reader turns a page (the view may refocus or relayout).</summary>
