@@ -504,6 +504,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(feeCard, Is.Not.Null);
                 CaptureFrames(town.World, feeCard.Canvas, "m09-shipwright-fee-card",
                     feeCard.LayoutForViewportAspect);
+                CaptureShortShipwrightPanel(feeCard.Canvas, feeCard.Panel, feeCard.Body,
+                    feeCard.LayoutForViewportAspect, "m09-fee-quote-short", feeCard.ContinueButton);
                 Assert.That(feeWrites, Is.Zero, "Opening the quote must not pay it.");
                 Assert.That(events.currentInputModule, Is.TypeOf<InputSystemUIInputModule>());
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(feeCard.ContinueButton.gameObject),
@@ -529,6 +531,10 @@ namespace Rpg.Tests.Editor
                     yield return Frames(host, 1);
                 CaptureFrames(town.World, table.Panel.GetComponentInParent<Canvas>(),
                     "m09-table-shipwright-paid", table.LayoutForViewportAspect);
+                CaptureShortShipwrightPanel(table.Panel.GetComponentInParent<Canvas>(), table.Panel,
+                    table.Summary, table.LayoutForViewportAspect, "m09-fee-paid-short",
+                    table.HanQiaoButton, table.ShipwrightButton, table.QiQueButton, table.SettleButton);
+                Assert.That(feeWrites, Is.EqualTo(1), "Readjusting the paid screen is not a second charge.");
             }
             finally
             {
@@ -537,6 +543,55 @@ namespace Rpg.Tests.Editor
                 RpgDialoguePager.CharactersPerSecond = typing;
                 input.TearDown();
                 UnityEngine.Object.Destroy(root);
+            }
+        }
+
+        // Use the actual story Canvas on the existing isolated evidence camera.
+        // This pins the short-screen UI without depending on the world camera.
+        private static void CaptureShortShipwrightPanel(Canvas canvas, RectTransform panel, Text body,
+            Action<float> layout, string stage, params Button[] buttons)
+        {
+            const int width = 320, height = 568;
+            string previous = RpgUiLocalization.Language;
+            var corners = new Vector3[4];
+            void Contained(RectTransform child, RectTransform parent)
+            {
+                child.GetWorldCorners(corners);
+                foreach (Vector3 corner in corners)
+                {
+                    Vector3 point = parent.InverseTransformPoint(corner);
+                    Assert.That(point.x, Is.InRange(parent.rect.xMin - 1f, parent.rect.xMax + 1f), child.name);
+                    Assert.That(point.y, Is.InRange(parent.rect.yMin - 1f, parent.rect.yMax + 1f), child.name);
+                }
+            }
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    layout((float)width / height);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(body.text, Is.Not.Empty, stage);
+                    Assert.That(body.preferredHeight, Is.LessThanOrEqualTo(body.rectTransform.rect.height + 0.5f),
+                        stage + " must not drop a line.");
+                    Contained(body.rectTransform, panel);
+                    foreach (Button button in buttons)
+                    {
+                        Assert.That(button.gameObject.activeInHierarchy, Is.True, button.name);
+                        Text label = button.GetComponentInChildren<Text>(true);
+                        Assert.That(label, Is.Not.Null, button.name);
+                        Assert.That(label.text, Is.Not.Empty, button.name);
+                        Contained((RectTransform)button.transform, panel);
+                    }
+                    string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, stage + "-" + suffix + "-320x568", width, height);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                layout((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+                Canvas.ForceUpdateCanvases();
             }
         }
 
