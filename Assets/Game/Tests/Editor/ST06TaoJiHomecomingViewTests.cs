@@ -291,8 +291,9 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.text, Does.Contain(signWord));
                 Assert.That(view.Body.text, Does.Contain(riverWord));
                 view.Pager.FinishAll();
-                Assert.That(view.MarketDayButton.gameObject.activeSelf, Is.False,
-                    "The pavilion is decided once.");
+                Assert.That(view.MarketDayButton.GetComponentInChildren<Text>(true).text,
+                    Is.EqualTo(RpgUiLocalization.Get("st06.taoji_homecoming.choice.come_back", language)),
+                    "The pavilion is decided once; the same slot now offers going back some days later.");
 
                 view.SettleButton.onClick.Invoke();
                 Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Completed));
@@ -305,6 +306,137 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void ChineseLivelihoodTravelSendsTheLetterAndTheMarketTicket() =>
+            AssertLivelihood(RpgUiLocalization.Chinese, "陶霁", "流动修补匠");
+
+        [Test]
+        public void EnglishLivelihoodTravelSendsTheLetterAndTheMarketTicket() =>
+            AssertLivelihood(RpgUiLocalization.English, "Tao Ji", "traveling mender");
+
+        // 六·回访: some days after market day you go back; Tao Ji hears what
+        // you think and settles her own work and lodging. Only the traveling
+        // mender goes far and writes home.
+        private static void AssertLivelihood(string language, string speaker, string outcomeWord)
+        {
+            var root = new GameObject("ST06 livelihood");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            string previousLanguage = RpgUiLocalization.Language;
+            ST06TaoJiHomecomingView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                view = new ST06TaoJiHomecomingView(root.transform, session, s =>
+                {
+                    Assert.That(s.TrySettle(read, write), Is.True);
+                });
+
+                view.Pager.FinishAll();
+                view.RefundRebuildButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                Assert.That(view.ComeBackLaterButton.GetComponentInChildren<Text>(true).text,
+                    Is.EqualTo(RpgUiLocalization.Get("st06.taoji_homecoming.choice.market_day", language)),
+                    "Market day comes before going back some days later.");
+                view.MarketDayButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.KeepOldPavilionButton.onClick.Invoke();
+                view.Pager.FinishAll();
+
+                Assert.That(view.ComeBackLaterButton.gameObject.activeSelf, Is.True);
+                view.ComeBackLaterButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Livelihood));
+                Assert.That(view.Pager.ChoiceAlpha, Is.Zero,
+                    "The three answers wait until she has asked.");
+                for (int i = 0; i < view.Pager.PageCount * 2 && view.Pager.CurrentSpeaker != speaker; i++)
+                    view.Pager.Continue();
+                Assert.That(view.Pager.CurrentSpeaker, Is.EqualTo(speaker), "Tao Ji asks on her own page.");
+                view.Pager.FinishAll();
+                Assert.That(view.PartnerWithXiaomanButton.interactable, Is.True);
+                Assert.That(view.RepairStallButton.interactable, Is.True);
+                Assert.That(view.TravelingMenderButton.interactable, Is.True);
+                Assert.That(view.ComeBackLaterButton.gameObject.activeSelf, Is.False);
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                RpgFrameCapture.CaptureStoryCanvas(canvas, "st06-livelihood-choice-" + language);
+
+                view.TravelingMenderButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.PostResolution));
+                Assert.That(view.Body.text, Does.Contain(outcomeWord));
+                view.Pager.FinishAll();
+                Assert.That(view.ComeBackLaterButton.gameObject.activeSelf, Is.False,
+                    "She settles her work once.");
+
+                view.SettleButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(ST06HomecomingViewStep.Completed));
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+                Assert.That(saved.HasValue, Is.True);
+                Assert.That(saved.Value.Livelihood, Is.EqualTo(ST06Livelihood.TravelingMender));
+                Assert.That(saved.Value.TaoJiTraveledFar, Is.True);
+                Assert.That(saved.Value.LetterStatus, Is.EqualTo(ST06LetterStatus.Delivered));
+                Assert.That(saved.Value.MarketTicketEnclosed, Is.True,
+                    "You were there on market day, so she sends a ticket back for it.");
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void PartnerWithXiaomanStaysInQiaoxiAndSendsNoLetter() =>
+            AssertStaysInQiaoxi(0, ST06Livelihood.PartnerWithXiaoman);
+
+        [Test]
+        public void RepairStallStaysInQiaoxiAndSendsNoLetter() =>
+            AssertStaysInQiaoxi(1, ST06Livelihood.RepairStallAcrossTheStreet);
+
+        private static void AssertStaysInQiaoxi(int choice, ST06Livelihood expected)
+        {
+            var root = new GameObject("ST06 livelihood stays home");
+            var values = new Dictionary<string, int>();
+            SeedM07TaoJiRescued(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+            ST06TaoJiHomecomingView view = null;
+            try
+            {
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                view = new ST06TaoJiHomecomingView(root.transform, session, s =>
+                {
+                    Assert.That(s.TrySettle(read, write), Is.True);
+                });
+                view.Pager.FinishAll();
+                view.TeachJointButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.MarketDayButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.TheirOwnCallButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.ComeBackLaterButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                (choice == 0 ? view.PartnerWithXiaomanButton : view.RepairStallButton).onClick.Invoke();
+                view.Pager.FinishAll();
+                view.SettleButton.onClick.Invoke();
+
+                Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+                Assert.That(saved.Value.Livelihood, Is.EqualTo(expected));
+                Assert.That(saved.Value.TaoJiTraveledFar, Is.False);
+                Assert.That(saved.Value.LetterStatus, Is.EqualTo(ST06LetterStatus.NotSent));
+                Assert.That(saved.Value.MarketTicketEnclosed, Is.False);
+                Assert.That(read(ST06TaoJiHomecomingFacts.LivelihoodKey), Is.EqualTo((int)expected));
+            }
+            finally
+            {
+                view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -334,6 +466,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(read(ST06TaoJiHomecomingFacts.PlaneKeeperKey), Is.Zero);
                 Assert.That(saved.Value.PavilionRepair, Is.EqualTo(ST06PavilionRepair.NotDecided));
                 Assert.That(read(ST06TaoJiHomecomingFacts.PavilionRepairKey), Is.Zero);
+                Assert.That(saved.Value.Livelihood, Is.EqualTo(ST06Livelihood.NotDecided));
+                Assert.That(saved.Value.LetterStatus, Is.EqualTo(ST06LetterStatus.NotSent));
             }
             finally
             {
