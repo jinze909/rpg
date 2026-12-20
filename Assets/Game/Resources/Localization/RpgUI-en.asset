@@ -12734,6 +12734,18 @@ MonoBehaviour:
     m_Localized: "A line of writing on the wall runs crooked. It's Xiaoqi's name, the one he chose himself, in his own hand.\nXiaoqi is crouched at the foot of the wall, looking up at it.\nXiaoqi: \"I wrote my name on the wall.\"\nShen Li leans out of the back room and takes a look.\nShen Li: \"It's crooked.\"\nXiaoqi: \"That's my crooked.\"\nShen Li snorts and ducks back in. Xiaoqi stays crouched there, looking at his crooked name for a long time."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270518
+    m_Localized: " Lu Jun's pile is thicker. He handed over the pass and left with the people who chose to stay with him. The conscription orders, the boats he held, the tickets he took: page by page, it has all been kept."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270519
+    m_Localized: " Lu Jun's pile is thicker. He was relieved of command at the pass. The conscription orders, the boats he held, the tickets he took: page by page, it has all been kept."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270520
+    m_Localized: " Lu Jun's pile is thicker. He was held at the pass and is waiting for his hearing. The conscription orders, the boats he held, the tickets he took: page by page, it has all been kept."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
