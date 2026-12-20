@@ -171,10 +171,14 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroyObjectSafe(ref s_glintSprite);
-            DestroyObjectSafe(ref s_glintTexture);
-            DestroyObjectSafe(ref s_wispSprite);
-            DestroyObjectSafe(ref s_wispTexture);
+            RpgPresentationMath.DestroySafe(s_glintSprite);
+            RpgPresentationMath.DestroySafe(s_glintTexture);
+            RpgPresentationMath.DestroySafe(s_wispSprite);
+            RpgPresentationMath.DestroySafe(s_wispTexture);
+            s_glintSprite = null;
+            s_glintTexture = null;
+            s_wispSprite = null;
+            s_wispTexture = null;
         }
 
         private void ActivateInternal(Vector3 spireTopWorld)
@@ -363,25 +367,6 @@ namespace Rpg.Runtime
             tex.SetPixels32(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static void DestroyObjectSafe<T>(ref T obj) where T : Object
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
-
-            obj = null;
         }
     }
 }
