@@ -372,32 +372,15 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroyUnityObject(s_ringSprite);
-            DestroyUnityObject(s_ringTexture);
-            DestroyUnityObject(s_wispSprite);
-            DestroyUnityObject(s_wispTexture);
+            RpgPresentationMath.DestroySafe(s_ringSprite);
+            RpgPresentationMath.DestroySafe(s_ringTexture);
+            RpgPresentationMath.DestroySafe(s_wispSprite);
+            RpgPresentationMath.DestroySafe(s_wispTexture);
 
             s_ringSprite = null;
             s_ringTexture = null;
             s_wispSprite = null;
             s_wispTexture = null;
-        }
-
-        private static void DestroyUnityObject(UnityEngine.Object obj)
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
         }
     }
 }

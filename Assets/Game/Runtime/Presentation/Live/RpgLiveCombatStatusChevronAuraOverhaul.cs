@@ -179,8 +179,10 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroyUnityObject(ref s_chevronSprite);
-            DestroyUnityObject(ref s_chevronTexture);
+            RpgPresentationMath.DestroySafe(s_chevronSprite);
+            RpgPresentationMath.DestroySafe(s_chevronTexture);
+            s_chevronSprite = null;
+            s_chevronTexture = null;
         }
 
         private void EnsureRenderers()
@@ -307,25 +309,6 @@ namespace Rpg.Runtime
             tex.SetPixels32(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static void DestroyUnityObject<T>(ref T obj) where T : UnityEngine.Object
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
-
-            obj = null;
         }
     }
 }

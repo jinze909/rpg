@@ -178,10 +178,14 @@ namespace Rpg.Runtime
 
         public static void ReleaseCachedSprites()
         {
-            DestroyUnityObject(ref s_mistSprite);
-            DestroyUnityObject(ref s_mistTexture);
-            DestroyUnityObject(ref s_bubbleSprite);
-            DestroyUnityObject(ref s_bubbleTexture);
+            RpgPresentationMath.DestroySafe(s_mistSprite);
+            RpgPresentationMath.DestroySafe(s_mistTexture);
+            RpgPresentationMath.DestroySafe(s_bubbleSprite);
+            RpgPresentationMath.DestroySafe(s_bubbleTexture);
+            s_mistSprite = null;
+            s_mistTexture = null;
+            s_bubbleSprite = null;
+            s_bubbleTexture = null;
         }
 
         private void EnsureRenderers()
@@ -373,25 +377,6 @@ namespace Rpg.Runtime
             tex.SetPixels32(pixels);
             tex.Apply(false, false);
             return tex;
-        }
-
-        private static void DestroyUnityObject<T>(ref T obj) where T : UnityEngine.Object
-        {
-            if (obj == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Destroy(obj);
-            }
-            else
-            {
-                DestroyImmediate(obj);
-            }
-
-            obj = null;
         }
     }
 }
