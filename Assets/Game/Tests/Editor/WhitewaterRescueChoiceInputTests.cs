@@ -2977,6 +2977,17 @@ namespace Rpg.Tests.Editor
                             Assert.That(bounds.Contains(figures[i].min) && bounds.Contains(figures[i].max),
                                 Is.True, $"Figure {i} leaves native capture {name}: {figures[i]}.");
                         AssertIntentPlatesInFrame(defence, hud, width, height);
+                        for (int i = 0; i < defence.IntentMarkers.Count; i++)
+                        {
+                            if (!defence.IntentMarkers.TryGetPlateRect(i, out _))
+                                continue;
+                            var label = defence.IntentMarkers.Label(i);
+                            float nativeFontPixels = label.fontSize * label.transform.parent.localScale.x *
+                                hud.scaleFactor;
+                            Assert.That(nativeFontPixels,
+                                Is.GreaterThanOrEqualTo(WhitewaterDefenseIntentMarkers.PortraitMinFontPixels - 0.01f),
+                                $"Plate {i} is too small at native size in {name}.");
+                        }
                     }, overlayCanvas: hud);
                 receiveLens(evidenceLens);
             }

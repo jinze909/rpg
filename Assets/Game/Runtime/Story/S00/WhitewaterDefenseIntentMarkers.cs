@@ -34,6 +34,7 @@ namespace Rpg.Runtime
         public const string PickNamePrefix = "S00 pick spearman ";
         public const string CursorName = "S00 attack target";
         public const int FontSize = 14;
+        public const int PortraitMinFontPixels = 12;
         public const float PlateHeight = 20f;
         /// <summary>Canvas units between a figure's head and the plate.</summary>
         public const float HeadClearance = 4f;
@@ -175,7 +176,8 @@ namespace Rpg.Runtime
         /// </summary>
         public void Sync(Camera camera, Vector2 canvasSize, S00TutorialFigureAnchor? hero,
             S00TutorialFigureAnchor?[] enemies, string[] texts, S00IntentMarkerStyle[] styles,
-            bool[] acting, float now, float scale = 1f, bool picking = false, int target = -1)
+            bool[] acting, float now, float scale = 1f, bool picking = false, int target = -1,
+            float portraitPixelsPerCanvasUnit = 0f)
         {
             if (float.IsNaN(scale) || scale < 1f)
                 scale = 1f;
@@ -184,6 +186,13 @@ namespace Rpg.Runtime
                 HideAll();
                 return;
             }
+            // Grow the actual type before packing the plates, not after rendering.
+            float pixelScale = portraitPixelsPerCanvasUnit * scale;
+            int fontSize = pixelScale > 0f && !float.IsInfinity(pixelScale)
+                ? Mathf.CeilToInt(Mathf.Clamp(PortraitMinFontPixels / pixelScale, FontSize, 28f))
+                : FontSize;
+            float height = PlateHeight + fontSize - FontSize;
+            float warningWidth = Mathf.Ceil(WarningGlyphWidth * fontSize / FontSize);
             figureCount = 0;
             if (hero.HasValue)
                 figures[figureCount++] = FigureRect(camera, canvasSize, hero.Value);
@@ -214,12 +223,17 @@ namespace Rpg.Runtime
                             Mathf.Round(figure.yMin - size * 0.5f));
                     }
                 }
+                if (plate.Label.fontSize != fontSize)
+                {
+                    plate.Label.fontSize = fontSize;
+                    plate.Glyph.fontSize = fontSize;
+                }
                 if (plate.Label.text != texts[i])
                     plate.Label.text = texts[i];
                 bool warning = styles[i] == S00IntentMarkerStyle.Warning;
                 float textWidth = Mathf.Ceil(plate.Label.preferredWidth);
-                float width = textWidth + 2f * PadX + (warning ? WarningGlyphWidth : 0f);
-                sizes[i] = new Vector2(Mathf.Ceil(width * scale), Mathf.Ceil(PlateHeight * scale));
+                float width = textWidth + 2f * PadX + (warning ? warningWidth : 0f);
+                sizes[i] = new Vector2(Mathf.Ceil(width * scale), Mathf.Ceil(height * scale));
                 heads[i] = new Vector2(figure.center.x, figure.yMax);
             }
 
@@ -252,10 +266,11 @@ namespace Rpg.Runtime
                 plate.Rect.sizeDelta = design;
                 plate.Rect.localScale = new Vector3(scale, scale, 1f);
                 bool warning = styles[i] == S00IntentMarkerStyle.Warning;
-                float glyph = warning ? WarningGlyphWidth : 0f;
+                float glyph = warning ? warningWidth : 0f;
+                plate.Glyph.rectTransform.sizeDelta = new Vector2(warningWidth, height);
                 plate.Glyph.gameObject.SetActive(warning);
                 plate.Glyph.rectTransform.anchoredPosition = new Vector2(-design.x * 0.5f + PadX + glyph * 0.5f - 1f, 0f);
-                plate.Label.rectTransform.sizeDelta = new Vector2(design.x - 2f * PadX - glyph + 2f, PlateHeight);
+                plate.Label.rectTransform.sizeDelta = new Vector2(design.x - 2f * PadX - glyph + 2f, height);
                 plate.Label.rectTransform.anchoredPosition = new Vector2(glyph * 0.5f, 0f);
             }
         }
