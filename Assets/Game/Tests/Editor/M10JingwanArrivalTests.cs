@@ -675,10 +675,15 @@ namespace Rpg.Tests.Editor
             // Lambdas' closures created before the reload would be lost:
             // the walk runs in its own iterator.
             yield return RunFerryToAssembly();
+            // The prior host defers object destruction until the end of frame.
+            // Keep the established P0 case and exercise a fresh resumed save.
+            yield return null;
+            yield return null;
+            yield return RunFerryToAssembly(rescuedRuiya: true);
             yield return new ExitPlayMode();
         }
 
-        private static IEnumerator RunFerryToAssembly()
+        private static IEnumerator RunFerryToAssembly(bool rescuedRuiya = false)
         {
             float typing = RpgDialoguePager.CharactersPerSecond;
             RpgDialoguePager.CharactersPerSecond = 0f;
@@ -691,7 +696,8 @@ namespace Rpg.Tests.Editor
             {
                 InputSystem.AddDevice<Gamepad>();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                Dictionary<string, int> values = SeedThroughBerthTable();
+                Dictionary<string, int> values = rescuedRuiya
+                    ? SeedWithRuiya(M09RuiyaOutcome.Rescued) : SeedThroughBerthTable();
                 Func<string, int> read = M08LinchaoNightTownTests.Reader(values);
                 var written = new List<string>();
                 host = Resume(owner.transform, values, written, () => { });
@@ -707,7 +713,8 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 2);
                 M10WorldNoticeThreeView notice = entry.CommandHub.FinaleHub.ActiveM10Host?.ActiveWorldNoticeView;
                 Assert.That(notice, Is.Not.Null);
-                CaptureFrames(trip.Walk.World, notice.Panel.GetComponentInParent<Canvas>(), "m10-ferry-notice",
+                if (!rescuedRuiya)
+                    CaptureFrames(trip.Walk.World, notice.Panel.GetComponentInParent<Canvas>(), "m10-ferry-notice",
                     notice.LayoutForViewportAspect);
                 notice.AcknowledgeButton.onClick.Invoke();
                 yield return Frames(host, 2);
@@ -720,7 +727,8 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 2);
                 RpgStoryChoiceCardView card = trip.ActiveCard;
                 Assert.That(card, Is.Not.Null);
-                CaptureFrames(trip.Walk.World, card.Canvas, "m10-ferry-deadline-card", card.LayoutForViewportAspect);
+                if (!rescuedRuiya)
+                    CaptureFrames(trip.Walk.World, card.Canvas, "m10-ferry-deadline-card", card.LayoutForViewportAspect);
                 card.Choice(M10JingwanArrival.BoardChoice).onClick.Invoke();
                 yield return Frames(host, 1);
                 RpgStoryChoiceCardView crossing = trip.ActiveCard;
@@ -745,7 +753,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(seaBottom, Is.GreaterThanOrEqualTo(crossing.PanelTop),
                         $"The sea card sits above the crossing card at aspect {aspect}.");
                 }
-                CaptureFrames(trip.Walk.World, crossing.Canvas, "m10-crossing-card", crossing.LayoutForViewportAspect);
+                if (!rescuedRuiya)
+                    CaptureFrames(trip.Walk.World, crossing.Canvas, "m10-crossing-card", crossing.LayoutForViewportAspect);
                 crossing.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
                 Assert.That(trip.CrossingSea, Is.Null, "The sea goes with the crossing card.");
@@ -754,7 +763,8 @@ namespace Rpg.Tests.Editor
                 RpgCampaignRoute quay = trip.Quay;
                 Assert.That(quay, Is.Not.Null);
                 RpgCampaignMapHud hud = quay.Hud;
-                CaptureHud(hud, "m10-jingwan-quay");
+                if (!rescuedRuiya)
+                    CaptureHud(hud, "m10-jingwan-quay");
 
                 // The hall door before the name is matched: Yi Lei's line, no assembly.
                 yield return WalkTo(host, map, () => quay.StopHere == M10JingwanArrival.HallStop,
@@ -769,7 +779,8 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 hud.LayoutCaseForViewportAspect(locked, 16f / 9f);
                 hud.WorldCamera.Render();
-                RpgFrameCapture.CaptureOverlayCanvasAt(locked.Canvas, "m10-hall-locked-zh-960x540", 960, 540);
+                if (!rescuedRuiya)
+                    RpgFrameCapture.CaptureOverlayCanvasAt(locked.Canvas, "m10-hall-locked-zh-960x540", 960, 540);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 locked.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
@@ -784,6 +795,12 @@ namespace Rpg.Tests.Editor
                 hud.InvestigateButton.onClick.Invoke();
                 yield return Frames(host, 1);
                 Assert.That(trip.ActiveCard.Body.text, Does.Contain("Ruiya"));
+                if (rescuedRuiya)
+                {
+                    Assert.That(trip.ActiveCard.BodyKey, Is.EqualTo(M10JingwanArrival.RegistryBodyKey));
+                    Assert.That(FigureShown("Ruiya"), Is.True);
+                    Assert.That(FigureShown("Stopped miner"), Is.False);
+                }
                 trip.ActiveCard.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
                 Assert.That(trip.RegistryVisited, Is.True);
@@ -796,28 +813,33 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 1);
                 RpgStoryChoiceCardView bench = trip.ActiveCard;
                 Assert.That(bench.ChoiceCount, Is.EqualTo(3));
-                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                if (!rescuedRuiya)
                 {
-                    RpgUiLocalization.SetLanguage(lang);
-                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
-                    foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) })
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
                     {
-                        hud.LayoutCaseForViewportAspect(bench, (float)size.x / size.y);
-                        hud.WorldCamera.Render();
-                        RpgFrameCapture.CaptureOverlayCanvasAt(bench.Canvas,
-                            $"m10-yilei-bench-{suffix}-{size.x}x{size.y}", size.x, size.y);
+                        RpgUiLocalization.SetLanguage(lang);
+                        string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                        foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(320, 800) })
+                        {
+                            hud.LayoutCaseForViewportAspect(bench, (float)size.x / size.y);
+                            hud.WorldCamera.Render();
+                            RpgFrameCapture.CaptureOverlayCanvasAt(bench.Canvas,
+                                $"m10-yilei-bench-{suffix}-{size.x}x{size.y}", size.x, size.y);
+                        }
                     }
                 }
-                Assert.That(trip.RuiyaOutcome, Is.EqualTo(M09RuiyaOutcome.Deferred),
-                    "This route leaves Ruiya unset; the miner must be the one waiting at the bench.");
-                CaptureShortBench(hud, bench, M10JingwanArrival.MinerBenchBodyKey, "first");
+                Assert.That(trip.RuiyaOutcome, Is.EqualTo(
+                    rescuedRuiya ? M09RuiyaOutcome.Rescued : M09RuiyaOutcome.Deferred));
+                CaptureShortBench(hud, bench, rescuedRuiya ? M10JingwanArrival.BenchBodyKey
+                    : M10JingwanArrival.MinerBenchBodyKey, rescuedRuiya ? "ruiya-first" : "first");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var beforeChoice = new Dictionary<string, int>(values);
                 bench.Choice(M10JingwanArrival.BerthChoice).onClick.Invoke();
                 Assert.That(trip.ThreeRecordsMatched, Is.False);
                 Assert.That(bench.ChoiceCount, Is.EqualTo(3), "The same three records, again.");
                 Assert.That(values, Is.EquivalentTo(beforeChoice), "A wrong comparison does not alter progress.");
-                CaptureShortBench(hud, bench, M10JingwanArrival.MinerMismatchKey, "retry");
+                CaptureShortBench(hud, bench, rescuedRuiya ? M10JingwanArrival.MismatchKey
+                    : M10JingwanArrival.MinerMismatchKey, rescuedRuiya ? "ruiya-retry" : "retry");
                 Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.BenchGoalKey)),
                     "Wrong records do not unlock the hall.");
                 bench.Choice(M10JingwanArrival.OwnNameChoice).onClick.Invoke();
@@ -831,6 +853,11 @@ namespace Rpg.Tests.Editor
                 yield return Frames(host, 2);
                 // RC-02, ST-01 and ST-05 are still open: business is left before the hall.
                 Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.HallErrandsGoalKey)));
+
+                // The rescued case proves the alternative bench and its exit to the
+                // hall. The separate default test retains the full assembly and ferry run.
+                if (rescuedRuiya)
+                    yield break;
 
                 // RC-02, ST-01 and ST-05 are all open: the first push at the hall
                 // door says the assembly ends them for this visit; nothing is written.

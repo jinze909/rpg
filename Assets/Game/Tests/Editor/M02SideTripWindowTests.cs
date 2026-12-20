@@ -5,7 +5,9 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -133,7 +135,9 @@ namespace Rpg.Tests.Editor
             input.Setup();
             try
             {
-                InputSystem.AddDevice<Gamepad>();
+                Gamepad pad = InputSystem.AddDevice<Gamepad>();
+                EventSystem events = RpgInputAdapter.EnsureEventSystem(owner.transform);
+                RpgInputAdapter.SetUiContext();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
 
                 // Zhongling from the card: the bathhouse opens without its
@@ -154,14 +158,38 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m02-side-trips-card-zh-960x540", 960, 540);
                 AssertBodyFits(card, "the side-trip card (zh)");
+                card.LayoutForViewportAspect(320f / 568f);
+                yield return null;
+                AssertShortPortraitChoices(card, "zh");
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m02-side-trips-card-zh-320x568", 320, 568);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 card.LayoutForViewportAspect(16f / 9f);
                 yield return null;
                 RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m02-side-trips-card-en-960x540", 960, 540);
                 AssertBodyFits(card, "the side-trip card (en)");
+                card.LayoutForViewportAspect(320f / 568f);
+                yield return null;
+                AssertShortPortraitChoices(card, "en");
+                RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m02-side-trips-card-en-320x568", 320, 568);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                yield return null;
 
-                card.Choice(ReturnM02SideTripWindow.ZhonglingChoice).onClick.Invoke();
+                Assert.That(events.currentInputModule, Is.TypeOf<InputSystemUIInputModule>());
+                Button first = card.Choice(ReturnM02SideTripWindow.LutingChoice);
+                Button zhongling = card.Choice(ReturnM02SideTripWindow.ZhonglingChoice);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(first.gameObject),
+                    "The short card starts on its first visible choice.");
+                input.Press(pad.dpad.down);
+                yield return null;
+                yield return null;
+                input.Release(pad.dpad.down);
+                yield return null;
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(zhongling.gameObject),
+                    "Down on the short portrait card moves focus to Zhongling.");
+                input.Press(pad.buttonSouth);
+                yield return null;
+                yield return null;
+                input.Release(pad.buttonSouth);
                 yield return null;
                 Assert.That(card.IsDisposed, Is.True);
                 Assert.That(leftTown, Is.EqualTo(1), "Setting off lets Linchao go.");
@@ -221,6 +249,23 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(language);
                 RpgDialoguePager.CharactersPerSecond = typing;
                 input.TearDown();
+            }
+        }
+
+        private static void AssertShortPortraitChoices(RpgStoryChoiceCardView card, string locale)
+        {
+            AssertBodyFits(card, "the short portrait side-trip card (" + locale + ")");
+            var choices = new[] { ReturnM02SideTripWindow.LutingChoice,
+                ReturnM02SideTripWindow.ZhonglingChoice, ReturnM02SideTripWindow.GoOnChoice };
+            foreach (int choice in choices)
+            {
+                Button button = card.Choice(choice);
+                Assert.That(button.gameObject.activeInHierarchy && button.IsInteractable(), Is.True);
+                Text label = button.GetComponentInChildren<Text>();
+                Assert.That(label.text, Is.Not.Empty);
+                Assert.That(label.preferredHeight,
+                    Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                    locale + " choice " + choice + " shows its last line.");
             }
         }
 

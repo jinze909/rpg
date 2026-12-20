@@ -6,6 +6,7 @@ using GamingIsLove.Makinom;
 using System.Linq;
 using NUnit.Framework;
 using Rpg.Runtime;
+using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -2856,15 +2857,21 @@ namespace Rpg.Tests.Editor
                 // The same moment on an upright 320x800 phone (its 960x2400
                 // logical canvas: the HUD lays out and scales for that shape).
                 CaptureBridgeBattle(stage, bridge, hud, name + "-zh-portrait", 960, 2400);
-                if (NeedsShortPortraitBattleEvidence(name))
-                    CaptureShortPortraitBattle(stage, bridge, hud, name + "-zh-320x568");
+                float chineseShortLens = NeedsShortPortraitBattleEvidence(name)
+                    ? CaptureShortPortraitBattle(stage, bridge, hud, name + "-zh-320x568")
+                    : float.NaN;
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 yield return null;
                 CaptureBridgeBattle(stage, bridge, hud, name + "-en");
                 CaptureBridgeBattle(stage, bridge, hud, name + "-en-portrait", 960, 2400);
                 if (NeedsShortPortraitBattleEvidence(name))
-                    CaptureShortPortraitBattle(stage, bridge, hud, name + "-en-320x568");
+                {
+                    float englishShortLens = CaptureShortPortraitBattle(stage, bridge, hud, name + "-en-320x568");
+                    if (!float.IsNaN(chineseShortLens))
+                        Assert.That(englishShortLens, Is.EqualTo(chineseShortLens).Within(0.01f),
+                            "A language change must not alter the live 320x568 battle camera lens.");
+                }
             }
             finally
             {
@@ -2875,11 +2882,11 @@ namespace Rpg.Tests.Editor
         private static bool NeedsShortPortraitBattleEvidence(string stage) =>
             stage == "s00-tutorial-t1-intents" || stage == "s00-tutorial-t4-steady-sway";
 
-        private static void CaptureShortPortraitBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
+        private static float CaptureShortPortraitBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
             string name)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
-                return;
+                return float.NaN;
             const int width = 320;
             const int height = 568;
             RpgStageWorld world = stage.CrossingWorld;
@@ -2890,19 +2897,55 @@ namespace Rpg.Tests.Editor
             var layout = typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(layout, Is.Not.Null);
-            layout.Invoke(defence, new object[] { (float)width / height });
+            Camera camera = world.WorldCamera;
+            var brain = camera.GetComponent<CinemachineBrain>();
+            Assert.That(brain, Is.Not.Null);
+            RenderTexture previousTarget = camera.targetTexture;
+            Rect previousRect = camera.rect;
+            Vector3 previousPosition = camera.transform.position;
+            Quaternion previousRotation = camera.transform.rotation;
+            float previousLens = camera.orthographicSize;
+            var portraitTarget = RenderTexture.GetTemporary(width, height, 24);
             try
             {
+                // The runner window stays 640x480. Give the actual camera rig
+                // its native destination before it computes its lens and pan,
+                // then tick the live brain rather than retaining the previous
+                // landscape capture's lens or overriding Pixel Perfect.
+                camera.targetTexture = portraitTarget;
+                camera.ResetAspect();
+                layout.Invoke(defence, new object[] { (float)width / height });
+                world.CutCameraToFocus();
+                brain.ManualUpdate();
+                defence.RefreshIntentMarkers();
+                float evidenceLens = float.NaN;
                 RpgFrameCapture.CaptureWorldWithNativePixelCrop(world, name, width, height,
-                    requirePictureAtVerticalEdges: true, inspectRenderedCamera: camera =>
+                    requirePictureAtVerticalEdges: true, inspectRenderedCamera: captured =>
                     {
-                        Assert.That(camera.pixelRect.width, Is.GreaterThanOrEqualTo(width - 2));
-                        Assert.That(camera.pixelRect.height, Is.GreaterThanOrEqualTo(height - 2));
+                        Assert.That(captured.pixelRect.width, Is.GreaterThanOrEqualTo(width - 2));
+                        Assert.That(captured.pixelRect.height, Is.GreaterThanOrEqualTo(height - 2));
+                        evidenceLens = captured.orthographicSize;
+                        var figures = new Rect[4];
+                        int count = defence.IntentMarkers.CopyFigureRects(figures);
+                        Assert.That(count, Is.GreaterThanOrEqualTo(1), "The hero must have a live battle anchor.");
+                        Vector2 canvasSize = RpgUiTheme.LogicalCanvasSize((float)width / height);
+                        Rect bounds = new Rect(-canvasSize * 0.5f, canvasSize);
+                        for (int i = 0; i < count; i++)
+                            Assert.That(bounds.Contains(figures[i].min) && bounds.Contains(figures[i].max),
+                                Is.True, $"Figure {i} leaves native capture {name}: {figures[i]}.");
+                        AssertIntentPlatesInFrame(defence, hud, width, height);
                     }, overlayCanvas: hud);
+                return evidenceLens;
             }
             finally
             {
+                camera.targetTexture = previousTarget;
+                camera.rect = previousRect;
+                camera.ResetAspect();
                 layout.Invoke(defence, new object[] { 960f / 2400f });
+                camera.transform.SetPositionAndRotation(previousPosition, previousRotation);
+                camera.orthographicSize = previousLens;
+                RenderTexture.ReleaseTemporary(portraitTarget);
             }
         }
 
