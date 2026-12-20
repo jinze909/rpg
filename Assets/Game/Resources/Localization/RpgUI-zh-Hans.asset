@@ -11027,7 +11027,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270091
-    m_Localized: "{0}抢先喊出{1}棍子落下的方向。"
+    m_Localized: "{0}抢先喊出{1}从哪边来。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270092
@@ -12512,6 +12512,82 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94572955270463
     m_Localized: "你先确认撤离通道已经打开、不打仗的矿工都在掩体后面，再带着自愿的护卫夺下栈桥和巡逻艇；主泵由留守的工匠维持运转。码头毁了一段，伤员要治，修复要钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270464
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270465
+    m_Localized: "桑荆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270466
+    m_Localized: "孟茴"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270467
+    m_Localized: "大成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270468
+    m_Localized: "小成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270469
+    m_Localized: "猎杀两只成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270470
+    m_Localized: "用半闷的铃引它们回上岭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270471
+    m_Localized: "把它们赶开，隔在路外"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270472
+    m_Localized: "猎杀成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270473
+    m_Localized: "两只成兽都倒下，这一仗才算完。牌上写着它这一回合扑谁、多重。你喊出它从哪边来，那一扑就落空；桑荆能挡在孟茴前面。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270474
+    m_Localized: "大成兽最后扑了一次，撞在石槽上，不再动了。小的那只跟着倒下。变了调的回声里，只剩下水声。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270475
+    m_Localized: "三个人都被逼到了石壁边上，没有人伤得重。两只成兽还在暗处打转，追着你们的回声。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270476
+    m_Localized: "牵制成兽"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270477
+    m_Localized: "孟茴摇着包了一半的铃，两只成兽先扑她。把它们都逼退，它们就丢下你们，只追那半闷的铃声。桑荆能挡在她前面，你能喊出它们从哪边来。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270478
+    m_Localized: "两只成兽扑了几次空，转了几圈，丢下你们，追着孟茴那半闷的铃声走远了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270479
+    m_Localized: "三个人都被逼到了石壁边上，没有人伤得重。铃还在孟茴手里，两只成兽还没有走。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270480
+    m_Localized: "退回狭道，另想办法"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270481
+    m_Localized: "你们退回狭道，喘了口气。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270482
+    m_Localized: "码头上还有事没办完，办完再进商会大厅。"
     m_Metadata:
       m_Items: []
   references:

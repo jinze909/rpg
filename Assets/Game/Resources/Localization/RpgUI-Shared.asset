@@ -12515,6 +12515,82 @@ MonoBehaviour:
     m_Key: m07.pier_battle.after_victory
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270464
+    m_Key: st04.beast_fight.unit.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270465
+    m_Key: st04.beast_fight.unit.sang_jing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270466
+    m_Key: st04.beast_fight.unit.meng_hui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270467
+    m_Key: st04.beast_fight.unit.larger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270468
+    m_Key: st04.beast_fight.unit.smaller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270469
+    m_Key: st04.beast_fight.choice.hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270470
+    m_Key: st04.beast_fight.choice.lead_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270471
+    m_Key: st04.beast_fight.choice.wall_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270472
+    m_Key: st04.beast_fight.hunt.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270473
+    m_Key: st04.beast_fight.hunt.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270474
+    m_Key: st04.beast_fight.hunt.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270475
+    m_Key: st04.beast_fight.hunt.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270476
+    m_Key: st04.beast_fight.drive_off.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270477
+    m_Key: st04.beast_fight.drive_off.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270478
+    m_Key: st04.beast_fight.drive_off.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270479
+    m_Key: st04.beast_fight.drive_off.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270480
+    m_Key: st04.beast_fight.back_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270481
+    m_Key: st04.beast_fight.fell_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270482
+    m_Key: m10.jingwan.goal.hall_errands
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

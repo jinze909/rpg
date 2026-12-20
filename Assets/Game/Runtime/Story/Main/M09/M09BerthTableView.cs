@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -36,6 +37,9 @@ namespace Rpg.Runtime
         private readonly Text openingContinueLabel;
         private readonly M09BerthTableSession session;
         private readonly bool showSecondWorldNotice;
+        // The runner's news is read once: on the Olin/Shen opening page when
+        // that page is shown, otherwise in the table body.
+        private readonly bool secondWorldNoticeInTableBody;
         private readonly int hanQiaoGain;
         private readonly int shipwrightGain;
         private readonly int qiQueGain;
@@ -90,6 +94,7 @@ namespace Rpg.Runtime
             this.showSecondWorldNotice = showSecondWorldNotice;
             this.onOpeningExchangeRead = onOpeningExchangeRead;
             openingExchangePending = showOpeningExchange && session.ShenLiPresent;
+            secondWorldNoticeInTableBody = showSecondWorldNotice && !openingExchangePending;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M09 berth table canvas", 138).gameObject;
 
@@ -226,13 +231,18 @@ namespace Rpg.Runtime
                 summary.rectTransform.sizeDelta = new Vector2(842f, openingWithNotice ? 770f : 412f);
                 SetType(summary, openingExchangePending ? 36 : 26);
 
-                ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(0f, -58f), new Vector2(842f, 72f), 27);
-                ApplyButtonGeometry(shipwrightButton, shipwrightLabel, new Vector2(0f, -144f), new Vector2(842f, 72f), 27);
-                ApplyButtonGeometry(qiQueButton, qiQueLabel, new Vector2(0f, -230f), new Vector2(842f, 72f), 27);
-                ApplyButtonGeometry(reconcileButton, reconcileLabel, new Vector2(0f, -316f), new Vector2(842f, 72f), 27);
-                ApplyButtonGeometry(settleButton, settleLabel, new Vector2(0f, -412f), new Vector2(842f, 72f), 27);
+                // The action column sits 22 px above the panel's inner
+                // bottom edge so that the longest table body (both
+                // conversations and every M07 bill) has a spare line.
+                ApplyButtonGeometry(hanQiaoButton, hanQiaoLabel, new Vector2(0f, -76f), new Vector2(842f, 72f), 27);
+                ApplyButtonGeometry(shipwrightButton, shipwrightLabel, new Vector2(0f, -162f), new Vector2(842f, 72f), 27);
+                ApplyButtonGeometry(qiQueButton, qiQueLabel, new Vector2(0f, -248f), new Vector2(842f, 72f), 27);
+                ApplyButtonGeometry(reconcileButton, reconcileLabel, new Vector2(0f, -334f), new Vector2(842f, 72f), 27);
+                ApplyButtonGeometry(settleButton, settleLabel, new Vector2(0f, PortraitSettleY), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(openingContinueButton, openingContinueLabel,
                     new Vector2(0f, -412f), new Vector2(842f, 72f), 36);
+                if (!openingExchangePending)
+                    PackTableRows();
                 return;
             }
 
@@ -246,10 +256,6 @@ namespace Rpg.Runtime
             SetType(heading, 19);
 
             bool openingNoticeOnDesktop = openingExchangePending && showSecondWorldNotice;
-            // The table body spans from just below the heading (top 123) to
-            // just above the first exchange row (bottom -42), so the M07
-            // ledger row fits beside both conversations (8 English lines at
-            // ~20 px) with a few pixels to spare, without moving any control.
             summary.rectTransform.anchoredPosition = new Vector2(0f, openingNoticeOnDesktop ? 0f : 40.5f);
             summary.rectTransform.sizeDelta = new Vector2(842f, openingNoticeOnDesktop ? 244f : 165f);
             SetType(summary, 15);
@@ -261,6 +267,80 @@ namespace Rpg.Runtime
             ApplyButtonGeometry(settleButton, settleLabel, new Vector2(280f, -142f), new Vector2(286f, 34f), 15);
             ApplyButtonGeometry(openingContinueButton, openingContinueLabel,
                 new Vector2(280f, -142f), new Vector2(286f, 34f), 15);
+            if (!openingExchangePending)
+                PackTableRows();
+        }
+
+        // Landscape rows, bottom first, and the portrait column. With all five
+        // actions on offer these are exactly the authored positions above.
+        private static readonly float[] LandscapeRowY = { -142f, -102f, -60f };
+        private const float PortraitSettleY = -430f;
+        private const float PortraitLastOfferY = -334f;
+        private const float PortraitRowStep = 86f;
+
+        /// <summary>
+        /// Packs the actions actually on offer against the bottom of the panel
+        /// and gives every freed row to the table body, whose top edge never
+        /// moves. Without Shen Li two actions are gone, which is exactly when
+        /// the runner's news shares the body with Qi Que's debt and the M07
+        /// bill; the panel itself never grows over the quay.
+        /// </summary>
+        private void PackTableRows()
+        {
+            var offers = new List<Button>(4);
+            foreach (Button offer in new[] { hanQiaoButton, shipwrightButton, qiQueButton, reconcileButton })
+            {
+                if (offer.gameObject.activeSelf)
+                    offers.Add(offer);
+            }
+            bool settleShown = settleButton.gameObject.activeSelf;
+            float topEdge;
+
+            if (portraitLayout)
+            {
+                float y = PortraitLastOfferY + PortraitRowStep * (offers.Count - 1);
+                topEdge = settleShown ? PortraitSettleY + 36f : PortraitSettleY - 36f;
+                foreach (Button offer in offers)
+                {
+                    ((RectTransform)offer.transform).anchoredPosition = new Vector2(0f, y);
+                    topEdge = Mathf.Max(topEdge, y + 36f);
+                    y -= PortraitRowStep;
+                }
+                // 14 px clear of the first action, as authored.
+                float bodyTop = 198f + 206f;
+                float bodyBottom = topEdge + 14f;
+                summary.rectTransform.anchoredPosition = new Vector2(0f, (bodyTop + bodyBottom) / 2f);
+                summary.rectTransform.sizeDelta = new Vector2(842f, bodyTop - bodyBottom);
+                return;
+            }
+
+            // Two columns; an odd offer leaves its right cell to Settle.
+            int offerRows = (offers.Count + 1) / 2;
+            bool settleShares = settleShown && offers.Count % 2 == 1;
+            int rows = offerRows + (settleShown && !settleShares ? 1 : 0);
+            topEdge = LandscapeRowY[0] - 17f;
+            for (int i = 0; i < offers.Count; i++)
+            {
+                int rowFromTop = i / 2;
+                float rowY = LandscapeRowY[rows - 1 - rowFromTop];
+                ((RectTransform)offers[i].transform).anchoredPosition =
+                    new Vector2(i % 2 == 0 ? -216f : 216f, rowY);
+                topEdge = Mathf.Max(topEdge, rowY + 17f);
+            }
+            if (settleShown)
+            {
+                float settleY = settleShares ? LandscapeRowY[rows - offerRows] : LandscapeRowY[0];
+                ((RectTransform)settleButton.transform).anchoredPosition = new Vector2(280f, settleY);
+                topEdge = Mathf.Max(topEdge, settleY + 17f);
+            }
+            // The body spans from just below the heading (top 123) to 1 px
+            // above the topmost action: 165 px under three rows, 207 px under two.
+            const float landscapeBodyTop = 123f;
+            float landscapeBodyBottom = topEdge + 1f;
+            summary.rectTransform.anchoredPosition =
+                new Vector2(0f, (landscapeBodyTop + landscapeBodyBottom) / 2f);
+            summary.rectTransform.sizeDelta =
+                new Vector2(842f, landscapeBodyTop - landscapeBodyBottom);
         }
 
         private static void ApplyButtonGeometry(
@@ -344,7 +424,7 @@ namespace Rpg.Runtime
                     session.TotalBerths, session.PendingNames, session.CurrentShortfall) +
                 debtNote + shenNote + "\n" +
                 (routeCosts.Length > 0 ? routeCosts + "\n" : string.Empty) +
-                secondWorldNotice + (showSecondWorldNotice ? "\n" : string.Empty) +
+                (secondWorldNoticeInTableBody ? secondWorldNotice + "\n" : string.Empty) +
                 tableLine + debtMoment + shenMoment;
 
             hanQiaoLabel.text = RpgChoiceConsequences.Label(
@@ -401,6 +481,8 @@ namespace Rpg.Runtime
             ShowAvailability(qiQueButton, qiQueLabel);
             ShowAvailability(reconcileButton, reconcileLabel);
             ShowAvailability(settleButton, settleLabel);
+            // Which actions are on offer decides how much room the body has.
+            ApplyLayoutGeometry();
             if (active)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, settleButton);
         }

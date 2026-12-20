@@ -676,6 +676,12 @@ ADDITIONAL_UNITY_TESTS = {
         "LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain":
             "Rpg.Tests.Editor.RC05MountainSkirmishTests.LeavingTheSkirmishMakesTheStorysOwnOrkGroupActiveAgain",
     },
+    "Assets/Game/Tests/Editor/ST04BeastFightTests.cs": {
+        "HuntingTheAdultsIsAnOrkFightThatWritesOnlyTheChosenHandling":
+            "Rpg.Tests.Editor.ST04BeastFightTests.HuntingTheAdultsIsAnOrkFightThatWritesOnlyTheChosenHandling",
+        "ALostDriveOffRetriesThenFallsBackWithoutWriting":
+            "Rpg.Tests.Editor.ST04BeastFightTests.ALostDriveOffRetriesThenFallsBackWithoutWriting",
+    },
     "Assets/Game/Tests/Editor/M07PierBattlePlayTests.cs": {
         "PierBattleDamageOnlyThroughOrk":
             "Rpg.Tests.Editor.M07PierBattlePlayTests.PierBattleDamageOnlyThroughOrk",
