@@ -12620,14 +12620,78 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270490
-    m_Key: m02.side_trips.heading
+    m_Key: m16.epilogue.afternoon.west_lane_quilts
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270491
-    m_Key: m02.side_trips.body
+    m_Key: m16.epilogue.afternoon.west_lane_box_reconciled
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270492
+    m_Key: m16.epilogue.afternoon.west_lane_box_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270493
+    m_Key: m16.epilogue.afternoon.west_lane_xiaodou_rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270494
+    m_Key: m16.epilogue.afternoon.west_lane_xiaodou_stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270495
+    m_Key: m16.epilogue.afternoon.west_lane_office
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270496
+    m_Key: m16.epilogue.afternoon.office_han_register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270497
+    m_Key: m16.epilogue.afternoon.office_han_empty_desk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270498
+    m_Key: m16.epilogue.afternoon.office_yi_lei_files
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270499
+    m_Key: m16.epilogue.afternoon.office_rus_arrested
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270500
+    m_Key: m16.epilogue.afternoon.office_rus_fled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270501
+    m_Key: m16.epilogue.afternoon.office_rus_lost_contract
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270502
+    m_Key: m16.epilogue.afternoon.office_rus_sheltered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270503
+    m_Key: m16.epilogue.afternoon.office_yida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270504
+    m_Key: m16.epilogue.afternoon.office_lu_jun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270505
+    m_Key: m16.epilogue.afternoon.office_yi_lei_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270506
+    m_Key: m02.side_trips.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270507
+    m_Key: m02.side_trips.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270508
     m_Key: m02.side_trips.go_on
     m_Metadata:
       m_Items: []
