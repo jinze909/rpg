@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 using System.Reflection;
 using NUnit.Framework;
 using Rpg.Runtime;
@@ -565,10 +566,13 @@ namespace Rpg.Tests.Editor
                     Canvas curtain = director.CurtainCanvas;
                     Assert.That(curtain, Is.Not.Null);
                     string stage = before == LinchaoTimeOfDay.Day ? "nightfall" : "daybreak";
-                    RpgFrameCapture.CaptureWorldWithCanvas(town.World, curtain,
-                        "m08-town-" + stage + "-time-swap-960x540", 960, 540);
+                    string landscapeFrame = "m08-town-" + stage + "-time-swap-960x540";
+                    RpgFrameCapture.CaptureWorldWithCanvas(town.World, curtain, landscapeFrame, 960, 540);
+                    AssertCurtainTrimVisible(landscapeFrame, 960, 540);
+                    string portraitFrame = "m08-town-" + stage + "-time-swap-320x800";
                     RpgFrameCapture.CaptureWorldWithNativePixelCrop(town.World,
-                        "m08-town-" + stage + "-time-swap-320x800", 320, 800, overlayCanvas: curtain);
+                        portraitFrame, 320, 800, overlayCanvas: curtain);
+                    AssertCurtainTrimVisible(portraitFrame, 320, 800);
                 }
 
                 yield return Frames(host, 1);
@@ -579,6 +583,54 @@ namespace Rpg.Tests.Editor
             Assert.That(director.IsCanvasActive, Is.False, "The curtain hides before returning input.");
             Assert.That(town.Walk.WalkerPosition, Is.EqualTo(standing), "Input is blocked under the curtain.");
             Assert.That(town.World.TimeOfDay, Is.Not.EqualTo(before));
+        }
+
+        private static void AssertCurtainTrimVisible(string stage, int width, int height)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            string framePath = Path.Combine("artifacts/p0/story", stage + ".png");
+            var frame = new Texture2D(2, 2, TextureFormat.RGB24, false);
+            try
+            {
+                Assert.That(frame.LoadImage(File.ReadAllBytes(framePath)), Is.True, stage);
+                Assert.That(frame.width, Is.EqualTo(width), stage);
+                Assert.That(frame.height, Is.EqualTo(height), stage);
+                Color32[] pixels = frame.GetPixels32();
+                bool hasBothWingsOnSameRow = false;
+                const int trimSearchRadius = 20;
+                int half = height / 2;
+                int edge = width == 320 ? 10 : 20;
+                int crestHalfWidth = width == 320 ? 10 : 20;
+                int minPerWing = Mathf.CeilToInt((width / 2 - edge - crestHalfWidth - 1) * 0.90f);
+                for (int y = half - trimSearchRadius; y <= half + trimSearchRadius; y++)
+                {
+                    int left = 0, right = 0;
+                    for (int x = edge; x < width - edge; x++)
+                    {
+                        if (Mathf.Abs(x - width / 2) <= crestHalfWidth)
+                            continue; // The crest alone is not evidence of a visible trim.
+                        Color32 c = pixels[y * frame.width + x];
+                        if (c.b < 130 || c.g < 100 || c.b - c.r <= 60)
+                            continue;
+                        if (x < width / 2)
+                            left++;
+                        else
+                            right++;
+                    }
+                    if (left >= minPerWing && right >= minPerWing)
+                    {
+                        hasBothWingsOnSameRow = true;
+                        break;
+                    }
+                }
+                Assert.That(hasBothWingsOnSameRow, Is.True,
+                    stage + ": TideMist trim must span both wings outside the crest on the same row.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(frame);
+            }
         }
 
         // A fresh press on its own frame, then release, until done or two seconds pass.
