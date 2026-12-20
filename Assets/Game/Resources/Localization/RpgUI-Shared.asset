@@ -12727,6 +12727,10 @@ MonoBehaviour:
     m_Key: m02.side_trips.go_on
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270517
+    m_Key: m16.epilogue.afternoon.workshop_xiaoqi
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

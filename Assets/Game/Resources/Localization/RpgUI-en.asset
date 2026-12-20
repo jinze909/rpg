@@ -12730,6 +12730,10 @@ MonoBehaviour:
     m_Localized: "On to Lu Jun's Camp"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270517
+    m_Localized: "A line of writing on the wall runs crooked. It's Xiaoqi's name, the one he chose himself, in his own hand.\nXiaoqi is crouched at the foot of the wall, looking up at it.\nXiaoqi: \"I wrote my name on the wall.\"\nShen Li leans out of the back room and takes a look.\nShen Li: \"It's crooked.\"\nXiaoqi: \"That's my crooked.\"\nShen Li snorts and ducks back in. Xiaoqi stays crouched there, looking at his crooked name for a long time."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
