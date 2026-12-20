@@ -72,7 +72,14 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void NarrowFarewellReadsPagesChoicesAndAdvanceCleanlyInBothLanguages()
+        public void NarrowFarewellReadsPagesChoicesAndAdvanceCleanlyInBothLanguages() =>
+            FarewellReadsPagesChoicesAndAdvanceAtPortraitHeight(800);
+
+        [Test]
+        public void ShortPortraitFarewellReadsPagesChoicesAndAdvanceCleanlyInBothLanguages() =>
+            FarewellReadsPagesChoicesAndAdvanceAtPortraitHeight(568);
+
+        private static void FarewellReadsPagesChoicesAndAdvanceAtPortraitHeight(int viewportHeight)
         {
             var root = new GameObject("M04 portrait Xiaodou farewell regression");
             string previousLanguage = RpgUiLocalization.Language;
@@ -82,6 +89,7 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(language);
                     string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+                    string portraitSuffix = viewportHeight == 800 ? suffix : suffix + "-320x568";
                     int finishedCalls = 0;
                     using (var view = new M04XiaodouFarewellView(
                         root.transform, true, _ => finishedCalls++))
@@ -89,7 +97,7 @@ namespace Rpg.Tests.Editor
                         Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
                         var paper = (RectTransform)view.Heading.transform.parent.Find("M04 Xiaodou farewell canvas paper");
                         Assert.That(paper, Is.Not.Null);
-                        view.LayoutForViewportAspect(320f / 800f);
+                        view.LayoutForViewportAspect(320f / viewportHeight);
                         Assert.That(paper.rect.height, Is.EqualTo(RpgUiTheme.ReferenceHeight - 25f));
                         view.Pager.RevealPage();
                         Assert.That(view.Pager.HasMorePages, Is.True);
@@ -113,7 +121,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(nextCaption.preferredHeight,
                             Is.LessThanOrEqualTo(nextCaption.rectTransform.rect.height));
                         RpgFrameCapture.CaptureOverlayCanvasAt(
-                            canvas, "m04-xiaodou-portrait-reading" + suffix, 320, 800);
+                            canvas, "m04-xiaodou-portrait-reading" + portraitSuffix, 320, viewportHeight);
 
                         int page = view.Pager.PageIndex;
                         if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
@@ -121,14 +129,14 @@ namespace Rpg.Tests.Editor
                         else
                             AssertPortraitOverlayEdges(canvas, new[] { view.Pager.NextButton },
                                 new[] { view.AdvanceButton, view.GetChoiceButton(0), view.GetChoiceButton(1) },
-                                click: view.Pager.NextButton);
+                                click: view.Pager.NextButton, viewportHeight: viewportHeight);
                         Assert.That(view.Pager.PageIndex, Is.EqualTo(page + 1));
                         Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
                         Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.Greeting));
                         Assert.That(finishedCalls, Is.Zero);
                         view.Pager.RevealPage();
                         RpgFrameCapture.CaptureOverlayCanvasAt(
-                            canvas, "m04-xiaodou-portrait-after-next" + suffix, 320, 800);
+                            canvas, "m04-xiaodou-portrait-after-next" + portraitSuffix, 320, viewportHeight);
 
                         view.Pager.FinishAll();
                         Canvas.ForceUpdateCanvases();
@@ -137,7 +145,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(advanceRect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
                         Assert.That(view.AdvanceButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                         AssertPortraitOverlayEdges(canvas, new[] { view.AdvanceButton },
-                            new[] { view.Pager.NextButton });
+                            new[] { view.Pager.NextButton }, viewportHeight: viewportHeight);
 
                         // Advance to ChoosingTrueLine and inspect both stacked portrait choices.
                         view.AdvanceButton.onClick.Invoke();
@@ -160,9 +168,9 @@ namespace Rpg.Tests.Editor
                             "Both portrait choices must leave at least 6 projected pixels inside the brass bottom rule.");
                         Assert.That(paper.anchoredPosition.y + paper.rect.yMax,
                             Is.EqualTo((RpgUiTheme.ReferenceHeight - 25f) / 2f));
-                        AssertPortraitOverlayEdges(canvas, choices, new[] { view.Pager.NextButton });
+                        AssertPortraitOverlayEdges(canvas, choices, new[] { view.Pager.NextButton }, viewportHeight: viewportHeight);
                         RpgFrameCapture.CaptureOverlayCanvasAt(
-                            canvas, "m04-xiaodou-portrait-choices" + suffix, 320, 800);
+                            canvas, "m04-xiaodou-portrait-choices" + portraitSuffix, 320, viewportHeight);
 
                         // Switching back to 16:9 restores legacy geometry.
                         view.LayoutForViewportAspect(16f / 9f);
@@ -179,11 +187,12 @@ namespace Rpg.Tests.Editor
                         Assert.That(((RectTransform)choices[0].transform).sizeDelta,
                             Is.EqualTo(new Vector2(760f, 43f)));
                         Assert.That(advanceRect.sizeDelta, Is.EqualTo(new Vector2(460f, 43f)));
-                        RpgFrameCapture.CaptureOverlayCanvasAt(
-                            canvas, "m04-xiaodou-legacy-layout" + suffix, 960, 540);
+                        if (viewportHeight == 800)
+                            RpgFrameCapture.CaptureOverlayCanvasAt(
+                                canvas, "m04-xiaodou-legacy-layout" + suffix, 960, 540);
 
                         // Finish the farewell in portrait.
-                        view.LayoutForViewportAspect(320f / 800f);
+                        view.LayoutForViewportAspect(320f / viewportHeight);
                         view.Pager.FinishAll();
                         choices[0].onClick.Invoke();
                         Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.HearingResponse));
@@ -303,7 +312,7 @@ namespace Rpg.Tests.Editor
         }
 
         private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden,
-            Button click = null)
+            Button click = null, int viewportHeight = 800)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -320,7 +329,7 @@ namespace Rpg.Tests.Editor
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, viewportHeight, 24);
                 camera.enabled = false;
                 camera.orthographic = true;
                 camera.transform.position = new Vector3(0f, 0f, -10f);
@@ -332,7 +341,7 @@ namespace Rpg.Tests.Editor
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(
                     320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -356,7 +365,7 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(points);
                     Vector2 lt = RectTransformUtility.WorldToScreenPoint(camera, points[1]);
                     Vector2 rb = RectTransformUtility.WorldToScreenPoint(camera, points[3]);
-                    Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= 800f,
+                    Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= viewportHeight,
                         Is.True, button.name);
                     float mid = (lt.x + rb.x) / 2f;
                     Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
