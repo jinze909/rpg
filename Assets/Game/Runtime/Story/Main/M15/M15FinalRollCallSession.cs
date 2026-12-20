@@ -40,6 +40,19 @@ namespace Rpg.Runtime
         /// this time you did not wait for three.
         /// </summary>
         public bool AnsweredOnThirdCallAtM00 { get; }
+        /// <summary>
+        /// ROSTER_CASES RC-05: how the third squad's case was settled, or null
+        /// when the case was never closed. Only a civilian pardon brings all
+        /// twelve down to Linchao to answer "all present"; those who stayed on
+        /// the mountain are noted as still there.
+        /// </summary>
+        public RC05Resolution? ThirdSquadResolution { get; }
+        /// <summary>RC-05: Zheng Yuan was confirmed from the old roster and testimony.</summary>
+        public bool ZhengYuanVerified { get; }
+        /// <summary>The player knows the old woman wiping the stele is Hao Lie's mother.</summary>
+        public bool KnowsHaoLiesMother => ThirdSquadResolution.HasValue;
+        /// <summary>All twelve came down and stand in the square for the roll call.</summary>
+        public bool ThirdSquadPresent => ThirdSquadResolution == RC05Resolution.CivilianPardon;
         public bool IsCompleted { get; private set; }
         public M15FinalRollCallRecord? CompletedRecord { get; private set; }
         private bool committing;
@@ -51,7 +64,9 @@ namespace Rpg.Runtime
             int taoJiEarlierAnswers = 0,
             M12TruthDisclosure? truthDisclosure = null,
             bool shenLiAtTheFire = false,
-            bool answeredOnThirdCallAtM00 = false)
+            bool answeredOnThirdCallAtM00 = false,
+            RC05Resolution? thirdSquadResolution = null,
+            bool zhengYuanVerified = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -70,7 +85,13 @@ namespace Rpg.Runtime
                 : truthDisclosure.Value;
             ShenLiAtTheFire = shenLiAtTheFire;
             AnsweredOnThirdCallAtM00 = answeredOnThirdCallAtM00;
+            ThirdSquadResolution = thirdSquadResolution;
+            ZhengYuanVerified = thirdSquadResolution.HasValue && zhengYuanVerified;
         }
+
+        /// <summary>The saved RC-05 record, or null when the case was never closed.</summary>
+        public static RC05ThirdSquadRecord? ReadThirdSquad(Func<string, int> getInt) =>
+            RC05ThirdSquadFacts.TryRead(getInt, out RC05ThirdSquadRecord? record) ? record : null;
 
         /// <summary>Whether the saved M00 roll call was answered on the third call.</summary>
         public static bool ReadAnsweredOnThirdCallAtM00(Func<string, int> getInt) =>
