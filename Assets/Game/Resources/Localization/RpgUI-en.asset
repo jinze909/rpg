@@ -12746,6 +12746,22 @@ MonoBehaviour:
     m_Localized: " Lu Jun's pile is thicker. He was held at the pass and is waiting for his hearing. The conscription orders, the boats he held, the tickets he took: page by page, it has all been kept."
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270521
+    m_Localized: "Xiaodou stands before the stele, head tipped back, reading it word by word. First the old line at the top, then the new names below it, each with its \"Here.\"\nXiaodou: \"These two lines. Which one is true?\"\nThe crowd goes quiet. Aunt Jiang stands behind her and says nothing.\nYou crouch down to her height."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270522
+    m_Localized: "You say: \"When you want to know, come and ask me.\"\nXiaodou thinks about it.\nXiaodou: \"I don't want to yet. I'll finish reading the line below first.\"\nShe reads it through again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270523
+    m_Localized: "You say: \"The line below is true. The line above was written wrong back then.\"\nXiaodou nods, and reads the line below again from the start."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270524
+    m_Localized: "You say: \"Come and ask me when you're older.\"\nXiaodou thinks about it, nods, and goes back to reading the line below."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

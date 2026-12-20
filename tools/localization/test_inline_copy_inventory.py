@@ -369,7 +369,7 @@ class InventoryTest(unittest.TestCase):
         found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, [
-            '}, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠");',
+            '}, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆");',
         ])
 
     def test_m16_epilogue_keeps_only_speaker_tokens_inline(self):

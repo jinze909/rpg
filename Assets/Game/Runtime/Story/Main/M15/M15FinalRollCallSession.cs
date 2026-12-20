@@ -22,6 +22,13 @@ namespace Rpg.Runtime
         /// square, so the roll call reads no line for her.
         /// </summary>
         public int TaoJiEarlierAnswers { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M15 五·小豆的问题: how M12 handled the bridge truth,
+        /// which decides your answer when Xiaodou asks which line is true.
+        /// With no M12 record this is SealTruth (NARRATIVE_FACTS default),
+        /// and it is always SealTruth when the caller says the truth is sealed.
+        /// </summary>
+        public M12TruthDisclosure TruthDisclosure { get; }
         public bool IsCompleted { get; private set; }
         public M15FinalRollCallRecord? CompletedRecord { get; private set; }
         private bool committing;
@@ -30,7 +37,8 @@ namespace Rpg.Runtime
             bool bridgeTruthSealed,
             int consentedVerifiedNamesCount,
             string xiaoqiCustomName = null,
-            int taoJiEarlierAnswers = 0)
+            int taoJiEarlierAnswers = 0,
+            M12TruthDisclosure? truthDisclosure = null)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -44,7 +52,17 @@ namespace Rpg.Runtime
                 : xiaoqiCustomName.Trim();
             XiaoqiHasCustomName = XiaoqiCustomName != null;
             TaoJiEarlierAnswers = taoJiEarlierAnswers;
+            TruthDisclosure = bridgeTruthSealed || !truthDisclosure.HasValue
+                ? M12TruthDisclosure.SealTruth
+                : truthDisclosure.Value;
         }
+
+        /// <summary>The saved M12 bridge-truth handling, or null without one.</summary>
+        public static M12TruthDisclosure? ReadTruthDisclosure(Func<string, int> getInt) =>
+            getInt != null &&
+            M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? m12) && m12.HasValue
+                ? m12.Value.Disclosure
+                : (M12TruthDisclosure?)null;
 
         /// <summary>
         /// SCENE_SCRIPT_M15 三·陶霁: counts the answers that actually happened.
