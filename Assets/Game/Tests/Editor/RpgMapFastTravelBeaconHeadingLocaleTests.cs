@@ -33,10 +33,11 @@ namespace Rpg.Tests.Editor
                         int unlocked = panel.UnlockedBeaconCount;
                         int total = panel.TotalBeaconCount;
                         Vector2 playerPos = boot.Driver.Facade.Session.Host.PlayerPosition;
-                        string mapName = boot.Driver.Facade.Session.Host.Layout.Spec.DisplayNameZh;
+                        var map = boot.Driver.Facade.Session.Host.Layout.Spec;
+                        Assert.AreNotEqual(map.DisplayNameZh, map.DisplayNameEn);
 
-                        string expectedZh = $"{mapName} · 区域信标快速传送（已点亮 {unlocked}/{total}）";
-                        string expectedEn = $"{mapName} · Regional beacon warp ({unlocked}/{total} lit)";
+                        string expectedZh = $"{map.DisplayNameZh} · 区域信标快速传送（已点亮 {unlocked}/{total}）";
+                        string expectedEn = $"{map.DisplayNameEn} · Regional beacon warp ({unlocked}/{total} lit)";
 
                         Assert.AreEqual(expectedZh, panel.HeaderText);
                         panel.ApplyLayoutForViewportAspect(320f / 568f);
@@ -120,7 +121,7 @@ namespace Rpg.Tests.Editor
 
                         Transform rowBeforeSwitch = rows.GetChild(0);
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                        StringAssert.Contains("Warped to [" + beacon.TitleZh + "]", panel.StatusText);
+                        StringAssert.Contains("Warped to [" + beacon.TitleEn + "]", panel.StatusText);
                         Assert.AreSame(rowBeforeSwitch, rows.GetChild(0));
                         Canvas.ForceUpdateCanvases();
                         Assert.LessOrEqual(statusLabel.preferredHeight, statusLabel.rectTransform.rect.height + 1f);
@@ -168,6 +169,8 @@ namespace Rpg.Tests.Editor
                         Transform litRow = rows.Find("BeaconRow_" + litMarkerId);
                         Assert.IsNotNull(litRow);
 
+                        var litMarker = System.Linq.Enumerable.Single(host.Layout.Markers, marker => marker.Id == litMarkerId);
+                        Assert.AreNotEqual(litMarker.TitleZh, litMarker.TitleEn);
                         Transform unexploredRow = null;
                         foreach (Transform row in rows)
                         {
@@ -180,30 +183,33 @@ namespace Rpg.Tests.Editor
                         }
                         Assert.IsNotNull(unexploredRow);
 
+                        const string rowPrefix = "BeaconRow_";
+                        Assert.IsTrue(unexploredRow.name.StartsWith(rowPrefix, System.StringComparison.Ordinal));
+                        var unexploredMarker = System.Linq.Enumerable.Single(host.Layout.Markers, marker => marker.Id == unexploredRow.name.Substring(rowPrefix.Length));
                         Text litLabel = litRow.Find("Label").GetComponent<Text>();
                         Text litDetails = litRow.Find("RouteDetails").GetComponent<Text>();
                         Text unexploredLabel = unexploredRow.Find("Label").GetComponent<Text>();
                         Text unexploredDetails = unexploredRow.Find("RouteDetails").GetComponent<Text>();
 
-                        StringAssert.StartsWith("[已点亮] ", litLabel.text);
+                        Assert.AreEqual("[已点亮] " + litMarker.TitleZh, litLabel.text);
                         StringAssert.Contains("坐标 ", litDetails.text);
                         StringAssert.Contains("直线 ", litDetails.text);
-                        StringAssert.StartsWith("[未探索] ", unexploredLabel.text);
+                        Assert.AreEqual("[未探索] " + unexploredMarker.TitleZh, unexploredLabel.text);
                         StringAssert.Contains("坐标 ", unexploredDetails.text);
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.AreSame(litRow, rows.Find("BeaconRow_" + litMarkerId));
-                        StringAssert.StartsWith("[Lit] ", litLabel.text);
+                        Assert.AreEqual("[Lit] " + litMarker.TitleEn, litLabel.text);
                         StringAssert.Contains("Tile ", litDetails.text);
                         StringAssert.Contains("tiles straight", litDetails.text);
-                        StringAssert.StartsWith("[Unexplored] ", unexploredLabel.text);
+                        Assert.AreEqual("[Unexplored] " + unexploredMarker.TitleEn, unexploredLabel.text);
                         StringAssert.Contains("Tile ", unexploredDetails.text);
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         Assert.AreSame(litRow, rows.Find("BeaconRow_" + litMarkerId));
-                        StringAssert.StartsWith("[已点亮] ", litLabel.text);
+                        Assert.AreEqual("[已点亮] " + litMarker.TitleZh, litLabel.text);
                         StringAssert.Contains("坐标 ", litDetails.text);
-                        StringAssert.StartsWith("[未探索] ", unexploredLabel.text);
+                        Assert.AreEqual("[未探索] " + unexploredMarker.TitleZh, unexploredLabel.text);
                     }
                 }
             }

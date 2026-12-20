@@ -52,7 +52,7 @@ namespace Rpg.Runtime
         {
             public readonly Text Label;
             public readonly Text Details;
-            public readonly string TitleZh;
+            public readonly LocalizedName Title;
             public readonly bool Unlocked;
             public readonly Vector2Int Tile;
             public readonly int DistanceTiles;
@@ -61,7 +61,7 @@ namespace Rpg.Runtime
             public BeaconRowBinding(
                 Text label,
                 Text details,
-                string titleZh,
+                LocalizedName title,
                 bool unlocked,
                 Vector2Int tile,
                 int distanceTiles,
@@ -69,7 +69,7 @@ namespace Rpg.Runtime
             {
                 Label = label;
                 Details = details;
-                TitleZh = titleZh;
+                Title = title;
                 Unlocked = unlocked;
                 Tile = tile;
                 DistanceTiles = distanceTiles;
@@ -78,7 +78,25 @@ namespace Rpg.Runtime
         }
         private RpgMapBeaconNetworkSummary _lastNetworkSummary;
         private RpgWorldMapId? _statusMapId;
-        private string _displayedMapNameZh = string.Empty;
+        private LocalizedName _displayedMapName;
+
+        // Keep both authored names so a live locale switch does not rebuild any row
+        // or replay a warp. string.Format resolves the same pair for the receipt.
+        private readonly struct LocalizedName
+        {
+            public readonly string Zh;
+            private readonly string _en;
+
+            public LocalizedName(string zh, string en)
+            {
+                Zh = zh;
+                _en = en;
+            }
+
+            public override string ToString() =>
+                RpgUiLocalization.Language == RpgUiLocalization.English && !string.IsNullOrEmpty(_en)
+                    ? _en : Zh ?? string.Empty;
+        }
         private bool _showsEncounterLock;
         private string _statusKey;
         private object[] _statusArgs;
@@ -173,11 +191,11 @@ namespace Rpg.Runtime
 
         private void RefreshHeadingCaption()
         {
-            if (_headerText != null && !string.IsNullOrEmpty(_displayedMapNameZh))
+            if (_headerText != null && !string.IsNullOrEmpty(_displayedMapName.Zh))
             {
                 _headerText.text = string.Format(
                     RpgUiLocalization.Get("map.fast_travel.panel.header"),
-                    _displayedMapNameZh,
+                    _displayedMapName,
                     _unlockedBeaconCount,
                     _lastNetworkSummary.TotalBeaconCount);
             }
@@ -204,16 +222,16 @@ namespace Rpg.Runtime
             {
                 BeaconRowBinding binding = _rowBindings[i];
                 if (binding.Label != null)
-                    binding.Label.text = FormatRowLabel(binding.Unlocked, binding.TitleZh);
+                    binding.Label.text = FormatRowLabel(binding.Unlocked, binding.Title);
                 if (binding.Details != null)
                     binding.Details.text = FormatRowDetails(binding.Tile, binding.DistanceTiles, binding.CrossesDangerZone);
             }
         }
 
-        private static string FormatRowLabel(bool unlocked, string titleZh) =>
+        private static string FormatRowLabel(bool unlocked, LocalizedName title) =>
             string.Format(
                 RpgUiLocalization.Get(unlocked ? "map.fast_travel.panel.row.lit" : "map.fast_travel.panel.row.unexplored"),
-                titleZh);
+                title);
 
         private static string FormatRowDetails(Vector2Int tile, int distanceTiles, bool crossesDangerZone) =>
             string.Format(
@@ -415,7 +433,7 @@ namespace Rpg.Runtime
                 }
             }
 
-            _displayedMapNameZh = host.Layout.Spec.DisplayNameZh;
+            _displayedMapName = new LocalizedName(host.Layout.Spec.DisplayNameZh, host.Layout.Spec.DisplayNameEn);
             RefreshHeadingCaption();
 
             ResolveRowMetrics(beacons.Count, out float rowHeight, out float spacing);
@@ -431,7 +449,8 @@ namespace Rpg.Runtime
                     tracker: null);
 
                 int distTiles = Mathf.CeilToInt(plan.DirectWalkTiles);
-                string label = FormatRowLabel(unlocked, beacon.TitleZh);
+                var title = new LocalizedName(beacon.TitleZh, beacon.TitleEn);
+                string label = FormatRowLabel(unlocked, title);
                 string details = FormatRowDetails(beacon.Tile, distTiles, plan.CrossesDangerZone);
                 string buttonKey = !unlocked ? "map.fast_travel.panel.button.locked"
                     : (encounterActive ? "map.fast_travel.panel.button.in_combat" : "map.fast_travel.panel.button.warp");
@@ -453,7 +472,7 @@ namespace Rpg.Runtime
                 _warpButtons[beacon.Id] = btn;
                 _actionCaptionKeys.Add(btn.GetComponentInChildren<Text>(true), buttonKey);
                 _rowBindings.Add(new BeaconRowBinding(
-                    labelText, detailText, beacon.TitleZh, unlocked, beacon.Tile, distTiles, plan.CrossesDangerZone));
+                    labelText, detailText, title, unlocked, beacon.Tile, distTiles, plan.CrossesDangerZone));
             }
             if (selectedBeacon != null && CanReceiveInput())
             {
@@ -512,19 +531,19 @@ namespace Rpg.Runtime
                 facade.DistrictTracker.RecordPlayerTile(newPos, RpgExpandedWorldScale.DefaultStreamingRadiusChunks, out _);
                 _bootstrapper.Driver.SyncAfterExternalPositionChange();
                 _bootstrapper.StatusHud.SyncFromDriver(_bootstrapper.Driver);
-                string markerTitleZh = markerId;
+                var markerTitle = new LocalizedName(markerId, markerId);
                 foreach (RpgMapLandmarkMarker marker in host.Layout.Markers)
                 {
                     if (string.Equals(marker.Id, markerId, StringComparison.Ordinal))
                     {
-                        markerTitleZh = marker.TitleZh;
+                        markerTitle = new LocalizedName(marker.TitleZh, marker.TitleEn);
                         break;
                     }
                 }
 
                 _statusMapId = facade.CurrentMapId;
                 _showsEncounterLock = false;
-                SetLocalizedStatus("map.fast_travel.panel.status.warped", markerTitleZh,
+                SetLocalizedStatus("map.fast_travel.panel.status.warped", markerTitle,
                     host.CurrentTile.x, host.CurrentTile.y);
                 Refresh();
                 return true;
