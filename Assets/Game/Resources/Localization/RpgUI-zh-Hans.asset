@@ -12586,6 +12586,10 @@ MonoBehaviour:
     m_Localized: "你们退回狭道，喘了口气。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270482
+    m_Localized: "码头上还有事没办完，办完再进商会大厅。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

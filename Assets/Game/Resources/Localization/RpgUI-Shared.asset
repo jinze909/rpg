@@ -12587,6 +12587,10 @@ MonoBehaviour:
     m_Key: st04.beast_fight.fell_back
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270482
+    m_Key: m10.jingwan.goal.hall_errands
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
