@@ -218,6 +218,47 @@
 | 目标与大厅门 | 延后或未接 | “去登记台。”“帮伊蕾对名字。”“名字还没对上，进去也是空手。”都不点名，照用 | The existing goal and hall-door lines name nobody and are reused |
 | 码头人物 | 延后或未接 | 登记台旁不站蕊亚，站这名矿工（暂借第三旅老兵的占位美术）；其余码头人物不变 | No Ruiya at the registry; the miner stands in her place (placeholder: a Third Brigade veteran's sprite); the rest of the quay is unchanged |
 
+### 一·补：三张长桌上的名册案材料（2026-12-20 定稿）
+
+给一·RC-01 至 RC-05 那几行补上取值和台词。玩家在这一页看到的是：查过的名册案，在镜湾变成了伊蕾桌上的一样东西；没查、或者当初选了别的路，桌上就没有。不新增事实，只读四个名册案已经存的结果；读不到、读到残缺记录，一律按“未做”处理，桌上不出现任何东西。不出现数字，除了原案已定的“十年前”“十二个”。
+
+**读哪一个值**（四案都用各自 Facts 类的 TryRead；返回 false、或返回 true 但记录为空，都算“未做”）
+
+| 案 | 读取 | 摆上桌 | 不摆上桌 |
+| --- | --- | --- | --- |
+| RC-01 | `rc01_chen_yan`（RC01ChenYanFacts） | 恢复在世（RestoreLivingName）、新名字（IssueNewReturneeName）。这两种结果只有在陈砚本人、林素、秋娘都点了头、官署也批了之后才会写进存档，所以读到就等于“获批，且他本人同意”；M10 不另设“同意公开”的事实 | 保持战死（KeepMarkedDead）：他选了不用本名出现，把他的户籍摊在大厅里就是替他公开，所以不摆；未做 |
+| RC-03 | `rc03_baiji`（RC03BaijiMineFacts） | 改会章（AmendCharterWithSuccessors）：会章修订本 | 悄悄走（SecretlyEvacuateLanRuo）：会章没改，罗会长那边信任也断了；留一年（StayOneYearByConsent）：会章没改；未做 |
+| RC-04 | `rc04_ding_yue`（RC04DingYueReefFacts） | 带回上岸（BringDingYueBack）：他在礁上当着你说的陈述，跟着卷宗上了岸 | 杀兽（两种杀法）：丁岳的去向原案没写定，M10 不替他作证；设航标（LeaveWithSignalBeacon）：他还在礁上；未做 |
+| RC-05 | `rc05_third_squad`（RC05ThirdSquadFacts） | 不是“摆上桌”的东西，而是证人席：继续走私（ContinueSmuggling）时证人席空着；入陆钧麾下（EnlistUnderLuJun）时陆钧的人把他们算进自己的人数 | 赦免（CivilianPardon）：这一页不加句，他们那份粮在四·供给合同页已有一句（沿用）；未做 |
+| RC-02 | `rc02_zheng_yuan` | 不在这一页；默认（临时通行）时的“少了一张牌”仍放在对质韩峤那一页（沿用） | 其余取值不加句 |
+
+是否交战、听雾加成、罗会长的笔迹、蓝箬是否随船等其余字段，这一页都不读。
+
+**放在哪一页**：大厅三张长桌那一页（ThreeRecordReconciliation 阶段的正文），接在伊蕾“附件是他的死亡证明”那句之后、“登记台前，有人被拦了下来”之前，每句单独一行，按下表次序。对错名字后重排的那一页（同阶段的延后正文）不重复这些句子。只要 RC-01、RC-03、RC-04 有一句出现，先出引子；三案都没有时不出引子。RC-05 的句子不跟引子走，单独判断。
+
+| 位置 | 条件 | 中文 | English |
+| --- | --- | --- | --- |
+| 长桌·引子 | RC-01、RC-03、RC-04 至少一案摆上桌 | 你把这一路攒下的东西，摆到伊蕾那张桌上。（暂定，压缩自正文） | You lay what you gathered on the road on Yi Lei's table. (provisional) |
+| 长桌·RC-01 | 恢复在世 | 陈砚的户籍：“战死”两个字划掉了，旁边写着“在世”，盖着官署的印。伊蕾看了一眼那份死亡证明，又看了一眼这一页。（暂定） | Chen Yan's registration: "killed in action" is struck through, "living" written beside it, under the registry seal. Yi Lei glances at the death certificate, then at this page. (provisional) |
+| 长桌·RC-01 | 新名字 | 一份新户籍，登的是一个归还者的新名字。批文上没有“陈砚”两个字，可它批下来了，两个家谁也没被推翻。（暂定） | A new registration under a returnee's new name. The approval never says "Chen Yan," but it went through, and neither household was overturned. (provisional) |
+| 长桌·RC-03 | 改会章 | 白矶互助会的会章修订本。最后一页按满了红手印，新添的一个是蓝箬的。上面写着：愿走者，教会了接班人，就可以走。（暂定；会章措辞沿用 RC-03 稿的概括） | The Baiji mutual-aid charter, revised. The last page is covered in red thumbprints; the newest is Lan Ruo's. It reads: whoever wants to leave may go, once they have taught a successor. (provisional) |
+| 长桌·RC-04 | 带回上岸 | 丁岳在礁上说的话，记在卷宗里，按了手印：十年前他被逼着给瑟兰商船当渡引，船沉了，他在礁上活了下来。名册上“下落待查”那一行，有了下落。（暂定） | Ding Yue's statement from the reef, in the case file under his thumbprint: ten years ago he was forced to pilot a Seran merchant ship; it sank, and he lived on the reef. The line that read "whereabouts unknown" has an answer now. (provisional) |
+| 证人席·RC-05 | 继续走私 | 证人席最末那条长凳空着，那是给第三班留的。郝烈还在山上；下山，他就是逃兵。（暂定） | The last bench of the witness stand is empty. It was kept for the Third Squad. Hao Lie is still in the hills; if he came down, he would be a deserter. (provisional) |
+| 证人席·RC-05 | 入陆钧麾下 | 陆钧的人报人数的时候，把第三班也算了进去。旧班册上那十二个名字，如今记在那面旗底下。（暂定） | When Lu Jun's men give their count, they include the Third Squad. The twelve names from the old squad roll are written under that banner now. (provisional) |
+
+这几句对玩家的意思：矿主说这些人是欠债的工，陆钧说他们是兵；你摆出来的每一样，都是一个人自己点过头的记录，矿主和陆钧那两张桌就少一份说法。第三班的空凳子和被报进陆钧人数里的十二个名字，是你在山上那一选的代价，在这里第一次被别人看见。谈判本身的结果仍只按 `roster_accuracy` 与一·RC-02 结算，这些句子不改筹码数值，也不改 `supply_contract`。
+
+**二·协助（可选，码头上伊蕾的长凳那一页）**：两句都接在长凳正文末尾、选项之前，不点破答案。
+
+| 位置 | 条件 | 中文 | English |
+| --- | --- | --- | --- |
+| 长凳·欧林 | `survivor_ruiya` = 延后或未接（受阻的是那名矿工，凳子上有工号牌） | 欧林拿起那块工号牌，翻到背面看了看磨痕：“是赤盐的牌子。”（暂定） | Oulin picks up the tag plate and turns it over to look at the wear. "That's a Red Salt tag." (provisional) |
+| 长凳·沈砾 | `shen_relation` 未记“明确退出” | 沈砾在另一头对船单：“船单只认铺位，不认人。”（暂定） | Shen Li checks the ship's manifest at the other end. "A manifest knows berths, not people." (provisional) |
+
+蕊亚的标准路径没有工号牌，欧林那句不出；沈砾那句两条路径都能用，它只排除“比登船铺位号”，不告诉玩家该比哪一项。
+
+建议的字符串键（下一批实现时用，本稿不改字符串表）：`m10.assembly.one_name.evidence_lead`、`…rc01_restored`、`…rc01_new_name`、`…rc03_charter`、`…rc04_statement`、`…rc05_empty_bench`、`…rc05_enlisted`；`m10.jingwan.bench.oulin_tag`、`m10.jingwan.bench.shen_manifest`。
+
 ### 三、对质韩峤
 
 | 位置 | 条件 | 处理 |
