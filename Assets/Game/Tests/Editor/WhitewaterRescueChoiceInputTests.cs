@@ -2856,15 +2856,53 @@ namespace Rpg.Tests.Editor
                 // The same moment on an upright 320x800 phone (its 960x2400
                 // logical canvas: the HUD lays out and scales for that shape).
                 CaptureBridgeBattle(stage, bridge, hud, name + "-zh-portrait", 960, 2400);
+                if (NeedsShortPortraitBattleEvidence(name))
+                    CaptureShortPortraitBattle(stage, bridge, hud, name + "-zh-320x568");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 yield return null;
                 yield return null;
                 CaptureBridgeBattle(stage, bridge, hud, name + "-en");
                 CaptureBridgeBattle(stage, bridge, hud, name + "-en-portrait", 960, 2400);
+                if (NeedsShortPortraitBattleEvidence(name))
+                    CaptureShortPortraitBattle(stage, bridge, hud, name + "-en-320x568");
             }
             finally
             {
                 RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static bool NeedsShortPortraitBattleEvidence(string stage) =>
+            stage == "s00-tutorial-t1-intents" || stage == "s00-tutorial-t4-steady-sway";
+
+        private static void CaptureShortPortraitBattle(WhitewaterPrelude stage, Canvas bridge, Canvas hud,
+            string name)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            const int width = 320;
+            const int height = 568;
+            RpgStageWorld world = stage.CrossingWorld;
+            Assert.That(world != null && world.Presents(bridge), Is.True,
+                "The short frame must come from the live combat world, not the fallback canvas.");
+            var defence = hud.GetComponentInParent<WhitewaterDefenseEncounter>();
+            Assert.That(defence, Is.Not.Null);
+            var layout = typeof(WhitewaterDefenseEncounter).GetMethod("LayoutForViewportAspect",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(layout, Is.Not.Null);
+            layout.Invoke(defence, new object[] { (float)width / height });
+            try
+            {
+                RpgFrameCapture.CaptureWorldWithNativePixelCrop(world, name, width, height,
+                    requirePictureAtVerticalEdges: true, inspectRenderedCamera: camera =>
+                    {
+                        Assert.That(camera.pixelRect.width, Is.GreaterThanOrEqualTo(width - 2));
+                        Assert.That(camera.pixelRect.height, Is.GreaterThanOrEqualTo(height - 2));
+                    }, overlayCanvas: hud);
+            }
+            finally
+            {
+                layout.Invoke(defence, new object[] { 960f / 2400f });
             }
         }
 
