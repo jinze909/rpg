@@ -30,8 +30,9 @@ namespace Rpg.Runtime
     /// ferry waits at the quay steps behind a deadline card (board now, or
     /// keep walking: there is no timer; Jiang Shen's gate still opens the
     /// story ledger). Boarding crosses the strait to the
-    /// Jingwan quay, where the registry desk stops Ruiya, Yi Lei's bench
-    /// matches her name (ThreeRecordsMatched) and the merchants' hall door
+    /// Jingwan quay, where the registry desk stops Ruiya (or, when M09 did
+    /// not bring her over, a Third Brigade miner the war-dead roll lists),
+    /// Yi Lei's bench matches the name (ThreeRecordsMatched) and the merchants' hall door
     /// opens the M10 assembly (AtJingwanAssembly). Its Return ferries back
     /// to Linchao.
     ///
@@ -78,6 +79,15 @@ namespace Rpg.Runtime
         public const string FamilyKey = "m10.jingwan.bench.family";
         public const string BerthKey = "m10.jingwan.bench.berth";
         public const string MatchedKey = "m10.jingwan.bench.matched";
+        // Ruiya not on this crossing (M09 Deferred or NotRescued; SCENE_SCRIPT_M10
+        // 二·补): a Third Brigade miner reported dead is held at the desk instead.
+        public const string RegistryDeferredBodyKey = "m10.jingwan.registry.body_deferred";
+        public const string RegistryNotRescuedBodyKey = "m10.jingwan.registry.body_not_rescued";
+        public const string MinerBenchBodyKey = "m10.jingwan.bench.miner_body";
+        public const string MinerNameKey = "m10.jingwan.bench.miner_name";
+        public const string CampTagKey = "m10.jingwan.bench.camp_tag";
+        public const string MinerMismatchKey = "m10.jingwan.bench.miner_mismatch";
+        public const string MinerMatchedKey = "m10.jingwan.bench.miner_matched";
         /// <summary>A wrong comparison: the line goes to the back of the queue, retry at once.</summary>
         public const string MismatchKey = "m10.assembly.one_name.delay";
         public const string HallLockedKey = "m10.jingwan.hall.locked";
@@ -97,6 +107,8 @@ namespace Rpg.Runtime
         public const int NotYetChoice = 1;
         /// <summary>Bench choices, in card order; only the family's names match.</summary>
         public const int OwnNameChoice = 0, FamilyChoice = 1, BerthChoice = 2;
+        /// <summary>The miner's bench, same order: only his camp tag matches (slot 2, as the family's).</summary>
+        public const int CampTagChoice = FamilyChoice;
 
         public const string RegistryStop = RpgJingwanQuayPlace.RegistryStop;
         public const string BenchStop = RpgJingwanQuayPlace.BenchStop;
@@ -197,10 +209,36 @@ namespace Rpg.Runtime
             IsOnQuay && SameArrival && Quay.StopHere == HallStop;
 
         /// <summary>
-        /// Ruiya's name was matched at Yi Lei's bench in this arrival
+        /// The held name (Ruiya, or the miner when she was not fetched) was
+        /// matched at Yi Lei's bench in this arrival
         /// (ReturnFinaleFlowContext.ThreeRecordsMatched). Never saved.
         /// </summary>
         public bool ThreeRecordsMatched => !disposed && matched && SameArrival;
+
+        /// <summary>
+        /// Ruiya's M09 outcome, read through the berth table's own reader;
+        /// an unsettled or unreadable record is Deferred (the script's default).
+        /// </summary>
+        public M09RuiyaOutcome RuiyaOutcome =>
+            M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) ?? M09RuiyaOutcome.Deferred;
+
+        /// <summary>Ruiya came over on this crossing: she is the one held at the registry.</summary>
+        public bool RuiyaAboard => RuiyaOutcome == M09RuiyaOutcome.Rescued;
+
+        internal static string RegistryBodyFor(M09RuiyaOutcome outcome) =>
+            outcome == M09RuiyaOutcome.Rescued ? RegistryBodyKey
+            : outcome == M09RuiyaOutcome.NotRescued ? RegistryNotRescuedBodyKey
+            : RegistryDeferredBodyKey;
+
+        internal static string BenchBodyFor(bool ruiyaAboard) => ruiyaAboard ? BenchBodyKey : MinerBenchBodyKey;
+
+        /// <summary>The bench's three buttons in card order; slot FamilyChoice matches.</summary>
+        internal static string[] BenchChoicesFor(bool ruiyaAboard) => ruiyaAboard
+            ? new[] { OwnNameKey, FamilyKey, BerthKey }
+            : new[] { MinerNameKey, CampTagKey, BerthKey };
+
+        internal static string MismatchFor(bool ruiyaAboard) => ruiyaAboard ? MismatchKey : MinerMismatchKey;
+        internal static string MatchedFor(bool ruiyaAboard) => ruiyaAboard ? MatchedKey : MinerMatchedKey;
 
         public string QuayGoalKey => QuayGoalFor(registryVisited, ThreeRecordsMatched, HallReminderKey);
 
@@ -452,7 +490,7 @@ namespace Rpg.Runtime
                 Map = quayRoot.AddComponent<RpgMapPlayModeController>();
                 Map.InitializeCampaign(0, FerryBack, place: new RpgJingwanQuayPlace(() => QuayGoalKey,
                     () => theater.LiuLingAtStageDoor, () => intake.YiLeiAtWindow, () => intake.SentHome,
-                    () => courtyard.ChengWuAway));
+                    () => courtyard.ChengWuAway, ruiyaShown: () => RuiyaAboard));
                 // Interact away from a stop is the keyboard and pad way to
                 // the Return ferry (its button has no navigation); taking it
                 // by mistake only costs a crossing, nothing is lost.
@@ -483,20 +521,22 @@ namespace Rpg.Runtime
             return stop;
         }
 
-        private IRpgCampaignStopView OpenRegistry()
+        internal IRpgCampaignStopView OpenRegistry()
         {
             registryVisited = true;
-            return StopCard(RegistryHeadingKey, RegistryBodyKey);
+            return StopCard(RegistryHeadingKey, RegistryBodyFor(RuiyaOutcome));
         }
 
-        private IRpgCampaignStopView OpenBench()
+        internal IRpgCampaignStopView OpenBench()
         {
             if (!registryVisited)
                 return null;
+            bool ruiya = RuiyaAboard;
             if (ThreeRecordsMatched)
-                return StopCard(BenchHeadingKey, MatchedKey);
-            var bench = new RpgStoryChoiceCardView(parent, BenchHeadingKey, BenchBodyKey,
-                (OwnNameKey, Mismatch), (FamilyKey, Match), (BerthKey, Mismatch));
+                return StopCard(BenchHeadingKey, MatchedFor(ruiya));
+            string[] choices = BenchChoicesFor(ruiya);
+            var bench = new RpgStoryChoiceCardView(parent, BenchHeadingKey, BenchBodyFor(ruiya),
+                (choices[OwnNameChoice], Mismatch), (choices[FamilyChoice], Match), (choices[BerthChoice], Mismatch));
             card = bench;
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(bench.Panel);
             RpgInputAdapter.SetUiContext();
@@ -504,7 +544,7 @@ namespace Rpg.Runtime
         }
 
         // A wrong comparison costs nothing: the same three records, again.
-        private void Mismatch() => ActiveCard?.ShowBody(MismatchKey);
+        private void Mismatch() => ActiveCard?.ShowBody(MismatchFor(RuiyaAboard));
 
         private void Match()
         {
@@ -512,7 +552,7 @@ namespace Rpg.Runtime
                 return;
             matched = true;
             RpgStoryChoiceCardView bench = ActiveCard;
-            bench?.ShowOutcome(MatchedKey, CloseKey, CloseCard);
+            bench?.ShowOutcome(MatchedFor(RuiyaAboard), CloseKey, CloseCard);
             // One choice is left: the road above the panel grows to meet it.
             if (bench != null) Quay?.Hud.RefreshCaseLayout(bench);
         }
