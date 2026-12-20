@@ -127,7 +127,8 @@ namespace Rpg.Runtime
             // fee reader. Keep the candidate private until that callback and
             // the final live checks have completed.
             var created = new M09BerthTableSession(
-                available, waiting, shenPresent, debtKnown, officialRegistrationEffective);
+                available, waiting, shenPresent, debtKnown, officialRegistrationEffective,
+                m07.Value.RouteCosts);
             bool showOpeningExchange = shenPresent &&
                 openingExchangeReadArrivalSequence != arrivalSequence;
             M09BerthTableView createdView = null;

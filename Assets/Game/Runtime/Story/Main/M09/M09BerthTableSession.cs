@@ -18,6 +18,9 @@ namespace Rpg.Runtime
         public bool ShenLiPresent { get; }
         public bool QiDebtPreviouslyKnown { get; }
         public bool OfficialRegistrationEffective { get; }
+        // Read-only snapshot of the verified M07 record for the ledger row.
+        // It never changes berth counts; M07 facts stay the authority.
+        public M07RouteCostFlags M07RouteCosts { get; }
         public int AddedBerths { get; private set; }
         public M09BerthExchangeFlags NegotiatedExchanges { get; private set; }
         public bool OfficialLivingRegistrationRequired =>
@@ -39,7 +42,8 @@ namespace Rpg.Runtime
             int pendingNames = M09BerthTableFacts.DefaultPendingNames,
             bool shenLiPresent = true,
             bool qiDebtPreviouslyKnown = false,
-            bool officialRegistrationEffective = false)
+            bool officialRegistrationEffective = false,
+            M07RouteCostFlags m07RouteCosts = M07RouteCostFlags.None)
         {
             if (baseBerths <= 0)
                 throw new ArgumentOutOfRangeException(nameof(baseBerths));
@@ -51,6 +55,7 @@ namespace Rpg.Runtime
             ShenLiPresent = shenLiPresent;
             QiDebtPreviouslyKnown = qiDebtPreviouslyKnown;
             OfficialRegistrationEffective = officialRegistrationEffective;
+            M07RouteCosts = m07RouteCosts;
         }
 
         public bool TryNegotiateExchange(M09BerthExchangeFlags exchange,

@@ -12428,26 +12428,114 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270442
-    m_Key: m16.epilogue.afternoon.west_lane_quilts
+    m_Key: m09.berth_table.route_costs.heading
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270443
-    m_Key: m16.epilogue.afternoon.west_lane_box_reconciled
+    m_Key: m09.berth_table.route_costs.harbor_supply_debt
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270444
-    m_Key: m16.epilogue.afternoon.west_lane_box_closed
+    m_Key: m09.berth_table.route_costs.freight_capacity_loss
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270445
-    m_Key: m16.epilogue.afternoon.west_lane_xiaodou_rope
+    m_Key: m09.berth_table.route_costs.pump_overhaul_shift
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270446
-    m_Key: m16.epilogue.afternoon.west_lane_xiaodou_stage
+    m_Key: m09.berth_table.route_costs.pier_repair_injury
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270447
+    m_Key: m09.berth_table.route_costs.fallback_transfer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270448
+    m_Key: m07.pier_battle.choice.take_pier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270449
+    m_Key: m07.pier_battle.shen_li
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270450
+    m_Key: m07.pier_battle.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270451
+    m_Key: m07.pier_battle.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270452
+    m_Key: m07.pier_battle.unit.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270453
+    m_Key: m07.pier_battle.unit.volunteer_a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270454
+    m_Key: m07.pier_battle.unit.volunteer_b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270455
+    m_Key: m07.pier_battle.unit.escort_lead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270456
+    m_Key: m07.pier_battle.unit.escort_a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270457
+    m_Key: m07.pier_battle.unit.escort_b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270458
+    m_Key: m07.pier_battle.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270459
+    m_Key: m07.pier_battle.regroup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270460
+    m_Key: m07.pier_battle.handover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270461
+    m_Key: m07.pier_battle.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270462
+    m_Key: m07.pier_battle.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270463
+    m_Key: m07.pier_battle.after_victory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270464
+    m_Key: m16.epilogue.afternoon.west_lane_quilts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270465
+    m_Key: m16.epilogue.afternoon.west_lane_box_reconciled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270466
+    m_Key: m16.epilogue.afternoon.west_lane_box_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270467
+    m_Key: m16.epilogue.afternoon.west_lane_xiaodou_rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270468
+    m_Key: m16.epilogue.afternoon.west_lane_xiaodou_stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270469
     m_Key: m16.epilogue.afternoon.west_lane_office
     m_Metadata:
       m_Items: []

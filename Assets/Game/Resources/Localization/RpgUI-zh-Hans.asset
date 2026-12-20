@@ -10927,7 +10927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270066
-    m_Localized: "（有人顶在前面：打他只算一半）"
+    m_Localized: "（有人挡着：打他减半）"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270067
@@ -12427,26 +12427,114 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270442
-    m_Localized: "西巷里，姜婶和小豆在晒被子。竹竿上搭了一排，太阳晒得被面发烫。"
+    m_Localized: "赤盐那夜的账，从这一趟的货舱和口粮里扣：{0}"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270443
-    m_Localized: "姜婶把那只铁盒放在窗台上，盒盖开着，里面是一笔一笔的分期单据，最上面那张已经划掉了。"
+    m_Localized: "停港补给债"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270444
-    m_Localized: "姜婶把那只铁盒放在窗台上，盒盖合着。"
+    m_Localized: "赔掉的运费和货位"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270445
-    m_Localized: "小豆站在石凳上，对着巷子里一群更小的孩子，一句一句地教台词。\n小豆：“桥上的人喊的是——谁带了多余的绳子！”\n孩子们跟着喊。喊得乱七八糟，有人喊成了“谁带了多余的桌子”，小豆跺了一下脚，又教了一遍。"
+    m_Localized: "停泵检修与轮班工钱"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270446
-    m_Localized: "小豆站在石凳上，对着巷子里一群更小的孩子，一句一句地教台词。\n小豆：“桥在我在！”\n孩子们跟着喊，喊得乱七八糟，小豆跺了一下脚，又教了一遍。"
+    m_Localized: "栈桥修复与伤员救治"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270447
+    m_Localized: "转分批移交的另一笔"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270448
+    m_Localized: "照计划走，夺下栈桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270449
+    m_Localized: "沈砾：“掩体后面的人我看着。你去把桥拿下来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270450
+    m_Localized: "赤盐栈桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270451
+    m_Localized: "夺下栈桥。押运队的人堵在跳板前，矿工都在你身后的掩体里。领头的押运队员一退，其余的就散；前面还有人顶着时，打他只算一半。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270452
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270453
+    m_Localized: "自愿护卫甲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270454
+    m_Localized: "自愿护卫乙"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270455
+    m_Localized: "押运队员（领头）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270456
+    m_Localized: "押运队员甲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270457
+    m_Localized: "押运队员乙"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270458
+    m_Localized: "押运队还占着栈桥。重新整队，再试一次。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270459
+    m_Localized: "重新整队"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270460
+    m_Localized: "路堵死了，转伊蕾的移交"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270461
+    m_Localized: "退回栈桥下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270462
+    m_Localized: "栈桥拿下了。押运队的人扔下灯，退到盐堆后面。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270463
+    m_Localized: "你先确认撤离通道已经打开、不打仗的矿工都在掩体后面，再带着自愿的护卫夺下栈桥和巡逻艇；主泵由留守的工匠维持运转。码头毁了一段，伤员要治，修复要钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270464
+    m_Localized: "西巷里，姜婶和小豆在晒被子。竹竿上搭了一排，太阳晒得被面发烫。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270465
+    m_Localized: "姜婶把那只铁盒放在窗台上，盒盖开着，里面是一笔一笔的分期单据，最上面那张已经划掉了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270466
+    m_Localized: "姜婶把那只铁盒放在窗台上，盒盖合着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270467
+    m_Localized: "小豆站在石凳上，对着巷子里一群更小的孩子，一句一句地教台词。\n小豆：“桥上的人喊的是——谁带了多余的绳子！”\n孩子们跟着喊。喊得乱七八糟，有人喊成了“谁带了多余的桌子”，小豆跺了一下脚，又教了一遍。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270468
+    m_Localized: "小豆站在石凳上，对着巷子里一群更小的孩子，一句一句地教台词。\n小豆：“桥在我在！”\n孩子们跟着喊，喊得乱七八糟，小豆跺了一下脚，又教了一遍。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270469
     m_Localized: "港务署那边，窗口前还排着队。账簿上每一笔旁边，都留着让人复核的空格。"
     m_Metadata:
       m_Items: []

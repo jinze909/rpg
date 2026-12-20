@@ -1360,6 +1360,12 @@ namespace Rpg.Tests.Editor
             "m09.berth_table.choice.settle",
             "m09.berth_table.opening_exchange",
             "m09.berth_table.opening_continue",
+            "m09.berth_table.route_costs.heading",
+            "m09.berth_table.route_costs.harbor_supply_debt",
+            "m09.berth_table.route_costs.freight_capacity_loss",
+            "m09.berth_table.route_costs.pump_overhaul_shift",
+            "m09.berth_table.route_costs.pier_repair_injury",
+            "m09.berth_table.route_costs.fallback_transfer",
             // tools/localization/strings/m09_east_shore.json
             "m09.east_shore.heading",
             "m09.east_shore.free_berths",

@@ -12,6 +12,12 @@ namespace Rpg.Runtime
     /// pre-dawn dock roll call with retry-safe Makinom persistence, and the
     /// four advance-only pages of the voyage home (SCENE_SCRIPT_M07 section
     /// 四), shown over a fog-sea card in the free area above the panel.
+    ///
+    /// With a pier-battle starter and the 强行突围 plan, taking the planned
+    /// route first fights M07PierBattle (this panel hidden under it). Only a
+    /// won fight commits the unchanged route, then shows the canon branch
+    /// sentence; after a loss the player regroups or picks the existing
+    /// handover. Without a starter the click commits at once, as before.
     /// </summary>
     public sealed class M07ExtractionNightView : IDisposable
     {
@@ -51,6 +57,13 @@ namespace Rpg.Runtime
         private float layoutAspect = 16f / 9f;
         private Image voyageBackdrop;
         private FogSeaStage voyageSea;
+        // Starts the pier battle (null: the plan's route commits on the click).
+        private readonly Func<Action<M07PierBattleOutcome>, IDisposable> startPierBattle;
+        private IDisposable activePierBattle;
+        private object pierBattleToken;
+        private bool pierTaken;
+        // ORK could not run the fight here: the route commits on the click, as without a starter.
+        private bool pierBattleUnavailable;
 
         /// <summary>Gap kept between the sea card, the panel and the canvas edge.</summary>
         public const float VoyageSeaMargin = 12f;
@@ -87,6 +100,15 @@ namespace Rpg.Runtime
             session.ExecutedRoute == M07ExecutedRoute.OfficialHandover ||
             session.ExecutedRoute == M07ExecutedRoute.FallbackOfficialHandover;
         public M07YidaChoice SelectedYidaChoice => ResolveEffectiveYidaChoice();
+        /// <summary>The 强行突围 route is still to be fought for: choice 0 opens the pier battle.</summary>
+        public bool OffersPierBattle =>
+            startPierBattle != null && !pierTaken && !pierBattleUnavailable &&
+            session.Stage == M07ExtractionStage.RouteExecution &&
+            session.M06Record.Plan == M06RescuePlan.ForceBreakout;
+        /// <summary>The pier battle is on screen and this panel is hidden under it.</summary>
+        public bool PierBattleActive => activePierBattle != null;
+        /// <summary>The pier battle was won this night (the canon branch sentence is shown).</summary>
+        public bool PierTaken => pierTaken;
         /// <summary>
         /// The fog-sea card the voyage home is shown on (null before the
         /// voyage). Presentation only; no FogListeningSession drives it.
@@ -112,7 +134,8 @@ namespace Rpg.Runtime
             int fallbackBoardedCount = 180,
             M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector,
             Func<bool> taoJiRescuedInScene = null,
-            Action onReturnVoyageFinished = null)
+            Action onReturnVoyageFinished = null,
+            Func<Action<M07PierBattleOutcome>, IDisposable> startPierBattle = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -131,6 +154,7 @@ namespace Rpg.Runtime
             SelectedTaoJiVesselAssignment = session.DockCapacity.DefaultTaoJiVesselAssignment;
             this.taoJiRescuedInScene = taoJiRescuedInScene;
             this.onReturnVoyageFinished = onReturnVoyageFinished;
+            this.startPierBattle = startPierBattle;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M07 extraction night canvas", 136).gameObject;
 
@@ -225,6 +249,7 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             layoutAspect = aspect;
+            (activePierBattle as M07PierBattle)?.LayoutForViewportAspect(aspect);
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= PortraitAspectLimit;
             if (portraitLayout == portrait)
@@ -433,7 +458,7 @@ namespace Rpg.Runtime
         }
 
         private string CurrentPassageKey() =>
-            $"{session.Stage}:{session.ExecutedRoute}:{session.OldZhangFarewellSpoken}:{session.HasReturnLetters}:{showingLiangForceConfrontation}:{showingLiangForceResult}:{submittingRollCall}:{session.VoyagePage}:{submittingVoyage}";
+            $"{session.Stage}:{session.ExecutedRoute}:{session.OldZhangFarewellSpoken}:{session.HasReturnLetters}:{showingLiangForceConfrontation}:{showingLiangForceResult}:{submittingRollCall}:{session.VoyagePage}:{submittingVoyage}:{pierTaken}";
 
         private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
         {
@@ -522,7 +547,17 @@ namespace Rpg.Runtime
                     body.text = FormatNightOpening(zh) + "\n" + (zh
                         ? $"沈砾：“首批按 {defaultBoardedCount} 人筹备。路要是走不通，就转伊蕾的分批移交——花掉的不往回算，首批缩为 {fallbackBoardedCount} 人。人照样接。”"
                         : $"Shen Li: \"We prepare for {defaultBoardedCount} in the first group. If the way is shut, we switch to Yi Lei's handover; what's spent stays spent, and we continue with {fallbackBoardedCount} in the first group.\"");
-                    ShowChoice(0, zh ? "照计划走，动手。" : "We go as planned. Now.");
+                    if (OffersPierBattle)
+                    {
+                        // The battle comes after the cover check, so Shen Li
+                        // already stays with the miners in cover.
+                        body.text += "\n" + RpgUiLocalization.Get("m07.pier_battle.shen_li");
+                        ShowChoice(0, RpgUiLocalization.Get("m07.pier_battle.choice.take_pier"));
+                    }
+                    else
+                    {
+                        ShowChoice(0, zh ? "照计划走，动手。" : "We go as planned. Now.");
+                    }
                     ShowChoice(1, zh ? "路堵死了，转伊蕾的移交" : "Blocked. Go with Yi Lei's handover");
                     break;
 
@@ -533,14 +568,19 @@ namespace Rpg.Runtime
                             ? "选好的路在现场走不通。你认下已经付出的损耗，伊蕾连夜重新核验，转成分批的监察移交。营救慢下来，但还在继续。\n"
                             : "The way you chose will not open on the night. You accept what it has already cost; Yi Lei re-verifies through the night and turns it into a batch handover. The rescue slows, but it goes on.\n")
                         : string.Empty;
-                    string pumpLine = session.OldZhangFarewellSpoken
+                    // A won pier battle: the canon branch sentence, which
+                    // already says the relief crew keep the main pump running.
+                    string pierLine = pierTaken
+                        ? RpgUiLocalization.Get("m07.pier_battle.after_victory") + "\n"
+                        : string.Empty;
+                    string pumpLine = pierTaken ? string.Empty : session.OldZhangFarewellSpoken
                         ? (zh
                             ? "下层的铁板一块块掀开，五百人踩着铁梯往上走，没有人跑，也没有人说话。小七在梯子口一个一个地数，数错了，又从头数。\n接手的人把修泵的步骤又背了一遍。手摇备用泵接通了，两人一组摇着，排水口传来哗哗的水声。\n沈砾走到主泵跟前，在机壳上拍了拍，像拍一头老牲口的脖子。\n沈砾：“对不住了，老张。”\n她没有解释。她拉下总闸，轰鸣一点一点低下去，泵房里静得能听见水滴。她盯着排水口，一直等到备用排水转起来，才转过身。\n沈砾：“三个小时。走。”\n接手的人把一本账推到你面前：往后的检修和轮班都要钱。你在那一页上按了手印。\n"
                             : "The plates over the lower level come up one by one, and five hundred people climb the iron ladders. Nobody runs; nobody speaks. Xiaoqi counts them at the ladder head, loses count, and starts again.\nThe man taking over recites the pump steps once more. The hand pumps are coupled; two to a handle, they crank, and water rushes from the outlet.\nShen Li goes up to the main pump and pats its casing like the neck of an old mule.\nShen Li: \"Sorry, Old Zhang.\"\nShe does not explain. She pulls the main breaker. The roar sinks bit by bit until you can hear water dripping. She watches the outlet until the backup drainage is running, and only then turns around.\nShen Li: \"Three hours. Go.\"\nThe man taking over pushes a ledger at you: repairs and extra shifts cost money from now on. You press your thumbprint on the page.\n")
                         : (zh
                             ? "主泵由留守工匠维持运转，轰鸣一刻没停，总闸没有人碰。\n"
                             : "The main pump stays running under the relief crew. Its roar never stops; nobody touches the breaker.\n");
-                    body.text = fallbackLine + pumpLine + (zh
+                    body.text = fallbackLine + pierLine + pumpLine + (zh
                         ? "欧林带人一路开锁。每到一道门前，他先把耳朵贴上去听一会儿，然后才伸手。\n轮到最外层那把暗锁，他站住了。他没有说话，手指在锁眼边上摸了一下，用的是反着的手法。锁开了，声音很轻。\n他在通道边的水桶里把手洗了很久。洗完了，又洗了一遍。\n通道尽头，一道本该上锁的闸被人从里面拨开了。管事易达站在暗处，手里没有提灯。他没有看你。"
                         : "Oulin leads the way, opening lock after lock. At every door he lays his ear to it for a moment before he reaches out.\nAt the outermost hidden lock he stops. He says nothing, runs a finger along the keyhole, and works it backwards. It opens with a very small sound.\nAt the bucket by the passage he washes his hands for a long time. When he is done, he washes them again.\nAt the end of the tunnel a gate that should be locked has been unlatched from the inside. Steward Yida stands in the dark without a lamp. He does not look at you.");
                     ShowAdvance(zh ? "去账房找鲁斯" : "Find Rus in the ledger office");
@@ -653,7 +693,8 @@ namespace Rpg.Runtime
                 }
             }
             SyncPagerPreservingFinishedState(preserveFinishedPager: false);
-            Button focusTarget = CurrentFocusTarget();
+            // The pier battle owns focus while this panel is hidden under it.
+            Button focusTarget = activePierBattle == null ? CurrentFocusTarget() : null;
             if (focusTarget != null)
                 RpgInputAdapter.KeepDialogFocus(canvasObject.transform, ReadingFocus(focusTarget));
         }
@@ -861,6 +902,15 @@ namespace Rpg.Runtime
                 !choiceButtons[index].IsActive() || !choiceButtons[index].IsInteractable())
                 return;
 
+            if (activePierBattle != null)
+                return;
+
+            if (session.Stage == M07ExtractionStage.RouteExecution && index == 0 && OffersPierBattle)
+            {
+                BeginPierBattle();
+                return;
+            }
+
             if (session.Stage == M07ExtractionStage.RouteExecution && (index == 0 || index == 1))
             {
                 bool blocked = index == 1;
@@ -923,6 +973,68 @@ namespace Rpg.Runtime
                 if (index == 0 || index == 1)
                     SubmitRollCall((M07LiangChoice)(index + 1));
             }
+        }
+
+        private void BeginPierBattle()
+        {
+            if (startPierBattle == null || activePierBattle != null)
+                return;
+            // The fight has its own full-screen panel; this one steps aside.
+            canvasObject.SetActive(false);
+            var token = new object();
+            pierBattleToken = token;
+            IDisposable started = null;
+            try
+            {
+                started = startPierBattle(outcome => HandlePierBattleFinished(token, outcome));
+            }
+            finally
+            {
+                if (ReferenceEquals(pierBattleToken, token) && started != null)
+                {
+                    activePierBattle = started;
+                }
+                else
+                {
+                    if (ReferenceEquals(pierBattleToken, token))
+                        pierBattleToken = null;
+                    if (!disposed && canvasObject != null && started == null)
+                        canvasObject.SetActive(true);
+                }
+            }
+        }
+
+        // Won: the unchanged plan route, then the canon branch sentence.
+        // Handover (chosen after a loss): the existing blocked fallback.
+        // Cancelled (ORK could not run the fight here): the night as it was,
+        // with the plan's route committing on the click as without a starter.
+        private void HandlePierBattleFinished(object token, M07PierBattleOutcome outcome)
+        {
+            if (!ReferenceEquals(pierBattleToken, token))
+                return;
+            pierBattleToken = null;
+            activePierBattle = null;
+            if (disposed || IsDestroyedExternally())
+                return;
+            canvasObject.SetActive(true);
+            if (session.Stage == M07ExtractionStage.RouteExecution &&
+                session.M06Record.Plan == M06RescuePlan.ForceBreakout)
+            {
+                if (outcome == M07PierBattleOutcome.Won)
+                {
+                    pierTaken = true;
+                    session.ExecuteRoute(false, defaultBoardedCount);
+                }
+                else if (outcome == M07PierBattleOutcome.Handover)
+                {
+                    session.ExecuteRoute(true, fallbackBoardedCount);
+                }
+                else
+                {
+                    pierBattleUnavailable = true;
+                }
+            }
+            Refresh();
         }
 
         private void SubmitRollCall(
@@ -1204,6 +1316,10 @@ namespace Rpg.Runtime
             showingLiangForceConfrontation = false;
             showingLiangForceResult = false;
             RpgUiLocalization.Changed -= Refresh;
+            pierBattleToken = null;
+            IDisposable pierBattle = activePierBattle;
+            activePierBattle = null;
+            pierBattle?.Dispose();
             if (advanceButton != null) advanceButton.onClick.RemoveAllListeners();
             if (taoJiVesselButton != null) taoJiVesselButton.onClick.RemoveAllListeners();
             for (int i = 0; i < choiceButtons.Length; i++)
