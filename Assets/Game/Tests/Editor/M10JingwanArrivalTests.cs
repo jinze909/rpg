@@ -808,11 +808,18 @@ namespace Rpg.Tests.Editor
                             $"m10-yilei-bench-{suffix}-{size.x}x{size.y}", size.x, size.y);
                     }
                 }
+                Assert.That(trip.RuiyaOutcome, Is.EqualTo(M09RuiyaOutcome.Deferred),
+                    "This route leaves Ruiya unset; the miner must be the one waiting at the bench.");
+                CaptureShortBench(hud, bench, M10JingwanArrival.MinerBenchBodyKey, "first");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var beforeChoice = new Dictionary<string, int>(values);
                 bench.Choice(M10JingwanArrival.BerthChoice).onClick.Invoke();
                 Assert.That(trip.ThreeRecordsMatched, Is.False);
                 Assert.That(bench.ChoiceCount, Is.EqualTo(3), "The same three records, again.");
+                Assert.That(values, Is.EquivalentTo(beforeChoice), "A wrong comparison does not alter progress.");
+                CaptureShortBench(hud, bench, M10JingwanArrival.MinerMismatchKey, "retry");
+                Assert.That(hud.DirectionText, Is.EqualTo(En(M10JingwanArrival.BenchGoalKey)),
+                    "Wrong records do not unlock the hall.");
                 bench.Choice(M10JingwanArrival.OwnNameChoice).onClick.Invoke();
                 Assert.That(trip.ThreeRecordsMatched, Is.False);
                 bench.Choice(M10JingwanArrival.FamilyChoice).onClick.Invoke();
@@ -1483,6 +1490,39 @@ namespace Rpg.Tests.Editor
             finally
             {
                 RpgUiLocalization.SetLanguage(previous);
+            }
+        }
+
+        private static void CaptureShortBench(RpgCampaignMapHud hud, RpgStoryChoiceCardView bench,
+            string bodyKey, string stage)
+        {
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    hud.LayoutCaseForViewportAspect(bench, 320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(bench.BodyKey, Is.EqualTo(bodyKey));
+                    Assert.That(bench.Body.text.Replace("\n", ""), Is.EqualTo(
+                        RpgUiLocalization.Get(bodyKey).Replace("\n", "")),
+                        "Wrapping must not suppress any of the selected passage.");
+                    foreach (int index in new[] { 0, 1, 2 })
+                        AssertChoiceControlVisibleAndFits(bench.Choice(index), expectedInteractable: true);
+                    Assert.That(bench.Body.preferredHeight,
+                        Is.LessThanOrEqualTo(bench.Body.rectTransform.rect.height + 0.1f),
+                        "At 320 x 568 none of the three-record or retry text may be clipped.");
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    hud.WorldCamera.Render();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(bench.Canvas,
+                        $"m10-yilei-bench-{stage}-{suffix}-320x568", 320, 568);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                hud.LayoutCaseForViewportAspect(bench, 320f / 800f);
             }
         }
 
