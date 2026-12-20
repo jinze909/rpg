@@ -11,6 +11,9 @@ namespace Rpg.Runtime
     /// to Makinom with interrupted-write retry and idempotent commit-then-throw
     /// recovery. The view stays open after the roll call commits for the
     /// voyage home and is released when its roster closes.
+    /// Where the scene offers it (offerPierBattle), the 强行突围 route is first
+    /// fought for in an ORK story skirmish (<see cref="M07PierBattle"/>); the
+    /// fight writes nothing and ends when the host is disposed.
     /// </summary>
     public sealed class M07ExtractionNightHost : IDisposable
     {
@@ -22,6 +25,8 @@ namespace Rpg.Runtime
         private readonly int defaultBoardedCount;
         private readonly int fallbackBoardedCount;
         private readonly M07YidaChoice defaultYidaChoice;
+        private readonly bool offerPierBattle;
+        private IDisposable activePierBattle;
         private int? openedArrivalSequence;
         private M07ExtractionNightSession session;
         private M07ExtractionNightView activeView;
@@ -38,6 +43,15 @@ namespace Rpg.Runtime
             }
         }
         public bool IsDisposed => disposed;
+        /// <summary>The pier battle on screen, if any.</summary>
+        public M07PierBattle ActivePierBattle =>
+            activePierBattle is M07PierBattle battle && !battle.IsDisposed ? battle : null;
+        /// <summary>
+        /// Builds the pier battle (Unity parent, report). Tests replace it to
+        /// report an outcome without ORK; the scene always fights in ORK.
+        /// </summary>
+        internal Func<Transform, Action<M07PierBattleOutcome>, IDisposable> PierBattleFactory { get; set; } =
+            (uiParent, finished) => new M07PierBattle(uiParent, finished);
         /// <summary>The extraction record is committed (at the dock roll call).</summary>
         public bool IsCompleted =>
             M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? saved) &&
@@ -56,7 +70,8 @@ namespace Rpg.Runtime
             Action<string, int> setInt,
             int defaultBoardedCount = 300,
             int fallbackBoardedCount = 180,
-            M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector)
+            M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector,
+            bool offerPierBattle = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.parent = parent;
@@ -76,6 +91,7 @@ namespace Rpg.Runtime
             this.defaultBoardedCount = defaultBoardedCount;
             this.fallbackBoardedCount = fallbackBoardedCount;
             this.defaultYidaChoice = defaultYidaChoice;
+            this.offerPierBattle = offerPierBattle;
         }
 
         private bool HasAnyPersistedFacts()
@@ -152,8 +168,47 @@ namespace Rpg.Runtime
                 fallbackBoardedCount,
                 defaultYidaChoice,
                 taoJiRescuedInScene,
-                HandleReturnVoyageFinished);
+                HandleReturnVoyageFinished,
+                offerPierBattle ? new Func<Action<M07PierBattleOutcome>, IDisposable>(StartPierBattle) : null);
             return true;
+        }
+
+        // The view's 强行突围 choice: the pier is fought for in ORK. The
+        // report reaches only the view and session that asked; the fight
+        // itself writes no fact.
+        private IDisposable StartPierBattle(Action<M07PierBattleOutcome> finished)
+        {
+            if (activePierBattle is M07PierBattle stale && stale.IsDisposed)
+                activePierBattle = null;
+            M07ExtractionNightView owner = activeView;
+            M07ExtractionNightSession ownerSession = session;
+            if (disposed || parent == null || finished == null || activePierBattle != null ||
+                owner == null || ownerSession == null ||
+                ownerSession.Stage != M07ExtractionStage.RouteExecution ||
+                ownerSession.M06Record.Plan != M06RescuePlan.ForceBreakout)
+                return null;
+            IDisposable started = null;
+            bool reported = false;
+            started = PierBattleFactory(parent, outcome =>
+            {
+                if (reported) return;
+                reported = true;
+                if (ReferenceEquals(activePierBattle, started))
+                    activePierBattle = null;
+                if (disposed || activeView != owner || session != ownerSession)
+                    return;
+                finished(outcome);
+            });
+            if (!reported)
+                activePierBattle = started;
+            return started;
+        }
+
+        private void EndPierBattle()
+        {
+            IDisposable battle = activePierBattle;
+            activePierBattle = null;
+            battle?.Dispose();
         }
 
         /// <summary>
@@ -336,6 +391,7 @@ namespace Rpg.Runtime
         {
             if (disposed) return;
             disposed = true;
+            EndPierBattle();
             activeView?.Dispose();
             activeView = null;
             openedArrivalSequence = null;
