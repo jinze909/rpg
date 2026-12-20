@@ -283,6 +283,27 @@ namespace Rpg.Tests.Editor
         // (ST02LutingLanternDetourTests goes to Luting).
         internal static void SkipTheLanternWord(ReturnOpeningContinuation opening)
         {
+            // While both Luting and Zhongling can still be visited, one card
+            // names both; going straight on skips every side trip and writes
+            // nothing (M02SideTripWindowTests takes the trips).
+            ReturnM02SideTripWindow sideTrips = opening.ActiveSideTrips;
+            if (sideTrips != null && sideTrips.Card != null)
+            {
+                Assert.That(opening.ActiveCampWalk, Is.Null, "Lu Jun waits for the player's answer.");
+                Assert.That(sideTrips.Luting, Is.Null);
+                Assert.That(sideTrips.Bathhouse, Is.Null);
+                Assert.That(sideTrips.EchoValley, Is.Null);
+                int lanterns = Maki.Game.Variables.GetInt(ST02RiverLanternsFacts.ConfirmedKey);
+                int bathhouse = Maki.Game.Variables.GetInt(ST03BathhouseFacts.ConfirmedKey);
+                int valley = Maki.Game.Variables.GetInt(ST04EchoValleyFacts.ConfirmedKey);
+                sideTrips.Card.Choice(ReturnM02SideTripWindow.GoOnChoice).onClick.Invoke();
+                Assert.That(opening.ActiveSideTrips, Is.Null, "Going on closes the side trips.");
+                Assert.That(Maki.Game.Variables.GetInt(ST02RiverLanternsFacts.ConfirmedKey), Is.EqualTo(lanterns));
+                Assert.That(Maki.Game.Variables.GetInt(ST03BathhouseFacts.ConfirmedKey), Is.EqualTo(bathhouse));
+                Assert.That(Maki.Game.Variables.GetInt(ST04EchoValleyFacts.ConfirmedKey), Is.EqualTo(valley),
+                    "Going straight on is not a saved fact.");
+                return;
+            }
             ReturnLutingLanternDetour detour = opening.ActiveLutingLanternDetour;
             if (detour == null)
             {

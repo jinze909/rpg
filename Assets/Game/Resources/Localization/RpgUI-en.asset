@@ -12718,6 +12718,18 @@ MonoBehaviour:
     m_Localized: "Fog. The shallow boats slip one after another into the old canal. At the lead boat's bow, the ugly black clay cup is set over the lamp, and the light shows only through its chipped rim, a single sliver toward the side where help is waiting.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270514
+    m_Localized: "LINCHAO — WORD FROM TWO PLACES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270515
+    m_Localized: "Word has come from two places these past days. Luting holds its lantern festival tomorrow night, and two workshops there each want to hire you to buy up the same batch of lantern frames. Zhongling has sent word too: something there needs a hand.\nEither trip takes a few days. Lu Jun's camp is waiting as well."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270516
+    m_Localized: "On to Lu Jun's Camp"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

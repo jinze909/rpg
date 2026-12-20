@@ -65,6 +65,32 @@ namespace Rpg.Runtime
         /// <summary>Shows the word from Luting while ST-02 can still be played;
         /// otherwise returns null and the opening goes straight on.
         /// <paramref name="finished"/> runs once, when the player goes on to M03.</summary>
+        /// <summary>True while this tale can still be played (nothing
+        /// settled, no torn record), as the regional hub reads it.</summary>
+        public static bool Offered(Transform parent, Func<string, int> read, Action<string, int> write)
+        {
+            if (parent == null || read == null || write == null)
+                return false;
+            using (var regional = new ReturnRegionalStoriesHubHost(parent,
+                       new ReturnRegionalStoriesHubContext(), read, write))
+                return regional.IsStoryAvailable(ReturnRegionalStoryId.ST02RiverLanterns);
+        }
+
+        /// <summary>Sets off at once, with no word card: the player already
+        /// chose this trip elsewhere (the M02 side-trip card). Returns null
+        /// when the tale cannot be played, or when it could not open and has
+        /// already gone on (<paramref name="finished"/> has then run).</summary>
+        internal static ReturnLutingLanternDetour TryGo(Transform parent, Func<string, int> read,
+            Action<string, int> write, Action finished, Action leavingTown)
+        {
+            if (finished == null || !Offered(parent, read, write))
+                return null;
+            var detour = new ReturnLutingLanternDetour(parent, read, write, finished);
+            detour.LeavingTown = leavingTown;
+            detour.GoToLuting();
+            return detour.disposed ? null : detour;
+        }
+
         public static ReturnLutingLanternDetour TryOffer(Transform parent, Func<string, int> read,
             Action<string, int> write, Action finished)
         {

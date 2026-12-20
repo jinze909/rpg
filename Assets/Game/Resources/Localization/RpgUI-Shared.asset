@@ -12715,6 +12715,18 @@ MonoBehaviour:
     m_Key: m14.final_passage.canal.body_qi_cup
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270514
+    m_Key: m02.side_trips.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270515
+    m_Key: m02.side_trips.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270516
+    m_Key: m02.side_trips.go_on
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
