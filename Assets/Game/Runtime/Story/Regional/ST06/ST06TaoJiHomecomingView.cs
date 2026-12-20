@@ -12,7 +12,9 @@ namespace Rpg.Runtime
         // 三·柜里的刨子, the night of the welcome supper.
         Plane = 3,
         // 五·渡亭, on market day.
-        Pavilion = 4
+        Pavilion = 4,
+        // 六·回访, some days later: Tao Ji settles her own work and lodging.
+        Livelihood = 5
     }
 
     /// <summary>
@@ -21,7 +23,8 @@ namespace Rpg.Runtime
     /// TaoJiExplains / CoverUp), surfaces explicit cover-up remediation only
     /// when CoverUp was chosen, records welcome dinner occurrence, offers the
     /// plane in the cabinet the night of the supper (三·柜里的刨子), takes
-    /// the old ferry pavilion on market day (五·渡亭), and
+    /// the old ferry pavilion on market day (五·渡亭), hears what you think
+    /// of her work and lodging some days later (六·回访), and
     /// supports retry-safe Makinom settlement with ZH/EN localization.
     /// </summary>
     public sealed class ST06TaoJiHomecomingView : IDisposable, IRpgCampaignStopView
@@ -50,6 +53,7 @@ namespace Rpg.Runtime
         private bool remedyJustMade;
         private bool planeJustKept;
         private bool pavilionJustRepaired;
+        private bool livelihoodJustChosen;
 
         public ST06TaoJiHomecomingSession Session => session;
         public ST06HomecomingViewStep Step => step;
@@ -78,6 +82,10 @@ namespace Rpg.Runtime
         public Button KeepOldPavilionButton => choiceButtons[0];
         public Button RebuildPavilionButton => choiceButtons[1];
         public Button TheirOwnCallButton => choiceButtons[2];
+        public Button ComeBackLaterButton => choiceButtons[3];
+        public Button PartnerWithXiaomanButton => choiceButtons[0];
+        public Button RepairStallButton => choiceButtons[1];
+        public Button TravelingMenderButton => choiceButtons[2];
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public ST06TaoJiHomecomingView(
@@ -211,7 +219,8 @@ namespace Rpg.Runtime
                 SyncPagerPreservingFinishedState(wasFinishedBeforeLayout && !pager.HasMorePages);
                 if (step == ST06HomecomingViewStep.ResolveChair ||
                     step == ST06HomecomingViewStep.Plane ||
-                    step == ST06HomecomingViewStep.Pavilion)
+                    step == ST06HomecomingViewStep.Pavilion ||
+                    step == ST06HomecomingViewStep.Livelihood)
                     KeepFocus(choiceButtons[0]);
                 else if (step == ST06HomecomingViewStep.PostResolution && !settling)
                     KeepFocus(choiceButtons[2]);
@@ -235,7 +244,7 @@ namespace Rpg.Runtime
         }
 
         private string CurrentPassageKey() =>
-            $"{step}:{session.ChairResolution}:{session.HasUnremediatedCoverUpTrustLoss}:{session.WelcomeDinnerHeld}:{session.PlaneKeeper}:{session.PavilionRepair}:{dinnerJustHeld}:{remedyJustMade}:{planeJustKept}:{pavilionJustRepaired}:{settling}";
+            $"{step}:{session.ChairResolution}:{session.HasUnremediatedCoverUpTrustLoss}:{session.WelcomeDinnerHeld}:{session.PlaneKeeper}:{session.PavilionRepair}:{session.Livelihood}:{dinnerJustHeld}:{remedyJustMade}:{planeJustKept}:{pavilionJustRepaired}:{livelihoodJustChosen}:{settling}";
 
         public void Refresh()
         {
@@ -268,7 +277,9 @@ namespace Rpg.Runtime
 
                 case ST06HomecomingViewStep.PostResolution:
                     heading.text = Copy("st06.taoji_homecoming.title.shop", zh);
-                    if (pavilionJustRepaired)
+                    if (livelihoodJustChosen)
+                        body.text = LivelihoodOutcome(zh);
+                    else if (pavilionJustRepaired)
                         body.text = PavilionOutcome(zh);
                     else if (planeJustKept)
                         body.text = PlaneOutcome(zh);
@@ -285,11 +296,14 @@ namespace Rpg.Runtime
                     ShowChoice(1, Copy("st06.taoji_homecoming.choice.supper", zh), active && !session.WelcomeDinnerHeld);
                     ShowChoice(2, Copy("st06.taoji_homecoming.choice.leave", zh), active);
                     // One slot for whatever the days bring next: the night of
-                    // the supper (三), then market day (五).
+                    // the supper (三), then market day (五), then going back
+                    // some days later (六).
                     if (LookInIsNext())
                         ShowChoice(3, Copy("st06.taoji_homecoming.choice.look_in", zh), active);
                     else if (session.PavilionRepair == ST06PavilionRepair.NotDecided)
                         ShowChoice(3, Copy("st06.taoji_homecoming.choice.market_day", zh), active);
+                    else if (session.Livelihood == ST06Livelihood.NotDecided)
+                        ShowChoice(3, Copy("st06.taoji_homecoming.choice.come_back", zh), active);
                     if (active)
                         focusChoice = choiceButtons[2];
                     break;
@@ -309,6 +323,15 @@ namespace Rpg.Runtime
                     ShowChoice(0, Copy("st06.taoji_homecoming.choice.pavilion_keep", zh));
                     ShowChoice(1, Copy("st06.taoji_homecoming.choice.pavilion_rebuild", zh));
                     ShowChoice(2, Copy("st06.taoji_homecoming.choice.pavilion_theirs", zh));
+                    focusChoice = choiceButtons[0];
+                    break;
+
+                case ST06HomecomingViewStep.Livelihood:
+                    heading.text = Copy("st06.taoji_homecoming.title.livelihood", zh);
+                    body.text = Copy("st06.taoji_homecoming.livelihood.body", zh);
+                    ShowChoice(0, Copy("st06.taoji_homecoming.choice.livelihood_partner", zh));
+                    ShowChoice(1, Copy("st06.taoji_homecoming.choice.livelihood_stall", zh));
+                    ShowChoice(2, Copy("st06.taoji_homecoming.choice.livelihood_travel", zh));
                     focusChoice = choiceButtons[0];
                     break;
 
@@ -382,6 +405,19 @@ namespace Rpg.Runtime
         }
 
         // Who keeps the plane, the night it is decided.
+        private string LivelihoodOutcome(bool zh)
+        {
+            switch (session.Livelihood)
+            {
+                case ST06Livelihood.RepairStallAcrossTheStreet:
+                    return Copy("st06.taoji_homecoming.livelihood.stall", zh);
+                case ST06Livelihood.TravelingMender:
+                    return Copy("st06.taoji_homecoming.livelihood.travel", zh);
+                default:
+                    return Copy("st06.taoji_homecoming.livelihood.partner", zh);
+            }
+        }
+
         private string PlaneOutcome(bool zh)
         {
             switch (session.PlaneKeeper)
@@ -433,7 +469,7 @@ namespace Rpg.Runtime
             {
                 session.ResolveBrokenChair((ST06ChairResolution)(index + 1));
                 step = ST06HomecomingViewStep.PostResolution;
-                dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = false;
+                dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = livelihoodJustChosen = false;
                 Refresh();
                 return;
             }
@@ -444,7 +480,7 @@ namespace Rpg.Runtime
                 {
                     step = ST06HomecomingViewStep.PostResolution;
                     planeJustKept = true;
-                    dinnerJustHeld = remedyJustMade = pavilionJustRepaired = false;
+                    dinnerJustHeld = remedyJustMade = pavilionJustRepaired = livelihoodJustChosen = false;
                 }
                 Refresh();
                 return;
@@ -456,7 +492,19 @@ namespace Rpg.Runtime
                 {
                     step = ST06HomecomingViewStep.PostResolution;
                     pavilionJustRepaired = true;
-                    dinnerJustHeld = remedyJustMade = planeJustKept = false;
+                    dinnerJustHeld = remedyJustMade = planeJustKept = livelihoodJustChosen = false;
+                }
+                Refresh();
+                return;
+            }
+
+            if (step == ST06HomecomingViewStep.Livelihood && index >= 0 && index <= 2)
+            {
+                if (session.TryChooseLivelihood((ST06Livelihood)(index + 1)))
+                {
+                    step = ST06HomecomingViewStep.PostResolution;
+                    livelihoodJustChosen = true;
+                    dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = false;
                 }
                 Refresh();
                 return;
@@ -467,7 +515,7 @@ namespace Rpg.Runtime
                 if (index == 0 && session.TryRemediateCoverUp())
                 {
                     remedyJustMade = true;
-                    dinnerJustHeld = planeJustKept = pavilionJustRepaired = false;
+                    dinnerJustHeld = planeJustKept = pavilionJustRepaired = livelihoodJustChosen = false;
                     Refresh();
                     return;
                 }
@@ -475,21 +523,28 @@ namespace Rpg.Runtime
                 {
                     session.RecordWelcomeDinner();
                     dinnerJustHeld = true;
-                    remedyJustMade = planeJustKept = pavilionJustRepaired = false;
+                    remedyJustMade = planeJustKept = pavilionJustRepaired = livelihoodJustChosen = false;
                     Refresh();
                     return;
                 }
                 if (index == 3 && LookInIsNext())
                 {
                     step = ST06HomecomingViewStep.Plane;
-                    dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = false;
+                    dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = livelihoodJustChosen = false;
                     Refresh();
                     return;
                 }
                 if (index == 3 && session.PavilionRepair == ST06PavilionRepair.NotDecided)
                 {
                     step = ST06HomecomingViewStep.Pavilion;
-                    dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = false;
+                    dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = livelihoodJustChosen = false;
+                    Refresh();
+                    return;
+                }
+                if (index == 3 && session.Livelihood == ST06Livelihood.NotDecided)
+                {
+                    step = ST06HomecomingViewStep.Livelihood;
+                    dinnerJustHeld = remedyJustMade = planeJustKept = pavilionJustRepaired = livelihoodJustChosen = false;
                     Refresh();
                     return;
                 }

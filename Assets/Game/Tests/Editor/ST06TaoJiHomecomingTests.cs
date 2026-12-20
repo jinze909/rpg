@@ -308,6 +308,73 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void LivelihoodIsSettledOnceAndDecidesTheLetter()
+        {
+            var values = new Dictionary<string, int>();
+            SeedM07(values, taoJiRescued: true);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (k, v) => values[k] = v;
+
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+            session.ResolveBrokenChair(ST06ChairResolution.RefundAndRebuild);
+            Assert.That(session.TryChooseLivelihood(ST06Livelihood.NotDecided), Is.False);
+            Assert.That(session.TryChooseLivelihood(ST06Livelihood.TravelingMender), Is.True);
+            Assert.That(session.TryChooseLivelihood(ST06Livelihood.PartnerWithXiaoman), Is.False,
+                "She settles her work once.");
+            Assert.That(session.TaoJiTraveledFar, Is.True);
+            Assert.That(session.LetterStatus, Is.EqualTo(ST06LetterStatus.Delivered));
+            Assert.That(session.MarketTicketEnclosed, Is.False,
+                "No ticket back for a market you never went to.");
+
+            Assert.That(session.TrySettle(read, write), Is.True);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? saved), Is.True);
+            Assert.That(saved.Value.Livelihood, Is.EqualTo(ST06Livelihood.TravelingMender));
+            Assert.That(saved.Value.ShouldPlaceLetterOnM16Desk, Is.True);
+
+            values.Remove(ST06TaoJiHomecomingFacts.LivelihoodKey);
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out saved), Is.True);
+            Assert.That(saved.Value.Livelihood, Is.EqualTo(ST06Livelihood.NotDecided),
+                "Older saves read as undecided.");
+
+            values[ST06TaoJiHomecomingFacts.LivelihoodKey] = 9;
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out saved), Is.True);
+            Assert.That(saved.HasValue, Is.False, "An unknown value is a torn record.");
+
+            values[ST06TaoJiHomecomingFacts.LivelihoodKey] = (int)ST06Livelihood.PartnerWithXiaoman;
+            Assert.That(ST06TaoJiHomecomingFacts.TryRead(read, out saved), Is.True);
+            Assert.That(saved.HasValue, Is.False,
+                "A partner in the old shop has not gone far.");
+
+            Assert.That(ST06TaoJiHomecomingFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(read), Is.False);
+            values[ST06TaoJiHomecomingFacts.LivelihoodKey] = (int)ST06Livelihood.RepairStallAcrossTheStreet;
+            Assert.That(ST06TaoJiHomecomingFacts.HasAnyPersistedFacts(read), Is.True,
+                "A torn save holding only her work still counts as ST-06 begun.");
+        }
+
+        [Test]
+        public void TheTicketComesOnlyWhenYouWereThereOnMarketDay()
+        {
+            var values = new Dictionary<string, int>();
+            SeedM07(values, taoJiRescued: true);
+            Func<string, int> read = Reader(values);
+
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+            session.ResolveBrokenChair(ST06ChairResolution.TaoJiExplainsHerself);
+            Assert.That(session.TryRepairPavilion(ST06PavilionRepair.KeepOldOpenPassage), Is.True);
+            Assert.That(session.TryChooseLivelihood(ST06Livelihood.TravelingMender), Is.True);
+            Assert.That(session.MarketTicketEnclosed, Is.True);
+
+            Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var stays), Is.True);
+            stays.ResolveBrokenChair(ST06ChairResolution.TaoJiExplainsHerself);
+            Assert.That(stays.TryRepairPavilion(ST06PavilionRepair.KeepOldOpenPassage), Is.True);
+            Assert.That(stays.TryChooseLivelihood(ST06Livelihood.RepairStallAcrossTheStreet), Is.True);
+            Assert.That(stays.TaoJiTraveledFar, Is.False);
+            Assert.That(stays.LetterStatus, Is.EqualTo(ST06LetterStatus.NotSent));
+            Assert.That(stays.MarketTicketEnclosed, Is.False);
+        }
+
+        [Test]
         public void ARecordThatKeepsThePlaneWithoutTheSupperIsRefused()
         {
             var values = new Dictionary<string, int>();

@@ -237,6 +237,81 @@ namespace Rpg.Tests.Editor
                 "Before Cheng Wu's own call their story is not done.");
         }
 
+        private static Action<Func<string, int>, Action<string, int>> TaoJi(
+            ST06Livelihood livelihood, bool marketDay = false,
+            ST06ChairResolution chair = ST06ChairResolution.TaoJiExplainsHerself) =>
+            (read, write) =>
+            {
+                Assert.That(M07ExtractionFacts.TryRecordReturnVoyage(read, write), Is.True);
+                Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                session.ResolveBrokenChair(chair);
+                if (marketDay)
+                    Assert.That(session.TryRepairPavilion(ST06PavilionRepair.KeepOldOpenPassage), Is.True);
+                Assert.That(session.TryChooseLivelihood(livelihood), Is.True);
+                Assert.That(session.TrySettle(read, write), Is.True);
+            };
+
+        // SCENE_SCRIPT_ST06 六·来信: only the traveling mender writes; the
+        // ticket only when she enclosed one; a covered-up chair stays unsettled.
+        [Test]
+        public void TaoJiWritesOnlyOnceSheHasGoneFar()
+        {
+            AssertLetter(M16DeliveredLettersFlags.ST06TaoJi,
+                TaoJi(ST06Livelihood.TravelingMender, marketDay: true),
+                "陶霁来信", "新地方的木头难伺候", "the wood out there", "m16-letter-tao-ji");
+            AssertLetter(M16DeliveredLettersFlags.ST06TaoJi,
+                TaoJi(ST06Livelihood.TravelingMender, marketDay: true),
+                "陶霁来信", "回桥西镇赶乡集", "a ticket back to Qiaoxi for the market", null);
+            AssertLetter(M16DeliveredLettersFlags.ST06TaoJi,
+                TaoJi(ST06Livelihood.TravelingMender, chair: ST06ChairResolution.CoverUp),
+                "陶霁来信", "那两把椅子的事还没有了", "The matter of the two chairs is not over yet", null);
+            AssertTaoJiLetterLacks(TaoJi(ST06Livelihood.TravelingMender), "车票",
+                "No ticket back for a market you never went to.");
+            AssertTaoJiLetterLacks(TaoJi(ST06Livelihood.TravelingMender, marketDay: true), "椅子",
+                "A chair put right does not come up again.");
+
+            foreach (ST06Livelihood stays in new[]
+                { ST06Livelihood.PartnerWithXiaoman, ST06Livelihood.RepairStallAcrossTheStreet })
+            {
+                var values = new Dictionary<string, int>();
+                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values,
+                    moreCases: TaoJi(stays, marketDay: true));
+                Assert.That(M16EpilogueFacts.EvaluateEligibleLetters(Reader(values)) &
+                    M16DeliveredLettersFlags.ST06TaoJi, Is.EqualTo(M16DeliveredLettersFlags.None),
+                    "She stays in Qiaoxi and has nothing to write home about.");
+            }
+        }
+
+        private static void AssertTaoJiLetterLacks(Action<Func<string, int>, Action<string, int>> record,
+            string absentZh, string why)
+        {
+            var root = new GameObject("M16 Tao Ji letter");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values, moreCases: record);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                    (key, value) => values[key] = value))
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    for (int i = 0; i < 12 && view.LastReadLetter != M16DeliveredLettersFlags.ST06TaoJi; i++)
+                        view.ReadNextLetterButton.onClick.Invoke();
+                    Assert.That(view.LastReadLetter, Is.EqualTo(M16DeliveredLettersFlags.ST06TaoJi));
+                    Assert.That(view.Pager.FullText.Replace("\n", ""), Does.Not.Contain(absentZh), why);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void TheRegisterShowsTheHandsOfSettledCasesOnly()
         {

@@ -24,7 +24,8 @@ namespace Rpg.Runtime
             M16DeliveredLettersFlags.ST02RiverLanterns,
             M16DeliveredLettersFlags.ST03Bathhouse,
             M16DeliveredLettersFlags.ST04EchoValley,
-            M16DeliveredLettersFlags.ST05TwoDoors
+            M16DeliveredLettersFlags.ST05TwoDoors,
+            M16DeliveredLettersFlags.ST06TaoJi
         };
 
         private readonly GameObject canvasObject;
@@ -704,6 +705,8 @@ namespace Rpg.Runtime
                     return Copy("m16.epilogue.letter_button.two_doors", zh);
                 case M16DeliveredLettersFlags.ST04EchoValley:
                     return Copy("m16.epilogue.letter_button.echo_valley", zh);
+                case M16DeliveredLettersFlags.ST06TaoJi:
+                    return Copy("m16.epilogue.letter_button.tao_ji", zh);
                 default:
                     return Copy("m16.epilogue.letter_button.all_read", zh);
             }
@@ -732,6 +735,19 @@ namespace Rpg.Runtime
             string letter = Copy("m16.epilogue.letter.echo_valley_board", zh) + Copy(road, zh);
             if (session.EchoValleyLetterStoneDelivered)
                 letter += Copy("m16.epilogue.letter.echo_valley_stone", zh);
+            return letter;
+        }
+
+        // SCENE_SCRIPT_ST06 六·来信: the traveling mender grumbles about the
+        // wood; a ticket back for the market only when she enclosed one; a
+        // chair that was covered up and never put right still weighs on the shop.
+        private string FormatTaoJiLetter(bool zh)
+        {
+            string letter = Copy("m16.epilogue.letter.tao_ji", zh);
+            if (session.TaoJiLetterMarketTicket)
+                letter += Copy("m16.epilogue.letter.tao_ji_ticket", zh);
+            if (session.TaoJiLetterUnremediatedCoverUp)
+                letter += Copy("m16.epilogue.letter.tao_ji_chairs", zh);
             return letter;
         }
 
@@ -826,6 +842,8 @@ namespace Rpg.Runtime
                     }
                 case M16DeliveredLettersFlags.ST04EchoValley:
                     return FormatEchoValleyLetter(zh);
+                case M16DeliveredLettersFlags.ST06TaoJi:
+                    return FormatTaoJiLetter(zh);
                 case M16DeliveredLettersFlags.ST01LiuLing:
                     return Copy(session.LiuLingLetterTheater == ST01TheaterChoice.KeepContractAndHearResidents
                         ? "m16.epilogue.letter.liu_ling_grand_theater"
