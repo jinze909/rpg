@@ -695,31 +695,12 @@ namespace Rpg.Runtime
             GoOnAfterWhiteReed();
         }
 
-        // ST-02's word from Luting comes after the troupe's night, in the
-        // same window before Lu Jun's camp.
+        // The regional side trips (ST-02 Luting, ST-03/ST-04 Zhongling) come
+        // after the troupe's night, in the same window before Lu Jun's camp.
         private void GoOnAfterWhiteReed()
         {
             whiteReed = null;
-            if (OfferLutingLanterns())
-                return;
-            GoOnAfterLuting();
-        }
-
-        // ST-03's word from Zhongling comes next in the same window.
-        private void GoOnAfterLuting()
-        {
-            lutingLanterns = null;
-            if (OfferZhonglingBathhouse())
-                return;
-            GoOnAfterBathhouse();
-        }
-
-        // ST-04's word from the Zhongling road follows the bathhouse in the
-        // same window (STORY_OUTLINE: 钟岭调查 ST-03、ST-04).
-        private void GoOnAfterBathhouse()
-        {
-            zhonglingBathhouse = null;
-            if (OfferZhonglingEchoValley())
+            if (OfferSideTrips())
                 return;
             GoOnToLuJun();
         }
@@ -727,9 +708,7 @@ namespace Rpg.Runtime
         private void GoOnToLuJun()
         {
             whiteReed = null;
-            lutingLanterns = null;
-            zhonglingBathhouse = null;
-            zhonglingEchoValley = null;
+            sideTrips = null;
             // Leave Linchao: Lu Jun's camp is a walk of its own.
             ReleaseSceneBackdrop();
             luJunPending = true;
@@ -769,61 +748,29 @@ namespace Rpg.Runtime
             return true;
         }
 
-        private ReturnLutingLanternDetour lutingLanterns;
+        private ReturnM02SideTripWindow sideTrips;
+        /// <summary>The side trips between M02 and M03 (the card naming Luting
+        /// and Zhongling, a word card, or a tale under way), or null.</summary>
+        public ReturnM02SideTripWindow ActiveSideTrips => sideTrips;
         /// <summary>The word from Luting, ST-02's river tale or its ending
         /// between M02 and M03, or null.</summary>
-        public ReturnLutingLanternDetour ActiveLutingLanternDetour => lutingLanterns;
-
-        private bool OfferLutingLanterns()
-        {
-            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
-            if (variables == null || onFinished == null)
-                return false;
-            lutingLanterns = ReturnLutingLanternDetour.TryOffer(transform, key => variables.GetInt(key),
-                (key, value) => variables.Set(key, value), GoOnAfterLuting);
-            if (lutingLanterns == null)
-                return false;
-            // Luting's river replaces the town once the player sets off.
-            lutingLanterns.LeavingTown = ReleaseSceneBackdrop;
-            return true;
-        }
-
-        private ReturnZhonglingBathhouseDetour zhonglingBathhouse;
+        public ReturnLutingLanternDetour ActiveLutingLanternDetour => sideTrips?.Luting;
         /// <summary>The word from Zhongling, ST-03's bathhouse tale or its
         /// ending between M02 and M03, or null.</summary>
-        public ReturnZhonglingBathhouseDetour ActiveZhonglingBathhouseDetour => zhonglingBathhouse;
-
-        private bool OfferZhonglingBathhouse()
-        {
-            var variables = Maki.Initialized ? Maki.Game?.Variables : null;
-            if (variables == null || onFinished == null)
-                return false;
-            zhonglingBathhouse = ReturnZhonglingBathhouseDetour.TryOffer(transform, key => variables.GetInt(key),
-                (key, value) => variables.Set(key, value), GoOnAfterBathhouse);
-            if (zhonglingBathhouse == null)
-                return false;
-            // Zhongling's night replaces the town once the player sets off.
-            zhonglingBathhouse.LeavingTown = ReleaseSceneBackdrop;
-            return true;
-        }
-
-        private ReturnZhonglingEchoValleyDetour zhonglingEchoValley;
+        public ReturnZhonglingBathhouseDetour ActiveZhonglingBathhouseDetour => sideTrips?.Bathhouse;
         /// <summary>The word from the Zhongling road, ST-04's walk to the
         /// valley between M02 and M03, or null.</summary>
-        public ReturnZhonglingEchoValleyDetour ActiveZhonglingEchoValleyDetour => zhonglingEchoValley;
+        public ReturnZhonglingEchoValleyDetour ActiveZhonglingEchoValleyDetour => sideTrips?.EchoValley;
 
-        private bool OfferZhonglingEchoValley()
+        private bool OfferSideTrips()
         {
             var variables = Maki.Initialized ? Maki.Game?.Variables : null;
             if (variables == null || onFinished == null)
                 return false;
-            zhonglingEchoValley = ReturnZhonglingEchoValleyDetour.TryOffer(transform, key => variables.GetInt(key),
-                (key, value) => variables.Set(key, value), GoOnToLuJun);
-            if (zhonglingEchoValley == null)
-                return false;
-            // The mountain road replaces the town once the player sets off.
-            zhonglingEchoValley.LeavingTown = ReleaseSceneBackdrop;
-            return true;
+            // Each trip's own scenery replaces the town once the player sets off.
+            sideTrips = ReturnM02SideTripWindow.TryOpen(transform, key => variables.GetInt(key),
+                (key, value) => variables.Set(key, value), ReleaseSceneBackdrop, GoOnToLuJun);
+            return sideTrips != null;
         }
 
         private void OpenLuJunWhenReady()
@@ -1273,9 +1220,7 @@ namespace Rpg.Runtime
              qiQueNight != null || luJun != null || xiaodouFarewell != null || qiQueCup != null ||
              dockPreflight != null || townWalk != null || campWalk != null ||
              (whiteReed != null && whiteReed.IsActive) ||
-             (lutingLanterns != null && lutingLanterns.IsActive) ||
-             (zhonglingBathhouse != null && zhonglingBathhouse.IsActive) ||
-             (zhonglingEchoValley != null && zhonglingEchoValley.IsActive));
+             (sideTrips != null && sideTrips.IsActive));
 
         private static bool UiCancelPressed()
         {
@@ -1349,12 +1294,8 @@ namespace Rpg.Runtime
             qiQueNight = null;
             whiteReed?.Dispose();
             whiteReed = null;
-            lutingLanterns?.Dispose();
-            lutingLanterns = null;
-            zhonglingBathhouse?.Dispose();
-            zhonglingBathhouse = null;
-            zhonglingEchoValley?.Dispose();
-            zhonglingEchoValley = null;
+            sideTrips?.Dispose();
+            sideTrips = null;
             luJun?.Dispose();
             luJun = null;
             xiaodouFarewell?.Dispose();
@@ -1426,11 +1367,8 @@ namespace Rpg.Runtime
             if (qiQueNightPending)
                 OpenQiQueNightWhenReady();
             whiteReed?.GoOnIfLost();
-            lutingLanterns?.Tick(Time.unscaledDeltaTime);
-            lutingLanterns?.GoOnIfLost();
-            zhonglingBathhouse?.Tick(Time.unscaledDeltaTime);
-            zhonglingBathhouse?.GoOnIfLost();
-            zhonglingEchoValley?.GoOnIfLost();
+            sideTrips?.Tick(Time.unscaledDeltaTime);
+            sideTrips?.GoOnIfLost();
             if (luJunPending)
                 OpenLuJunWhenReady();
             RecoverLostCampWalk();
@@ -1454,9 +1392,7 @@ namespace Rpg.Runtime
                 dock?.LayoutForViewportAspect(aspect);
                 qiQueNight?.LayoutForViewportAspect(aspect);
                 whiteReed?.LayoutForViewportAspect(aspect);
-                lutingLanterns?.LayoutForViewportAspect(aspect);
-                zhonglingBathhouse?.LayoutForViewportAspect(aspect);
-                zhonglingEchoValley?.LayoutForViewportAspect(aspect);
+                sideTrips?.LayoutForViewportAspect(aspect);
                 luJun?.LayoutForViewportAspect(aspect);
                 xiaodouFarewell?.LayoutForViewportAspect(aspect);
                 qiQueCup?.LayoutForViewportAspect(aspect);
@@ -1484,12 +1420,8 @@ namespace Rpg.Runtime
             qiQueNight?.Dispose();
             whiteReed?.Abandon();
             whiteReed = null;
-            lutingLanterns?.Abandon();
-            lutingLanterns = null;
-            zhonglingBathhouse?.Abandon();
-            zhonglingBathhouse = null;
-            zhonglingEchoValley?.Abandon();
-            zhonglingEchoValley = null;
+            sideTrips?.Abandon();
+            sideTrips = null;
             luJun?.Dispose();
             xiaodouFarewell?.Dispose();
             qiQueCup?.Dispose();
