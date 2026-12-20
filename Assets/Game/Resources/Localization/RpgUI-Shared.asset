@@ -12591,6 +12591,34 @@ MonoBehaviour:
     m_Key: m10.jingwan.goal.hall_errands
     m_Metadata:
       m_Items: []
+  - m_Id: 94572955270483
+    m_Key: m10.jingwan.registry.body_deferred
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270484
+    m_Key: m10.jingwan.registry.body_not_rescued
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270485
+    m_Key: m10.jingwan.bench.miner_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270486
+    m_Key: m10.jingwan.bench.miner_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270487
+    m_Key: m10.jingwan.bench.camp_tag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270488
+    m_Key: m10.jingwan.bench.miner_mismatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94572955270489
+    m_Key: m10.jingwan.bench.miner_matched
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
