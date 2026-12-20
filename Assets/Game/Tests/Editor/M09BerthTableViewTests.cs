@@ -890,6 +890,94 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void FirstVisitEnglishCargoQuoteFitsWithoutMovingTheControls()
+        {
+            VerifyFirstVisitEnglishCargoQuote(960, 540);
+            VerifyFirstVisitEnglishCargoQuote(320, 800);
+            VerifyFirstVisitEnglishCargoQuote(320, 568);
+        }
+
+        private static void VerifyFirstVisitEnglishCargoQuote(int width, int height)
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("M09 first visit without Shen Li");
+            M09BerthTableView view = null;
+            try
+            {
+                const M07RouteCostFlags costs =
+                    M07RouteCostFlags.PierRepairAndInjuryCost | M07RouteCostFlags.FallbackTransferCost;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                var session = new M09BerthTableSession(shenLiPresent: false, m07RouteCosts: costs);
+                view = new M09BerthTableView(root.transform, session, _ => { }, showSecondWorldNotice: true);
+                view.LayoutForViewportAspect((float)width / height);
+                int before = session.TotalBerths;
+                int ink = view.Summary.fontSize;
+                var settle = (RectTransform)view.SettleButton.transform;
+                var absoluteSettle = view.Panel.anchoredPosition + settle.anchoredPosition;
+                float authoredHeight = view.Panel.sizeDelta.y;
+                AssertSummaryFits(view, "first visit, before conversation");
+                Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    $"m09-berth-first-visit-before-qi-que-en-{width}x{height}", width, height);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(session.QiDebtDisclosedHere, Is.False, "Language must not perform a cargo deal.");
+                Assert.That(session.TotalBerths, Is.EqualTo(before));
+                Assert.That(view.Summary.text, Does.Contain(M09BerthTableView.RouteCostRow(costs, true)));
+                Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
+                AssertSummaryFits(view, "Chinese before the cargo deal");
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    $"m09-berth-first-visit-before-qi-que-zh-{width}x{height}", width, height);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(session.TotalBerths, Is.EqualTo(before));
+                Assert.That(view.QiQueButton.IsActive() && view.QiQueButton.IsInteractable(), Is.True);
+                view.QiQueButton.OnSubmit(new UnityEngine.EventSystems.BaseEventData(
+                    UnityEngine.EventSystems.EventSystem.current));
+                Assert.That(session.QiDebtDisclosedHere, Is.True);
+                Assert.That(view.QiQueButton.IsInteractable(), Is.False,
+                    "A second keyboard/pad submit cannot make another cargo promise.");
+                view.QiQueButton.OnSubmit(new UnityEngine.EventSystems.BaseEventData(
+                    UnityEngine.EventSystems.EventSystem.current));
+                Assert.That(session.TotalBerths, Is.EqualTo(before + 3));
+                Assert.That(session.CurrentShortfall, Is.GreaterThan(0));
+                Assert.That(view.Summary.text, Does.Contain(M09BerthTableView.RouteCostRow(costs, false)));
+                Assert.That(view.Summary.text, Does.Contain(RpgUiLocalization.Get(
+                    "m09.berth_table.debt_moment", RpgUiLocalization.English)));
+                AssertSummaryFits(view, "first visit after Qi Que's cargo deal");
+                Assert.That(view.Summary.fontSize, Is.EqualTo(ink), "Fit must not shrink body text.");
+                Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    $"m09-berth-first-visit-after-qi-que-en-{width}x{height}", width, height);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(view.Panel.sizeDelta.y, Is.EqualTo(authoredHeight), "No English-only height leaks into Chinese.");
+                Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
+                AssertSummaryFits(view, "Chinese after the same cargo deal");
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    $"m09-berth-first-visit-after-qi-que-zh-{width}x{height}", width, height);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                AssertSummaryFits(view, "English restored after the language round trip");
+                Assert.That(session.TotalBerths, Is.EqualTo(before + 3));
+
+                if (width == 320 && height == 568)
+                {
+                    view.LayoutForViewportAspect(960f / 540f);
+                    AssertSummaryFits(view, "short phone rotated wide after the cargo deal");
+                    view.LayoutForViewportAspect(320f / 568f);
+                    AssertSummaryFits(view, "short phone rotated back after the cargo deal");
+                    Assert.That(view.Panel.anchoredPosition + settle.anchoredPosition, Is.EqualTo(absoluteSettle));
+                    Assert.That(session.QiDebtDisclosedHere, Is.True);
+                    Assert.That(session.TotalBerths, Is.EqualTo(before + 3),
+                        "Changing orientation must not replay Qi Que’s cargo deal.");
+                }
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void RouteCostRowFitsSummaryInLandscapeAndPortrait()
         {
             string previousLanguage = RpgUiLocalization.Language;

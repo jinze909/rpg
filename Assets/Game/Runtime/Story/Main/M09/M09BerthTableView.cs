@@ -233,6 +233,7 @@ namespace Rpg.Runtime
                 ApplyButtonGeometry(settleButton, settleLabel, new Vector2(0f, -412f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(openingContinueButton, openingContinueLabel,
                     new Vector2(0f, -412f), new Vector2(842f, 72f), 36);
+                FitFirstVisitCargoCopy();
                 return;
             }
 
@@ -261,6 +262,42 @@ namespace Rpg.Runtime
             ApplyButtonGeometry(settleButton, settleLabel, new Vector2(280f, -142f), new Vector2(286f, 34f), 15);
             ApplyButtonGeometry(openingContinueButton, openingContinueLabel,
                 new Vector2(280f, -142f), new Vector2(286f, 34f), 15);
+            FitFirstVisitCargoCopy();
+        }
+
+        private void FitFirstVisitCargoCopy()
+        {
+            if (openingExchangePending || !showSecondWorldNotice || session.ShenLiPresent ||
+                !session.QiDebtDisclosedHere || RpgUiLocalization.Language != RpgUiLocalization.English ||
+                summary.font == null || summary.pixelsPerUnit <= 0f)
+                return;
+
+            // Keep the original ink size and panel foot. Raise the heading
+            // only by the space the settled cargo quote actually needs.
+            var body = summary.rectTransform;
+            Vector2 bodySize = body.sizeDelta;
+            var settings = summary.GetGenerationSettings(bodySize);
+            float preferred = summary.cachedTextGeneratorForLayout.GetPreferredHeight(summary.text, settings)
+                / summary.pixelsPerUnit;
+            if (preferred <= bodySize.y || float.IsNaN(preferred) || float.IsInfinity(preferred))
+                return;
+
+            float extra = Mathf.Min(portraitLayout ? 168f : 112f,
+                Mathf.Ceil(preferred - bodySize.y) + 4f);
+            Vector2 delta = new Vector2(0f, extra);
+            Vector2 half = delta * 0.5f;
+            panel.sizeDelta += delta;
+            panel.anchoredPosition += half;
+            panelBorder.sizeDelta += delta;
+            panelBacking.sizeDelta += delta;
+            heading.rectTransform.anchoredPosition += half;
+            body.sizeDelta += delta;
+            ((RectTransform)hanQiaoButton.transform).anchoredPosition -= half;
+            ((RectTransform)shipwrightButton.transform).anchoredPosition -= half;
+            ((RectTransform)qiQueButton.transform).anchoredPosition -= half;
+            ((RectTransform)reconcileButton.transform).anchoredPosition -= half;
+            ((RectTransform)settleButton.transform).anchoredPosition -= half;
+            ((RectTransform)openingContinueButton.transform).anchoredPosition -= half;
         }
 
         private static void ApplyButtonGeometry(
@@ -346,6 +383,11 @@ namespace Rpg.Runtime
                 (routeCosts.Length > 0 ? routeCosts + "\n" : string.Empty) +
                 secondWorldNotice + (showSecondWorldNotice ? "\n" : string.Empty) +
                 tableLine + debtMoment + shenMoment;
+
+            // The same view refreshes after a deal or language change. Start
+            // from the authored geometry, then measure the new complete text.
+            if (!session.ShenLiPresent && showSecondWorldNotice)
+                ApplyLayoutGeometry();
 
             hanQiaoLabel.text = RpgChoiceConsequences.Label(
                 Copy("m09.berth_table.choice.han_qiao", zh),
