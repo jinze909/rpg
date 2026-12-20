@@ -12838,6 +12838,10 @@ MonoBehaviour:
     m_Localized: "\n信末她问起铺里：小满还在一家一家去找那两位顾客，说明、赔钱。那两把椅子的事还没有了。"
     m_Metadata:
       m_Items: []
+  - m_Id: 5821126075873068
+    m_Localized: "沈砾坐在你旁边，一直没说话，直到火快灭了，她才低声开口。\n沈砾：“今天没有人划名字。”\n你：“嗯。”\n沈砾：“挺好。”"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
