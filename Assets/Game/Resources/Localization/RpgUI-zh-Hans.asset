@@ -13066,6 +13066,14 @@ MonoBehaviour:
     m_Localized: "最后一页是他亲手添的一行：“有人答应过我守口，后来没有守。这一笔，我记着。”"
     m_Metadata:
       m_Items: []
+  - m_Id: 6323170629232740
+    m_Localized: "易达跟着船走了，如今在镜湾给人做账。他偷偷开闸帮过你们那一次，卷里也记着：帮过的忙记着，该记的账也照样记着。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8529940942749648
+    m_Localized: "易达还在岛上。卷里只写了这一句，没核实过的，一个字也没多写。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -13070,6 +13070,14 @@ MonoBehaviour:
     m_Localized: " The last page is a line in his own hand: \"Someone once promised me they would keep it quiet, and didn't. I haven't forgotten.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 6323170629232740
+    m_Localized: " Yida went with the boats and keeps books for someone in Jingwan now. The time he opened the sluice for you is in the file too: the help is written down, and so is everything else."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8529940942749648
+    m_Localized: " Yida is still on the island. The file says only that; nothing that hasn't been checked is written in."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
