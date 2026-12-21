@@ -2183,6 +2183,8 @@ namespace Rpg.Tests.Editor
             "st06.taoji_homecoming.repair.cover_owned_up",
             "st06.taoji_homecoming.repair.tell_herself",
             "st06.taoji_homecoming.supper.body",
+            "st06.taoji_homecoming.supper.doorstep_letter",
+            "st06.taoji_homecoming.supper.roll_name",
             // tools/localization/strings/ui_core.json
             "ui.pause.log.empty",
             "ui.pause.log.title",

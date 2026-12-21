@@ -13067,6 +13067,14 @@ MonoBehaviour:
     m_Key: m16.epilogue.afternoon.office_lu_jun_promise
     m_Metadata:
       m_Items: []
+  - m_Id: 5708742778982393
+    m_Key: st06.taoji_homecoming.supper.doorstep_letter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533314979004002
+    m_Key: st06.taoji_homecoming.supper.roll_name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
