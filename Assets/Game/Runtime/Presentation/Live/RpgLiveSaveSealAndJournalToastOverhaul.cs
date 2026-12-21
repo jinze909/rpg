@@ -94,10 +94,7 @@ namespace Rpg.Runtime
             if (obj == null)
                 return;
 
-            if (Application.isPlaying)
-                Destroy(obj);
-            else
-                DestroyImmediate(obj);
+            RpgPresentationMath.DestroySafe(obj);
             obj = null;
         }
 
