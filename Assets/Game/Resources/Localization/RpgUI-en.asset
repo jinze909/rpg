@@ -12926,6 +12926,62 @@ MonoBehaviour:
     m_Localized: "A few craftsmen crouch on the open ground with their tools laid out, asking whoever is near: does anyone here need hands? A carpenter, a blacksmith, two net-menders. Someone soon leads them away.\nIn the medical tent lie a few people hurt inside the pass. The doctor changes their dressings and writes in a notebook as he goes: where each was hurt, and who should answer for it.\nBeside the settlement ledger, someone reads out the sums: unpaid berth fees, repair costs, the money lost on cargo. Every sum has a name after it. Some are other people's. Some are yours. You stop and hear it to the end."
     m_Metadata:
       m_Items: []
+  - m_Id: 6513034077696500
+    m_Localized: "AT SEA — THE FIRST NIGHT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5316851044776797
+    m_Localized: "At sea, the first night out. Thick fog.\nAfter dark the fog stands up off the water. First a fuzzy ring grows round the masthead lamp; then you cannot even see the bow. The crew talk lower and lower, as if the fog might be listening.\nA Yuan sits by the tiller, plucking a string and stopping, plucking and stopping, humming the song from the night before you sailed.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5358883976915620
+    m_Localized: "A Yuan: \"Yesterday I sang this line as 'tide'. Today I want it to be 'dawn'.\"\nQi Que leans in the hatchway without looking up.\nQi Que: \"Change it once more and I'll change the crew's share once more.\"\nA Yuan laughs and doesn't stop, singing the line again with the word swapped.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6539090106958620
+    m_Localized: "The fog gets thicker. There is no light anywhere, and even the waves on the hull sound muffled, as if through a quilt. A young hand can't hold it in any longer and calls \"Qi Que\" through the fog, asking whether to light another lamp.\nQi Que: \"Don't call my name in the fog. My name is expensive. Every time you call it, I charge.\"\nThe crew laugh under their breath. The laughter has barely stopped when a dull knock comes from under the boat, like something scraping along the keel. All the laughter stops at once.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6434012942642746
+    m_Localized: "The fog gets thicker. There is no light anywhere, and even the waves on the hull sound muffled, as if through a quilt. Then a dull knock comes from under the boat, like something scraping along the keel. Nobody on board says a word.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6389591507479929
+    m_Localized: "Ahead are the old reefs. The rocks hide under the water, and there is more behind the fog: men waiting to stop boats, and something alive that makes its living in these waters. Even by daylight this stretch is hard going; now you can see nothing at all.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5603922177294924
+    m_Localized: "Qi Que tucks her ledger inside her coat, walks to the bow, and waves you over.\nQi Que: \"Come here. Tonight I'll teach you something for free.\"\nShe stands you at the very front of the bow, back to the masthead lamp, facing all that white.\nQi Que: \"The fog in the strait holds a sound for a long time, and sends it back late. Call into the fog, wait for the echo, and judge the distance by the delay. It's good for a li at most, and useless once the fog lifts.\"\nYou: \"And if it never comes back?\"\nQi Que: \"Then there's nothing within a li ahead. That's good news too.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7280470326833915
+    m_Localized: "The pilot who agreed to teach you walks to the bow and waves you over.\nYour teacher: \"Come here. Tonight I'll teach you something for free.\"\nYou stand at the very front of the bow, back to the masthead lamp, facing all that white.\nYour teacher: \"The fog in the strait holds a sound for a long time, and sends it back late. Call into the fog, wait for the echo, and judge the distance by the delay. It's good for a li at most, and useless once the fog lifts.\"\nYou: \"And if it never comes back?\"\nYour teacher: \"Then there's nothing within a li ahead. That's good news too.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8025935769074484
+    m_Localized: "Call into the fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8458763695954711
+    m_Localized: "Only when the echoes come back far and scattered again does Qi Que straighten up and let out a long breath.\nQi Que: \"I'll take the pilot's fee for this run out of your account.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6780576763790746
+    m_Localized: "Only when the echoes come back far and scattered again does anyone on board straighten up and let out a long breath.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6324673374147096
+    m_Localized: "A Yuan hands the tiller to one of the crew, comes over, and sits on the bollard beside you.\nA Yuan: \"Listen to the tail of the call. Even from the same person, the next call won't come back quite like the last.\"\nThen he goes back to humming the song."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7390433807535460
+    m_Localized: " This time you can't tell whether he sings 'tide' or 'dawn'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5976035384397954
+    m_Localized: "Sail on to the outer harbor"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

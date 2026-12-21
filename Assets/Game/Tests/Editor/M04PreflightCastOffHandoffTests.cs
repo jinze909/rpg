@@ -203,6 +203,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(vars.GetInt(FogListeningFacts.CompletedKey), Is.Zero);
                 Assert.That(deliveries, Is.Zero, "Cast-off must open the actual fog leg.");
                 castOff.onClick.Invoke();
+                ReadFogNight(continuation);
                 Assert.That(FindButton(owner, "Fog continue").interactable, Is.False);
 
                 FindButton(owner, "Fog focus listen").onClick.Invoke();
@@ -213,6 +214,7 @@ namespace Rpg.Tests.Editor
                 Button finishFog = FindButton(owner, "Fog continue");
                 Assert.That(finishFog.interactable, Is.True);
                 finishFog.onClick.Invoke();
+                ReadFogNight(continuation);
                 M04ToM05SeaCrossingHost activeCrossing = continuation.ActiveSeaCrossing;
                 Assert.That(activeCrossing, Is.Not.Null);
                 Assert.That(activeCrossing.Stage,
@@ -477,6 +479,7 @@ namespace Rpg.Tests.Editor
                 completion.SetValue(failed, new Action(() => deliveries++));
                 finishDock.Invoke(failed, null);
                 FindButton(failedOwner, "M04 cast off confirm").onClick.Invoke();
+                ReadFogNight(failed);
                 FindButton(failedOwner, "Fog helm hold").onClick.Invoke();
                 FindButton(failedOwner, "Fog helm hold").onClick.Invoke();
                 FindButton(failedOwner, "Fog helm starboard").onClick.Invoke();
@@ -807,6 +810,7 @@ namespace Rpg.Tests.Editor
 
                 FindButton(owner, "M04 cast off confirm").onClick.Invoke();
                 Assert.That(read(M04DepartureFacts.SailedKey), Is.EqualTo(1));
+                ReadFogNight(continuation);
                 Assert.That(FindButton(owner, "Fog helm hold").interactable, Is.True);
                 Assert.That(read(M05LandingFacts.ConfirmedKey), Is.Zero);
                 LogAssert.NoUnexpectedReceived();
@@ -1379,6 +1383,20 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
                 }
             }
+        }
+
+        // SCENE_SCRIPT_M05 一·海峡听雾: the story reads the first night's
+        // talk before the listening and its last words after a cleared reef.
+        private static void ReadFogNight(ReturnOpeningContinuation continuation)
+        {
+            M04ToM05SeaCrossingHost crossing = continuation.ActiveSeaCrossing;
+            Assert.That(crossing, Is.Not.Null);
+            Assert.That(crossing.ShowFogNightDialogue, Is.True);
+            M05FogNightCard card = crossing.FogNightCard;
+            Assert.That(card, Is.Not.Null, "The first night is read around the listening.");
+            card.Pager.FinishAll();
+            card.ContinueButton.onClick.Invoke();
+            Assert.That(crossing.FogNightCard, Is.Null);
         }
 
         private static Button FindButton(GameObject owner, string name)

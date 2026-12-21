@@ -12923,6 +12923,62 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.harbor.dockside
     m_Metadata:
       m_Items: []
+  - m_Id: 6513034077696500
+    m_Key: m05.fog_night.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5316851044776797
+    m_Key: m05.fog_night.prelude.nightfall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5358883976915620
+    m_Key: m05.fog_night.prelude.song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6539090106958620
+    m_Key: m05.fog_night.prelude.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6434012942642746
+    m_Key: m05.fog_night.prelude.thud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6389591507479929
+    m_Key: m05.fog_night.prelude.reef
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5603922177294924
+    m_Key: m05.fog_night.prelude.teach_qi_que
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7280470326833915
+    m_Key: m05.fog_night.prelude.teach_pilot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8025935769074484
+    m_Key: m05.fog_night.prelude.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8458763695954711
+    m_Key: m05.fog_night.epilogue.fee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6780576763790746
+    m_Key: m05.fog_night.epilogue.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6324673374147096
+    m_Key: m05.fog_night.epilogue.a_yuan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7390433807535460
+    m_Key: m05.fog_night.epilogue.song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5976035384397954
+    m_Key: m05.fog_night.epilogue.continue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
