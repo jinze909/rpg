@@ -1247,6 +1247,87 @@ namespace Rpg.Tests.Editor
         // SCENE_SCRIPT_M13 二·对白: A Yuan's "这趟回来我要把第三段唱完。"
         // is answered by Qi Que, "你上次也这么说。", and he lets it go.
         [Test]
+        public void QiQueAnswersAfterAYuansVerseOnTheActualShortPortraitWarningPages()
+        {
+            const int width = 320;
+            const int height = 568;
+            var root = new GameObject("M13 risk responses on a short phone");
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (bool explicitConsequences in new[] { false, true })
+                using (new ChoiceConsequencesSetting(explicitConsequences))
+                foreach (bool zh in new[] { true, false })
+                {
+                    RpgUiLocalization.SetLanguage(zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                    var session = new M13DepartureRiskSession();
+                    int departures = 0;
+                    using (var view = new M13DepartureRiskView(root.transform, session, _ => departures++))
+                    {
+                        view.LayoutForViewportAspect((float)width / height);
+                        session.DeliverQiQueWarning();
+                        view.Refresh();
+                        var pager = view.Pager;
+                        var canvas = view.Panel.GetComponentInParent<Canvas>();
+                        Assert.That(canvas, Is.Not.Null);
+                        string verse = zh ? "第三段唱完" : "finish the third verse";
+                        string reply = zh ? "你上次也这么说" : "You said that last time";
+                        int versePage = -1;
+                        int replyPage = -1;
+                        for (int i = 0, count = pager.PageCount; i < count; i++)
+                        {
+                            pager.RevealPage();
+                            Assert.That(pager.PageIndex, Is.EqualTo(i));
+                            Canvas.ForceUpdateCanvases();
+                            var text = pager.PageText;
+                            Assert.That(text.preferredHeight, Is.LessThanOrEqualTo(text.rectTransform.rect.height + 1f));
+                            if (text.text.Contains(verse))
+                            {
+                                Assert.That(versePage, Is.EqualTo(-1));
+                                Assert.That(view.Heading.text, Is.EqualTo(zh ? "阿鸢" : "A Yuan"));
+                                versePage = i;
+                            }
+                            if (text.text.Contains(reply))
+                            {
+                                Assert.That(replyPage, Is.EqualTo(-1));
+                                Assert.That(view.Heading.text, Is.EqualTo(zh ? "祁雀" : "Qi Que"));
+                                replyPage = i;
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    "m13-warning-qi-que-reply-" + (explicitConsequences ? "explicit" : "soft") +
+                                    "-" + (zh ? "zh" : "en") + "-320x568", width, height);
+                            }
+                            if (!pager.HasMorePages)
+                                break;
+                            Assert.That(pager.NextButton.IsInteractable(), Is.True);
+                            if (versePage == i)
+                            {
+                                // Exercise the actual lower edge of Next on the transition into the reply.
+                                TapPortraitButton(canvas, pager.NextButton, expectedInteractable: true,
+                                    expectedHeight: 24f, viewportHeight: height);
+                                Assert.That(pager.PageIndex, Is.EqualTo(i + 1), "One edge tap advances once.");
+                                Assert.That(session.ExplicitHighRiskConsent, Is.False, "Next is not consent.");
+                            }
+                            else
+                            {
+                                pager.NextButton.onClick.Invoke();
+                            }
+                        }
+                        Assert.That(versePage, Is.GreaterThanOrEqualTo(0));
+                        Assert.That(replyPage, Is.GreaterThan(versePage));
+                        Assert.That(session.ExplicitHighRiskConsent, Is.False);
+                        Assert.That(session.IsDeparted, Is.False);
+                        Assert.That(departures, Is.Zero);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void QiQueAnswersAYuanAfterHerWarning()
         {
             foreach (string key in new[]

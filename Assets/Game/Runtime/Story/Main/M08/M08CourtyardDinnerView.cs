@@ -114,13 +114,15 @@ namespace Rpg.Runtime
                 !pager.IsReading;
             portraitLayout = portrait;
 
-            float height = portrait ? 860f : 256f;
+            // Leave the reading footer and bottom edge fixed relative to the action rows.
+            const float portraitGrowth = 90f;
+            float height = portrait ? 860f + 2f * portraitGrowth : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 440f : 138f);
-            SetRect(heading.rectTransform, 0f, portrait ? 382f : 102f, 842f, portrait ? 56f : 28f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 440f + portraitGrowth : 138f);
+            SetRect(heading.rectTransform, 0f, portrait ? 382f + portraitGrowth : 102f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
-            SetRect(body.rectTransform, 0f, portrait ? 178f : 40f, 842f, portrait ? 316f : 84f);
+            SetRect(body.rectTransform, 0f, portrait ? 178f + portraitGrowth : 40f, 842f, portrait ? 316f : 84f);
             SetType(body, portrait ? 29 : 15);
             var landscape = new[]
             {
@@ -130,9 +132,9 @@ namespace Rpg.Runtime
             };
             for (int i = 0; i < buttons.Length; i++)
             {
-                Vector2 pos = portrait ? new Vector2(0f, -114f - 84f * i) : landscape[i];
+                Vector2 pos = portrait ? new Vector2(0f, -54f - 144f * i) : landscape[i];
                 SetRect((RectTransform)buttons[i].transform, pos.x, pos.y,
-                    portrait ? 842f : (i == 2 ? 240f : 842f), portrait ? 72f : 36f);
+                    portrait ? 842f : (i == 2 ? 240f : 842f), portrait ? 132f : 36f);
                 SetType(labels[i], portrait ? 28 : 14);
             }
 

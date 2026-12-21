@@ -210,8 +210,27 @@ namespace Rpg.Tests.Editor
                         view.WithdrawLuJunButton);
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x800-route-" + locale, 320, 800);
 
-                    view.DetainLuJunButton.onClick.Invoke();
+                    // At phone height, an edge tap on the middle row must not pick either neighbor.
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Assert.That(view.Pager.FullText, Is.EqualTo(originalText));
+                    AssertPortraitDecisions(view, view.RelieveLuJunButton, view.DetainLuJunButton,
+                        view.WithdrawLuJunButton);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m14-320x568-route-" + locale, 320, 568);
+                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    {
+                        CheckPortraitPassageEdges(canvas, canvas.gameObject, view.RelieveLuJunButton,
+                            height: 568, readingControl: false);
+                        CheckPortraitPassageEdges(canvas, canvas.gameObject, view.WithdrawLuJunButton,
+                            height: 568, readingControl: false);
+                        CheckPortraitPassageEdges(canvas, canvas.gameObject, view.DetainLuJunButton,
+                            height: 568, readingControl: false, activateAction: true);
+                    }
+                    else
+                    {
+                        view.DetainLuJunButton.onClick.Invoke();
+                    }
                     Assert.That(session.Phase, Is.EqualTo(M14Phase.CivilianExitVerification));
+                    Assert.That(writes, Is.Zero, "Opening the next case step is not final settlement.");
                     view.Pager.FinishAll();
                     view.VerifyCivilianExitButton.onClick.Invoke();
                     Assert.That(session.Phase, Is.EqualTo(M14Phase.AyuanPositionResolution));
@@ -429,7 +448,7 @@ namespace Rpg.Tests.Editor
             => CheckPortraitPassageEdges(canvas, root, next);
 
         private static void CheckPortraitPassageEdges(Canvas canvas, GameObject root, Button next,
-            int height = 800, bool readingControl = true)
+            int height = 800, bool readingControl = true, bool activateAction = false)
         {
             const int width = 320;
             var cameraObject = new GameObject("M14 Next raycast probe", typeof(Camera));
@@ -493,7 +512,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
                         Is.SameAs(next.gameObject));
                 }
-                if (readingControl)
+                if (readingControl || activateAction)
                     Assert.That(ExecuteEvents.Execute(next.gameObject, probe, ExecuteEvents.pointerClickHandler), Is.True);
             }
             finally

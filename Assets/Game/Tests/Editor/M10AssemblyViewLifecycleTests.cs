@@ -385,7 +385,7 @@ namespace Rpg.Tests.Editor
                 view.Pager.FinishAll();
                 view.ObserveNoticeButton.onClick.Invoke();
                 Assert.That(session.Phase, Is.EqualTo(M10AssemblyPhase.ThreeRecordReconciliation));
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 760f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 940f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
@@ -445,7 +445,7 @@ namespace Rpg.Tests.Editor
                     var label = button.GetComponentInChildren<Text>();
                     choiceLabels[i + 1] = (label, 12);
                     Assert.That(button.IsInteractable(), Is.True, button.name);
-                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f), button.name);
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f), button.name);
                     Assert.That(rect.anchoredPosition.x, Is.Zero, button.name);
                     Assert.That(label.fontSize, Is.EqualTo(36), button.name);
                     Assert.That(label.resizeTextMaxSize, Is.EqualTo(36), button.name);
@@ -465,6 +465,7 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 568f);
                 view.Pager.FinishAll();
                 Assert.That(session.Phase, Is.EqualTo(M10AssemblyPhase.HanQiaoConfrontation));
+                Assert.That(view.Panel.anchoredPosition.y - view.Panel.rect.height / 2f, Is.EqualTo(10f));
                 Assert.That(choiceLabels[1].label.text, Does.Contain(chinese ? "丢官" : "loses his post"));
                 Assert.That(choiceLabels[3].label.text, Does.Contain(chinese ? "姜婶" : "Aunt Jiang"));
                 AssertNativePortraitRender(canvas, choices, choiceLabels, height: 568);
@@ -548,8 +549,8 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= height &&
-                        high.y - low.y >= 23.5f, Is.True,
-                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
+                        high.y - low.y >= (controls.Length == 1 ? 23.5f : 43.99f), Is.True,
+                        button.name + " must fit the viewport and meet its paging or decision touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
