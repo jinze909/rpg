@@ -28,6 +28,33 @@ namespace Rpg.Tests.Editor
                 bellTowerSeizureHeard: true), read, write), Is.True);
         }
 
+        private static void PublishBridgeTruth(Func<string, int> read, Action<string, int> write)
+        {
+            M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
+            Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
+                true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
+                M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,
+                leverageWeakenedByRC02: false, coversRC05MountainFamilies: false,
+                bellTowerSeizureHeard: true), read, write), Is.True);
+            Assert.That(M11ReverseRescueFacts.TryRecord(new M11ReverseRescueRecord(
+                true, M11PassEntryMethod.LandGateNegotiation, true,
+                M11ThirdSquadConscriptionStance.NotInPass,
+                M11RescueProvider.FallbackPaidArtisans, 0, false,
+                M11ShenDivisionPact.NoneShenAbsent), read, write), Is.True);
+            Assert.That(M12BridgeTruthFacts.TryRecord(new M12BridgeTruthRecord(
+                false, false, M12LuConfrontationReply.SomeWantNoMoreWar,
+                false, M12StatementFlags.RequiredBase, false,
+                false, M12TruthDisclosure.PublishTruth), read, write), Is.True);
+        }
+
+        [Test]
+        public void PublishingTheBridgeTruthInM12EmptiesHisDeskFromASave()
+        {
+            // M10 kept his ledger confidential; only the M12 bridge truth went public.
+            AssertOffice(PublishBridgeTruth, M07RusFate.Arrested, M07YidaChoice.HandToInspector,
+                true, "鲁斯被捕了", true, "m16-harbor-office-bridge-public");
+        }
+
         [Test]
         public void HanQiaoKeepsHisChairUnlessM10PublishedTheDraft()
         {
