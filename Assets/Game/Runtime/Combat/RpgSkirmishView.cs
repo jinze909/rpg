@@ -94,6 +94,12 @@ namespace Rpg.Runtime
         private Picking picking;
         private int pickingAlly = -1;
         private bool? portraitLayout;
+        private readonly TextGenerator objectiveWrapProbe = new TextGenerator();
+        private string objectiveWrapRaw;
+        private string objectiveWrapRendered;
+        private Font objectiveWrapFont;
+        private Vector2 objectiveWrapSize;
+        private float objectiveWrapPixelsPerUnit;
         private bool disposed;
         private bool reported;
         private readonly TextGenerator terminalLogProbe = new TextGenerator();
@@ -114,6 +120,7 @@ namespace Rpg.Runtime
 
         public RectTransform Panel => panel;
         public Text Heading => heading;
+        public Text Objective => objective;
         public Text Log => log;
         public Text Prompt => prompt;
         public IReadOnlyList<Button> Commands => commands;
@@ -391,7 +398,11 @@ namespace Rpg.Runtime
                 float fit = Mathf.Min(1f, (logicalHeight - 8f) / height);
                 panel.localScale = new Vector3(fit, fit, 1f);
             }
-            if (portraitLayout == portrait) return;
+            if (portraitLayout == portrait)
+            {
+                ApplyObjectiveText();
+                return;
+            }
             portraitLayout = portrait;
             float k = portrait ? 1.9f : 1f;
             float width = 904f;
@@ -405,6 +416,7 @@ namespace Rpg.Runtime
             // Portrait: the objective wraps to three lines at the larger type.
             float objectiveH = portrait ? 150f : 44f;
             Place(objective, 0f, top - 50f * k - objectiveH / 2f, inner, objectiveH, Size(14, k));
+            ApplyObjectiveText();
 
             float y = top - 50f * k - objectiveH - (portrait ? 18f : 8f);
             if (arena != null)
@@ -533,6 +545,35 @@ namespace Rpg.Runtime
         private static string T(string key) => RpgUiLocalization.Get(key);
         private static string F(string key, params object[] args) => string.Format(T(key), args);
 
+        private void ApplyObjectiveText()
+        {
+            string raw = T(copy.ObjectiveKey);
+            // The ST04 320x568 objective stranded a full stop even though the
+            // rest of the objective fit. Keep its punctuation with the text
+            // without shrinking the font or changing the shared battle layout.
+            if (portraitLayout != true || RpgUiLocalization.Language != RpgUiLocalization.Chinese ||
+                copy.ObjectiveKey?.StartsWith("st04.beast_fight.", StringComparison.Ordinal) != true || objective.font == null)
+            {
+                objective.text = raw;
+                return;
+            }
+
+            Vector2 size = objective.rectTransform.rect.size;
+            float pixelsPerUnit = objective.pixelsPerUnit;
+            if (objectiveWrapRaw != raw || objectiveWrapSize != size || objectiveWrapFont != objective.font ||
+                objectiveWrapPixelsPerUnit != pixelsPerUnit)
+            {
+                var settings = objective.GetGenerationSettings(size);
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                objectiveWrapRendered = RpgDialoguePager.WrapChineseKinsoku(raw, objectiveWrapProbe, settings);
+                objectiveWrapRaw = raw;
+                objectiveWrapSize = size;
+                objectiveWrapFont = objective.font;
+                objectiveWrapPixelsPerUnit = pixelsPerUnit;
+            }
+            objective.text = objectiveWrapRendered;
+        }
+
         private string AllyName(int i) => T(runner.Rules.Allies[i].NameKey);
         private string EnemyName(int i) => T(runner.Rules.Enemies[i].NameKey);
 
@@ -550,7 +591,7 @@ namespace Rpg.Runtime
                 runner.Phase == RpgSkirmishPhase.Won || runner.Phase == RpgSkirmishPhase.Lost
                     ? Math.Max(1, state.Round) : state.Round + 1;
             heading.text = F("battle.skirmish.heading", T(copy.TitleKey), round);
-            objective.text = T(copy.ObjectiveKey);
+            ApplyObjectiveText();
 
             for (int i = 0; i < enemyCards.Length; i++)
                 RefreshEnemy(i, state);
