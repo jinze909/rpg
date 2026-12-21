@@ -53,6 +53,7 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
+        private Image portraitDeskNextHitArea;
         private string lastPagerPassageKey;
         private string completedPassageKey;
         private bool restoringFinishedPager;
@@ -282,8 +283,34 @@ namespace Rpg.Runtime
                     nextLabel.rectTransform.offsetMin = portrait ? new Vector2(1f, 1f) : new Vector2(8f, 2f);
                     nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-1f, -1f) : new Vector2(-8f, -2f);
                 }
+                ConfigureDeskNextHitArea(next, desk);
             }
             return true;
+        }
+
+        // The 38-unit visual pager is about 13 px high at 320 px wide.
+        // Keep the ink and counter exactly where they are, and use the
+        // otherwise empty footer below it for pointer hits while reading.
+        private void ConfigureDeskNextHitArea(RectTransform next, bool enabled)
+        {
+            if (portraitDeskNextHitArea == null && enabled)
+            {
+                var target = new GameObject("M16 portrait desk page tap area",
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                target.transform.SetParent(next, false);
+                target.transform.SetAsFirstSibling();
+                portraitDeskNextHitArea = target.GetComponent<Image>();
+                portraitDeskNextHitArea.color = Color.clear;
+                portraitDeskNextHitArea.raycastTarget = true;
+                portraitDeskNextHitArea.canvasRenderer.cullTransparentMesh = false;
+                var rect = portraitDeskNextHitArea.rectTransform;
+                rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+                rect.pivot = new Vector2(1f, 1f);
+                rect.anchoredPosition = Vector2.zero;
+                rect.sizeDelta = new Vector2(132f, 132f);
+            }
+            if (portraitDeskNextHitArea != null)
+                portraitDeskNextHitArea.gameObject.SetActive(enabled);
         }
 
         private static void SetType(Text text, int size)
