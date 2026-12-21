@@ -13118,6 +13118,10 @@ MonoBehaviour:
     m_Localized: "In the crowd, an old woman points at the old line.\nOld woman: \"My son's name is still up there. If another line is added, which one should I look at?\"\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7366784905831752
+    m_Localized: "Qi Que goes through the ledger three times before she believes it this time. \"That's how many places we kept for the ones we're fetching. I've done the sums.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
