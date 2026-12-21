@@ -13090,6 +13090,14 @@ MonoBehaviour:
     m_Localized: "\n船离开码头的时候，祁雀在你身边坐下，翻着那张改了无数遍的床位表。沈砾坐在对面。\n祁雀：“我按实有的床位划了线。你每多一个名字，我就得再算一碗饭。”\n沈砾：“那我少吃。”\n祁雀：“你少吃，我的船工就看着你吃。你觉得谁更难受？”\n沈砾没有答。她把那张表拿过去，看了很久，又还了回来。"
     m_Metadata:
       m_Items: []
+  - m_Id: 6926537795080690
+    m_Localized: "只剩阿鸢在舵边哼的那支歌，词又和昨天不一样。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8949388173020546
+    m_Localized: "\n你摸了摸包里那只缺口的杯子。还在。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
