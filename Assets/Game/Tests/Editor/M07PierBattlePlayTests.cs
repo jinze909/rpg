@@ -8,6 +8,7 @@ using Rpg.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -416,6 +417,121 @@ namespace Rpg.Tests.Editor
             finally
             {
                 night?.Dispose();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RegroupAcceptsATapBelowTheOldShortPortraitButton()
+        {
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return WaitForFrameworks();
+            M07PierBattleTests.Night night = null;
+            try
+            {
+                night = new M07PierBattleTests.Night(M06RescuePlan.ForceBreakout, offerPierBattle: true, fakeBattle: false);
+                M07PierBattle battle = null;
+                yield return StartFight(night, started => battle = started);
+                RpgSkirmishRunner runner = battle.Runner;
+                List<OrkSnapshot> opening = Snapshot(runner.Director);
+                yield return RC05MountainSkirmishTests.Fight(runner, M07PierBattleTests.PassiveLine, 30, battle.View);
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20,
+                    "ORK to end the fight", runner);
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Lost));
+
+                battle.View.LayoutForViewportAspect(320f / 568f);
+                Canvas.ForceUpdateCanvases();
+                ClickRegroupInShortPortrait(battle.View.Commands[0]);
+
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase == RpgSkirmishPhase.Fighting, 30,
+                    "the regroup after a short-portrait pointer click", runner);
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Director.ChoosingAlly >= 0, 30,
+                    "the first chooser after regrouping", runner);
+                Assert.That(runner.Attempts, Is.EqualTo(2));
+                CollectionAssert.AreEqual(opening, Snapshot(runner.Director));
+                Assert.That(night.Writes, Is.Empty, "Tapping Regroup must not commit the route.");
+            }
+            finally
+            {
+                night?.Dispose();
+            }
+        }
+
+        private static void ClickRegroupInShortPortrait(Button retry)
+        {
+            const int width = 320;
+            const int height = 568;
+            var canvas = retry.GetComponentInParent<Canvas>();
+            Assert.That(canvas, Is.Not.Null);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var eventSystem = EventSystem.current;
+            Assert.That(scaler, Is.Not.Null);
+            Assert.That(raycaster, Is.Not.Null);
+            Assert.That(eventSystem, Is.Not.Null);
+            Assert.That(canvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
+
+            // LayoutForViewportAspect changes the dimensions of the authored view, not
+            // the runner's real Screen. Raycast through an actual 320x568 camera target.
+            var oldMode = canvas.renderMode;
+            var oldCamera = canvas.worldCamera;
+            float oldPlaneDistance = canvas.planeDistance;
+            float oldScaleFactor = canvas.scaleFactor;
+            bool oldScaler = scaler.enabled;
+            var oldTarget = RenderTexture.active;
+            var probe = new GameObject("M07 Regroup short portrait raycast", typeof(Camera));
+            var camera = probe.GetComponent<Camera>();
+            RenderTexture texture = null;
+            try
+            {
+                texture = RenderTexture.GetTemporary(width, height, 24);
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = texture;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x,
+                    height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var rect = (RectTransform)retry.transform;
+                var point = new Vector2(rect.rect.center.x, rect.rect.yMin + 12f);
+                Assert.That(point.y, Is.LessThan(rect.rect.yMax - 96f),
+                    "The simulated tap must fall below the original retry button.");
+                Vector2 pixel = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(point));
+                Assert.That(pixel.x, Is.InRange(0f, width - 1f));
+                Assert.That(pixel.y, Is.InRange(0f, height - 1f));
+
+                var pointer = new PointerEventData(eventSystem)
+                {
+                    button = PointerEventData.InputButton.Left,
+                    position = pixel
+                };
+                var hits = new List<RaycastResult>();
+                raycaster.Raycast(pointer, hits);
+                Assert.That(hits, Is.Not.Empty, "No battle-canvas graphic received the portrait pixel.");
+                GameObject target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                Assert.That(target, Is.SameAs(retry.gameObject),
+                    "The enlarged lower area must hit Regroup, not Handover or a covering panel.");
+                Assert.That(ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerClickHandler), Is.True);
+            }
+            finally
+            {
+                RenderTexture.active = oldTarget;
+                canvas.renderMode = oldMode;
+                canvas.worldCamera = oldCamera;
+                canvas.planeDistance = oldPlaneDistance;
+                canvas.scaleFactor = oldScaleFactor;
+                scaler.enabled = oldScaler;
+                camera.targetTexture = null;
+                if (texture != null) RenderTexture.ReleaseTemporary(texture);
+                Canvas.ForceUpdateCanvases();
+                UnityEngine.Object.DestroyImmediate(probe);
             }
         }
 

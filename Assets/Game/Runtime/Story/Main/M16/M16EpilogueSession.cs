@@ -87,6 +87,15 @@ namespace Rpg.Runtime
         /// so he has lost his seat and his desk at the harbor office is empty.
         /// </summary>
         public bool HanQiaoLostHisSeat { get; private set; }
+
+        /// <summary>
+        /// SCENE_SCRIPT_M16 一·港务署: Han Qiao has lost his chair once the
+        /// battle report (M10 published his draft) or the bridge (M12 三·选项
+        /// 公开, which removes him if he is still in post) was made public.
+        /// </summary>
+        public static bool HanQiaoLosesHisSeat(M10AssemblyRecord? m10, M12BridgeTruthRecord? m12) =>
+            (m10.HasValue && m10.Value.ExposedHanQiaoPublicly) ||
+            (m12.HasValue && m12.Value.Disclosure == M12TruthDisclosure.PublishTruth);
         /// <summary>SCENE_SCRIPT_M16 一·伊蕾: Rus's file follows his M07 fate.</summary>
         public M07RusFate? RusFate { get; private set; }
         /// <summary>M07 handed Yida to the inspector, so his testimony is in the file.</summary>
@@ -216,9 +225,9 @@ namespace Rpg.Runtime
                 m15.Value.PensionClosure == M15PensionClosure.StoppedAndReconciled;
             session.XiaodouKnowsTheRealLine =
                 M04XiaodouFarewellFacts.TryRead(getInt, out bool taughtRealLine) && taughtRealLine;
-            session.HanQiaoLostHisSeat =
-                M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10) &&
-                m10.HasValue && m10.Value.ExposedHanQiaoPublicly;
+            M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10);
+            M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? m12);
+            session.HanQiaoLostHisSeat = HanQiaoLosesHisSeat(m10, m12);
             if (M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? m14) && m14.HasValue)
                 session.LuJunDisposition = m14.Value.LuJunDisposition;
             if (M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) && m07.HasValue)
