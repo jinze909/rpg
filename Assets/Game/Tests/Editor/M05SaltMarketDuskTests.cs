@@ -60,6 +60,81 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ShortPortraitEnglishMarketDuskPagesShowOnlyTheApplicableEvents()
+            => CheckShortDuskPages(RpgUiLocalization.English, "fully dark", "hot soup",
+                "lights come up", "happened over there", "en");
+
+        [Test]
+        public void ShortPortraitChineseMarketDuskPagesShowOnlyTheApplicableEvents()
+            => CheckShortDuskPages(RpgUiLocalization.Chinese, "天黑透了", "热汤",
+                "岛上的灯", "还不知道的事", "zh");
+
+        private static void CheckShortDuskPages(string language, string dark, string soup,
+            string lamps, string ending, string locale)
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("M05 native short market dusk");
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                foreach (bool aboard in new[] { false, true })
+                {
+                    int exitCount = 0;
+                    using var view = new M05HarborWalkView(root.transform,
+                        () => exitCount++, M05HarborBeat.MarketAccusation);
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Assert.That(view.Pager.FullText, Does.Not.Contain(dark),
+                        "An early salt-market visit cannot close the day.");
+                    view.CloseTheDayAfterTheMarket(aboard);
+                    Assert.That(view.ClosesTheDay, Is.True);
+
+                    var pager = view.Pager;
+                    string route = aboard ? "with-qi-que" : "without-qi-que";
+                    var seen = new List<string>();
+                    for (int page = 0; page < 24; page++)
+                    {
+                        pager.RevealPage();
+                        string shown = pager.PageText.text;
+                        seen.Add(shown);
+                        if (shown.Contains(dark) || shown.Contains(soup) ||
+                            shown.Contains(lamps) || shown.Contains(ending))
+                        {
+                            Canvas.ForceUpdateCanvases();
+                            Assert.That(pager.PageText.preferredHeight,
+                                Is.LessThanOrEqualTo(pager.PageText.rectTransform.rect.height + 1f),
+                                $"Dusk text overflows on {locale}/{route}/{page}.");
+                            RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                                $"m05-salt-market-dusk-{locale}-{route}-320x568-p{page + 1}", 320, 568);
+                        }
+
+                        if (!pager.HasMorePages)
+                            break;
+                        pager.NextButton.onClick.Invoke();
+                    }
+
+                    string dialogue = string.Join(" ", seen);
+                    int walkAt = dialogue.IndexOf(dark, System.StringComparison.Ordinal);
+                    int soupAt = dialogue.IndexOf(soup, System.StringComparison.Ordinal);
+                    int lampsAt = dialogue.IndexOf(lamps, System.StringComparison.Ordinal);
+                    int endingAt = dialogue.IndexOf(ending, System.StringComparison.Ordinal);
+                    Assert.That(walkAt, Is.GreaterThanOrEqualTo(0));
+                    Assert.That(lampsAt, Is.GreaterThan(walkAt));
+                    Assert.That(endingAt, Is.GreaterThan(lampsAt));
+                    if (aboard)
+                        Assert.That(soupAt, Is.GreaterThan(walkAt).And.LessThan(lampsAt));
+                    else
+                        Assert.That(soupAt, Is.EqualTo(-1));
+                    Assert.That(exitCount, Is.Zero, "Turning pages must not leave the market.");
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void QiQueIsAboardOnlyOnHerOwnBoat()
         {
             Assert.That(M05HarborDusk.QiQueAboard(_ => 0), Is.False, "No departure record, no soup.");
