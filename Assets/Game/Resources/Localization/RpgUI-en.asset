@@ -13094,6 +13094,14 @@ MonoBehaviour:
     m_Localized: "\nAs the boat pulls away from the jetty, Qi Que sits down beside you, leafing through the berth table she has redone more times than anyone can count. Shen Li sits across from you.\nQi Que: \"I drew the line at the berths we actually have. Every extra name, I have to count one more bowl of rice.\"\nShen Li: \"Then I'll eat less.\"\nQi Que: \"You eat less, and my crew sit there watching you eat. Who do you think has the worse of it?\"\nShen Li doesn't answer. She takes the table, studies it for a long while, and hands it back."
     m_Metadata:
       m_Items: []
+  - m_Id: 7797558959427166
+    m_Localized: "A storm lantern hangs overhead, swaying with the boat. Four weights hold the chart flat: a stone, a teacup, a wrench and a ledger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6241520128819664
+    m_Localized: "The oil in the lantern has burned down a notch. "
+    m_Metadata:
+      m_Items: []
   - m_Id: 6597020709457263
     m_Localized: "The next name is A Yuan.\nA Yuan plucks a string.\nA Yuan: \"Here. Different tune.\"\n"
     m_Metadata:

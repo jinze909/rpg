@@ -229,6 +229,10 @@ ST04_ZHONGLING_FRAMES = tuple(
     (f"st04-zhongling-{stage}-960x540.png", 960, 540)
     for stage in ("word-zh", "road-zh", "cart-zh", "mouth-zh", "beast-fight-zh", "sluice-zh", "ending-zh",
                   "ending-en")
+) + tuple(
+    (f"st04-zhongling-beast-{stage}-{lang}-320x568.png", 320, 568)
+    for stage in ("commands", "won")
+    for lang in ("zh", "en")
 )
 # M02 side trips: M02SideTripWindowTests (the one card naming Luting and
 # Zhongling, in both languages).

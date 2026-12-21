@@ -13091,6 +13091,14 @@ MonoBehaviour:
     m_Key: m09.east_shore.departure.shen_li
     m_Metadata:
       m_Items: []
+  - m_Id: 7797558959427166
+    m_Key: m13.departure_risk.chart.table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6241520128819664
+    m_Key: m13.departure_risk.chart.lamp_oil
+    m_Metadata:
+      m_Items: []
   - m_Id: 6597020709457263
     m_Key: m15.final_roll_call.rollcall.ayuan_safe
     m_Metadata:

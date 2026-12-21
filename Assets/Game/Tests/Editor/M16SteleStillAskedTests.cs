@@ -97,11 +97,16 @@ namespace Rpg.Tests.Editor
                         }
                         ClickAvailable(pager.NextButton);
                     }
+                    AssertShortStandingTargets(view, standing, width);
+                    // A resize cannot shrink the short targets by leaving a
+                    // stale layout, or rewind an already finished passage.
+                    view.LayoutForViewportAspect(320f / 800f);
                     foreach (Button choice in standing)
-                    {
-                        Assert.That(choice.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
-                        Assert.That(choice.IsInteractable(), Is.True, "The final standing choices remain open.");
-                    }
+                        Assert.That(((RectTransform)choice.transform).rect.height, Is.EqualTo(72f));
+                    Assert.That(pager.HasMorePages, Is.False);
+                    view.LayoutForViewportAspect((float)width / height);
+                    Assert.That(pager.HasMorePages, Is.False);
+                    AssertShortStandingTargets(view, standing, width);
                     Assert.That(rendered.ToString().Replace("\n", " ").Replace(" ", "")
                         .Contains(chinese ? "问身边的人当年到底是怎么回事" : "askwhoeverisbesidethemwhatreallyhappened"),
                         Is.EqualTo(published));
@@ -112,6 +117,26 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertShortStandingTargets(M16EpilogueView view, Button[] choices, int width)
+        {
+            Canvas.ForceUpdateCanvases();
+            RectTransform panel = (RectTransform)view.Body.transform.parent;
+            float unitsToPixels = width / RpgUiTheme.LogicalCanvasSize(width / 568f).x;
+            float previousBottom = view.Body.rectTransform.anchoredPosition.y - view.Body.rectTransform.rect.height / 2f;
+            foreach (Button choice in choices)
+            {
+                Assert.That(choice.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
+                Assert.That(choice.IsInteractable(), Is.True, "The final standing choices remain open.");
+                var rect = (RectTransform)choice.transform;
+                Assert.That(rect.rect.height * unitsToPixels, Is.GreaterThanOrEqualTo(43.9f));
+                float top = rect.anchoredPosition.y + rect.rect.height / 2f;
+                float bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+                Assert.That(top, Is.LessThan(previousBottom), "A target must not overlap the text or another target.");
+                Assert.That(bottom, Is.GreaterThan(panel.rect.yMin), "The footer must not clip a target.");
+                previousBottom = bottom;
             }
         }
 

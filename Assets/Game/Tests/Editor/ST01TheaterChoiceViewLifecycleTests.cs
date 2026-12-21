@@ -183,14 +183,19 @@ namespace Rpg.Tests.Editor
                 using (var view = new ST01TheaterChoiceView(root.transform,
                     ST01DepartureChoice.TalkTogether, expected, _ => true, submitted.Add))
                 {
-                    view.LayoutForViewportAspect(320f / 568f);
+                    view.LayoutForViewportAspect(320f / 800f);
                     view.Pager.FinishAll();
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Assert.That(view.Pager.IsReading, Is.False);
                     var canvas = view.Body.GetComponentInParent<Canvas>();
                     var buttons = new[] { view.RewriteButton, view.ContractButton, view.BoycottButton };
                     var labels = new (Text label, int minRenderedPx)[buttons.Length + 1];
                     labels[0] = (view.Heading, 9);
                     for (int i = 0; i < buttons.Length; i++)
+                    {
                         labels[i + 1] = (buttons[i].GetComponentInChildren<Text>(), 8);
+                        Assert.That(((RectTransform)buttons[i].transform).rect.height, Is.EqualTo(132f));
+                    }
 
                     Assert.That(view.RewriteButton.IsInteractable(), Is.False);
                     Assert.That(view.BoycottButton.IsInteractable(), Is.False);
@@ -199,10 +204,10 @@ namespace Rpg.Tests.Editor
                         "st01-pending-theater-320x568-" + (chinese ? "zh" : "en"), 320, 568);
 
                     // Try both locked controls through the actual input dispatch; neither may reach the callback.
-                    AssertNativePortraitRender(canvas, buttons, labels, height: 568, clickAtLowerEdge: view.RewriteButton);
-                    AssertNativePortraitRender(canvas, buttons, labels, height: 568, clickAtLowerEdge: view.BoycottButton);
+                    AssertNativePortraitRender(canvas, buttons, labels, height: 568, minHitHeight: 43.9f, clickAtLowerEdge: view.RewriteButton);
+                    AssertNativePortraitRender(canvas, buttons, labels, height: 568, minHitHeight: 43.9f, clickAtLowerEdge: view.BoycottButton);
                     Assert.That(submitted, Is.Empty);
-                    AssertNativePortraitRender(canvas, buttons, labels, height: 568, clickAtLowerEdge: view.ContractButton);
+                    AssertNativePortraitRender(canvas, buttons, labels, height: 568, minHitHeight: 43.9f, clickAtLowerEdge: view.ContractButton);
                     Assert.That(submitted, Is.EqualTo(new[] { expected }));
                 }
             }
@@ -321,6 +326,7 @@ namespace Rpg.Tests.Editor
             Canvas canvas,
             Button[] controls,
             (Text label, int minRenderedPx)[] labels, int height = 800,
+            float minHitHeight = 23.5f,
             Button clickAtLowerEdge = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
@@ -367,8 +373,8 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= height &&
-                        high.y - low.y >= 23.5f, Is.True,
-                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
+                        high.y - low.y >= minHitHeight, Is.True,
+                        button.name + " must fit the evidence viewport and meet the touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
