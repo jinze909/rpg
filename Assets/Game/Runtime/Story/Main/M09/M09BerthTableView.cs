@@ -50,6 +50,7 @@ namespace Rpg.Runtime
         private Action onOpeningExchangeRead;
         private bool openingExchangePending;
         private bool portraitLayout;
+        private bool compactPortraitLayout;
         private bool settling;
         private bool checkingFeeEvidence;
         private bool disposed;
@@ -209,6 +210,7 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             portraitLayout = aspect <= PortraitAspectThreshold;
+            compactPortraitLayout = portraitLayout && aspect >= 0.5f && aspect <= 0.65f;
             ApplyLayoutGeometry();
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
         }
@@ -227,8 +229,12 @@ namespace Rpg.Runtime
                 SetType(heading, openingExchangePending ? 39 : 32);
 
                 bool openingWithNotice = openingExchangePending && showSecondWorldNotice;
-                summary.rectTransform.anchoredPosition = new Vector2(0f, openingWithNotice ? 16f : 198f);
-                summary.rectTransform.sizeDelta = new Vector2(842f, openingWithNotice ? 770f : 412f);
+                bool expandOpening = compactPortraitLayout && openingExchangePending;
+                // Keep the top of the notice fixed; reserve room below it for
+                // the larger single opening action, not for the later offer rows.
+                float noticeHeight = expandOpening ? 705f : 770f;
+                summary.rectTransform.anchoredPosition = new Vector2(0f, openingWithNotice ? 401f - noticeHeight * 0.5f : 198f);
+                summary.rectTransform.sizeDelta = new Vector2(842f, openingWithNotice ? noticeHeight : 412f);
                 SetType(summary, openingExchangePending ? 36 : 26);
 
                 // The action column sits 22 px above the panel's inner
@@ -240,7 +246,8 @@ namespace Rpg.Runtime
                 ApplyButtonGeometry(reconcileButton, reconcileLabel, new Vector2(0f, -334f), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(settleButton, settleLabel, new Vector2(0f, PortraitSettleY), new Vector2(842f, 72f), 27);
                 ApplyButtonGeometry(openingContinueButton, openingContinueLabel,
-                    new Vector2(0f, -412f), new Vector2(842f, 72f), 36);
+                    new Vector2(0f, expandOpening ? -382f : -412f),
+                    new Vector2(842f, expandOpening ? 132f : 72f), 36);
                 if (!openingExchangePending)
                     PackTableRows();
                 return;
