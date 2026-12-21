@@ -12979,6 +12979,10 @@ MonoBehaviour:
     m_Key: m05.fog_night.epilogue.continue
     m_Metadata:
       m_Items: []
+  - m_Id: 4984505811326834
+    m_Key: m04.xiaodou_farewell.crew_supper
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
