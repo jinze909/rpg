@@ -489,6 +489,9 @@ namespace Rpg.Runtime
                 activeHarborWalkView = null;
                 RefreshHud();
             }, beat);
+            if (beat == M05HarborBeat.MarketAccusation &&
+                M05HarborDusk.MarketIsTheLastStop(getInt))
+                openedView.CloseTheDayAfterTheMarket(M05HarborDusk.QiQueAboard(getInt));
             activeHarborWalkView = openedView;
             RefreshHud();
             return true;

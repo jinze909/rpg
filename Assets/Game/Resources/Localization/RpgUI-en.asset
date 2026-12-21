@@ -13186,6 +13186,18 @@ MonoBehaviour:
     m_Localized: "The next name is Ding Yue. It is called three times. No one answers. The roster notes that he is still on the reef, though he no longer calls names at night.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 6396494539301745
+    m_Localized: "\nIt is fully dark. You carry the bundle of dry food back to the quay."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5013354059228808
+    m_Localized: " Qi Que is waiting by the boat. She sees your face, asks nothing, and just presses a bowl of hot soup into your hands."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5275501524211548
+    m_Localized: "\nOne by one, the lights come up on the island. Shen Li is somewhere under them, counting tools, cursing a leaky spanner.\nAnd in the month you ran, something happened over there that you still do not know about."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
