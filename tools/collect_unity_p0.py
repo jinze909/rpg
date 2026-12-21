@@ -699,6 +699,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.M07PierBattlePlayTests.LossOffersRegroupAndHandoverOnly",
         "RegroupRestoresPreBattleOrkStateWritesNothing":
             "Rpg.Tests.Editor.M07PierBattlePlayTests.RegroupRestoresPreBattleOrkStateWritesNothing",
+        "RegroupAcceptsATapBelowTheOldShortPortraitButton":
+            "Rpg.Tests.Editor.M07PierBattlePlayTests.RegroupAcceptsATapBelowTheOldShortPortraitButton",
         "QuitMidBattleContinueResumesPreFight":
             "Rpg.Tests.Editor.M07PierBattlePlayTests.QuitMidBattleContinueResumesPreFight",
         "PierBattleHudClearsFightersMinersGangway":
