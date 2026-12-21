@@ -43,6 +43,11 @@ namespace Rpg.Runtime
         public const string BathhouseSignKey = "m15.banquet.guests.st03_sign";
         /// <summary>ST-03: the new sign hangs over the laundry's back-room bath.</summary>
         public const string BathhouseBackroomKey = "m15.banquet.guests.st03_backroom";
+        /// <summary>
+        /// ST-03 sold: no new sign at the old site; Wu Su grumbles at the care
+        /// home that the new tubs are too shallow (SCENE_SCRIPT_ST03 分岔·卖掉浴堂).
+        /// </summary>
+        public const string BathhouseCareHomeKey = "m15.banquet.guests.st03_care_home";
         /// <summary>Shen Li's question once the guests have set the scene.</summary>
         public const string SeatedShenBodyKey = "m15.banquet.body_seated";
 
@@ -118,9 +123,10 @@ namespace Rpg.Runtime
         }
 
         /// <summary>
-        /// SCENE_SCRIPT_M15 六·ST-03: word of the bathhouse sign once ST-03 is
-        /// settled. Null without ST-03, and when the old bathhouse was sold
-        /// (no new sign goes up at the old site).
+        /// SCENE_SCRIPT_M15 六·ST-03: word from Zhongling once ST-03 is settled.
+        /// The new sign at the old bathhouse or over the laundry's back room;
+        /// when the old bathhouse was sold, no new sign goes up and the word is
+        /// about the care home and Wu Su instead. Null without ST-03.
         /// </summary>
         public static string BathhouseKey(Func<string, int> read)
         {
@@ -133,6 +139,10 @@ namespace Rpg.Runtime
                     return BathhouseSignKey;
                 case ST03M15BathhouseSign.LaundryBackroom:
                     return BathhouseBackroomKey;
+                case ST03M15BathhouseSign.NoNewSignAtOldSite:
+                    return st03.Value.Choice == ST03BathhouseChoice.SellAndRelocateToCareHome
+                        ? BathhouseCareHomeKey
+                        : null;
                 default:
                     return null;
             }
