@@ -120,7 +120,8 @@ namespace Rpg.Runtime
                 m07Record?.YidaChoice,
                 m07Record?.LiangChoice,
                 M15FinalRollCallSession.ReadDingYueResolution(getInt),
-                M15FinalRollCallSession.ReadChenYanOutcome(getInt));
+                M15FinalRollCallSession.ReadChenYanOutcome(getInt),
+                M15FinalRollCallSession.ReadShiLengResolution(getInt));
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);

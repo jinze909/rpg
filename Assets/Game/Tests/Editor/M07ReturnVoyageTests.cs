@@ -390,12 +390,24 @@ namespace Rpg.Tests.Editor
                     int beforeParagraph = view.Pager.PageIndex;
                     view.LayoutForViewportAspect(width / 568f);
                     Canvas.ForceUpdateCanvases();
-                    if (view.AdvanceButton.gameObject.activeInHierarchy && view.AdvanceButton.IsInteractable())
+                    // The pager keeps the button active so its size can be
+                    // laid out, but its CanvasGroup suppresses pointer input.
+                    var advance = view.AdvanceButton;
+                    var group = advance.GetComponent<CanvasGroup>();
+                    Assert.That(group, Is.Not.Null);
+                    Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.EqualTo(more));
+                    Assert.That(group.blocksRaycasts, Is.EqualTo(!more),
+                        "Only the pager may receive pointer input until the current passage ends.");
+                    if (more)
                     {
-                        var target = (RectTransform)view.AdvanceButton.transform;
+                        Assert.That(group.alpha, Is.Zero);
+                    }
+                    else
+                    {
+                        Assert.That(advance.gameObject.activeInHierarchy && advance.IsInteractable(), Is.True);
+                        Assert.That(group.alpha, Is.EqualTo(1f));
+                        var target = (RectTransform)advance.transform;
                         Assert.That(target.rect.height * width / RpgUiTheme.ReferenceWidth, Is.GreaterThanOrEqualTo(44f));
-                        Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False,
-                            "The voyage action must not compete with the pager.");
                     }
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, filename + "-320x568-" + (i + 1), width, 568);
                     view.LayoutForViewportAspect((float)width / height);
