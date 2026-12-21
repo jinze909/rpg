@@ -88,11 +88,17 @@ namespace Rpg.Runtime
         public Button TravelingMenderButton => choiceButtons[2];
         public bool IsDisposed => disposed || CanvasDestroyed();
 
+        // SCENE_SCRIPT_ST06 二·门槛那封信: Xiaoman owns up to the letter at
+        // supper only when Tao Ji herself received it in M06.
+        private readonly Func<bool> taoJiReadTheDoorstepLetter;
+
         public ST06TaoJiHomecomingView(
             Transform parent,
             ST06TaoJiHomecomingSession session,
-            Action<ST06TaoJiHomecomingSession> onSettleRequested)
+            Action<ST06TaoJiHomecomingSession> onSettleRequested,
+            Func<bool> taoJiReadTheDoorstepLetter = null)
         {
+            this.taoJiReadTheDoorstepLetter = taoJiReadTheDoorstepLetter;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onSettleRequested = onSettleRequested ??
@@ -432,9 +438,13 @@ namespace Rpg.Runtime
         }
 
         // The family's welcome supper, the evening it is held.
-        private static string WelcomeDinner(bool zh)
+        private string WelcomeDinner(bool zh)
         {
-            return Copy("st06.taoji_homecoming.supper.body", zh);
+            return Copy("st06.taoji_homecoming.supper.body", zh) +
+                (taoJiReadTheDoorstepLetter != null && taoJiReadTheDoorstepLetter()
+                    ? Copy("st06.taoji_homecoming.supper.doorstep_letter", zh)
+                    : string.Empty) +
+                Copy("st06.taoji_homecoming.supper.roll_name", zh);
         }
 
         private static string Copy(string key, bool chinese) =>
