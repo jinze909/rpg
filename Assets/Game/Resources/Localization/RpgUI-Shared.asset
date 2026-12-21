@@ -12923,26 +12923,6 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.harbor.dockside
     m_Metadata:
       m_Items: []
-<<<<<<< HEAD
-  - m_Id: 8769966366704781
-    m_Key: m15.final_roll_call.harbor.night_lost_open
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5089271771903530
-    m_Key: m15.final_roll_call.harbor.night_lost_oulin
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6283300327770827
-    m_Key: m15.final_roll_call.harbor.night_lost_meal
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6715628461325662
-    m_Key: m15.final_roll_call.harbor.night_lost_qi_que
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6992813794436330
-    m_Key: m15.final_roll_call.harbor.night_injured
-=======
   - m_Id: 6513034077696500
     m_Key: m05.fog_night.title
     m_Metadata:
@@ -12997,7 +12977,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5976035384397954
     m_Key: m05.fog_night.epilogue.continue
->>>>>>> origin/codex/dev
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8769966366704781
+    m_Key: m15.final_roll_call.harbor.night_lost_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5089271771903530
+    m_Key: m15.final_roll_call.harbor.night_lost_oulin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6283300327770827
+    m_Key: m15.final_roll_call.harbor.night_lost_meal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6715628461325662
+    m_Key: m15.final_roll_call.harbor.night_lost_qi_que
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6992813794436330
+    m_Key: m15.final_roll_call.harbor.night_injured
     m_Metadata:
       m_Items: []
   m_Metadata:
