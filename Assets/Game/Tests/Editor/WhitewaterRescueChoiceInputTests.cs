@@ -2998,8 +2998,20 @@ namespace Rpg.Tests.Editor
                             Assert.That(label.text, Is.EqualTo(RpgUiLocalization.Get("s00.bridgehead.command.retry")));
                             Assert.That(label.preferredWidth,
                                 Is.LessThanOrEqualTo(label.rectTransform.rect.width + 1f));
+                            RectTransform retryRect = (RectTransform)retry.transform;
+                            var leave = hud.transform.Find("S00 ORK retreat").GetComponent<Button>();
+                            RectTransform leaveRect = (RectTransform)leave.transform;
+                            float pixelsPerCanvasUnit = width / canvasSize.x;
+                            float retryHeight = retryRect.rect.height * retryRect.localScale.y;
+                            float leaveHeight = leaveRect.rect.height * leaveRect.localScale.y;
+                            Assert.That(retryHeight * pixelsPerCanvasUnit, Is.GreaterThanOrEqualTo(44f));
+                            Assert.That(leaveHeight * pixelsPerCanvasUnit, Is.GreaterThanOrEqualTo(44f));
+                            float gap = retryRect.anchoredPosition.y - leaveRect.anchoredPosition.y -
+                                (retryHeight + leaveHeight) * 0.5f;
+                            Assert.That(gap * pixelsPerCanvasUnit, Is.GreaterThanOrEqualTo(2f),
+                                "Retry's expanded tap area must not touch Leave.");
                             var corners = new Vector3[4];
-                            ((RectTransform)retry.transform).GetWorldCorners(corners);
+                            retryRect.GetWorldCorners(corners);
                             foreach (Vector3 corner in corners)
                                 Assert.That(bounds.Contains((Vector2)hud.transform.InverseTransformPoint(corner)), Is.True,
                                     "The whole focused Retry target must be inside the 320×568 HUD.");
