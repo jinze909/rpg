@@ -142,7 +142,10 @@ namespace Rpg.Tests.Editor
                 RC04ReefResolutionView reef = Boat.ActiveReef;
                 Assert.That(reef, Is.Not.Null, "The slow voice leads to the reef.");
                 Boat.Tick();
-                Assert.That(Written, Is.Empty, "The boat and the fog write nothing.");
+                Assert.That(reef.AwaitingQuestion, Is.True, "Ding Yue is asked first.");
+                Press(reef, reef.AskAboutTheBeastButton);
+                Assert.That(reef.AwaitingQuestion, Is.False);
+                Assert.That(Written, Is.Empty, "The boat, the fog and the question write nothing.");
                 return reef;
             }
 
@@ -355,7 +358,11 @@ namespace Rpg.Tests.Editor
             Assert.That(listening.Session.TidalWindowLocated, Is.True);
             yield return ClickWhenReady(host, voyage, listening.Pager, () => listening.ApproachButton);
             yield return Frames(host, voyage, 2);
-            Assert.That(voyage.ActiveReef, Is.Not.Null, "The slow voice leads to the reef.");
+            RC04ReefResolutionView reef = voyage.ActiveReef;
+            Assert.That(reef, Is.Not.Null, "The slow voice leads to the reef.");
+            Assert.That(reef.AwaitingQuestion, Is.True, "Ding Yue is asked first.");
+            yield return ClickWhenReady(host, voyage, reef.Pager, () => reef.AskAboutTheBeastButton);
+            Assert.That(reef.AwaitingQuestion, Is.False);
         }
 
         private static IEnumerator FightAndWin(RC04DingYueVoyage voyage, M06MineCampSceneHost host,

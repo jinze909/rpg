@@ -13006,6 +13006,58 @@ MonoBehaviour:
     m_Localized: "Evening, on the Linchao quay. The night before you sail, the crew gather by the jetty for supper. A few crates pushed together make a table: a pot of mixed-fish stew, a stack of flatbread, and a jar of wine nobody remembers bringing. Gulls sit in a row along the mast, waiting for someone to toss a fishbone.\nA Yuan, the helmsman Qi Que hired, sits on a bollard with an old lute in his arms, one string missing. He plucks it twice and starts to sing without naming the song. Nobody knows its real words; the tune is slow, rising and falling like a boat in the swell.\nHe sings it three times through. Each time the words are different.\nBoatman: \"A Yuan, the second time you sang 'white sand buries the iron anchor'. How did it turn into 'white sand buries the old blade' the third time?\"\nA Yuan plucks a string and grins.\nA Yuan: \"The wind has changed. Why should the words stay put?\"\nThe crew roar with laughter, and someone throws a flatbread at him. He catches it, takes a bite, and goes on playing.\nQi Que hums along beside him with her bowl, off key and not caring. Halfway through she puts the bowl down and reaches for the fish head at the bottom of the pot. A boatman gets there first, and the two of them glare at each other across the pot for a long while.\nYou sit on the corner of a crate with a bowl of soup. It is hot, and you don't hurry it; you listen to the third time through first. A Yuan sings the last line very softly. You can't tell whether it was 'blade' or 'anchor'.\nNone of the crew ask where you are going, or why. An older one ladles an extra spoonful of fish into your bowl without a word, then goes back to fighting over the bread. You bend over your soup, your left hand guarding the rim of the bowl. The man beside you notices and goes quiet for a moment, then the talk and laughter carry on.\nIt is full dark now. Someone hangs a storm lantern on the mast, and its light lands on the water in broken pieces. A Yuan lays the lute across his knees and changes the tune, and the crew slap the crates to keep time, not one of them together.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7574751255974764
+    m_Localized: "The reef. Following that half-beat-late echo, you make the tide window and run up on a lone rock. It is glossy black and crusted with shells, and they grind against the hull.\nIn a cave there is a living man. His name is Ding Yue, a Yan. Ten years ago he was forced to pilot for a Seran merchant ship; since the wreck he has been stranded here, living on rain caught in a cleft, shellfish at low tide and a few stray fish. The shells at the cave mouth are piled higher than a man.\nFor ten years he has called the names of his dead crew into the salt fog, every night, one by one.\nA voice mimic learned his voice, and began to use it to lure boats through the fog. He doesn't know, or he knows and can't bring himself to admit it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8459529388659760
+    m_Localized: "\"That thing learned your voice and wrecked three boats. Did you know?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6750950275843467
+    m_Localized: "\"Why do you call names into the fog every night?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7454921914620678
+    m_Localized: "You ask him: \"That thing in the fog learned your voice. It's wrecked three boats. Did you know?\"\nDing Yue keeps his head down a long time before he speaks, his voice in shreds.\nDing Yue: \"I never meant to lure them. I was only afraid the fog would forget their names.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5266204793287424
+    m_Localized: "You ask him: \"Why do you call names into the fog every night?\"\nDing Yue looks out at the fog a long time before he speaks, his voice in shreds.\nDing Yue: \"I was only afraid the fog would forget their names.\"\nYou tell him the thing in the fog learned his voice, and has wrecked three boats with it. He lowers his head and says nothing more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7151092347756162
+    m_Localized: "\nThe fisherwoman pushes past you and points at him, sobbing.\nThe fisherwoman: \"My son was called out there. He heard someone call his name, and he answered. He was nineteen. The boat broke on the rocks and we never even found all of him!\"\nDing Yue doesn't flinch. He kneels on the pile of shells and says nothing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6978547038166502
+    m_Localized: "\nQi Que stands at the bow, looking out at the fog, and does the sums one by one.\nQi Que: \"Leave the beast, and every one of my ships crossing the strait swings thirty li out to sea. Kill it now, and someone has to break its trick of copying voices.\"\nThe tide is rising. Qi Que raps on the gunwale: the window is closing. Kill the beast, and Ding Yue loses the only thing that ever answered him. Take him ashore, and there is still the fisherwoman's reckoning. Spare it and set a beacon, and someone must keep it every year while the ships go around."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5142017251646618
+    m_Localized: "That night the crew light a fire on the dock. Nobody talks, and nobody feels the need to. Oulin cooks a pot of terrible soup: salted fish heads, cold rice, two limp scallions, and a lump of ginger no one remembers bringing. He sets the pot on the ground. Everyone gets a bowl; nobody comments, and everyone finishes it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326805264462480
+    m_Localized: "That night the crew light a fire on the dock. Nobody talks, and nobody feels the need to. Someone brings over a pot of rice and fish. Everyone gets a bowl; nobody comments, and everyone finishes it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7631685680740874
+    m_Localized: "A Yuan sits on a bollard, tries the strings, and sings that song again, the one whose real words nobody knows. The words are different again this time. Qi Que doesn't stop him changing them, and doesn't hum along off-key either. She leans against a crate with her eyes closed and listens."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5194832905559677
+    m_Localized: "Some raise their bowls; some clink cups. Xiaoqi takes a sip of the soup and screws up his face. \"What score is this?\"\nOulin: \"Three.\"\nXiaoqi: \"The one you gave five last time—\"\nOulin ignores him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7218954484217156
+    m_Localized: "Some raise their bowls; some clink cups."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7646491186426851
+    m_Localized: "Some turn away to wipe their eyes. You don't look at them."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
