@@ -12919,6 +12919,10 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.stele.hao_mother_with_son
     m_Metadata:
       m_Items: []
+  - m_Id: 7066792322088569
+    m_Key: m15.final_roll_call.harbor.dockside
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

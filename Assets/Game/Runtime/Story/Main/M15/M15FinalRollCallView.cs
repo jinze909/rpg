@@ -381,20 +381,27 @@ namespace Rpg.Runtime
                 ? string.Format(Copy("m15.final_roll_call.harbor.xiaoqi_named", zh), session.XiaoqiCustomName)
                 : Copy("m15.final_roll_call.harbor.xiaoqi_number", zh);
             string body = string.Format(Copy("m15.final_roll_call.harbor.body", zh), xiaoqiLine);
-            if (!session.ShenLiAtTheFire)
-                return body;
             // SCENE_SCRIPT_M15 二·对白: by the dying fire that night, after the
             // line about the people wiping their eyes (the body's fifth line).
+            if (session.ShenLiAtTheFire)
+                body = InsertAfterLines(body, 5, Copy("m15.final_roll_call.harbor.shen_fire", zh));
+            // SCENE_SCRIPT_M15 一: the craftsmen, the medical tent and the
+            // settlement ledger come between the cold egg and the registration
+            // table (the body's second line).
+            return InsertAfterLines(body, 2, Copy("m15.final_roll_call.harbor.dockside", zh));
+        }
+
+        private static string InsertAfterLines(string body, int lines, string text)
+        {
             int index = 0;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < lines; i++)
             {
                 int next = body.IndexOf('\n', index);
                 if (next < 0)
                     return body;
                 index = next + 1;
             }
-            return body.Substring(0, index) + Copy("m15.final_roll_call.harbor.shen_fire", zh) + "\n" +
-                body.Substring(index);
+            return body.Substring(0, index) + text + "\n" + body.Substring(index);
         }
 
         // Part two: the roll call itself, read by whoever the player asked,

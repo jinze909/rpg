@@ -12922,6 +12922,10 @@ MonoBehaviour:
     m_Localized: "At the foot of the stele, the old woman who wipes it is here again. She is Hao Lie's mother; she comes once a month. This time Hao Lie crouches beside her and wrings out the cloth for her.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7066792322088569
+    m_Localized: "A few craftsmen crouch on the open ground with their tools laid out, asking whoever is near: does anyone here need hands? A carpenter, a blacksmith, two net-menders. Someone soon leads them away.\nIn the medical tent lie a few people hurt inside the pass. The doctor changes their dressings and writes in a notebook as he goes: where each was hurt, and who should answer for it.\nBeside the settlement ledger, someone reads out the sums: unpaid berth fees, repair costs, the money lost on cargo. Every sum has a name after it. Some are other people's. Some are yours. You stop and hear it to the end."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
