@@ -148,7 +148,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林", "A Yuan", "阿鸢", "Old woman", "老妇人");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林", "A Yuan", "阿鸢", "Old woman", "老妇人", "Ruiya", "蕊亚", "Yida", "易达", "Uncle Liang", "梁伯");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -459,13 +459,15 @@ namespace Rpg.Runtime
             string xiaoqi = session.XiaoqiCustomName;
             // Tao Ji comes before Xiaoqi on the roster, as on the Red Salt
             // dock. Her line counts only the answers that actually happened.
-            string taoJi = ThirdSquadRollCallLine(zh) + TaoJiRollCallLine(zh);
+            // Script order: companions, Tao Ji, Ruiya, Yida, Xiaoqi, then Liang
+            // Bo, A Yuan and the third squad.
+            string taoJi = CompanionRollCallLines(zh) + TaoJiRollCallLine(zh) + RuiyaAndYidaRollCallLines(zh);
             if (selectedReader == M15RollCallReader.Protagonist)
             {
                 string own = named
                     ? string.Format(Copy("m15.final_roll_call.rollcall.self.xiaoqi_named", zh), xiaoqi)
                     : Copy("m15.final_roll_call.rollcall.self.xiaoqi_number", zh);
-                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own + AyuanRollCallLine(zh));
+                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ThirdSquadRollCallLine(zh));
             }
 
             // Han Qiao and Aunt Jiang each keep their own lines, so English
@@ -474,7 +476,7 @@ namespace Rpg.Runtime
             string xiaoqiTurn = named
                 ? string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_named" : "m15.final_roll_call.rollcall.jiang.xiaoqi_named", zh), xiaoqi)
                 : Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_number" : "m15.final_roll_call.rollcall.jiang.xiaoqi_number", zh);
-            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn + AyuanRollCallLine(zh));
+            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ThirdSquadRollCallLine(zh));
         }
 
         // RC-05: the third squad's line comes up on the roster. All twelve
@@ -504,6 +506,47 @@ namespace Rpg.Runtime
                     return Copy("m15.final_roll_call.rollcall.ayuan_injured", zh);
                 case M14AyuanOutcome.Lost:
                     return Copy("m15.final_roll_call.rollcall.ayuan_lost", zh);
+                default:
+                    return string.Empty;
+            }
+        }
+
+        // SCENE_SCRIPT_M15 三·总则: only those actually there answer. Shen Li
+        // when she is still with you, Qi Que (with the fleet since M13), Oulin
+        // when he joined in M11.
+        private string CompanionRollCallLines(bool zh)
+        {
+            string text = string.Empty;
+            if (session.ShenLiAtTheFire)
+                text += Copy("m15.final_roll_call.rollcall.shen_li", zh);
+            text += Copy("m15.final_roll_call.rollcall.qi_que", zh);
+            if (session.OulinAtTheDock)
+                text += Copy("m15.final_roll_call.rollcall.oulin", zh);
+            return text;
+        }
+
+        private string RuiyaAndYidaRollCallLines(bool zh)
+        {
+            string text = string.Empty;
+            if (session.RuiyaOutcome == M09RuiyaOutcome.Rescued)
+                text += Copy("m15.final_roll_call.rollcall.ruiya", zh);
+            else if (session.RuiyaOutcome.HasValue)
+                text += Copy("m15.final_roll_call.rollcall.ruiya_not_here", zh);
+            if (session.YidaChoice == M07YidaChoice.TakeAlong)
+                text += Copy("m15.final_roll_call.rollcall.yida", zh);
+            return text;
+        }
+
+        private string LiangRollCallLine(bool zh)
+        {
+            switch (session.LiangChoice)
+            {
+                case M07LiangChoice.StayOnIsland:
+                    return Copy("m15.final_roll_call.rollcall.liang_stays", zh);
+                case M07LiangChoice.PersuadedToLeave:
+                    return Copy("m15.final_roll_call.rollcall.liang_here", zh);
+                case M07LiangChoice.ForcedToBoard:
+                    return Copy("m15.final_roll_call.rollcall.liang_forced", zh);
                 default:
                     return string.Empty;
             }
