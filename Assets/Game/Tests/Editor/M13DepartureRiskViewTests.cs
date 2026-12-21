@@ -1243,5 +1243,27 @@ namespace Rpg.Tests.Editor
                 Assert.That(group.blocksRaycasts, Is.True);
             }
         }
+
+        // SCENE_SCRIPT_M13 二·对白: A Yuan's "这趟回来我要把第三段唱完。"
+        // is answered by Qi Que, "你上次也这么说。", and he lets it go.
+        [Test]
+        public void QiQueAnswersAYuanAfterHerWarning()
+        {
+            foreach (string key in new[]
+                     {
+                         "m13.departure_risk.risk.warning.soft",
+                         "m13.departure_risk.risk.warning.explicit"
+                     })
+            {
+                string zh = RpgUiLocalization.Get(key, RpgUiLocalization.Chinese);
+                int verse = zh.IndexOf("阿鸢：“这趟回来我要把第三段唱完。”", StringComparison.Ordinal);
+                int answer = zh.IndexOf("祁雀：“你上次也这么说。”", StringComparison.Ordinal);
+                Assert.That(verse, Is.GreaterThanOrEqualTo(0), key);
+                Assert.That(answer, Is.GreaterThan(verse), key + ": she answers after his line.");
+                Assert.That(zh, Does.Contain("阿鸢笑了一下，没有再说什么。"), key);
+                Assert.That(RpgUiLocalization.Get(key, RpgUiLocalization.English),
+                    Does.Contain("Qi Que: \"You said that last time.\""), key);
+            }
+        }
     }
 }
