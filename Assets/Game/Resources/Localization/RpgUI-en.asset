@@ -13122,6 +13122,14 @@ MonoBehaviour:
     m_Localized: "Qi Que goes through the ledger three times before she believes it this time. \"That's how many places we kept for the ones we're fetching. I've done the sums.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 6926537795080690
+    m_Localized: " Only A Yuan's humming at the helm is left, and the words have changed again since yesterday."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8949388173020546
+    m_Localized: "\nYou feel for the chipped cup in your pack. Still there."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
