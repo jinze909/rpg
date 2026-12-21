@@ -1005,6 +1005,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.TryInteractAtCurrentPosition(), Is.True);
                 Assert.That(host.ActiveHarborWalkView.Beat, Is.EqualTo(M05HarborBeat.MarketAccusation));
                 Assert.That(host.ActiveHarborWalkView.Dialogue.text, Does.Contain("half a bowl"));
+                // SCENE_SCRIPT_M05 section 3: the market is the last stop here,
+                // so the day closes with the walk back and the island lamps.
+                Assert.That(host.ActiveHarborWalkView.ClosesTheDay, Is.True);
+                Assert.That(host.ActiveHarborWalkView.Dialogue.text,
+                    Does.Contain("It is fully dark").And.Contain("lights come up on the island"));
                 host.ActiveHarborWalkView.AdvanceButton.onClick.Invoke();
                 Assert.That(host.HarborWalkCompleted, Is.True);
                 Assert.That(host.MinimapHud.ActiveBeaconCount, Is.EqualTo(1),

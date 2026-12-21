@@ -13186,6 +13186,18 @@ MonoBehaviour:
     m_Localized: "下一个名字是陈砚。念了三遍，没有人答。那个名字没有划去。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 6396494539301745
+    m_Localized: "\n天黑透了。你拿着那包干粮走回码头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5013354059228808
+    m_Localized: "祁雀在船边等你，看见你的脸色，没有问，只把一碗热汤塞到你手里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5275501524211548
+    m_Localized: "\n岛上的灯一盏一盏亮起来。沈砾就在那些灯底下的某个地方，在点工具，在骂一把漏油的扳手。\n而你逃走的那个月，那里发生过一件你还不知道的事。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

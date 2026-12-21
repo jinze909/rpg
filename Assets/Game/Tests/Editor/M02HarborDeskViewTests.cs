@@ -102,11 +102,22 @@ namespace Rpg.Tests.Editor
             RpgUiLocalization.SetLanguage(language);
             int delivered = 0;
             view = new M02HarborDeskView(root.transform,
-                M01PensionChoice.KeepIdentityUnregistered, _ => delivered++);
+                M01PensionChoice.KeepIdentityUnregistered, _ => delivered++, onLocation: true);
             view.LayoutForViewportAspect(320f / 568f);
-            view.GetActionButton(1).onClick.Invoke();
 
             var pager = view.Pager;
+            Assert.That(pager, Is.Not.Null, "The on-location harbor office uses the dialogue pager.");
+            pager.RevealPage();
+            for (int i = 0; i < 24 && pager.HasMorePages; i++)
+            {
+                pager.NextButton.onClick.Invoke();
+                pager.RevealPage();
+            }
+            Assert.That(pager.HasMorePages, Is.False, "Finish the introduction before choosing a topic.");
+            var ship = view.GetActionButton(1);
+            Assert.That(ship.gameObject.activeInHierarchy && ship.interactable &&
+                ship.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
+            ship.onClick.Invoke();
             Assert.That(view.Desk.QiQueDebtDiscovered, Is.True);
             Assert.That(pager.FullText, Does.EndWith(finalPhrase));
             pager.RevealPage();
@@ -119,8 +130,16 @@ namespace Rpg.Tests.Editor
 
             Assert.That(pager.PageText.text, Does.Contain(finalPhrase),
                 "The capture must show the answer, not just the beginning of the loan passage.");
-            Assert.That(pager.PageText.preferredHeight,
-                Is.LessThanOrEqualTo(pager.PageText.rectTransform.rect.height + 1f),
+            Canvas.ForceUpdateCanvases();
+            Text body = pager.PageText;
+            Vector2 size = body.rectTransform.rect.size;
+            TextGenerationSettings settings = body.GetGenerationSettings(size);
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = body.fontSize;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            settings.scaleFactor = 1f;
+            Assert.That(new TextGenerator().GetPreferredHeight(body.text, settings),
+                Is.LessThanOrEqualTo(size.y + 1f),
                 "The revealed dialogue must not overrun the live short panel.");
             Assert.That(view.Desk.LivingRegistryStamped, Is.False);
             Assert.That(delivered, Is.Zero);
