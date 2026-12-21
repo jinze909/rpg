@@ -159,6 +159,50 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ShortPortraitResumesOnlyThePendingTheaterDecision(bool chinese)
+        {
+            var root = new GameObject("ST01 short portrait pending decision");
+            string oldLanguage = RpgUiLocalization.Language;
+            var submitted = new List<ST01TheaterChoice>();
+            const ST01TheaterChoice expected = ST01TheaterChoice.KeepContractAndHearResidents;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                using (var view = new ST01TheaterChoiceView(root.transform,
+                    ST01DepartureChoice.TalkTogether, expected, _ => true, submitted.Add))
+                {
+                    view.LayoutForViewportAspect(320f / 568f);
+                    view.Pager.FinishAll();
+                    var canvas = view.Body.GetComponentInParent<Canvas>();
+                    var buttons = new[] { view.RewriteButton, view.ContractButton, view.BoycottButton };
+                    var labels = new (Text label, int minRenderedPx)[buttons.Length + 1];
+                    labels[0] = (view.Heading, 9);
+                    for (int i = 0; i < buttons.Length; i++)
+                        labels[i + 1] = (buttons[i].GetComponentInChildren<Text>(), 8);
+
+                    Assert.That(view.RewriteButton.IsInteractable(), Is.False);
+                    Assert.That(view.BoycottButton.IsInteractable(), Is.False);
+                    Assert.That(view.ContractButton.IsInteractable(), Is.True);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "st01-pending-theater-320x568-" + (chinese ? "zh" : "en"), 320, 568);
+
+                    // Try both locked controls through the actual input dispatch; neither may reach the callback.
+                    AssertNativePortraitRender(canvas, buttons, labels, height: 568, clickAtLowerEdge: view.RewriteButton);
+                    AssertNativePortraitRender(canvas, buttons, labels, height: 568, clickAtLowerEdge: view.BoycottButton);
+                    Assert.That(submitted, Is.Empty);
+                    AssertNativePortraitRender(canvas, buttons, labels, height: 568, clickAtLowerEdge: view.ContractButton);
+                    Assert.That(submitted, Is.EqualTo(new[] { expected }));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertPortraitTheaterChoiceLayout(bool chinese)
         {
             var root = new GameObject("ST01 theater portrait regression");
@@ -266,10 +310,14 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx)[] labels)
+            (Text label, int minRenderedPx)[] labels, int height = 800,
+            Button clickAtLowerEdge = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                clickAtLowerEdge?.onClick.Invoke();
                 return;
+            }
             var scaler = canvas.GetComponent<CanvasScaler>();
             var raycaster = canvas.GetComponent<GraphicRaycaster>();
             var oldActive = RenderTexture.active;
@@ -283,7 +331,7 @@ namespace Rpg.Tests.Editor
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, height, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -295,7 +343,7 @@ namespace Rpg.Tests.Editor
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    height / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -308,7 +356,7 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= height &&
                         high.y - low.y >= 23.5f, Is.True,
                         button.name + " must fit the evidence viewport and meet the 24px touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
@@ -319,6 +367,8 @@ namespace Rpg.Tests.Editor
                         Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
                         GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
                         Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                        if (button == clickAtLowerEdge && y == low.y + 1f)
+                            Assert.That(ExecuteEvents.Execute(handler, data, ExecuteEvents.pointerClickHandler), Is.True);
                     }
                 }
 
