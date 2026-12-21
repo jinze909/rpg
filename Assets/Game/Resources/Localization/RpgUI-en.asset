@@ -13218,6 +13218,10 @@ MonoBehaviour:
     m_Localized: "Word comes from Zhongling: the old bathhouse was sold, and no new sign went up at the old site. Wu Su grumbles at the care home that the new tubs are too shallow."
     m_Metadata:
       m_Items: []
+  - m_Id: 5048147253689461
+    m_Localized: "You call each bearing you hear to A Yuan. Qi Que has the crew strike the sail; everyone lies low, with a single oar left in the water, stirring it gently. You hug the outer edge of the reef and slip round where they cannot hear you. For a moment you can almost hear someone on the other boat yawning. Something nudges the hull again and the boat rocks; A Yuan says nothing and holds the helm steady.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
