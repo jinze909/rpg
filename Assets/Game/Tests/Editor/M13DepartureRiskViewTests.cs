@@ -275,7 +275,8 @@ namespace Rpg.Tests.Editor
                         TapPortraitButton(canvas, view.RouteBButton, expectedInteractable: false, viewportHeight: 568);
                         Assert.That(writes, Is.Zero, "The adjacent locked row must not leak a route press.");
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m13-chart-short-portrait-consented" + suffix, 320, 568);
-                        TapPortraitButton(canvas, view.RouteCButton, expectedInteractable: true, viewportHeight: 568);
+                        TapPortraitButton(canvas, view.RouteCButton, expectedInteractable: true,
+                            expectedHeight: 44f, viewportHeight: 568);
                         Assert.That(M13DepartureRiskFacts.TryReadDeparture(read, out M13DepartureRecord? saved), Is.True);
                         Assert.That(saved.HasValue, Is.True);
                         Assert.That(session.ConfirmedRoute, Is.EqualTo(M13ApproachRoute.RouteCOldCanalNightRun));

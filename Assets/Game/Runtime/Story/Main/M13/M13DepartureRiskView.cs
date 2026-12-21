@@ -25,6 +25,7 @@ namespace Rpg.Runtime
         private readonly RectTransform panelBorder;
         private readonly RectTransform panelBacking;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private readonly Text heading;
         private readonly Text summary;
         private readonly Button completePrepButton;
@@ -175,7 +176,8 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait) return;
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait) return;
             bool sameRenderedPassage = lastPagerPassageKey != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             bool wasFinishedBeforeLayout = sameRenderedPassage &&
@@ -184,14 +186,18 @@ namespace Rpg.Runtime
                 (string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal) ||
                  pager.PageIndex > 0);
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 940f : 256f;
+            // Six 44px actions fit on short portrait without taking away
+            // a line from the chart or moving the reading footer into a choice.
+            float height = shortPortrait ? 1300f : portrait ? 940f : 256f;
+            float shortLift = shortPortrait ? 180f : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
-            SetRect(heading.rectTransform, 0f, portrait ? 421f : 102f, 842f, portrait ? 54f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 421f + shortLift : 102f, 842f, portrait ? 54f : 28f);
             SetType(heading, portrait ? 32 : 19);
-            SetRect(summary.rectTransform, 0f, portrait ? 248f : 28f, 842f, portrait ? 274f : 110f);
+            SetRect(summary.rectTransform, 0f, portrait ? 248f + shortLift : 28f, 842f, portrait ? 274f : 110f);
             SetType(summary, portrait ? 29 : 15);
 
             // Keep the consent action in the preparation group, clear of the
@@ -228,12 +234,11 @@ namespace Rpg.Runtime
         {
             float x = portraitLayout ? 0f : -282f + 282f * column;
             // Lower only the preparation group to leave a clear gap under Next.
-            float y = portraitLayout ? (departure ? -244f - 84f * column : 28f - 88f * column)
+            float y = shortPortraitLayout ? (departure ? -280f - 144f * column : 164f - 144f * column)
+                : portraitLayout ? (departure ? -244f - 84f * column : 28f - 88f * column)
                 : departure ? -99f : -55f;
             SetRect((RectTransform)button.transform, x, y, portraitLayout ? 842f : 272f,
-                portraitLayout ? 72f : departure ? 36f : 34f);
-            // At 320px width the same row is only 24 physical pixels high.
-            // Keep the hit target and vertical gaps; improve caption scale.
+                shortPortraitLayout ? 132f : portraitLayout ? 72f : departure ? 36f : 34f);
             SetType(text, portraitLayout ? 34 : 14);
         }
 
