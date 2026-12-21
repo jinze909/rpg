@@ -223,6 +223,185 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ShortPortraitReconConfirmReaches44PxTargetInEnglish()
+        {
+            AssertShortPortraitReconTarget(RpgUiLocalization.English, "-en");
+        }
+
+        [Test]
+        public void ShortPortraitReconConfirmReaches44PxTargetInChinese()
+        {
+            AssertShortPortraitReconTarget(RpgUiLocalization.Chinese, "-zh");
+        }
+
+        private static void AssertShortPortraitReconTarget(string language, string suffix)
+        {
+            var root = new GameObject("M06 short portrait recon" + suffix);
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                int recordedCalls = 0;
+                M06MineCampLead? recordedLead = null;
+                using (var view = new M06MineCampReconView(
+                    root.transform,
+                    M06MineCampLead.MineTunnelAndPump,
+                    lead =>
+                    {
+                        recordedCalls++;
+                        recordedLead = lead;
+                    }))
+                {
+                    Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                    view.LayoutForViewportAspect(320f / 568f);
+                    view.Pager.FinishAll();
+                    Canvas.ForceUpdateCanvases();
+
+                    Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 680f)));
+                    var confirmRect = (RectTransform)view.ConfirmButton.transform;
+                    var confirmLabel = view.ConfirmButton.GetComponentInChildren<Text>();
+                    var next = (RectTransform)view.Pager.NextButton.transform;
+                    float panelBottom = -view.Panel.rect.height / 2f;
+
+                    Assert.That(view.ConfirmButton.IsInteractable(), Is.True);
+                    Assert.That(confirmRect.sizeDelta, Is.EqualTo(new Vector2(842f, 132f)));
+                    Assert.That(confirmRect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
+                    Assert.That(confirmRect.anchoredPosition.y + confirmRect.rect.height / 2f,
+                        Is.LessThan(next.anchoredPosition.y + next.rect.yMin));
+                    Assert.That(confirmRect.anchoredPosition.y - confirmRect.rect.height / 2f,
+                        Is.GreaterThan(panelBottom));
+
+                    AssertNativeShortPortraitRender(
+                        canvas,
+                        new[] { view.ConfirmButton },
+                        new[]
+                        {
+                            (view.Heading, 8, "Heading"),
+                            (confirmLabel, 8, "Confirm")
+                        });
+                    RpgFrameCapture.CaptureOverlayCanvasAt(
+                        canvas, "m06-recon-short-confirm" + suffix, 320, 568);
+
+                    // Switching from short portrait to tall portrait restores the tall portrait layout.
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 620f)));
+                    Assert.That(confirmRect.sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
+
+                    // Switching back to short portrait keeps confirm working once.
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(recordedCalls, Is.Zero);
+                    view.ConfirmButton.onClick.Invoke();
+                    Assert.That(recordedCalls, Is.EqualTo(1));
+                    Assert.That(recordedLead, Is.EqualTo(M06MineCampLead.MineTunnelAndPump));
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertNativeShortPortraitRender(
+            Canvas canvas,
+            Button[] controls,
+            (Text label, int minRenderedPx, string fieldName)[] labels)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var raycaster = canvas.GetComponent<GraphicRaycaster>();
+            var priorMode = canvas.renderMode;
+            var priorCamera = canvas.worldCamera;
+            float priorDistance = canvas.planeDistance;
+            float priorScale = canvas.scaleFactor;
+            bool priorScaler = scaler.enabled;
+            var priorTarget = RenderTexture.active;
+            var probe = new GameObject("M06 recon 320x568 raycast", typeof(Camera));
+            var camera = probe.GetComponent<Camera>();
+            RenderTexture target = null;
+            try
+            {
+                target = RenderTexture.GetTemporary(320, 568, 24);
+                camera.enabled = false;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                camera.cullingMask = 1 << canvas.gameObject.layer;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(
+                    320f / scaler.referenceResolution.x,
+                    568f / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var corners = new Vector3[4];
+                var hits = new List<RaycastResult>();
+                var data = new PointerEventData(EventSystem.current)
+                {
+                    button = PointerEventData.InputButton.Left
+                };
+                foreach (Button button in controls)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 568f &&
+                        high.y - low.y >= 43.5f, Is.True, button.name);
+                    foreach (float y in new[] { low.y + 1f, high.y - 1f })
+                    {
+                        data.position = new Vector2((low.x + high.x) * 0.5f, y);
+                        hits.Clear();
+                        raycaster.Raycast(data, hits);
+                        Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                        Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                    }
+                }
+
+                foreach (var (label, minRenderedPx, fieldName) in labels)
+                {
+                    var actual = label.cachedTextGenerator;
+                    int renderedFontPx = label.resizeTextForBestFit
+                        ? actual.fontSizeUsedForBestFit
+                        : Mathf.RoundToInt(label.fontSize * canvas.scaleFactor);
+                    Assert.That(renderedFontPx, Is.GreaterThanOrEqualTo(minRenderedPx),
+                        fieldName + " rendered font size must reach portrait readability floor.");
+                    var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = label.resizeTextForBestFit
+                        ? Mathf.RoundToInt(renderedFontPx / settings.scaleFactor)
+                        : label.fontSize;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    var unclipped = new TextGenerator();
+                    Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
+                    Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
+                    Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
+                        fieldName + " must render unclipped at portrait size.");
+                }
+            }
+            finally
+            {
+                RenderTexture.active = priorTarget;
+                if (target != null)
+                    RenderTexture.ReleaseTemporary(target);
+                canvas.renderMode = priorMode;
+                canvas.worldCamera = priorCamera;
+                canvas.planeDistance = priorDistance;
+                canvas.scaleFactor = priorScale;
+                scaler.enabled = priorScaler;
+                Canvas.ForceUpdateCanvases();
+                UnityEngine.Object.DestroyImmediate(probe);
+            }
+        }
+
         private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden,
             Button activate = null)
         {
