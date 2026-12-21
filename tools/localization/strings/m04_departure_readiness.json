@@ -13,6 +13,7 @@
   "m04.departure.label.crew": {"en": "Crew: {0}", "zh": "船员：{0}"},
   "m04.departure.ready.confirmed": {"en": "Departure readiness has been confirmed and the ledger is shut. The lines are still on the piles; the ship has not left the dock yet.", "zh": "本航次启航准备已经确认，账本合上了。缆还拴在桩上，船还没有离岸。"},
   "m04.departure.ready.may_confirm": {"en": "The ship and the landing arrangements tally, line by line. You may confirm this plan and close the ledger.", "zh": "船和登岸的接应一格一格都对上了。可以合上账本，确认这份安排。"},
+  "m04.departure.ready.qi_que_counted": {"en": "Qi Que goes through the ledger three times before she believes it this time. \"That's how many places we kept for the ones we're fetching. I've done the sums.\"", "zh": "祁雀把账本从头翻了三遍，这一回才信了：“给要接的人留出来的位置，就这么多。我算过了。”"},
   "m04.departure.ready.draft_checked": {"en": "Draft: checked", "zh": "吃水：已核查"},
   "m04.departure.ready.official_stamped": {"en": "Official registration: stamped", "zh": "官署登记：已盖印"},
   "m04.departure.ready.escort_flag_accepted": {"en": "Public escort flag: accepted", "zh": "公开护航旗：已接受"},

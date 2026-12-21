@@ -13091,6 +13091,10 @@ MonoBehaviour:
     m_Key: m09.east_shore.departure.shen_li
     m_Metadata:
       m_Items: []
+  - m_Id: 7366784905831752
+    m_Key: m04.departure.ready.qi_que_counted
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
