@@ -953,6 +953,7 @@ namespace Rpg.Runtime
             retryButton.gameObject.SetActive(canRetry);
             continueButton.gameObject.SetActive(false);
             retreatButton.gameObject.SetActive(true);
+            RefreshPortraitRetryLayout();
             EventSystem.current?.SetSelectedGameObject(
                 canRetry ? retryButton.gameObject : retreatButton.gameObject);
         }
@@ -974,6 +975,7 @@ namespace Rpg.Runtime
             continueButton.gameObject.SetActive(true);
             retreatButton.interactable = false;
             retreatButton.gameObject.SetActive(true);
+            RefreshPortraitRetryLayout();
             EventSystem eventSystem = EventSystem.current;
             if (eventSystem != null && ShouldClearRetiredHudFocus(
                     eventSystem.currentSelectedGameObject, hud.transform))
@@ -1007,6 +1009,7 @@ namespace Rpg.Runtime
                 steadyButton.interactable = false;
             retryButton.gameObject.SetActive(false);
             continueButton.gameObject.SetActive(false);
+            RefreshPortraitRetryLayout();
             // Retry is hidden now: keep a selectable escape while ORK restarts.
             EventSystem.current?.SetSelectedGameObject(retreatButton.gameObject);
             // Back to the start of the turn that was lost, not to T1.
@@ -1593,6 +1596,7 @@ namespace Rpg.Runtime
             }
 
             ApplyUiScale();
+            RefreshPortraitRetryLayout();
             // The bands run edge to edge. The top one ends at the title
             // plate's lower edge (above the far railing); the bottom one starts
             // at the highest part below the deck: the command panel or hero
@@ -1607,6 +1611,29 @@ namespace Rpg.Runtime
             foreach (DamagePopup popup in popups)
                 PositionDamagePopup(popup, now);
             SyncNewBadges(now);
+        }
+
+        // After a portrait defeat Shield and Steady are hidden. Give their
+        // space to Retry and Leave without moving the panel, HP row, or camera.
+        private void RefreshPortraitRetryLayout()
+        {
+            if (attackButton == null || retryButton == null || retreatButton == null)
+                return;
+            Vector2 top = ((RectTransform)attackButton.transform).anchoredPosition;
+            float step = (CommandRowHeight + CommandRowGap) * uiScale;
+            if (portraitLayout && retryButton.gameObject.activeSelf)
+            {
+                float height = 2f * CommandRowHeight + 1.5f * CommandRowGap;
+                float space = 0.25f * CommandRowGap * uiScale;
+                PositionButton(retryButton, top + Vector2.down * (0.5f * step - space),
+                    CommandButtonWidth, height);
+                PositionButton(retreatButton, top + Vector2.down * (2.5f * step + space),
+                    CommandButtonWidth, height);
+                return;
+            }
+            PositionButton(retryButton, top, CommandButtonWidth, CommandRowHeight);
+            PositionButton(retreatButton, top + Vector2.down * (3f * step),
+                CommandButtonWidth, CommandRowHeight);
         }
 
         // Turns this layout's design positions into canvas positions.

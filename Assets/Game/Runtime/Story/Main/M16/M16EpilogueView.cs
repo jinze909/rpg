@@ -590,12 +590,15 @@ namespace Rpg.Runtime
 
         // SCENE_SCRIPT_M16 一·港务署和案卷: Han Qiao by the M10 battle-report
         // choice, Yi Lei's two files by Rus's M07 fate and Yida's testimony.
-        // Lu Jun's file and any hearing are not drawn from the save yet.
         private string FormatHarborOffice(bool zh)
         {
             string text = Copy(session.HanQiaoLostHisSeat
                 ? "m16.epilogue.afternoon.office_han_empty_desk"
                 : "m16.epilogue.afternoon.office_han_register", zh);
+            // 分岔: once he has lost the chair, the desk is empty because the
+            // hearing is on, and the ransomed who were willing wait outside.
+            if (session.HanQiaoLostHisSeat)
+                text += "\n" + Copy("m16.epilogue.afternoon.office_han_hearing", zh);
             text += "\n" + Copy("m16.epilogue.afternoon.office_yi_lei_files", zh);
             switch (session.RusFate)
             {
