@@ -43,6 +43,12 @@ namespace Rpg.Runtime
         public Func<RC04Resolution, bool> PreparationAvailable { get; set; }
         /// <summary>Starts that preparation; the scene brings the player back to the reef.</summary>
         public Action<RC04Resolution> PreparationRequested { get; set; }
+        /// <summary>
+        /// The reef is reached on Qi Que's own boat: the reef panel opens on
+        /// the script's question to Ding Yue (三·揭) before the three ways,
+        /// and Qi Que does the sums herself. Off: the condensed reef page.
+        /// </summary>
+        public bool AskDingYueFirst { get; set; }
         public bool IsDisposed => disposed;
         public bool IsResolved =>
             RC04DingYueReefFacts.TryRead(getInt, out RC04ReefRecord? saved) &&
@@ -182,6 +188,8 @@ namespace Rpg.Runtime
                 listeningView = null;
                 resolutionView = next;
                 approachConfirmed = true;
+                if (AskDingYueFirst)
+                    next.AskBeforeChoosing();
                 return true;
             }
             catch (AbandonedReefException)

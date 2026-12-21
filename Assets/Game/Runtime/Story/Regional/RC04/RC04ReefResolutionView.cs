@@ -23,6 +23,13 @@ namespace Rpg.Runtime
         private readonly Text story;
         private readonly Button[] buttons = new Button[4];
         private readonly Text[] labels = new Text[4];
+        // SCENE_SCRIPT_RC04 三·揭: one question to Ding Yue before the three
+        // ways open. Asked only when the scene says the reef is reached on
+        // Qi Que's own boat (AskBeforeChoosing); kept in memory for this trip.
+        private readonly Button[] questionButtons = new Button[2];
+        private readonly Text[] questionLabels = new Text[2];
+        private bool askFirst;
+        private int questionAsked; // 0 not yet, 1 the beast, 2 the names
         private readonly RC04Resolution[] choices = new[]
         {
             RC04Resolution.KillMimicBeastWithAyuanSong,
@@ -55,6 +62,14 @@ namespace Rpg.Runtime
         public Button DecoyKillButton => buttons[1];
         public Button BringDingYueButton => buttons[2];
         public Button BeaconButton => buttons[3];
+        /// <summary>"雾里那只怪物学会了你的声音……你知道吗？"</summary>
+        public Button AskAboutTheBeastButton => questionButtons[0];
+        /// <summary>"你为什么每晚都要对着雾叫名字？"</summary>
+        public Button AskAboutTheNamesButton => questionButtons[1];
+        /// <summary>The reef waits for the one question to Ding Yue.</summary>
+        public bool AwaitingQuestion =>
+            askFirst && questionAsked == 0 && !delivered && !session.IsResolved &&
+            session.TidalWindowLocated;
         public bool ResolutionDelivered => delivered;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
@@ -125,6 +140,15 @@ namespace Rpg.Runtime
                     new Vector2(426f, 40f), 14, out labels[i]);
                 buttons[i].onClick.AddListener(() => Choose(choice));
             }
+            for (int i = 0; i < questionButtons.Length; i++)
+            {
+                int question = i + 1;
+                questionButtons[i] = RpgUiTheme.CreateButton(
+                    panel, "RC04 reef question " + question, positions[i],
+                    new Vector2(426f, 40f), 14, out questionLabels[i]);
+                questionButtons[i].onClick.AddListener(() => Ask(question));
+                questionButtons[i].gameObject.SetActive(false);
+            }
 
             // The case is read a page at a time at the panel's own size (no
             // best-fit shrinking) and the choices wait for its last page.
@@ -133,11 +157,12 @@ namespace Rpg.Runtime
             {
                 if (!disposed && !restoringFinishedPager && !CanvasDestroyed())
                     Refresh();
-            }, "Ding Yue", "丁岳", "The fisherwoman", "渔婆", "A Yuan", "阿鸢");
+            }, "Ding Yue", "丁岳", "The fisherwoman", "渔婆", "A Yuan", "阿鸢", "Qi Que", "祁雀");
             // Each spoken line gets its own page, so the nameplate turns
             // to the speaker while they talk.
             pager.SpeakerPages = true;
             pager.HoldChoices(buttons);
+            pager.HoldChoices(questionButtons);
             nextLabel = pager.NextButton != null
                 ? pager.NextButton.GetComponentInChildren<Text>(true)
                 : null;
@@ -190,6 +215,12 @@ namespace Rpg.Runtime
                 SetRect((RectTransform)buttons[i].transform, pos.x, pos.y,
                     portrait ? 842f : 426f, portrait ? 72f : 40f);
                 SetType(labels[i], portrait ? 36 : 14);
+                if (i < questionButtons.Length)
+                {
+                    SetRect((RectTransform)questionButtons[i].transform, pos.x, pos.y,
+                        portrait ? 842f : 426f, portrait ? 72f : 40f);
+                    SetType(questionLabels[i], portrait ? 36 : 14);
+                }
             }
 
             var nextRect = (RectTransform)pager.NextButton.transform;
@@ -227,9 +258,24 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
+        /// <summary>
+        /// The scene reached the reef on Qi Que's own boat: Ding Yue is asked
+        /// one of the script's two questions before the three ways open, and
+        /// Qi Que does the sums herself. Ignored once a question was asked or
+        /// the case is settled.
+        /// </summary>
+        public void AskBeforeChoosing()
+        {
+            if (disposed || IsDestroyedExternally() || askFirst || delivered ||
+                session.IsResolved)
+                return;
+            askFirst = true;
+            Refresh();
+        }
+
         public bool CanChoose(RC04Resolution resolution)
         {
-            if (disposed || delivered || submitting || CanvasDestroyed() ||
+            if (disposed || delivered || submitting || CanvasDestroyed() || AwaitingQuestion ||
                 !session.TidalWindowLocated ||
                 session.IsResolved || verifiedSceneConditions == null ||
                 !verifiedSceneConditions(resolution))
@@ -257,7 +303,7 @@ namespace Rpg.Runtime
         /// </summary>
         public bool CanPrepare(RC04Resolution resolution)
         {
-            if (disposed || delivered || submitting || CanvasDestroyed() ||
+            if (disposed || delivered || submitting || CanvasDestroyed() || AwaitingQuestion ||
                 !session.TidalWindowLocated || session.IsResolved ||
                 canPrepare == null || onPreparationRequested == null ||
                 (resolution != RC04Resolution.KillMimicBeastWithAyuanSong &&
@@ -292,7 +338,7 @@ namespace Rpg.Runtime
         }
 
         private string CurrentPassageKey() =>
-            $"{delivered}:{session.IsResolved}:{session.TidalWindowLocated}:{session.AyuanSongPlayed}:{session.DecoyAmbushPrepared}:{session.DecoyBeastDefeatVerified}:{session.CompletedRecord?.Resolution}:{submitting}";
+            $"{askFirst}:{questionAsked}:{delivered}:{session.IsResolved}:{session.TidalWindowLocated}:{session.AyuanSongPlayed}:{session.DecoyAmbushPrepared}:{session.DecoyBeastDefeatVerified}:{session.CompletedRecord?.Resolution}:{submitting}";
 
         private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
         {
@@ -333,6 +379,14 @@ namespace Rpg.Runtime
         {
             if (submitting)
                 return;
+            for (int i = 0; i < questionButtons.Length; i++)
+            {
+                if (questionButtons[i].gameObject.activeSelf && questionButtons[i].interactable)
+                {
+                    KeepFocus(questionButtons[i]);
+                    return;
+                }
+            }
             for (int i = 0; i < buttons.Length; i++)
             {
                 if (buttons[i].gameObject.activeSelf && buttons[i].interactable)
@@ -355,7 +409,18 @@ namespace Rpg.Runtime
             heading.font = story.font = font;
             foreach (Text label in labels)
                 label.font = font;
+            foreach (Text label in questionLabels)
+                label.font = font;
             heading.text = Copy("rc04.reef_resolution.title", zh);
+
+            bool awaitingQuestion = AwaitingQuestion;
+            for (int i = 0; i < questionButtons.Length; i++)
+            {
+                questionButtons[i].gameObject.SetActive(awaitingQuestion);
+                questionButtons[i].interactable = awaitingQuestion && !submitting;
+            }
+            questionLabels[0].text = Copy("rc04.reef_resolution.ask.beast", zh);
+            questionLabels[1].text = Copy("rc04.reef_resolution.ask.names", zh);
 
             if (delivered || session.IsResolved)
             {
@@ -366,6 +431,17 @@ namespace Rpg.Runtime
                     button.interactable = false;
                 }
                 return null;
+            }
+
+            if (awaitingQuestion)
+            {
+                story.text = Copy("rc04.reef_resolution.reef.arrival", zh);
+                foreach (var button in buttons)
+                {
+                    button.gameObject.SetActive(false);
+                    button.interactable = false;
+                }
+                return questionButtons[0];
             }
 
             if (!session.TidalWindowLocated)
@@ -381,7 +457,13 @@ namespace Rpg.Runtime
                         : session.DecoyAmbushPrepared
                             ? Copy("rc04.reef_resolution.prep.decoy_ready", zh)
                             : string.Empty;
-                story.text = Copy("rc04.reef_resolution.reef.body", zh) + preparation;
+                story.text = (askFirst
+                    ? (questionAsked == 2
+                            ? Copy("rc04.reef_resolution.answer.names", zh)
+                            : Copy("rc04.reef_resolution.answer.beast", zh)) +
+                        Copy("rc04.reef_resolution.accusation", zh) +
+                        Copy("rc04.reef_resolution.reckoning.qi_que", zh)
+                    : Copy("rc04.reef_resolution.reef.body", zh)) + preparation;
             }
 
             labels[0].text = Copy("rc04.reef_resolution.choice.song", zh);
@@ -434,6 +516,17 @@ namespace Rpg.Runtime
             if (pager != null && pager.IsReading && pager.NextButton.gameObject.activeInHierarchy)
                 choice = pager.NextButton;
             RpgInputAdapter.KeepDialogFocus(canvasObject.transform, choice);
+        }
+
+        private void Ask(int question)
+        {
+            if (disposed || IsDestroyedExternally() || !AwaitingQuestion || submitting ||
+                (question != 1 && question != 2) ||
+                !questionButtons[question - 1].IsActive() ||
+                !questionButtons[question - 1].IsInteractable())
+                return;
+            questionAsked = question;
+            Refresh();
         }
 
         private void Choose(int index)
@@ -492,6 +585,9 @@ namespace Rpg.Runtime
             for (int i = 0; i < buttons.Length; i++)
                 if (buttons[i] == null || labels[i] == null)
                     return true;
+            for (int i = 0; i < questionButtons.Length; i++)
+                if (questionButtons[i] == null || questionLabels[i] == null)
+                    return true;
             return false;
         }
 
@@ -505,6 +601,8 @@ namespace Rpg.Runtime
             canPrepare = null;
             onPreparationRequested = null;
             foreach (Button button in buttons)
+                if (button != null) button.onClick.RemoveAllListeners();
+            foreach (Button button in questionButtons)
                 if (button != null) button.onClick.RemoveAllListeners();
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
         }
