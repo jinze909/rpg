@@ -387,6 +387,35 @@ namespace Rpg.Tests.Editor
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st06-homecoming-portrait-choices" + suffix, 320, 800);
 
+                view.LayoutForViewportAspect(320f / 568f);
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1068f)));
+                float shortPreviousBottom = view.Body.rectTransform.anchoredPosition.y -
+                    view.Body.rectTransform.rect.height / 2f;
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    var rect = (RectTransform)choices[i].transform;
+                    Assert.That(choices[i].gameObject.activeSelf, Is.True);
+                    Assert.That(rect.sizeDelta, Is.EqualTo(new Vector2(842f, 132f)));
+                    float top = rect.anchoredPosition.y + rect.rect.height / 2f;
+                    float bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+                    Assert.That(top, Is.LessThan(shortPreviousBottom));
+                    shortPreviousBottom = bottom;
+                }
+                Assert.That(shortPreviousBottom, Is.GreaterThan(-view.Panel.rect.height / 2f));
+                AssertNativePortraitRender(canvas,
+                    choices,
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (choiceLabels[0], 8, "RefundRebuild"),
+                        (choiceLabels[1], 8, "TeachJoint"),
+                        (choiceLabels[2], 8, "TaoJiExplains"),
+                        (choiceLabels[3], 8, "CoverUp")
+                    },
+                    320, 568, 43.9f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st06-homecoming-short-choices" + suffix, 320, 568);
+
                 view.LayoutForViewportAspect(16f / 9f);
                 view.Pager.FinishAll();
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 256f)));
@@ -420,7 +449,10 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels,
+            int viewportWidth = 320,
+            int viewportHeight = 800,
+            float minButtonHeightPx = 23.5f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -432,12 +464,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("ST06 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject($"ST06 {viewportWidth}x{viewportHeight} canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(viewportWidth, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -448,8 +480,8 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min((float)viewportWidth / scaler.referenceResolution.x,
+                    (float)viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -462,9 +494,9 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True,
-                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
+                    Assert.That(low.x >= 0f && high.x <= viewportWidth && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= minButtonHeightPx, Is.True,
+                        $"{button.name} must fit {viewportWidth}x{viewportHeight} and meet the {minButtonHeightPx:0.#}px touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
