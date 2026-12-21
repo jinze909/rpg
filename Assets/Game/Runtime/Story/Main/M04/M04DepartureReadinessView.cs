@@ -389,6 +389,12 @@ namespace Rpg.Runtime
         private static string Copy(string key, bool chinese) =>
             RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
+        // Qi Que sails only on her own boat (her merchant route, or the
+        // civilian half of a mixed one), matching the M04-to-M05 crossing.
+        internal static bool QiQueAboard(M03VoyageChoice route) =>
+            route == M03VoyageChoice.QiQueMerchant ||
+            route == M03VoyageChoice.MixedWithCivilian;
+
         public static string Describe(M04DepartureManifest manifest, bool chinese)
         {
             if (manifest == null) throw new ArgumentNullException(nameof(manifest));
@@ -402,6 +408,10 @@ namespace Rpg.Runtime
                     copy.AppendLine(Copy("m04.departure.ready.confirmed", chinese));
                 else
                     copy.AppendLine(Copy("m04.departure.ready.may_confirm", chinese));
+                // M04 section 4: on her own boat Qi Que checks the berths
+                // three times before she says she has done the sums.
+                if (QiQueAboard(manifest.Route))
+                    copy.AppendLine(Copy("m04.departure.ready.qi_que_counted", chinese));
                 // Report only verified supplies from the manifest; never
                 // invent a named ship, pilot or landing contact from a route.
                 copy.AppendLine(string.Format(Copy("m04.departure.ready.vessel_pilot", chinese),
