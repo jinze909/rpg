@@ -100,6 +100,7 @@ namespace Rpg.Runtime
             bool showStone = ShowZhonglingStoneOnMonument;
             int taoJiEarlierAnswers = M15FinalRollCallSession.CountTaoJiEarlierAnswers(getInt);
             M12TruthDisclosure? truthDisclosure = M15FinalRollCallSession.ReadTruthDisclosure(getInt);
+            RC05ThirdSquadRecord? thirdSquad = M15FinalRollCallSession.ReadThirdSquad(getInt);
             if (getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 disposed || parent == null)
                 return false;
@@ -107,7 +108,9 @@ namespace Rpg.Runtime
             session = new M15FinalRollCallSession(
                 sealedTruth, consentedCount, customName, taoJiEarlierAnswers, truthDisclosure,
                 M16AfternoonArrival.ShenLiStillAround(getInt),
-                M15FinalRollCallSession.ReadAnsweredOnThirdCallAtM00(getInt));
+                M15FinalRollCallSession.ReadAnsweredOnThirdCallAtM00(getInt),
+                thirdSquad?.Resolution,
+                thirdSquad.HasValue && thirdSquad.Value.RealZhengYuanVerified);
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);

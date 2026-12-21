@@ -148,7 +148,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -405,7 +405,7 @@ namespace Rpg.Runtime
             string xiaoqi = session.XiaoqiCustomName;
             // Tao Ji comes before Xiaoqi on the roster, as on the Red Salt
             // dock. Her line counts only the answers that actually happened.
-            string taoJi = TaoJiRollCallLine(zh);
+            string taoJi = ThirdSquadRollCallLine(zh) + TaoJiRollCallLine(zh);
             if (selectedReader == M15RollCallReader.Protagonist)
             {
                 string own = named
@@ -421,6 +421,20 @@ namespace Rpg.Runtime
                 ? string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_named" : "m15.final_roll_call.rollcall.jiang.xiaoqi_named", zh), xiaoqi)
                 : Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_number" : "m15.final_roll_call.rollcall.jiang.xiaoqi_number", zh);
             return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn);
+        }
+
+        // RC-05: the third squad's line comes up on the roster. All twelve
+        // answer only when they actually came down; those who stayed on the
+        // mountain cannot shout across it, so their line is noted instead.
+        private string ThirdSquadRollCallLine(bool zh)
+        {
+            if (session.ThirdSquadPresent)
+                return Copy(session.ZhengYuanVerified
+                    ? "m15.final_roll_call.rollcall.third_squad_zheng_yuan"
+                    : "m15.final_roll_call.rollcall.third_squad", zh);
+            if (session.ThirdSquadResolution == RC05Resolution.ContinueSmuggling)
+                return Copy("m15.final_roll_call.rollcall.third_squad_mountain", zh);
+            return string.Empty;
         }
 
         private string TaoJiRollCallLine(bool zh)
@@ -472,7 +486,12 @@ namespace Rpg.Runtime
                 : count == 1
                     ? Copy("m15.final_roll_call.stele.consent_one", zh)
                     : Copy("m15.final_roll_call.stele.consent_none", zh);
-            return stone + Copy("m15.final_roll_call.stele.old_line", zh) + consent;
+            string mother = !session.KnowsHaoLiesMother
+                ? string.Empty
+                : Copy(session.ThirdSquadPresent
+                    ? "m15.final_roll_call.stele.hao_mother_with_son"
+                    : "m15.final_roll_call.stele.hao_mother", zh);
+            return stone + mother + Copy("m15.final_roll_call.stele.old_line", zh) + consent;
         }
 
         private static string XiaodouAnswerKey(M12TruthDisclosure disclosure)
