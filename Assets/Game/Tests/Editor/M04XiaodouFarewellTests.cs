@@ -83,6 +83,23 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // SCENE_SCRIPT_M04 一·船工聚餐与阿鸢的歌 comes first, then Xiaodou.
+        [Test]
+        public void TheCrewSupperComesBeforeXiaodouArrives()
+        {
+            var farewell = new M04XiaodouFarewell(true);
+            farewell.Begin();
+            string zh = M04XiaodouFarewellCopy.Describe(farewell, true);
+            string en = M04XiaodouFarewellCopy.Describe(farewell, false);
+            Assert.That(zh, Does.Contain("白沙埋铁锚").And.Contain("白沙埋旧刀").And.Contain("左手护着碗沿"));
+            Assert.That(en, Does.Contain("iron anchor").And.Contain("old blade").And.Contain("guarding the rim"));
+            Assert.That(zh.IndexOf("拍得一点也不齐", StringComparison.Ordinal),
+                Is.LessThan(zh.IndexOf("小豆从街口跑来", StringComparison.Ordinal)),
+                "Xiaodou runs up after the supper.");
+            Assert.That(zh, Does.Not.Contain("栈桥边飘着杂鱼汤的味道"),
+                "The one-line summary of the supper is gone now the supper is played.");
+        }
+
         [Test]
         public void KeepingTheStageLineNeverTeachesTheTruthOrBooksVoyage()
         {

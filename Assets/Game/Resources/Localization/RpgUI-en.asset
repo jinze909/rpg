@@ -2451,7 +2451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267942
-    m_Localized: "The night before departure. Fish stew steams by the jetty, and A Yuan sings to an old lute missing a string, a song nobody knows the words to.\nSomeone calls your name from the end of the street. Xiaodou comes running, skids on the jetty planks and catches herself. She holds up a packet wrapped in oiled paper.\nXiaodou: \"Grandma told me to bring you this. She says people going to sea get a bitter mouth, so eat something sweet.\""
+    m_Localized: "Someone calls your name from the end of the street. Xiaodou comes running, skids on the jetty planks and catches herself. She holds up a packet wrapped in oiled paper.\nXiaodou: \"Grandma told me to bring you this. She says people going to sea get a bitter mouth, so eat something sweet.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267943
@@ -13000,6 +13000,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6992813794436330
     m_Localized: "That night A Yuan lies in the medical tent. A few of the crew stay with him, going over his dressings with the doctor and what he will live on now.\nQi Que spreads the helmsmen's watch list across her knees and counts the watches that are empty now, one by one.\nA fire burns on the dock. Someone says quietly that being alive is enough. Someone else cries in the dark. You don't look at them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4984505811326834
+    m_Localized: "Evening, on the Linchao quay. The night before you sail, the crew gather by the jetty for supper. A few crates pushed together make a table: a pot of mixed-fish stew, a stack of flatbread, and a jar of wine nobody remembers bringing. Gulls sit in a row along the mast, waiting for someone to toss a fishbone.\nA Yuan, the helmsman Qi Que hired, sits on a bollard with an old lute in his arms, one string missing. He plucks it twice and starts to sing without naming the song. Nobody knows its real words; the tune is slow, rising and falling like a boat in the swell.\nHe sings it three times through. Each time the words are different.\nBoatman: \"A Yuan, the second time you sang 'white sand buries the iron anchor'. How did it turn into 'white sand buries the old blade' the third time?\"\nA Yuan plucks a string and grins.\nA Yuan: \"The wind has changed. Why should the words stay put?\"\nThe crew roar with laughter, and someone throws a flatbread at him. He catches it, takes a bite, and goes on playing.\nQi Que hums along beside him with her bowl, off key and not caring. Halfway through she puts the bowl down and reaches for the fish head at the bottom of the pot. A boatman gets there first, and the two of them glare at each other across the pot for a long while.\nYou sit on the corner of a crate with a bowl of soup. It is hot, and you don't hurry it; you listen to the third time through first. A Yuan sings the last line very softly. You can't tell whether it was 'blade' or 'anchor'.\nNone of the crew ask where you are going, or why. An older one ladles an extra spoonful of fish into your bowl without a word, then goes back to fighting over the bread. You bend over your soup, your left hand guarding the rim of the bowl. The man beside you notices and goes quiet for a moment, then the talk and laughter carry on.\nIt is full dark now. Someone hangs a storm lantern on the mast, and its light lands on the water in broken pieces. A Yuan lays the lute across his knees and changes the tune, and the crew slap the crates to keep time, not one of them together.\n"
     m_Metadata:
       m_Items: []
   references:

@@ -172,7 +172,10 @@ namespace Rpg.Runtime
             switch (farewell.Stage)
             {
                 case M04FarewellStage.Greeting:
-                    return Copy("m04.xiaodou_farewell.greeting", chinese);
+                    // SCENE_SCRIPT_M04 一·船工聚餐与阿鸢的歌, then Xiaodou
+                    // runs up with the sugar figure.
+                    return Copy("m04.xiaodou_farewell.crew_supper", chinese) +
+                        Copy("m04.xiaodou_farewell.greeting", chinese);
                 case M04FarewellStage.ChoosingTrueLine:
                     return Copy("m04.xiaodou_farewell.choosing_true_line", chinese);
                 case M04FarewellStage.HearingResponse:
