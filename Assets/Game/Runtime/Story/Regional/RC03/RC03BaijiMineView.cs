@@ -29,6 +29,7 @@ namespace Rpg.Runtime
         private Action<RC03Resolution> onResolutionSubmitted;
         private bool submitting;
         private bool? portraitLayout;
+        private bool? shortPortraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
@@ -144,7 +145,8 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool sameRenderedPassage = lastPagerPassageKey != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
@@ -152,29 +154,39 @@ namespace Rpg.Runtime
                 pager != null &&
                 !pager.IsReading;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 1020f : 256f;
+            // Six 44px touch targets fit on short portrait (320x568) without
+            // shrinking the reading area or colliding with the pager footer.
+            float height = shortPortrait ? 1380f : portrait ? 1020f : 256f;
+            float shortLift = shortPortrait ? 180f : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 520f : 138f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? height / 2f + 10f : 138f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 462f : 102f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 462f + shortLift : 102f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 264f : 44f, 842f, portrait ? 300f : 78f);
+            SetRect(body.rectTransform, 0f, portrait ? 264f + shortLift : 44f, 842f, portrait ? 300f : 78f);
             SetType(body, portrait ? 29 : 15);
 
             float[] xs = { -282f, 0f, 282f };
+            float topHeight = shortPortrait ? 132f : portrait ? 72f : 34f;
+            float bottomHeight = shortPortrait ? 132f : portrait ? 72f : 36f;
             for (int i = 0; i < 3; i++)
             {
-                Vector2 topPos = portrait ? new Vector2(0f, -20f - 82f * i) : new Vector2(xs[i], -24f);
+                Vector2 topPos = shortPortrait
+                    ? new Vector2(0f, 148f - 144f * i)
+                    : portrait ? new Vector2(0f, -20f - 82f * i) : new Vector2(xs[i], -24f);
                 SetRect((RectTransform)topButtons[i].transform, topPos.x, topPos.y,
-                    portrait ? 842f : 272f, portrait ? 72f : 34f);
+                    portrait ? 842f : 272f, topHeight);
                 SetType(topLabels[i], portrait ? 28 : 13);
 
-                Vector2 bottomPos = portrait ? new Vector2(0f, -274f - 82f * i) : new Vector2(xs[i], -74f);
+                Vector2 bottomPos = shortPortrait
+                    ? new Vector2(0f, -292f - 144f * i)
+                    : portrait ? new Vector2(0f, -274f - 82f * i) : new Vector2(xs[i], -74f);
                 SetRect((RectTransform)bottomButtons[i].transform, bottomPos.x, bottomPos.y,
-                    portrait ? 842f : 272f, portrait ? 72f : 36f);
+                    portrait ? 842f : 272f, bottomHeight);
                 SetType(bottomLabels[i], portrait ? 28 : 13);
             }
 

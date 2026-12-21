@@ -34,6 +34,7 @@ namespace Rpg.Runtime
         private bool restoringFinishedPager;
         private bool? portraitLayout;
         private bool largerRegistrationLayout;
+        private bool shorterCaseLayout;
         private float viewportAspect;
         // The ferry detail the player last came across (presentation only:
         // the session owns which clues are found).
@@ -154,7 +155,9 @@ namespace Rpg.Runtime
             viewportAspect = aspect;
             bool portrait = aspect <= 0.60f;
             bool large = portrait && session.Stage == RC01InvestigationStage.AwaitingRegistration;
-            if (portraitLayout == portrait && largerRegistrationLayout == large)
+            bool shortCase = portrait && !large && aspect >= 0.50f;
+            if (portraitLayout == portrait && largerRegistrationLayout == large &&
+                shorterCaseLayout == shortCase)
                 return;
             bool sameRenderedPassage = lastPagerPassageKey != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
@@ -163,27 +166,30 @@ namespace Rpg.Runtime
                 !pager.IsReading;
             portraitLayout = portrait;
             largerRegistrationLayout = large;
+            shorterCaseLayout = shortCase;
 
-            float height = large ? 1120f : portrait ? 780f : 256f;
+            float height = large ? 1120f : shortCase ? 1000f : portrait ? 780f : 256f;
+            float caseLift = shortCase ? 110f : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 10f : 138f);
 
-            SetRect(heading.rectTransform, 0f, large ? 512f : portrait ? 342f : 102f, 842f,
+            SetRect(heading.rectTransform, 0f, large ? 512f : portrait ? 342f + caseLift : 102f, 842f,
                 large ? 70f : portrait ? 56f : 28f);
             SetType(heading, large ? 42 : portrait ? 32 : 19);
             heading.resizeTextForBestFit = !large;
 
-            SetRect(body.rectTransform, 0f, large ? 270f : portrait ? 136f : 38f, 842f,
+            SetRect(body.rectTransform, 0f, large ? 270f : portrait ? 136f + caseLift : 38f, 842f,
                 large ? 380f : portrait ? 320f : 88f);
             SetType(body, large ? 38 : portrait ? 29 : 15);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 float x = portrait ? 0f : (-282f + 282f * i);
-                float y = large ? -128f - 150f * i : portrait ? -138f - 86f * i : -72f;
+                float y = large ? -128f - 150f * i : shortCase ? -72f - 144f * i
+                    : portrait ? -138f - 86f * i : -72f;
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
-                    portrait ? 842f : 272f, large ? 132f : portrait ? 72f : 38f);
+                    portrait ? 842f : 272f, large || shortCase ? 132f : portrait ? 72f : 38f);
                 SetType(choiceLabels[i], large ? 38 : portrait ? 28 : 13);
                 choiceLabels[i].resizeTextForBestFit = !large;
             }

@@ -17,6 +17,7 @@ namespace Rpg.Runtime
         private readonly RectTransform panelBorder;
         private readonly RectTransform panelBacking;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image statusIcon;
         private readonly Text heading;
@@ -100,31 +101,35 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 520f : 206f;
+            float shortLift = shortPortrait ? 60f : 0f;
+            float shortHalfLift = shortLift * 0.5f;
+            float height = portrait ? 520f + shortLift : 206f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 10f : 114f);
 
             SetRect(statusIcon.rectTransform,
-                portrait ? -362f : -372f, portrait ? 182f : 20f,
+                portrait ? -362f : -372f, portrait ? 182f + shortHalfLift : 20f,
                 portrait ? 112f : 96f, portrait ? 112f : 96f);
 
-            SetRect(heading.rectTransform, 64f, portrait ? 182f : 78f, 714f, portrait ? 76f : 30f);
+            SetRect(heading.rectTransform, 64f, portrait ? 182f + shortHalfLift : 78f, 714f, portrait ? 76f : 30f);
             SetType(heading, portrait ? 30 : 19);
 
             SetRect(summary.rectTransform,
-                portrait ? 0f : 64f, portrait ? -2f : 8f,
+                portrait ? 0f : 64f, portrait ? -2f + shortHalfLift : 8f,
                 portrait ? 842f : 714f, portrait ? 232f : 112f);
             summary.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             SetType(summary, portrait ? 29 : 16);
 
             SetRect((RectTransform)confirmButton.transform,
                 portrait ? 0f : 302f, portrait ? -196f : -79f,
-                portrait ? 842f : 222f, portrait ? 72f : 35f);
+                portrait ? 842f : 222f, portrait ? (shortPortrait ? 132f : 72f) : 35f);
             SetType(confirmLabel, portrait ? 28 : 16);
         }
 

@@ -30,6 +30,7 @@ namespace Rpg.Runtime
         private bool requesting;
         private bool delivered;
         private bool? portraitLayout;
+        private bool? shortPortraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
@@ -123,7 +124,8 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool sameRenderedPassage = lastPagerPassageKey != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
@@ -131,31 +133,36 @@ namespace Rpg.Runtime
                 pager != null &&
                 !pager.IsReading;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 700f : 248f;
+            // 44px touch targets fit on short portrait (320x568) without
+            // shrinking the 320-unit reading box or touching the pager footer.
+            float height = shortPortrait ? 820f : portrait ? 700f : 248f;
+            float shortLift = shortPortrait ? 60f : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 360f : 134f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? height / 2f + 10f : 134f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 302f : 97f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 302f + shortLift : 97f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 96f : 32f, 842f, portrait ? 320f : 91f);
+            SetRect(body.rectTransform, 0f, portrait ? 96f + shortLift : 32f, 842f, portrait ? 320f : 91f);
             SetType(body, portrait ? 29 : 15);
 
+            float buttonHeight = shortPortrait ? 132f : portrait ? 72f : 38f;
             SetRect((RectTransform)slowEchoButton.transform,
-                portrait ? 0f : -226f, portrait ? -182f : -83f,
-                portrait ? 842f : 435f, portrait ? 72f : 38f);
+                portrait ? 0f : -226f, shortPortrait ? -154f : portrait ? -182f : -83f,
+                portrait ? 842f : 435f, buttonHeight);
             SetType(slowEchoLabel, portrait ? 28 : 14);
 
             SetRect((RectTransform)fastEchoButton.transform,
-                portrait ? 0f : 226f, portrait ? -268f : -83f,
-                portrait ? 842f : 435f, portrait ? 72f : 38f);
+                portrait ? 0f : 226f, shortPortrait ? -300f : portrait ? -268f : -83f,
+                portrait ? 842f : 435f, buttonHeight);
             SetType(fastEchoLabel, portrait ? 28 : 14);
 
             SetRect((RectTransform)approachButton.transform,
-                0f, portrait ? -225f : -83f,
-                portrait ? 842f : 492f, portrait ? 72f : 38f);
+                0f, shortPortrait ? -227f : portrait ? -225f : -83f,
+                portrait ? 842f : 492f, buttonHeight);
             SetType(approachLabel, portrait ? 28 : 14);
 
             var nextRect = (RectTransform)pager.NextButton.transform;
