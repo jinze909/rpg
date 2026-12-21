@@ -13066,6 +13066,10 @@ MonoBehaviour:
     m_Localized: "He looks at you and speaks first.\nHan Qiao: \"You waited for the third call. I counted.\"\nYou don't answer.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7862073908897069
+    m_Localized: " The last page is a line in his own hand: \"Someone once promised me they would keep it quiet, and didn't. I haven't forgotten.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

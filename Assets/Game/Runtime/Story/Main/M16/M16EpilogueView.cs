@@ -633,8 +633,10 @@ namespace Rpg.Runtime
                     luJun = "m16.epilogue.afternoon.office_lu_jun";
                     break;
             }
-            return text + Copy(luJun, zh) + "\n" +
-                Copy("m16.epilogue.afternoon.office_yi_lei_line", zh);
+            text += Copy(luJun, zh);
+            if (session.LuJunRemembersBrokenPromise)
+                text += Copy("m16.epilogue.afternoon.office_lu_jun_promise", zh);
+            return text + "\n" + Copy("m16.epilogue.afternoon.office_yi_lei_line", zh);
         }
 
         // SCENE_SCRIPT_M16 一·祁雀: she is at her table stamping the ledger;

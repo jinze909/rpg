@@ -13062,6 +13062,10 @@ MonoBehaviour:
     m_Localized: "他看着你，先开了口。\n韩峤：“你等了三遍。我数了。”\n你没有答。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7862073908897069
+    m_Localized: "最后一页是他亲手添的一行：“有人答应过我守口，后来没有守。这一笔，我记着。”"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
