@@ -13183,6 +13183,10 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.rollcall.ding_yue_beast_dead
     m_Metadata:
       m_Items: []
+  - m_Id: 7535222452037539
+    m_Key: m15.final_roll_call.rollcall.chen_yan_unanswered
+    m_Metadata:
+      m_Items: []
   - m_Id: 6396494539301745
     m_Key: m05.harbor_walk.dusk.walk_back
     m_Metadata:

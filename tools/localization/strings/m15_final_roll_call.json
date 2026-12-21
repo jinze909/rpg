@@ -115,5 +115,6 @@
   "m15.final_roll_call.rollcall.liang_forced": {"en": "The next name is Uncle Liang. He hasn't come. The roster notes that he was taken off the island against his will.\n", "zh": "下一个名字是梁伯。他没有来。册子上记着他是被强带离岛的。\n"},
   "m15.final_roll_call.rollcall.ding_yue": {"en": "The next name is Ding Yue.\nA long while, then someone in the crowd answers.\nDing Yue: \"Here.\"\nHe listens for a moment himself. This time there is no echo.\n", "zh": "下一个名字是丁岳。\n很久，台下有人答了一声。\n丁岳：“在。”\n他自己也听了一会儿。这一次，声音没有回声。\n"},
   "m15.final_roll_call.rollcall.ding_yue_beacon": {"en": "The next name is Ding Yue. It is called three times. No one answers. The roster notes that he is still on the reef, calling names into the fog at night.\n", "zh": "下一个名字是丁岳。念了三遍，没有人答。册子上记着，他还在礁上，夜里还对着雾喊名字。\n"},
-  "m15.final_roll_call.rollcall.ding_yue_beast_dead": {"en": "The next name is Ding Yue. It is called three times. No one answers. The roster notes that he is still on the reef, though he no longer calls names at night.\n", "zh": "下一个名字是丁岳。念了三遍，没有人答。册子上记着，他还在礁上，只是夜里不再喊名字了。\n"}
+  "m15.final_roll_call.rollcall.ding_yue_beast_dead": {"en": "The next name is Ding Yue. It is called three times. No one answers. The roster notes that he is still on the reef, though he no longer calls names at night.\n", "zh": "下一个名字是丁岳。念了三遍，没有人答。册子上记着，他还在礁上，只是夜里不再喊名字了。\n"},
+  "m15.final_roll_call.rollcall.chen_yan_unanswered": {"en": "The next name is Chen Yan. It is called three times. No one answers. The name is not struck out.\n", "zh": "下一个名字是陈砚。念了三遍，没有人答。那个名字没有划去。\n"}
 }
