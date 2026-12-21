@@ -46,7 +46,7 @@ namespace Rpg.Tests.Editor
             finally
             {
                 card?.Dispose();
-                Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(root);
                 RpgUiLocalization.SetLanguage(language);
             }
         }
