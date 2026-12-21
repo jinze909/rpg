@@ -13031,6 +13031,30 @@ MonoBehaviour:
     m_Key: rc04.reef_resolution.reckoning.qi_que
     m_Metadata:
       m_Items: []
+  - m_Id: 5142017251646618
+    m_Key: m15.final_roll_call.harbor.night_safe_oulin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326805264462480
+    m_Key: m15.final_roll_call.harbor.night_safe_meal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7631685680740874
+    m_Key: m15.final_roll_call.harbor.night_safe_song
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5194832905559677
+    m_Key: m15.final_roll_call.harbor.night_safe_score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7218954484217156
+    m_Key: m15.final_roll_call.harbor.night_safe_toast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7646491186426851
+    m_Key: m15.final_roll_call.harbor.night_safe_close
+    m_Metadata:
+      m_Items: []
   - m_Id: 8411767832091383
     m_Key: m10.assembly.corridor.waited_three
     m_Metadata:
