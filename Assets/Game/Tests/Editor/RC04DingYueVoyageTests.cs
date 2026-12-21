@@ -219,6 +219,51 @@ namespace Rpg.Tests.Editor
                     "No ambush was prepared.");
                 Assert.That(reef.CanChoose(RC04Resolution.LeaveWithSignalBeacon), Is.True);
 
+                // The prior short-screen evidence covered the two questions, not the
+                // four resolution hitboxes. Reach them through the same sailing route.
+                var outcomes = new[] { reef.SongKillButton, reef.DecoyKillButton,
+                    reef.BringDingYueButton, reef.BeaconButton };
+                voyage.LayoutForViewportAspect(320f / 800f);
+                Assert.That(((RectTransform)outcomes[0].transform).sizeDelta.y, Is.EqualTo(72f),
+                    "The taller portrait keeps its existing layout.");
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    voyage.LayoutForViewportAspect(320f / 568f);
+                    reef.Pager.FinishAll();
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(reef.AwaitingQuestion, Is.False);
+                    Assert.That(reef.AskAboutTheNamesButton.gameObject.activeSelf, Is.False);
+                    Assert.That(written, Is.Empty, "No fact may be written by changing screen or language.");
+                    var canvasSize = RpgUiTheme.LogicalCanvasSize(320f / 568f);
+                    var bounds = new Rect(-canvasSize * 0.5f, canvasSize);
+                    float previousBottom = float.PositiveInfinity;
+                    foreach (var choice in outcomes)
+                    {
+                        Assert.That(choice.gameObject.activeInHierarchy, Is.True);
+                        var rect = (RectTransform)choice.transform;
+                        var corners = new Vector3[4];
+                        rect.GetWorldCorners(corners);
+                        Vector2 bottom = reefCanvas.transform.InverseTransformPoint(corners[0]);
+                        Vector2 top = reefCanvas.transform.InverseTransformPoint(corners[2]);
+                        Assert.That(bounds.Contains(bottom) && bounds.Contains(top), Is.True,
+                            choice.name + " lies outside the actual short viewport.");
+                        Assert.That((top.y - bottom.y) * 568f / canvasSize.y,
+                            Is.GreaterThanOrEqualTo(43.9f), choice.name);
+                        Assert.That(top.y, Is.LessThan(previousBottom), "Touch targets must not overlap.");
+                        previousBottom = bottom.y;
+                        var label = choice.GetComponentInChildren<UnityEngine.UI.Text>();
+                        Assert.That(label.preferredHeight, Is.LessThanOrEqualTo(label.rectTransform.rect.height + 1f),
+                            choice.name + " text cannot be clipped.");
+                    }
+                    Assert.That(reef.BringDingYueButton.IsInteractable(), Is.True);
+                    Assert.That(reef.DecoyKillButton.IsInteractable(), Is.False,
+                        "A bigger button must not unlock an unprepared option.");
+                    string suffix = locale == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(reefCanvas,
+                        "rc04-reef-outcomes-" + suffix + "-320x568", 320, 568);
+                }
+
                 yield return ClickWhenReady(host, reef.Pager, () => reef.BringDingYueButton);
                 yield return Frames(host, 2);
 
