@@ -163,23 +163,25 @@ namespace Rpg.Runtime
             bool keepFinished = lastRenderedPassageKey != null && pager != null && !pager.IsReading;
             portraitLayout = portrait;
 
-            float height = portrait ? 760f : 256f;
+            // Taller portrait rows grow upward, preserving the footer and lower border.
+            const float addedPortraitHalf = 90f;
+            float height = portrait ? 760f + 2f * addedPortraitHalf : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 390f : 138f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 390f + addedPortraitHalf : 138f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 332f : 102f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 332f + addedPortraitHalf : 102f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 144f : 22f, 842f, portrait ? 296f : 120f);
+            SetRect(body.rectTransform, 0f, portrait ? 144f + addedPortraitHalf : 22f, 842f, portrait ? 296f : 120f);
             SetType(body, portrait ? 29 : 15);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 float x = portrait ? 0f : (-282f + 282f * i);
-                float y = portrait ? (-114f - 86f * i) : -72f;
+                float y = portrait ? (-54f - 146f * i) : -72f;
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
-                    portrait ? 842f : 272f, portrait ? 72f : 38f);
+                    portrait ? 842f : 272f, portrait ? 132f : 38f);
                 SetType(choiceLabels[i], ChoiceFontSize);
             }
 

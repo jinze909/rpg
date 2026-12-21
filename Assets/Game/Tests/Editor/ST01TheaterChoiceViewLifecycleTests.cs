@@ -159,9 +159,19 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void ShortPortraitResumesOnlyThePendingTheaterDecision(bool chinese)
+        [Test]
+        public void ChineseShortPortraitResumesOnlyThePendingTheaterDecision()
+        {
+            AssertShortPortraitResumesOnlyThePendingTheaterDecision(true);
+        }
+
+        [Test]
+        public void EnglishShortPortraitResumesOnlyThePendingTheaterDecision()
+        {
+            AssertShortPortraitResumesOnlyThePendingTheaterDecision(false);
+        }
+
+        private void AssertShortPortraitResumesOnlyThePendingTheaterDecision(bool chinese)
         {
             var root = new GameObject("ST01 short portrait pending decision");
             string oldLanguage = RpgUiLocalization.Language;

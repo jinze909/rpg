@@ -379,7 +379,7 @@ namespace Rpg.Tests.Editor
                     buttons[2].GetComponentInChildren<Text>(true)
                 };
 
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 780f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 906f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 320f)));
@@ -421,7 +421,7 @@ namespace Rpg.Tests.Editor
                 {
                     var rect = (RectTransform)buttons[i].transform;
                     Assert.That(buttons[i].gameObject.activeSelf, Is.True);
-                    Assert.That(rect.rect.height / 3f, Is.EqualTo(30f));
+                    Assert.That(rect.rect.height / 3f, Is.EqualTo(44f));
                     Assert.That(buttonLabels[i].fontSize, Is.EqualTo(28));
                     Assert.That(buttonLabels[i].resizeTextMaxSize, Is.EqualTo(28));
                     float top = rect.anchoredPosition.y + rect.rect.height / 2f;
@@ -442,6 +442,21 @@ namespace Rpg.Tests.Editor
                         (buttonLabels[2], 8, "ContinueSmuggling")
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc05-third-squad-portrait-choices" + suffix, 320, 800);
+
+                // Native 320×568 is a separate read: labels and top/bottom tap edges must still fit.
+                view.LayoutForViewportAspect(320f / 568f);
+                AssertNativePortraitRender(canvas, buttons,
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (view.Pager.PageText, 8, "PageText"),
+                        (buttonLabels[0], 8, "CivilianPardon"),
+                        (buttonLabels[1], 8, "EnlistLuJun"),
+                        (buttonLabels[2], 8, "ContinueSmuggling")
+                    }, viewportHeight: 568);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "rc05-third-squad-portrait-choices" + suffix + "-320x568", 320, 568);
+                Assert.That(session.IsResolved, Is.False, "Inspection and portrait resize cannot choose a side.");
 
                 // Restore 16:9 legacy layout and verify exact legacy metrics.
                 view.LayoutForViewportAspect(16f / 9f);
@@ -481,7 +496,7 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels, int viewportHeight = 800)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -493,12 +508,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("RC05 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject($"RC05 320x{viewportHeight} canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -510,7 +525,7 @@ namespace Rpg.Tests.Editor
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -523,8 +538,8 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= (controls.Length == 1 ? 23.5f : 29.5f), Is.True,
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= (controls.Length == 1 ? 23.5f : 43.99f), Is.True,
                         button.name + " must fit its portrait hit-area floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
