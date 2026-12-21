@@ -53,6 +53,14 @@ namespace Rpg.Runtime
         public bool KnowsHaoLiesMother => ThirdSquadResolution.HasValue;
         /// <summary>All twelve came down and stand in the square for the roll call.</summary>
         public bool ThirdSquadPresent => ThirdSquadResolution == RC05Resolution.CivilianPardon;
+        /// <summary>
+        /// SCENE_SCRIPT_M15 二 (crew_ayuan): how A Yuan came out of the last
+        /// passage, or null without an M14 record (read as the standard safe
+        /// night). A lost or badly hurt A Yuan replaces the celebration.
+        /// </summary>
+        public M14AyuanOutcome? AyuanOutcome { get; }
+        /// <summary>Oulin joined the extraction (M11), so he is the one cooking the soup.</summary>
+        public bool OulinAtTheDock { get; }
         public bool IsCompleted { get; private set; }
         public M15FinalRollCallRecord? CompletedRecord { get; private set; }
         private bool committing;
@@ -66,7 +74,9 @@ namespace Rpg.Runtime
             bool shenLiAtTheFire = false,
             bool answeredOnThirdCallAtM00 = false,
             RC05Resolution? thirdSquadResolution = null,
-            bool zhengYuanVerified = false)
+            bool zhengYuanVerified = false,
+            M14AyuanOutcome? ayuanOutcome = null,
+            bool oulinAtTheDock = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -87,7 +97,13 @@ namespace Rpg.Runtime
             AnsweredOnThirdCallAtM00 = answeredOnThirdCallAtM00;
             ThirdSquadResolution = thirdSquadResolution;
             ZhengYuanVerified = thirdSquadResolution.HasValue && zhengYuanVerified;
+            AyuanOutcome = ayuanOutcome;
+            OulinAtTheDock = oulinAtTheDock;
         }
+
+        /// <summary>The saved M14 outcome for A Yuan, or null without one.</summary>
+        public static M14AyuanOutcome? ReadAyuanOutcome(Func<string, int> getInt) =>
+            M13DepartureRiskFacts.TryReadAyuanOutcome(getInt, out M14AyuanOutcome? outcome) ? outcome : null;
 
         /// <summary>The saved RC-05 record, or null when the case was never closed.</summary>
         public static RC05ThirdSquadRecord? ReadThirdSquad(Func<string, int> getInt) =>

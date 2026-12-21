@@ -12926,6 +12926,26 @@ MonoBehaviour:
     m_Localized: "A few craftsmen crouch on the open ground with their tools laid out, asking whoever is near: does anyone here need hands? A carpenter, a blacksmith, two net-menders. Someone soon leads them away.\nIn the medical tent lie a few people hurt inside the pass. The doctor changes their dressings and writes in a notebook as he goes: where each was hurt, and who should answer for it.\nBeside the settlement ledger, someone reads out the sums: unpaid berth fees, repair costs, the money lost on cargo. Every sum has a name after it. Some are other people's. Some are yours. You stop and hear it to the end."
     m_Metadata:
       m_Items: []
+  - m_Id: 8769966366704781
+    m_Localized: "That night the crew who sailed with A Yuan sit on the dock. Someone lights a fire. Nobody sings."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5089271771903530
+    m_Localized: "Oulin cooks a pot of terrible soup and sets it on the ground. Everyone gets a bowl; nobody comments, and everyone finishes it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6283300327770827
+    m_Localized: "Someone brings over a pot of rice and fish. Everyone gets a bowl; nobody comments, and everyone finishes it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6715628461325662
+    m_Localized: "Qi Que: \"He set the rudder half a notch to the left. I still haven't changed it.\"\nSome turn away to wipe their eyes. You don't look at them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6992813794436330
+    m_Localized: "That night A Yuan lies in the medical tent. A few of the crew stay with him, going over his dressings with the doctor and what he will live on now.\nQi Que spreads the helmsmen's watch list across her knees and counts the watches that are empty now, one by one.\nA fire burns on the dock. Someone says quietly that being alive is enough. Someone else cries in the dark. You don't look at them."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

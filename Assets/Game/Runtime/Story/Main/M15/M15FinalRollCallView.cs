@@ -148,7 +148,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -385,10 +385,48 @@ namespace Rpg.Runtime
             // line about the people wiping their eyes (the body's fifth line).
             if (session.ShenLiAtTheFire)
                 body = InsertAfterLines(body, 5, Copy("m15.final_roll_call.harbor.shen_fire", zh));
+            // SCENE_SCRIPT_M15 二 (crew_ayuan): a lost or badly hurt A Yuan
+            // replaces the night's celebration (the body's fifth line).
+            string night = AyuanNight(zh);
+            if (night != null)
+                body = ReplaceLine(body, 4, night);
             // SCENE_SCRIPT_M15 一: the craftsmen, the medical tent and the
             // settlement ledger come between the cold egg and the registration
             // table (the body's second line).
             return InsertAfterLines(body, 2, Copy("m15.final_roll_call.harbor.dockside", zh));
+        }
+
+        private string AyuanNight(bool zh)
+        {
+            switch (session.AyuanOutcome)
+            {
+                case M14AyuanOutcome.Lost:
+                    return Copy("m15.final_roll_call.harbor.night_lost_open", zh) + "\n" +
+                        Copy(session.OulinAtTheDock
+                            ? "m15.final_roll_call.harbor.night_lost_oulin"
+                            : "m15.final_roll_call.harbor.night_lost_meal", zh) + "\n" +
+                        Copy("m15.final_roll_call.harbor.night_lost_qi_que", zh);
+                case M14AyuanOutcome.SeverelyInjuredRetired:
+                    return Copy("m15.final_roll_call.harbor.night_injured", zh);
+                default:
+                    return null;
+            }
+        }
+
+        private static string ReplaceLine(string body, int line, string text)
+        {
+            int start = 0;
+            for (int i = 0; i < line; i++)
+            {
+                int next = body.IndexOf('\n', start);
+                if (next < 0)
+                    return body;
+                start = next + 1;
+            }
+            int end = body.IndexOf('\n', start);
+            return end < 0
+                ? body.Substring(0, start) + text
+                : body.Substring(0, start) + text + body.Substring(end);
         }
 
         private static string InsertAfterLines(string body, int lines, string text)

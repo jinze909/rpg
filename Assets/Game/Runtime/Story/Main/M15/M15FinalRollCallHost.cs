@@ -110,7 +110,9 @@ namespace Rpg.Runtime
                 M16AfternoonArrival.ShenLiStillAround(getInt),
                 M15FinalRollCallSession.ReadAnsweredOnThirdCallAtM00(getInt),
                 thirdSquad?.Resolution,
-                thirdSquad.HasValue && thirdSquad.Value.RealZhengYuanVerified);
+                thirdSquad.HasValue && thirdSquad.Value.RealZhengYuanVerified,
+                M15FinalRollCallSession.ReadAyuanOutcome(getInt),
+                M13CompanionPresence.Read(getInt).OulinPresent);
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);
