@@ -101,6 +101,8 @@ namespace Rpg.Runtime
             int taoJiEarlierAnswers = M15FinalRollCallSession.CountTaoJiEarlierAnswers(getInt);
             M12TruthDisclosure? truthDisclosure = M15FinalRollCallSession.ReadTruthDisclosure(getInt);
             RC05ThirdSquadRecord? thirdSquad = M15FinalRollCallSession.ReadThirdSquad(getInt);
+            M07ExtractionRecord? m07Record =
+                M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) ? m07 : null;
             if (getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 disposed || parent == null)
                 return false;
@@ -113,7 +115,10 @@ namespace Rpg.Runtime
                 thirdSquad.HasValue && thirdSquad.Value.RealZhengYuanVerified,
                 M15FinalRollCallSession.ReadAyuanOutcome(getInt),
                 M13CompanionPresence.Read(getInt).OulinPresent,
-                M15FinalRollCallSession.ReadFalseReportPublic(getInt));
+                M15FinalRollCallSession.ReadFalseReportPublic(getInt),
+                M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt),
+                m07Record?.YidaChoice,
+                m07Record?.LiangChoice);
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);
