@@ -75,7 +75,70 @@ namespace Rpg.Tests.Editor
                                 $"m16-letter-echo-valley-visible-{suffix}-{size.x}x{size.y}-p{i + 1:D2}",
                                 size.x, size.y);
                             if (i + 1 < total)
-                                ClickVisible(pager.NextButton);
+                            {
+                                if (size.x == 320)
+                                {
+                                    var nextTarget = (RectTransform)pager.NextButton.transform;
+                                    var hit = nextTarget.Find("M16 portrait desk page tap area").GetComponent<Image>();
+                                    Assert.That(hit.isActiveAndEnabled && hit.raycastTarget, Is.True);
+                                    Assert.That(hit.rectTransform.rect.size * (size.x / 960f),
+                                        Is.EqualTo(new Vector2(44f, 44f)));
+                                    Assert.That(hit.color.a, Is.Zero, "The larger target cannot cover letter text.");
+                                    var body = pager.PageText.rectTransform;
+                                    var panel = (RectTransform)nextTarget.parent;
+                                    var corners = new Vector3[4];
+                                    hit.rectTransform.GetWorldCorners(corners);
+                                    foreach (Vector3 corner in corners)
+                                        Assert.That(panel.rect.Contains((Vector2)panel.InverseTransformPoint(corner)), Is.True);
+                                    hit.rectTransform.GetWorldCorners(corners);
+                                    var highestTap = (Vector2)panel.InverseTransformPoint(corners[1]);
+                                    body.GetWorldCorners(corners);
+                                    var lowestInk = (Vector2)panel.InverseTransformPoint(corners[0]);
+                                    Assert.That(highestTap.y, Is.LessThanOrEqualTo(lowestInk.y + 0.1f),
+                                        "The enlarged hit area must stay below the reading area.");
+                                    Canvas.ForceUpdateCanvases();
+                                    Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(null,
+                                        hit.rectTransform.TransformPoint((Vector3)hit.rectTransform.rect.center));
+                                    Assert.That(RectTransformUtility.RectangleContainsScreenPoint(nextTarget, screenPoint), Is.False,
+                                        "The test must tap outside the original visual button.");
+                                    var pointer = new PointerEventData(EventSystem.current)
+                                    {
+                                        button = PointerEventData.InputButton.Left,
+                                        position = screenPoint
+                                    };
+                                    var rayHits = new List<RaycastResult>();
+                                    canvas.GetComponent<GraphicRaycaster>().Raycast(pointer, rayHits);
+                                    Assert.That(rayHits.Count, Is.Positive, "The added area must be picked by the real UGUI raycaster.");
+                                    Assert.That(rayHits[0].gameObject, Is.SameAs(hit.gameObject));
+                                    var btn = ExecuteEvents.ExecuteHierarchy(rayHits[0].gameObject, pointer,
+                                        ExecuteEvents.pointerClickHandler);
+                                    Assert.That(btn, Is.SameAs(pager.NextButton.gameObject));
+                                    Assert.That(pager.PageIndex, Is.EqualTo(i + 1), "The expanded target must turn one page.");
+                                }
+                                else
+                                {
+                                    Assert.That(pager.NextButton.transform.Find("M16 portrait desk page tap area") == null ||
+                                        !pager.NextButton.transform.Find("M16 portrait desk page tap area").gameObject.activeSelf, Is.True);
+                                    ClickVisible(pager.NextButton);
+                                }
+                            }
+                        }
+                        if (size.x == 320 && total > 1)
+                        {
+                            var hit = pager.NextButton.transform.Find("M16 portrait desk page tap area");
+                            Assert.That(hit, Is.Not.Null);
+                            Assert.That(hit.gameObject.activeInHierarchy, Is.False,
+                                "Once the last page is fully revealed, the extended target must not block the choices.");
+                            int finalPage = pager.PageIndex;
+                            view.LayoutForViewportAspect(960f / 540f);
+                            Assert.That(hit.gameObject.activeSelf, Is.False,
+                                "Rotating back to landscape releases the portrait-only hit area.");
+                            Assert.That(pager.PageIndex, Is.EqualTo(pager.PageCount - 1),
+                                "After reflow, keep the letter on its last page.");
+                            view.LayoutForViewportAspect(320f / 568f);
+                            Assert.That(pager.PageIndex, Is.EqualTo(finalPage),
+                                "Returning to portrait must not reopen a letter already read.");
+                            Assert.That(hit.gameObject.activeInHierarchy, Is.False);
                         }
                         string visibleLetter = System.Text.RegularExpressions.Regex.Replace(
                             string.Concat(visiblePages), @"\s+", string.Empty);
