@@ -112,7 +112,8 @@ namespace Rpg.Runtime
                 thirdSquad?.Resolution,
                 thirdSquad.HasValue && thirdSquad.Value.RealZhengYuanVerified,
                 M15FinalRollCallSession.ReadAyuanOutcome(getInt),
-                M13CompanionPresence.Read(getInt).OulinPresent);
+                M13CompanionPresence.Read(getInt).OulinPresent,
+                M15FinalRollCallSession.ReadFalseReportPublic(getInt));
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);
