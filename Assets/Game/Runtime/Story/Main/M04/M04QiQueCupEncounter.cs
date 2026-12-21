@@ -222,10 +222,15 @@ namespace Rpg.Runtime
                         default:
                             throw new InvalidOperationException("A cup answer must be selected.");
                     }
-                    return response + Copy("m04.qi_que_cup.qi_que_answers", chinese);
+                    return response + Copy("m04.qi_que_cup.qi_que_answers", chinese) +
+                        Copy("m04.qi_que_cup.half_pastry", chinese);
                 case M04QiQueCupStage.WithoutCup:
+                    // SCENE_SCRIPT_M04 section 3: she stays and shares half a
+                    // pastry whether or not you took the cup; only a no-show
+                    // leaves you alone on the jetty.
                     if (cup.CupRefused)
-                        return Copy("m04.qi_que_cup.without_cup.refused", chinese);
+                        return Copy("m04.qi_que_cup.without_cup.refused", chinese) +
+                            Copy("m04.qi_que_cup.half_pastry", chinese);
                     return Copy("m04.qi_que_cup.without_cup.no_show", chinese);
                 case M04QiQueCupStage.Complete:
                     return cup.CupTaken
