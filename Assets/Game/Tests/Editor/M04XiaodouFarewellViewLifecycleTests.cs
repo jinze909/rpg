@@ -158,7 +158,7 @@ namespace Rpg.Tests.Editor
                         {
                             var rect = (RectTransform)choice.transform;
                             Assert.That(choice.IsInteractable(), Is.True);
-                            Assert.That(rect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                            Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f - 0.01f));
                             Assert.That(choice.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                             Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
                             edge = rect.anchoredPosition.y - rect.rect.height / 2f;
@@ -168,7 +168,8 @@ namespace Rpg.Tests.Editor
                             "Both portrait choices must leave at least 6 projected pixels inside the brass bottom rule.");
                         Assert.That(paper.anchoredPosition.y + paper.rect.yMax,
                             Is.EqualTo((RpgUiTheme.ReferenceHeight - 25f) / 2f));
-                        AssertPortraitOverlayEdges(canvas, choices, new[] { view.Pager.NextButton }, viewportHeight: viewportHeight);
+                        AssertPortraitOverlayEdges(canvas, choices, new[] { view.Pager.NextButton },
+                            viewportHeight: viewportHeight, minimumHitHeight: 44f);
                         RpgFrameCapture.CaptureOverlayCanvasAt(
                             canvas, "m04-xiaodou-portrait-choices" + portraitSuffix, 320, viewportHeight);
 
@@ -312,7 +313,7 @@ namespace Rpg.Tests.Editor
         }
 
         private static void AssertPortraitOverlayEdges(Canvas canvas, Button[] hits, Button[] hidden,
-            Button click = null, int viewportHeight = 800)
+            Button click = null, int viewportHeight = 800, float minimumHitHeight = 0f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -367,6 +368,7 @@ namespace Rpg.Tests.Editor
                     Vector2 rb = RectTransformUtility.WorldToScreenPoint(camera, points[3]);
                     Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= viewportHeight,
                         Is.True, button.name);
+                    Assert.That(lt.y - rb.y, Is.GreaterThanOrEqualTo(minimumHitHeight - 0.01f), button.name);
                     float mid = (lt.x + rb.x) / 2f;
                     Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
                     var lower = new Vector2(mid, rb.y + 1f);

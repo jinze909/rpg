@@ -348,6 +348,8 @@ namespace Rpg.Tests.Editor
                 view.Pager.FinishAll();
                 AssertFinishedControlsVisible(view, view.GetChoiceButton(0), view.GetChoiceButton(1));
                 ExerciseLanguageAndAspectChanges(view, view.GetChoiceButton(0), view.GetChoiceButton(1));
+                AssertPortraitAnswerTargets(view);
+                view.LayoutForViewportAspect(16f / 9f);
 
                 // Stage 3: HearingResponse advance button stays visible after reading finishes.
                 view.GetChoiceButton(0).onClick.Invoke();
@@ -362,6 +364,24 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(previousLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static void AssertPortraitAnswerTargets(M04XiaodouFarewellView view)
+        {
+            view.LayoutForViewportAspect(320f / 568f);
+            Canvas.ForceUpdateCanvases();
+            var first = (RectTransform)view.GetChoiceButton(0).transform;
+            var second = (RectTransform)view.GetChoiceButton(1).transform;
+            var paper = (RectTransform)first.parent.Find("M04 Xiaodou farewell canvas paper");
+            Assert.That(paper, Is.Not.Null);
+            float scale = 320f / RpgUiTheme.ReferenceWidth;
+            Assert.That(first.rect.height * scale, Is.GreaterThanOrEqualTo(44f - 0.01f));
+            Assert.That(second.rect.height * scale, Is.GreaterThanOrEqualTo(44f - 0.01f));
+            Assert.That((first.anchoredPosition.y + first.rect.yMin) -
+                        (second.anchoredPosition.y + second.rect.yMax), Is.GreaterThan(0f));
+            Assert.That(second.anchoredPosition.y + second.rect.yMin,
+                Is.GreaterThan(paper.anchoredPosition.y + paper.rect.yMin));
+            AssertFinishedControlsVisible(view, view.GetChoiceButton(0), view.GetChoiceButton(1));
         }
 
         private static void ExerciseLanguageAndAspectChanges(M04XiaodouFarewellView view,
