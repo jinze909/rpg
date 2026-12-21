@@ -361,7 +361,15 @@ namespace Rpg.Runtime
                             (session.OulinParticipating
                                 ? Copy("m11.reverse_rescue.cove.oulin_bow", zh)
                                 : Copy("m11.reverse_rescue.cove.boatman", zh)) +
-                            Copy("m11.reverse_rescue.cove.shen_hauls", zh);
+                            Copy("m11.reverse_rescue.cove.shen_hauls", zh) +
+                            // SCENE_SCRIPT_M11 sections 3-4: her craft and her
+                            // new friends got you out, then the landing in the cove.
+                            Copy("m11.reverse_rescue.cove.her_friends", zh) +
+                            Copy("m11.reverse_rescue.cove.landing", zh) +
+                            (session.OulinParticipating
+                                ? Copy("m11.reverse_rescue.cove.oulin_counts", zh)
+                                : string.Empty) +
+                            Copy("m11.reverse_rescue.cove.shen_talks", zh);
                         ShowChoice(0, Copy("m11.reverse_rescue.choice.take_lu_jun", zh));
                         ShowChoice(1, Copy("m11.reverse_rescue.choice.even", zh));
                     }
