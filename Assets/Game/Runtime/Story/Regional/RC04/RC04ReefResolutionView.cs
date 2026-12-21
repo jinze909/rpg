@@ -217,8 +217,12 @@ namespace Rpg.Runtime
                 SetType(labels[i], portrait ? 36 : 14);
                 if (i < questionButtons.Length)
                 {
-                    SetRect((RectTransform)questionButtons[i].transform, pos.x, pos.y,
-                        portrait ? 842f : 426f, portrait ? 72f : 40f);
+                    // The full beast question wraps at 320px. Keep 12px portrait
+                    // type and give both exclusive question rows room to breathe.
+                    // They are never visible with the resolution actions.
+                    float questionY = portrait ? -104f - 144f * i : pos.y;
+                    SetRect((RectTransform)questionButtons[i].transform, pos.x, questionY,
+                        portrait ? 842f : 426f, portrait ? 132f : 40f);
                     SetType(questionLabels[i], portrait ? 36 : 14);
                 }
             }
