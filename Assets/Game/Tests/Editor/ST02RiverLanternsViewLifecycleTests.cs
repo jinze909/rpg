@@ -381,10 +381,76 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ChineseOldLockRescueChoicesFitShortPortrait()
+        {
+            AssertOldLockRescueChoicesFitShortPortrait(true);
+        }
+
+        [Test]
+        public void EnglishOldLockRescueChoicesFitShortPortrait()
+        {
+            AssertOldLockRescueChoicesFitShortPortrait(false);
+        }
+
+        private static void AssertOldLockRescueChoicesFitShortPortrait(bool chinese)
+        {
+            var root = new GameObject("ST02 short portrait old lock rescue");
+            string savedLanguage = RpgUiLocalization.Language;
+            ST02RiverLanternsView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                var session = new ST02RiverLanternsSession();
+                var values = new Dictionary<string, int>();
+                var submitted = new List<ST02LockRescueMethod>();
+                view = new ST02RiverLanternsView(root.transform, session, method =>
+                {
+                    submitted.Add(method);
+                    Assert.That(session.TryResolveOldLockAndCommit(
+                        method, Reader(values), (key, value) => values[key] = value), Is.True);
+                });
+                view.LayoutForViewportAspect(320f / 568f);
+                AdvanceToOldLockRescue(view);
+                view.Pager.FinishAll();
+                Assert.That(session.Stage, Is.EqualTo(ST02Stage.OldLockRescue));
+                Assert.That(submitted, Is.Empty);
+                Assert.That(values, Is.Empty);
+                Button[] choices = { view.BraceHullStressButton, view.DismantleLanternButton };
+                foreach (Button choice in choices)
+                {
+                    Assert.That(choice.IsInteractable(), Is.True);
+                    Assert.That(((RectTransform)choice.transform).rect.height, Is.EqualTo(132f));
+                }
+                Canvas canvas = view.Body.GetComponentInParent<Canvas>();
+                string suffix = chinese ? "zh" : "en";
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st02-old-lock-" + suffix + "-320x568",
+                    320, 568);
+                AssertNativePortraitRender(canvas, choices, new[]
+                {
+                    (view.Heading, 8),
+                    (choices[0].GetComponentInChildren<Text>(), 8),
+                    (choices[1].GetComponentInChildren<Text>(), 8)
+                }, 568, 43.9f, true);
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                {
+                    Assert.That(submitted, Is.EqualTo(new[] { ST02LockRescueMethod.DismantleLanternFrame }));
+                    Assert.That(session.IsCompleted, Is.True);
+                }
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx)[] labels)
+            (Text label, int minRenderedPx)[] labels, int height = 800,
+            float minHitHeight = 23.5f, bool fireLastLowerEdge = false)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -396,12 +462,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("ST02 river lanterns 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject("ST02 river lanterns portrait raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, height, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -413,7 +479,7 @@ namespace Rpg.Tests.Editor
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    (float)height / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -426,9 +492,9 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True,
-                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= height &&
+                        high.y - low.y >= minHitHeight, Is.True,
+                        button.name + " must fit the evidence viewport and meet its touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
@@ -459,6 +525,19 @@ namespace Rpg.Tests.Editor
                     Assert.That(actual.characterCountVisible, Is.GreaterThan(0), label.name);
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                         label.name + " must render unclipped at portrait size.");
+                }
+                if (fireLastLowerEdge)
+                {
+                    var last = controls[controls.Length - 1];
+                    ((RectTransform)last.transform).GetWorldCorners(corners);
+                    Vector2 lo = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 hi = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    data.position = new Vector2((lo.x + hi.x) * 0.5f, lo.y + 1f);
+                    hits.Clear();
+                    raycaster.Raycast(data, hits);
+                    Assert.That(hits, Is.Not.Empty, last.name);
+                    Assert.That(ExecuteEvents.ExecuteHierarchy(
+                        hits[0].gameObject, data, ExecuteEvents.pointerClickHandler), Is.SameAs(last.gameObject));
                 }
             }
             finally

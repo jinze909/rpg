@@ -19,8 +19,8 @@ namespace Rpg.Runtime
         private readonly RectTransform panelBacking;
         private readonly Text heading;
         private readonly Text body;
-        private readonly Button[] choiceButtons = new Button[3];
-        private readonly Text[] choiceLabels = new Text[3];
+        private readonly Button[] choiceButtons = new Button[2];
+        private readonly Text[] choiceLabels = new Text[2];
         private readonly ST02RiverLanternsSession session;
         private Action<ST02LockRescueMethod> onRescueSubmitted;
         private bool submitting;
@@ -89,10 +89,9 @@ namespace Rpg.Runtime
             var positions = new[]
             {
                 new Vector2(-282f, -72f),
-                new Vector2(0f, -72f),
-                new Vector2(282f, -72f)
+                new Vector2(0f, -72f)
             };
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < choiceButtons.Length; i++)
             {
                 int index = i;
                 choiceButtons[i] = RpgUiTheme.CreateButton(
@@ -149,9 +148,10 @@ namespace Rpg.Runtime
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 float x = portrait ? 0f : (-282f + 282f * i);
-                float y = portrait ? (-114f - 86f * i) : -72f;
+                // Keep the first top edge and 14-unit gap. At 320 wide, 132 units are 44 px.
+                float y = portrait ? (-144f - 146f * i) : -72f;
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
-                    portrait ? 842f : 272f, portrait ? 72f : 38f);
+                    portrait ? 842f : 272f, portrait ? 132f : 38f);
                 SetType(choiceLabels[i], portrait ? 28 : 13);
             }
 
