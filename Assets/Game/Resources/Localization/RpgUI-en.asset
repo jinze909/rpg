@@ -13086,6 +13086,10 @@ MonoBehaviour:
     m_Localized: " Yida is still on the island. The file says only that; nothing that hasn't been checked is written in."
     m_Metadata:
       m_Items: []
+  - m_Id: 8546732966282391
+    m_Localized: "People still stop here, point at the line that says all perished, and ask whoever is beside them what really happened.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

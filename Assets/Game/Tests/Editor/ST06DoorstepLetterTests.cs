@@ -131,11 +131,19 @@ namespace Rpg.Tests.Editor
                             $"st06-doorstep-letter-{variant}-{language}-320x568-p{i + 1}", width, height);
                         if (!pager.HasMorePages)
                             break;
-                        Assert.That(view.SettleButton.IsInteractable(), Is.False,
-                            "Leaving may not skip a remaining supper page.");
+                        // EditMode deliberately leaves Selectable interactable for tests.
+                        // The actual mouse/touch gate is the pager-owned CanvasGroup.
+                        var leave = view.SettleButton.GetComponent<CanvasGroup>();
+                        Assert.That(leave, Is.Not.Null);
+                        Assert.That(leave.alpha, Is.Zero, "An unread page keeps Leave hidden.");
+                        Assert.That(leave.blocksRaycasts, Is.False,
+                            "A real pointer must not reach Leave while a supper page remains.");
                         ClickAvailable(pager.NextButton);
                     }
-                    Assert.That(view.SettleButton.IsInteractable(), Is.True,
+                    var finalLeave = view.SettleButton.GetComponent<CanvasGroup>();
+                    Assert.That(finalLeave, Is.Not.Null);
+                    Assert.That(finalLeave.alpha, Is.EqualTo(1f));
+                    Assert.That(finalLeave.blocksRaycasts && view.SettleButton.IsInteractable(), Is.True,
                         "Leaving becomes available after the complete supper.");
                     CollectionAssert.AreEquivalent(before, values,
                         "Reading a saved delivery at supper must not settle the story or write facts.");

@@ -13082,6 +13082,10 @@ MonoBehaviour:
     m_Localized: "易达还在岛上。卷里只写了这一句，没核实过的，一个字也没多写。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8546732966282391
+    m_Localized: "碑前还有人停下来，指着“全员殉国”那一行，问身边的人当年到底是怎么回事。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

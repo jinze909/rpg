@@ -922,6 +922,8 @@ namespace Rpg.Runtime
         {
             string opening = Copy("m16.epilogue.closing.opening", zh);
             opening += FormatSteleReadback(zh);
+            if (session.BridgeTruthPublished)
+                opening += Copy("m16.epilogue.stele.still_asked", zh);
             opening += Copy("m16.epilogue.closing.stood", zh);
             string arrives = Copy("m16.epilogue.closing.arrives", zh);
             switch (session.ClosingTone)

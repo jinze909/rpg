@@ -13083,6 +13083,10 @@ MonoBehaviour:
     m_Key: m16.epilogue.afternoon.office_yida_left_behind
     m_Metadata:
       m_Items: []
+  - m_Id: 8546732966282391
+    m_Key: m16.epilogue.stele.still_asked
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
