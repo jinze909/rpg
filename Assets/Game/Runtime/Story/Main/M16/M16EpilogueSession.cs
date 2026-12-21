@@ -101,6 +101,11 @@ namespace Rpg.Runtime
         /// <summary>M07 handed Yida to the inspector, so his testimony is in the file.</summary>
         public bool YidaTestimonyInFile { get; private set; }
         /// <summary>
+        /// SCENE_SCRIPT_M16 易达: where M07 left him, so the file records only
+        /// his verified whereabouts. Null without an M07 record.
+        /// </summary>
+        public M07YidaChoice? YidaChoice { get; private set; }
+        /// <summary>
         /// SCENE_SCRIPT_M16 一·陆钧: how M14 route A settled Lu Jun at the
         /// pass; NotSettledInRouteA when another route was taken or M14 is
         /// not saved.
@@ -245,6 +250,7 @@ namespace Rpg.Runtime
             {
                 session.RusFate = m07.Value.RusFate;
                 session.YidaTestimonyInFile = m07.Value.YidaChoice == M07YidaChoice.HandToInspector;
+                session.YidaChoice = m07.Value.YidaChoice;
             }
             session.RuiyaAtOulinsTable =
                 M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued;

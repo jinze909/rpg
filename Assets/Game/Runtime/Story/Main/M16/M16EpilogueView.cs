@@ -615,8 +615,14 @@ namespace Rpg.Runtime
                     text += Copy("m16.epilogue.afternoon.office_rus_sheltered", zh);
                     break;
             }
+            // 易达: only his verified whereabouts; helping open the gate neither
+            // clears him nor is erased.
             if (session.YidaTestimonyInFile)
                 text += Copy("m16.epilogue.afternoon.office_yida", zh);
+            else if (session.YidaChoice == M07YidaChoice.TakeAlong)
+                text += Copy("m16.epilogue.afternoon.office_yida_took_along", zh);
+            else if (session.YidaChoice == M07YidaChoice.LeaveBehind)
+                text += Copy("m16.epilogue.afternoon.office_yida_left_behind", zh);
             string luJun;
             switch (session.LuJunDisposition)
             {
