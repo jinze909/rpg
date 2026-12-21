@@ -12902,6 +12902,26 @@ MonoBehaviour:
     m_Localized: "The supper is over"
     m_Metadata:
       m_Items: []
+  - m_Id: 5731687920430872
+    m_Localized: "The next line is the Third Brigade, First Battalion, Third Squad: squad leader Hao Lie and eleven others.\nHao Lie steps out of the crowd before the second call.\nHao Lie: \"Third Squad, count off!\"\nTwelve voices answer one after another.\nHao Lie: \"All present.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6700193260171973
+    m_Localized: "The next line is the Third Brigade, First Battalion, Third Squad: squad leader Hao Lie and eleven others.\nHao Lie steps out of the crowd before the second call.\nHao Lie: \"Third Squad, count off!\"\nTwelve voices answer one after another.\nZheng Yuan is one of them.\nHao Lie: \"All present.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5986752099760320
+    m_Localized: "The next line is the Third Brigade, First Battalion, Third Squad: squad leader Hao Lie and eleven others.\nThe name is called three times. No one answers. A note is added beside the line: Still on the mountain.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8659908088556751
+    m_Localized: "At the foot of the stele, the old woman who wipes it is here again. She is Hao Lie's mother; she comes once a month.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5744708268354941
+    m_Localized: "At the foot of the stele, the old woman who wipes it is here again. She is Hao Lie's mother; she comes once a month. This time Hao Lie crouches beside her and wrings out the cloth for her.\n"
+    m_Metadata:
+      m_Items: []
   - m_Id: 6513034077696500
     m_Localized: "AT SEA — THE FIRST NIGHT"
     m_Metadata:

@@ -12899,6 +12899,26 @@ MonoBehaviour:
     m_Key: m08.courtyard_dinner.choice.finish
     m_Metadata:
       m_Items: []
+  - m_Id: 5731687920430872
+    m_Key: m15.final_roll_call.rollcall.third_squad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6700193260171973
+    m_Key: m15.final_roll_call.rollcall.third_squad_zheng_yuan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5986752099760320
+    m_Key: m15.final_roll_call.rollcall.third_squad_mountain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8659908088556751
+    m_Key: m15.final_roll_call.stele.hao_mother
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5744708268354941
+    m_Key: m15.final_roll_call.stele.hao_mother_with_son
+    m_Metadata:
+      m_Items: []
   - m_Id: 6513034077696500
     m_Key: m05.fog_night.title
     m_Metadata:

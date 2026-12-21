@@ -30,6 +30,29 @@ namespace Rpg.Tests.Editor
             AssertFire(false, null);
         }
 
+        private static void RevealVisibleLine(RpgDialoguePager pager, string speaker, string target)
+        {
+            pager.Sync();
+            for (int turn = 0; turn < pager.PageCount; turn++)
+            {
+                pager.RevealPage();
+                if (pager.PageText.text.Contains(target))
+                {
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(pager.CurrentSpeaker, Is.EqualTo(speaker));
+                    Assert.That(pager.PageText.preferredHeight,
+                        Is.LessThanOrEqualTo(pager.PageText.rectTransform.rect.height + 1f),
+                        "The target line must fit on the actual captured page.");
+                    return;
+                }
+                if (!pager.HasMorePages)
+                    break;
+                Assert.That(pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                pager.NextButton.onClick.Invoke();
+            }
+            Assert.Fail("The captured page must actually show: " + target);
+        }
+
         private static void AssertFire(bool present, string capture)
         {
             var root = new GameObject("M15 Shen Li fire");
@@ -56,20 +79,22 @@ namespace Rpg.Tests.Editor
                 var canvas = view.Panel.GetComponentInParent<Canvas>();
                 if (capture != null)
                 {
-                    while (view.Pager.HasMorePages && !view.Pager.CurrentPage.Contains("今天没有人划名字"))
-                    {
-                        view.Pager.RevealPage();
-                        view.Pager.Continue();
-                    }
-                    view.Pager.RevealPage();
+                    RevealVisibleLine(view.Pager, "沈砾", "今天没有人划名字");
                     RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-zh");
                 }
+                // A language switch may preserve a later page. Start a fresh
+                // rendering so the English capture can actually find its first line.
+                view.Dispose();
+                view = null;
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                view = new M15FinalRollCallView(root.transform,
+                    new M15FinalRollCallSession(false, 2, null, 0, null, present), (r, i, s) => { });
+                canvas = view.Panel.GetComponentInParent<Canvas>();
                 string en = view.Pager.FullText;
                 Assert.That(en.Contains("Shen Li: \"Nobody crossed out a name today.\""), Is.EqualTo(present));
                 if (capture != null)
                 {
-                    view.Pager.FinishAll();
+                    RevealVisibleLine(view.Pager, "Shen Li", "Nobody crossed out a name today.");
                     RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-en");
                 }
             }
