@@ -8,6 +8,9 @@ namespace Rpg.Runtime
     // departure is ready, and persist only the finished answer.
     public sealed class M04XiaodouFarewellView : IDisposable
     {
+        private const float PortraitAnswerHeight = 132f;
+        private const float PortraitAnswerTopRowY = -166f;
+        private const float PortraitAnswerRowStride = 142f;
         private const string CanvasName = "M04 Xiaodou farewell canvas";
         private readonly M04XiaodouFarewell encounter;
         private readonly GameObject canvasObject;
@@ -137,8 +140,11 @@ namespace Rpg.Runtime
             for (int i = 0; i < choices.Length; i++)
             {
                 // Keep the final choices below the taller, separate reading footer.
-                float y = portrait ? (-142f - i * 86f) : (-124f - i * 49f);
+                float y = portrait ? PortraitAnswerTopRowY - i * PortraitAnswerRowStride : -124f - i * 49f;
                 LayoutAction(choices[i], choiceLabels[i], portrait ? 820f : 760f, y, portrait);
+                if (portrait)
+                    ((RectTransform)choices[i].transform).SetSizeWithCurrentAnchors(
+                        RectTransform.Axis.Vertical, PortraitAnswerHeight);
             }
             LayoutAction(advance, advanceLabel, portrait ? 820f : 460f, portrait ? -207f : -216f, portrait);
 
@@ -165,8 +171,8 @@ namespace Rpg.Runtime
         private void ApplyChoiceSurface()
         {
             // The two portrait answer rows need extra paper below them, not a
-            // smaller hit area. Preserve the top edge, body and row positions.
-            float extra = portraitLayout && encounter.Stage == M04FarewellStage.ChoosingTrueLine ? 30f : 0f;
+            // smaller hit area. Preserve the top edge and body; extend only downward.
+            float extra = portraitLayout && encounter.Stage == M04FarewellStage.ChoosingTrueLine ? 138f : 0f;
             SetRect(paper, 0f, -extra * 0.5f, RpgUiTheme.ReferenceWidth - 40f,
                 RpgUiTheme.ReferenceHeight - 25f + extra);
             SetRect(backdrop, 0f, -extra * 0.5f, RpgUiTheme.ReferenceWidth - 10f,
