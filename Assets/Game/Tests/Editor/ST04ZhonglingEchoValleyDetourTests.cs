@@ -293,6 +293,28 @@ namespace Rpg.Tests.Editor
                     view.Refresh();
                     Canvas.ForceUpdateCanvases();
                     string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    Text objective = view.Objective;
+                    string rawObjective = RpgUiLocalization.Get(
+                        ST04BeastFight.CopyFor(ST04BeastFightKind.DriveOff).ObjectiveKey);
+                    Assert.That(objective.text.Replace("\n", ""), Is.EqualTo(rawObjective), $"{stage}/{locale}: objective copy");
+                    if (language == RpgUiLocalization.Chinese)
+                    {
+                        var probe = new TextGenerator();
+                        var settings = objective.GetGenerationSettings(objective.rectTransform.rect.size);
+                        settings.verticalOverflow = VerticalWrapMode.Overflow;
+                        Assert.That(probe.Populate(objective.text, settings), Is.True, $"{stage}/{locale}: objective mesh");
+                        for (int i = 1; i < probe.lines.Count; i++)
+                        {
+                            int start = probe.lines[i].startCharIdx;
+                            if (start < objective.text.Length)
+                                Assert.That(objective.text[start], Is.Not.EqualTo('。'),
+                                    $"{stage}/{locale}: full stop starts objective line {i + 1}");
+                        }
+                    }
+                    else
+                        Assert.That(objective.text, Is.EqualTo(rawObjective), $"{stage}/{locale}: original wrapping");
+                    Assert.That(objective.preferredHeight, Is.LessThanOrEqualTo(objective.rectTransform.rect.height + .5f),
+                        $"{stage}/{locale}: objective must not clip.");
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                         $"st04-zhongling-beast-{stage}-{locale}-320x568", 320, 568);
                     Assert.That(view.Commands[0].IsActive() && view.Commands[0].IsInteractable(),
