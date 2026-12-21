@@ -46,9 +46,9 @@ namespace Rpg.Tests.Editor
             try
             {
                 CheckShortHost(RpgUiLocalization.Chinese, "zh",
-                    "石棱：“在。”", "在石板上敲了一下");
+                    "石棱", "“在。”", "在石板上敲了一下");
                 CheckShortHost(RpgUiLocalization.English, "en",
-                    "Shi Leng: \"Here.\"", "taps her cane once");
+                    "Shi Leng", "\"Here.\"", "taps her cane once");
             }
             finally
             {
@@ -56,7 +56,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void CheckShortHost(string language, string locale, string answer, string cane)
+        private static void CheckShortHost(string language, string locale, string speaker, string answer, string cane)
         {
             var root = new GameObject("M15 Shi Leng short portrait");
             var facts = new Dictionary<string, int>();
@@ -82,7 +82,9 @@ namespace Rpg.Tests.Editor
                 view.AuntJiangReaderButton.onClick.Invoke();
                 Canvas.ForceUpdateCanvases();
                 var canvas = view.Panel.GetComponentInParent<Canvas>();
-                RevealLine(view.Pager, answer);
+                RevealLine(view.Pager, answer, speaker);
+                Assert.That(view.Heading.text, Is.EqualTo(speaker),
+                    "The roll-call speaker belongs in the nameplate, not in the rendered body.");
                 int answerPage = view.Pager.PageIndex;
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                     "m15-shi-leng-short-answer-" + locale, width, height);
@@ -133,16 +135,18 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RevealLine(RpgDialoguePager pager, string target)
+        private static void RevealLine(RpgDialoguePager pager, string target, string speaker = null)
         {
             pager.Sync();
             pager.RevealPage();
-            while (!pager.PageText.text.Contains(target) && pager.HasMorePages)
+            bool ShowsLine() => pager.PageText.text.Contains(target) &&
+                (speaker == null || pager.CurrentSpeaker == speaker);
+            while (!ShowsLine() && pager.HasMorePages)
             {
                 pager.NextButton.onClick.Invoke();
                 pager.RevealPage();
             }
-            Assert.That(pager.PageText.text.Contains(target), Is.True,
+            Assert.That(ShowsLine(), Is.True,
                 "The captured page must actually show: " + target);
         }
     }
