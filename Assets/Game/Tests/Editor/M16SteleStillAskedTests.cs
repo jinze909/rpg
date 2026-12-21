@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -18,6 +20,108 @@ namespace Rpg.Tests.Editor
         {
             AssertEvening(M16HarborOfficeTests.PublishBridgeTruth, true, "m16-stele-still-asked");
             AssertEvening(null, false, null);
+        }
+
+        [Test]
+        public void ShortChineseSteleShowsTheQuestionOnlyForThePublishedRecord()
+        {
+            AssertPortraitEvening(true, true);
+            AssertPortraitEvening(true, false);
+        }
+
+        [Test]
+        public void ShortEnglishSteleShowsTheQuestionOnlyForThePublishedRecord()
+        {
+            AssertPortraitEvening(false, true);
+            AssertPortraitEvening(false, false);
+        }
+
+        private static void AssertPortraitEvening(bool chinese, bool published)
+        {
+            const int width = 320;
+            const int height = 568;
+            var root = new GameObject("M16 short stele");
+            string previousLanguage = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                Action<Func<string, int>, Action<string, int>> record = null;
+                if (published)
+                    record = M16HarborOfficeTests.PublishBridgeTruth;
+                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values,
+                    inscription: M15SteleInscription.AddReturnedAliveLine, moreCases: record);
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices,
+                    key => values.TryGetValue(key, out int value) ? value : 0,
+                    (key, value) => values[key] = value))
+                {
+                    Assert.That(host.TryOpen(), Is.True);
+                    var view = host.ActiveView;
+                    view.LayoutForViewportAspect((float)width / height);
+                    view.Pager.FinishAll();
+                    view.Pager.RevealPage();
+                    ClickAvailable(view.ProceedToDeskButton);
+                    view.Pager.FinishAll();
+                    view.Pager.RevealPage();
+                    ClickAvailable(view.StepOutsideButton);
+                    Assert.That(host.Session.Phase, Is.EqualTo(M16Phase.FinalStandingAndFadeOut));
+                    var pager = view.Pager;
+                    Assert.That(pager.PageIndex, Is.EqualTo(0));
+                    Assert.That(pager.HasMorePages, Is.True);
+                    var canvas = view.Body.GetComponentInParent<Canvas>();
+                    var standing = new[] { view.PierButton, view.SteleButton, view.WorkshopDoorButton };
+                    var rendered = new System.Text.StringBuilder();
+                    var before = new Dictionary<string, int>(values);
+                    string branch = published ? "published" : "not-published";
+                    string locale = chinese ? "zh" : "en";
+                    int count = pager.PageCount;
+                    for (int i = 0; i < count; i++)
+                    {
+                        pager.RevealPage();
+                        Assert.That(pager.PageIndex, Is.EqualTo(i));
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(pager.PageText.preferredHeight,
+                            Is.LessThanOrEqualTo(pager.PageText.rectTransform.rect.height + 1f));
+                        rendered.Append(' ').Append(pager.PageText.text);
+                        RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                            $"m16-stele-reading-{branch}-{locale}-320x568-p{i + 1}", width, height);
+                        if (i == count - 1)
+                            break;
+                        foreach (Button choice in standing)
+                        {
+                            // EditMode can invoke a Selectable directly; the visible UI gate is the CanvasGroup.
+                            var gate = choice.GetComponent<CanvasGroup>();
+                            Assert.That(gate.alpha, Is.Zero, "Unread pages must hide standing choices.");
+                            Assert.That(gate.blocksRaycasts, Is.False, "Do not skip unread pages by clicking.");
+                        }
+                        ClickAvailable(pager.NextButton);
+                    }
+                    foreach (Button choice in standing)
+                    {
+                        Assert.That(choice.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
+                        Assert.That(choice.IsInteractable(), Is.True, "The final standing choices remain open.");
+                    }
+                    Assert.That(rendered.ToString().Replace("\n", " ").Replace(" ", "")
+                        .Contains(chinese ? "问身边的人当年到底是怎么回事" : "askwhoeverisbesidethemwhatreallyhappened"),
+                        Is.EqualTo(published));
+                    CollectionAssert.AreEquivalent(before, values, "Turning pages must not settle the ending.");
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void ClickAvailable(Button button)
+        {
+            Assert.That(button.IsActive() && button.IsInteractable(), Is.True);
+            var pointer = new PointerEventData(EventSystem.current)
+                { button = PointerEventData.InputButton.Left };
+            Assert.That(ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler),
+                Is.True);
         }
 
         private static void AssertEvening(Action<Func<string, int>, Action<string, int>> record,
