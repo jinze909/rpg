@@ -1367,7 +1367,7 @@ namespace Rpg.Runtime
                 shipwrightFeeCard = new M08NightTownCardView(parent,
                     M08LinchaoNightTown.ShipwrightFeeHeadingKey,
                     M08LinchaoNightTown.ShipwrightFeeBodyKey,
-                    () => ConfirmShipwrightFee(arrival));
+                    () => ConfirmShipwrightFee(arrival), largePortraitContinueTarget: true);
                 return true;
             }
             catch (Exception error)

@@ -29,6 +29,7 @@ namespace Rpg.Runtime
         private readonly Text continueLabel;
         private readonly string headingKey;
         private readonly string bodyKey;
+        private readonly bool largePortraitContinueTarget;
         private Action onContinue;
         private bool? portraitLayout;
         private bool disposed;
@@ -44,13 +45,15 @@ namespace Rpg.Runtime
 
         /// <param name="headingKey">String-table key of the heading; null shows no heading.</param>
         /// <param name="bodyKey">String-table key of the body.</param>
-        public M08NightTownCardView(Transform parent, string headingKey, string bodyKey, Action onContinue)
+        public M08NightTownCardView(Transform parent, string headingKey, string bodyKey, Action onContinue,
+            bool largePortraitContinueTarget = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (string.IsNullOrEmpty(bodyKey)) throw new ArgumentException("A card needs a body.", nameof(bodyKey));
             this.onContinue = onContinue ?? throw new ArgumentNullException(nameof(onContinue));
             this.headingKey = headingKey;
             this.bodyKey = bodyKey;
+            this.largePortraitContinueTarget = largePortraitContinueTarget;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, CanvasName, CanvasSortingOrder).gameObject;
             var holder = new GameObject("M08 night town card bottom panel", typeof(RectTransform));
@@ -106,8 +109,10 @@ namespace Rpg.Runtime
             float bodyBottom = portrait ? -136f : -40f;
             SetRect(body.rectTransform, 0f, (bodyTop + bodyBottom) * 0.5f, 842f, bodyTop - bodyBottom);
             SetType(body, portrait ? 29 : 16);
+            // Enlarge only the quote confirmation target, without moving its label.
+            float buttonHeight = portrait ? (largePortraitContinueTarget ? 132f : 72f) : 34f;
             SetRect((RectTransform)continueButton.transform, portrait ? 0f : 300f, portrait ? -204f : -64f,
-                portrait ? 842f : 240f, portrait ? 72f : 34f);
+                portrait ? 842f : 240f, buttonHeight);
             SetType(continueLabel, portrait ? 28 : 15);
         }
 
