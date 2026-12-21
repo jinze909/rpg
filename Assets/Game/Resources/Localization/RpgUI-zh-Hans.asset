@@ -13182,6 +13182,10 @@ MonoBehaviour:
     m_Localized: "下一个名字是丁岳。念了三遍，没有人答。册子上记着，他还在礁上，只是夜里不再喊名字了。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7535222452037539
+    m_Localized: "下一个名字是陈砚。念了三遍，没有人答。那个名字没有划去。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
