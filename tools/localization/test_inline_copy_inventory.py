@@ -198,7 +198,7 @@ class InventoryTest(unittest.TestCase):
             found[name] = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
                            if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found["M04XiaodouFarewell.cs"], [])
-        self.assertEqual(found["M04XiaodouFarewellView.cs"], ['}, "Xiaodou", "小豆");'])
+        self.assertEqual(found["M04XiaodouFarewellView.cs"], ['}, "Xiaodou", "小豆", "A Yuan", "阿鸢", "Boatman", "船工");'])
 
     def test_m04_qi_que_cup_keeps_only_speaker_tokens_inline(self):
         # The jetty cup farewell copy lives in tools/localization/strings/m04_qi_que_cup.json.

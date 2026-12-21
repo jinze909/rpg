@@ -286,6 +286,7 @@ namespace Rpg.Tests.Editor
             "m04.xiaodou_farewell.real_line.prompted",
             "m04.xiaodou_farewell.real_line.unprompted",
             "m04.xiaodou_farewell.real_line.explain",
+            "m04.xiaodou_farewell.crew_supper",
             "m04.xiaodou_farewell.greeting",
             "m04.xiaodou_farewell.choosing_true_line",
             "m04.xiaodou_farewell.well_recited",

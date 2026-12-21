@@ -89,7 +89,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Xiaodou", "小豆");
+            }, "Xiaodou", "小豆", "A Yuan", "阿鸢", "Boatman", "船工");
             nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             // Each spoken line gets its own page, so the nameplate follows it.
             pager.SpeakerPages = true;

@@ -12999,6 +12999,10 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.harbor.night_injured
     m_Metadata:
       m_Items: []
+  - m_Id: 4984505811326834
+    m_Key: m04.xiaodou_farewell.crew_supper
+    m_Metadata:
+      m_Items: []
   - m_Id: 5142017251646618
     m_Key: m15.final_roll_call.harbor.night_safe_oulin
     m_Metadata:
