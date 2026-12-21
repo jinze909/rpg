@@ -54,7 +54,7 @@ namespace Rpg.Tests.Editor
                 string zh = view.Pager.FullText;
                 if (capture != null)
                 {
-                    RevealLine(view.Pager, "答得很轻");
+                    RevealLine(view.Pager, "用的是自己的名字");
                     RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture + "-zh");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     StringAssert.Contains("Shi Leng: \"Here.\"", view.Pager.FullText);
