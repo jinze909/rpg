@@ -306,6 +306,7 @@ namespace Rpg.Tests.Editor
             "m04.qi_que_cup.reply.settle_debt",
             "m04.qi_que_cup.qi_que_answers",
             "m04.qi_que_cup.without_cup.refused",
+            "m04.qi_que_cup.half_pastry",
             "m04.qi_que_cup.without_cup.no_show",
             "m04.qi_que_cup.complete.taken",
             "m04.qi_que_cup.complete.refused",
