@@ -182,7 +182,16 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
                     Assert.That(loadLabel.text, Is.EqualTo(
                         RpgUiLocalization.Get("ui.title.checkpoint.read_failed", locale)));
-                    Assert.That(WorldRect(load.transform).Overlaps(WorldRect(save.transform)), Is.False);
+                    var slotButtons = new[] { language, save, load };
+                    float pixelsPerCanvasUnit = 320f / RpgUiTheme.LogicalCanvasSize(320f / 568f).x;
+                    foreach (var button in slotButtons)
+                    {
+                        var rect = (RectTransform)button.transform;
+                        Assert.That(rect.rect.height * rect.localScale.y * pixelsPerCanvasUnit,
+                            Is.GreaterThanOrEqualTo(44f), button.name);
+                        foreach (var other in slotButtons.Where(other => other != button))
+                            Assert.That(WorldRect(button.transform).Overlaps(WorldRect(other.transform)), Is.False);
+                    }
                     RpgFrameCapture.CaptureOverlayCanvasAt(titleCanvas,
                         "entry-title-manual-load-interrupted-320x568-" + suffix, 320, 568);
                 }
