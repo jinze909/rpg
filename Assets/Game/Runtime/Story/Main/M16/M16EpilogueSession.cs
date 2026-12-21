@@ -72,6 +72,12 @@ namespace Rpg.Runtime
         /// </summary>
         public bool RuiyaAtOulinsTable { get; private set; }
         /// <summary>
+        /// SCENE_SCRIPT_M16 四·RC-02 收养: RC-05 verified the real Zheng Yuan,
+        /// so he came down to the same roof and adds a left-handed line to
+        /// Shi Leng's letter.
+        /// </summary>
+        public bool ZhengYuanUnderTheSameRoof { get; private set; }
+        /// <summary>
         /// SCENE_SCRIPT_M16 一·姜婶·铁盒: the M15 roll call settled the pension
         /// (stopped and the missing-years payments set out in instalments).
         /// </summary>
@@ -259,6 +265,9 @@ namespace Rpg.Runtime
                 session.YidaTestimonyInFile = m07.Value.YidaChoice == M07YidaChoice.HandToInspector;
                 session.YidaChoice = m07.Value.YidaChoice;
             }
+            session.ZhengYuanUnderTheSameRoof =
+                RC05ThirdSquadFacts.TryRead(getInt, out RC05ThirdSquadRecord? verifiedSquad) &&
+                verifiedSquad.HasValue && verifiedSquad.Value.RealZhengYuanVerified;
             session.RuiyaAtOulinsTable =
                 M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued;
             session.BaijiLetterResolution = baijiResolution;

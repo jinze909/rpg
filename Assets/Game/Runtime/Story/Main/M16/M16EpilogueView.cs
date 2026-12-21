@@ -821,7 +821,10 @@ namespace Rpg.Runtime
                     switch (session.BorrowedNameLetterResolution)
                     {
                         case RC02Resolution.AdoptAsShiLeng:
-                            return Copy("m16.epilogue.letter.shi_leng", zh);
+                            return Copy("m16.epilogue.letter.shi_leng", zh) +
+                                (session.ZhengYuanUnderTheSameRoof
+                                    ? Copy("m16.epilogue.letter.shi_leng_zheng_yuan", zh)
+                                    : string.Empty);
                         case RC02Resolution.ExposeImpostor:
                             return Copy("m16.epilogue.letter.yi_lei", zh);
                         case RC02Resolution.AllowByException:
