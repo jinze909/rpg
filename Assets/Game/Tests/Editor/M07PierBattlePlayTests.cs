@@ -8,6 +8,7 @@ using Rpg.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -412,6 +413,62 @@ namespace Rpg.Tests.Editor
                 Assert.That(night.Writes, Is.Empty, "Regroup costs nothing and writes no fact.");
                 Assert.That(night.Session.Stage, Is.EqualTo(M07ExtractionStage.RouteExecution));
                 Assert.That(night.View.PierBattleActive, Is.True);
+            }
+            finally
+            {
+                night?.Dispose();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RegroupAcceptsATapBelowTheOldShortPortraitButton()
+        {
+            EditorSceneManager.OpenScene("Assets/Game/Scenes/Bootstrap.unity", OpenSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return WaitForFrameworks();
+            M07PierBattleTests.Night night = null;
+            try
+            {
+                night = new M07PierBattleTests.Night(M06RescuePlan.ForceBreakout, offerPierBattle: true, fakeBattle: false);
+                M07PierBattle battle = null;
+                yield return StartFight(night, started => battle = started);
+                RpgSkirmishRunner runner = battle.Runner;
+                List<OrkSnapshot> opening = Snapshot(runner.Director);
+                yield return RC05MountainSkirmishTests.Fight(runner, M07PierBattleTests.PassiveLine, 30, battle.View);
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20,
+                    "ORK to end the fight", runner);
+                Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Lost));
+
+                battle.View.LayoutForViewportAspect(320f / 568f);
+                Canvas.ForceUpdateCanvases();
+                Button retry = battle.View.Commands[0];
+                var rect = (RectTransform)retry.transform;
+                Assert.That(retry.GetComponentInParent<Canvas>().renderMode,
+                    Is.EqualTo(RenderMode.ScreenSpaceOverlay));
+                var point = new Vector2(rect.rect.center.x, rect.rect.yMin + 12f);
+                Assert.That(point.y, Is.LessThan(rect.rect.yMax - 96f),
+                    "The simulated tap must fall below the original retry button.");
+                Assert.That(EventSystem.current, Is.Not.Null);
+                var pointer = new PointerEventData(EventSystem.current)
+                {
+                    button = PointerEventData.InputButton.Left,
+                    position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(point))
+                };
+                var hits = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(pointer, hits);
+                Assert.That(hits, Is.Not.Empty);
+                GameObject target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                Assert.That(target, Is.SameAs(retry.gameObject),
+                    "Only Regroup should receive the real UI raycast, not the adjacent handover or a covering panel.");
+                Assert.That(ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerClickHandler), Is.True);
+
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase == RpgSkirmishPhase.Fighting, 30,
+                    "the regroup after a short-portrait pointer click", runner);
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Director.ChoosingAlly >= 0, 30,
+                    "the first chooser after regrouping", runner);
+                Assert.That(runner.Attempts, Is.EqualTo(2));
+                CollectionAssert.AreEqual(opening, Snapshot(runner.Director));
+                Assert.That(night.Writes, Is.Empty, "Tapping Regroup must not commit the route.");
             }
             finally
             {
