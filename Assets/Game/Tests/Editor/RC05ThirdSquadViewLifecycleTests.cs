@@ -403,8 +403,27 @@ namespace Rpg.Tests.Editor
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc05-third-squad-portrait-reading" + suffix, 320, 800);
 
-                view.Pager.NextButton.onClick.Invoke();
+                view.LayoutForViewportAspect(320f / 568f);
+                Assert.That(view.Pager.PageIndex, Is.Zero, "Resizing the page control must not advance the passage.");
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "rc05-third-squad-short-reading" + suffix, 320, 568);
+                if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    view.Pager.NextButton.onClick.Invoke();
+                else
+                    AssertNativePortraitRender(canvas,
+                        new[] { view.Pager.NextButton },
+                        new[]
+                        {
+                            (view.Heading, 8, "Heading"),
+                            (view.Pager.PageText, 8, "PageText"),
+                            (nextLabel, 9, "NextLabel")
+                        }, viewportHeight: 568, clickLowerEdge: true);
                 Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                Assert.That(session.IsResolved, Is.False, "Page advance is not a story choice.");
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
                 view.Pager.FinishAll();
                 view.ObserveRollCallButton.onClick.Invoke();
                 view.Pager.FinishAll();
@@ -496,10 +515,12 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels, int viewportHeight = 800)
+            (Text label, int minRenderedPx, string fieldName)[] labels, int viewportHeight = 800,
+            bool clickLowerEdge = false)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
+            Assert.That(!clickLowerEdge || controls.Length == 1);
             var scaler = canvas.GetComponent<CanvasScaler>();
             var raycaster = canvas.GetComponent<GraphicRaycaster>();
             var oldActive = RenderTexture.active;
@@ -531,6 +552,8 @@ namespace Rpg.Tests.Editor
 
                 var corners = new Vector3[4];
                 var hits = new List<RaycastResult>();
+                GameObject lowerEdgeHandler = null;
+                Vector2 lowerEdgePosition = default;
                 var data = new PointerEventData(EventSystem.current)
                     { button = PointerEventData.InputButton.Left };
                 foreach (var button in controls)
@@ -539,7 +562,7 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= viewportHeight &&
-                        high.y - low.y >= (controls.Length == 1 ? 23.5f : 43.99f), Is.True,
+                        high.y - low.y >= (controls.Length == 1 && viewportHeight == 800 ? 23.5f : 43.99f), Is.True,
                         button.name + " must fit its portrait hit-area floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
@@ -549,6 +572,11 @@ namespace Rpg.Tests.Editor
                         Assert.That(hits, Is.Not.Empty, button.name + " at y=" + y);
                         GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
                         Assert.That(handler, Is.SameAs(button.gameObject), button.name + " at y=" + y);
+                        if (clickLowerEdge && y == low.y + 1f)
+                        {
+                            lowerEdgeHandler = handler;
+                            lowerEdgePosition = data.position;
+                        }
                     }
                 }
 
@@ -571,6 +599,12 @@ namespace Rpg.Tests.Editor
                     Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                         fieldName + " must render unclipped at portrait size.");
+                }
+                if (clickLowerEdge)
+                {
+                    Assert.That(lowerEdgeHandler, Is.Not.Null);
+                    data.position = lowerEdgePosition;
+                    Assert.That(ExecuteEvents.Execute(lowerEdgeHandler, data, ExecuteEvents.pointerClickHandler), Is.True);
                 }
             }
             finally
