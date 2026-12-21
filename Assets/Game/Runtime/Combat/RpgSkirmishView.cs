@@ -476,11 +476,13 @@ namespace Rpg.Runtime
                 y -= 212f;
                 Place(prompt, 0f, y - 28f, inner, 56f, Size(15, k));
                 y -= 64f;
+                float commandHeight = pierBattle ? 132f : 96f;
+                float commandPitch = commandHeight + 12f;
                 for (int i = 0; i < CommandCount; i++)
                 {
                     float x = i % 2 == 0 ? -inner / 4f - 6f : inner / 4f + 6f;
-                    float row = y - 48f - (i / 2) * 108f;
-                    PlaceButton(i, x, row, inner / 2f - 12f, 96f, Size(14, k));
+                    float row = y - commandHeight / 2f - (i / 2) * commandPitch;
+                    PlaceButton(i, x, row, inner / 2f - 12f, commandHeight, Size(14, k));
                 }
             }
             else

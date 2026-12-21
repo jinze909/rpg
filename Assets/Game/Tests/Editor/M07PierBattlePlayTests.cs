@@ -151,6 +151,25 @@ namespace Rpg.Tests.Editor
                                 Is.LessThanOrEqualTo(view.Log.rectTransform.rect.height + 0.5f),
                                 $"M07 portrait log must remain entirely visible: {stage} {suffix}");
                         }
+                        if (size.aspect <= 0.60f)
+                        {
+                            float pixelsPerUnit = size.width /
+                                RpgUiTheme.LogicalCanvasSize(size.aspect).x * view.Panel.localScale.y;
+                            for (int i = 0; i < view.Commands.Count; i++)
+                            {
+                                var button = (RectTransform)view.Commands[i].transform;
+                                Assert.That(button.rect.height * pixelsPerUnit, Is.GreaterThanOrEqualTo(43.99f),
+                                    $"M07 portrait command {i}: {stage} {suffix} {size.size}");
+                                Assert.That(button.anchoredPosition.y + button.rect.yMin,
+                                    Is.GreaterThan(view.Panel.rect.yMin),
+                                    $"Command {i} must stay inside the portrait panel.");
+                                if (i < 2) continue;
+                                var above = (RectTransform)view.Commands[i - 2].transform;
+                                Assert.That(button.anchoredPosition.y + button.rect.yMax,
+                                    Is.LessThan(above.anchoredPosition.y + above.rect.yMin),
+                                    "Target selection's two rows must not overlap.");
+                            }
+                        }
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                             $"m07-pier-battle-{stage}-{suffix}-{size.size}", size.width, size.height);
                     }
