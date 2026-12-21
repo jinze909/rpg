@@ -219,6 +219,7 @@
 - M05 第一晚的听雾对白已接上（2026-12-20，分支 `codex/pending/m05-fog-night`）。上一条的第一种做法：`M04ToM05SeaCrossingHost` 新增 `FogPrelude`/`FogEpilogue` 两个阶段，只在故事打开 `ShowFogNightDialogue` 时走（`ReturnOpeningContinuation` 打开），直接构造宿主的旧测试流程不变；正式流程的 `M04PreflightCastOffHandoffTests` 加了读开场、收尾的一步。暂定与新写的句子见 SCENE_SCRIPT_M05“暂定细节（2026-12-20）”。未验证：开场约十二页、收尾三页，夹在拔锚和小游戏之间会不会太长；手柄在卡片关掉后能不能落到听雾的按钮上（卡片关掉后由听雾视图自己找焦点，没有专门测试）。EditMode `M05FogNightTests`，截图 `m05-fog-night-{prelude,epilogue}-{zh,en}`。
 - M04 船工聚餐（2026-12-21，分支 `codex/pending/m04-crew-supper`）。剧本一·船工聚餐与阿鸢的歌原先只剩小豆送糖人前的一句概括；现在小豆那页之前按页读完整的聚餐（`m04.xiaodou_farewell.crew_supper`，`M04XiaodouFarewellCopy` 的问候阶段先读它），原来那句概括删掉。只改文案和名牌名单（阿鸢、船工），不改流程和存档。未验证：小豆送别前多出约十一页，会不会让出发前夜太长。EditMode `M04XiaodouFarewellTests.TheCrewSupperComesBeforeXiaodouArrives`。
 - M04 起航时阿鸢的歌和包里的杯子（2026-12-21，分支 `codex/pending/m04-cast-off-song-cup`）。SCENE_SCRIPT_M04 四·两份善意末尾写起航后“只剩阿鸢在舵边哼的那支歌，词又和昨天不一样。你摸了摸包里那只缺口的杯子。还在。”，原先松缆后的画面停在“码头和石碑都看不见了”。现在阿鸢的歌每条航线都有（她在所有航线都掌舵，M05 雾夜同样写她坐在舵边）；杯子一句只在 M04 存档记了收下祁雀的杯子（记录为 1）时出现，没见到、没收或拒收都略去。照录，英文为新译。只读，不写存档。测试：新 `M04CastOffSongAndCupTests`（三项）。
+- M04 跳板口的“归属”（2026-12-21，分支 `codex/pending/m04-belonging-pancake`）。SCENE_SCRIPT_M04 四·两份善意在陆钧联络人说完“人带回来，总要有归属。”走开后，写你在跳板口站了一会儿，把“归属”两个字像翻烙饼一样翻来翻去，原先黎明补给那页在联络人走开就结束。现在每条航线都照录这句。剧本接下来的“祁雀在船上喊你，你才上了船”没有加：游戏里这时还要先在码头核对船和接驳艇，上船在后面，而且祁雀只在她自己的船上。英文为新译。只读，不写存档。测试：新 `M04DockBelongingTests`（两项），`RpgWorldStringsTests` 加新键。
 
 ## M07-VOYAGE-001 · M07 回航一节已实现，续玩与 M08 入口已接上，几处剧本出入待办（2026-12-13 更新）
 

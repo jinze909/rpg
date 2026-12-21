@@ -363,7 +363,10 @@ namespace Rpg.Runtime
             switch (stage)
             {
                 case M04DockPreflightStage.DawnSupply:
-                    return Copy("m04.dock.preflight.dawn_supply", zh);
+                    // SCENE_SCRIPT_M04 section 4: Lu Jun's "belonging" stays
+                    // with you at the gangway, whichever ship you sail.
+                    return Copy("m04.dock.preflight.dawn_supply", zh) +
+                        Copy("m04.dock.preflight.belonging", zh);
                 case M04DockPreflightStage.VerifyVoyageRoute:
                     return RouteCopy(route, zh);
                 case M04DockPreflightStage.VerifyPhysicalReadiness:

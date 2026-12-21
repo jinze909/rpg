@@ -13130,6 +13130,10 @@ MonoBehaviour:
     m_Localized: "\nYou feel for the chipped cup in your pack. Still there."
     m_Metadata:
       m_Items: []
+  - m_Id: 6131813355996308
+    m_Localized: "\nYou stand at the gangway a while. Belonging. You turn the word over and over in your head like a flatbread on the griddle, and cannot tell which side is done."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -13126,6 +13126,10 @@ MonoBehaviour:
     m_Localized: "\n你摸了摸包里那只缺口的杯子。还在。"
     m_Metadata:
       m_Items: []
+  - m_Id: 6131813355996308
+    m_Localized: "\n你在跳板口站了一会儿。归属这两个字，你在心里翻过来又翻过去，像翻一块烙饼，翻不出哪一面是熟的。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
