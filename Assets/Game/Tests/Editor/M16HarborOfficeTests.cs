@@ -78,6 +78,8 @@ namespace Rpg.Tests.Editor
                         {
                             Assert.That(body.Contains("监察的登记册"), Is.EqualTo(!emptyDesk));
                             Assert.That(body.Contains("办公桌空了出来"), Is.EqualTo(emptyDesk));
+                            Assert.That(body.Contains("议事厅里有一场听证"), Is.EqualTo(emptyDesk));
+                            Assert.That(body.Contains("停战后他赎回过四十一个人"), Is.EqualTo(emptyDesk));
                             StringAssert.Contains("一摞是鲁斯的，一摞是陆钧的", body);
                             StringAssert.Contains(rusZh, body);
                             Assert.That(body.Contains("易达的证词"), Is.EqualTo(yidaInFile));
@@ -87,6 +89,7 @@ namespace Rpg.Tests.Editor
                         {
                             Assert.That(body.Contains("oversight register"), Is.EqualTo(!emptyDesk));
                             Assert.That(body.Contains("old desk stands empty"), Is.EqualTo(emptyDesk));
+                            Assert.That(body.Contains("he ransomed forty-one people back"), Is.EqualTo(emptyDesk));
                             StringAssert.Contains("I'll keep them, always.", body);
                         }
                         var canvas = view.Body.GetComponentInParent<Canvas>();

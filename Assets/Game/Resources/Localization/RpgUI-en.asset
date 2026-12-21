@@ -13034,6 +13034,34 @@ MonoBehaviour:
     m_Localized: "\nQi Que stands at the bow, looking out at the fog, and does the sums one by one.\nQi Que: \"Leave the beast, and every one of my ships crossing the strait swings thirty li out to sea. Kill it now, and someone has to break its trick of copying voices.\"\nThe tide is rising. Qi Que raps on the gunwale: the window is closing. Kill the beast, and Ding Yue loses the only thing that ever answered him. Take him ashore, and there is still the fisherwoman's reckoning. Spare it and set a beacon, and someone must keep it every year while the ships go around."
     m_Metadata:
       m_Items: []
+  - m_Id: 5142017251646618
+    m_Localized: "That night the crew light a fire on the dock. Nobody talks, and nobody feels the need to. Oulin cooks a pot of terrible soup: salted fish heads, cold rice, two limp scallions, and a lump of ginger no one remembers bringing. He sets the pot on the ground. Everyone gets a bowl; nobody comments, and everyone finishes it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326805264462480
+    m_Localized: "That night the crew light a fire on the dock. Nobody talks, and nobody feels the need to. Someone brings over a pot of rice and fish. Everyone gets a bowl; nobody comments, and everyone finishes it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7631685680740874
+    m_Localized: "A Yuan sits on a bollard, tries the strings, and sings that song again, the one whose real words nobody knows. The words are different again this time. Qi Que doesn't stop him changing them, and doesn't hum along off-key either. She leans against a crate with her eyes closed and listens."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5194832905559677
+    m_Localized: "Some raise their bowls; some clink cups. Xiaoqi takes a sip of the soup and screws up his face. \"What score is this?\"\nOulin: \"Three.\"\nXiaoqi: \"The one you gave five last time—\"\nOulin ignores him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7218954484217156
+    m_Localized: "Some raise their bowls; some clink cups."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7646491186426851
+    m_Localized: "Some turn away to wipe their eyes. You don't look at them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6202451472444373
+    m_Localized: "They say there's a hearing about him in the council hall this afternoon. A few people wait outside the office. After the ceasefire he ransomed forty-one people back; those who were willing to come, themselves or their families, are standing here for word."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
