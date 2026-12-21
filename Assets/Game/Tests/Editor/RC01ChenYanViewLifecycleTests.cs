@@ -329,6 +329,18 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ShortPortraitChenYanFerryCluesReach44PxInEnglish()
+        {
+            AssertPortraitChenYanLayout(chinese: false, shortCase: true);
+        }
+
+        [Test]
+        public void ShortPortraitChenYanFerryCluesReach44PxInChinese()
+        {
+            AssertPortraitChenYanLayout(chinese: true, shortCase: true);
+        }
+
+        [Test]
         public void MissingPortraitLayoutChildRetiresViewOnResize()
         {
             var root = new GameObject("RC01 missing border on resize");
@@ -353,7 +365,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertPortraitChenYanLayout(bool chinese)
+        private static void AssertPortraitChenYanLayout(bool chinese, bool shortCase = false)
         {
             var root = new GameObject("RC01 portrait regression");
             var values = new Dictionary<string, int>();
@@ -364,7 +376,9 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
                 RC01ChenYanSession session = CreateSession(values);
                 view = new RC01ChenYanView(root.transform, session, _ => { });
-                view.LayoutForViewportAspect(320f / 800f);
+                int height = shortCase ? 568 : 800;
+                float targetPx = shortCase ? 44f : 24f;
+                view.LayoutForViewportAspect(320f / height);
 
                 Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
                 string suffix = chinese ? "-zh" : "-en";
@@ -383,7 +397,7 @@ namespace Rpg.Tests.Editor
                     choices[2].GetComponentInChildren<Text>(true)
                 };
 
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 780f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, shortCase ? 1000f : 780f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 320f)));
@@ -403,8 +417,8 @@ namespace Rpg.Tests.Editor
                     {
                         (view.Heading, 8, "Heading"),
                         (nextLabel, 9, "NextLabel")
-                    });
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc01-chenyan-portrait-reading" + suffix, 320, 800);
+                    }, viewportHeight: height);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, (shortCase ? "rc01-chenyan-short-reading" : "rc01-chenyan-portrait-reading") + suffix, 320, height);
 
                 Assert.That(view.Pager.PageIndex, Is.Zero);
                 view.Pager.NextButton.onClick.Invoke();
@@ -418,7 +432,7 @@ namespace Rpg.Tests.Editor
                 {
                     var rect = (RectTransform)choices[i].transform;
                     Assert.That(choices[i].gameObject.activeSelf, Is.True);
-                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(targetPx));
                     Assert.That(choiceLabels[i].fontSize, Is.EqualTo(28));
                     Assert.That(choiceLabels[i].resizeTextMaxSize, Is.EqualTo(28));
                     float top = rect.anchoredPosition.y + rect.rect.height / 2f;
@@ -436,8 +450,18 @@ namespace Rpg.Tests.Editor
                         (choiceLabels[0], 8, "WristScar"),
                         (choiceLabels[1], 8, "DoughTune"),
                         (choiceLabels[2], 8, "ShrineTablet")
-                    });
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc01-chenyan-portrait-choices" + suffix, 320, 800);
+                    }, viewportHeight: height, minButtonHeight: targetPx - 0.5f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, (shortCase ? "rc01-chenyan-short-choices" : "rc01-chenyan-portrait-choices") + suffix, 320, height);
+
+                if (shortCase)
+                {
+                    var beforeClues = session.CluesFound;
+                    view.WristScarButton.onClick.Invoke();
+                    Assert.That(session.CluesFound, Is.EqualTo(beforeClues | RC01FerryClues.WristScar));
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(((RectTransform)choices[0].transform).sizeDelta.y, Is.EqualTo(72f));
+                    view.Pager.FinishAll();
+                }
 
                 view.LayoutForViewportAspect(16f / 9f);
                 view.Pager.FinishAll();
@@ -459,7 +483,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(choiceLabels[i].fontSize, Is.EqualTo(13));
                     Assert.That(choiceLabels[i].resizeTextMaxSize, Is.EqualTo(13));
                 }
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc01-chenyan-legacy-layout" + suffix, 960, 540);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, (shortCase ? "rc01-chenyan-after-short-legacy" : "rc01-chenyan-legacy-layout") + suffix, 960, 540);
             }
             finally
             {
@@ -472,7 +496,8 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels,
+            int viewportHeight = 800, float minButtonHeight = 23.5f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -489,7 +514,7 @@ namespace Rpg.Tests.Editor
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -501,7 +526,7 @@ namespace Rpg.Tests.Editor
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -514,9 +539,9 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True,
-                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= minButtonHeight, Is.True,
+                        button.name + " must fit the evidence viewport and meet the expected touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
