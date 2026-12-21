@@ -73,6 +73,68 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void TakenCupIsVisibleOnTheShortSailedPageInBothLanguages()
+        {
+            string previous = RpgUiLocalization.Language;
+            foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+            foreach (bool takeCup in new[] { true, false })
+            {
+                var root = new GameObject("M04 cup short portrait");
+                M04CastOffView view = null;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    var saved = new Dictionary<string, int>();
+                    ConfirmReady(saved);
+                    var farewell = new M04QiQueCupEncounter(qiQuePresent: true, debtKnown: false);
+                    farewell.Begin();
+                    farewell.ExamineGift();
+                    if (takeCup)
+                        farewell.Choose(M04QiQueCupReply.TeaseUglyCup);
+                    else
+                        farewell.DeclineGift();
+                    farewell.Finish();
+                    Assert.That(M04QiQueCupFacts.TryRecord(farewell,
+                        key => saved.TryGetValue(key, out int value) ? value : 0,
+                        (key, value) => saved[key] = value), Is.True);
+                    Assert.That(saved[M04QiQueCupFacts.CupCarriedKey], Is.EqualTo(takeCup ? 1 : 3));
+                    saved[M04DepartureFacts.SailedKey] = 1;
+                    view = new M04CastOffView(root.transform,
+                        key => saved.TryGetValue(key, out int value) ? value : 0,
+                        (key, value) => Assert.Fail("Rendering the sailed page must not write " + key), () => { });
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    var pager = view.Pager;
+                    bool chinese = language == RpgUiLocalization.Chinese;
+                    string term = chinese ? "缺口的杯子" : "chipped cup";
+                    Assert.That(pager.FullText.Contains(term), Is.EqualTo(takeCup));
+                    string visibleTarget = takeCup ? term : (chinese ? "哼的那支歌" : "humming");
+                    pager.Sync();
+                    pager.RevealPage();
+                    for (int pages = 0; !pager.PageText.text.Contains(visibleTarget) &&
+                        pager.HasMorePages && pages < 12; pages++)
+                    {
+                        pager.NextButton.onClick.Invoke();
+                        pager.RevealPage();
+                    }
+                    Assert.That(pager.PageText.text, Does.Contain(visibleTarget));
+                    Assert.That(pager.PageText.text.Contains(term), Is.EqualTo(takeCup));
+                    Assert.That(pager.PageText.preferredHeight,
+                        Is.LessThanOrEqualTo(pager.PageText.rectTransform.rect.height + 1f));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                        "m04-cast-off-" + (takeCup ? "carried-cup" : "declined-cup") +
+                        "-320x568-" + (chinese ? "zh" : "en"), 320, 568);
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previous);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         private static void ConfirmReady(Dictionary<string, int> saved)
         {
             saved[M03LuJunFacts.ConfessionKey] = (int)M03LuConfession.NotAsked + 1;
