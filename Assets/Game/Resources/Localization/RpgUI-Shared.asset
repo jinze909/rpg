@@ -13087,6 +13087,10 @@ MonoBehaviour:
     m_Key: m16.epilogue.stele.still_asked
     m_Metadata:
       m_Items: []
+  - m_Id: 5727183192443199
+    m_Key: m09.east_shore.departure.shen_li
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

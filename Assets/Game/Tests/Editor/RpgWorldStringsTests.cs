@@ -1417,6 +1417,7 @@ namespace Rpg.Tests.Editor
             "m09.east_shore.completed.deferred",
             "m09.east_shore.completed.declined",
             "m09.east_shore.finish",
+            "m09.east_shore.departure.shen_li",
             // tools/localization/strings/m13_departure_risk.json
             "m13.departure_risk.heading",
             "m13.departure_risk.risk.prepared",
