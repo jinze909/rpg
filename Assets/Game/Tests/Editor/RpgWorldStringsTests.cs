@@ -715,6 +715,7 @@ namespace Rpg.Tests.Editor
             "m10.assembly.choice.hand_matched",
             "m10.assembly.title.corridor",
             "m10.assembly.corridor.opening",
+            "m10.assembly.corridor.waited_three",
             "m10.assembly.corridor.carries_copy",
             "m10.assembly.corridor.no_copy",
             "m10.assembly.choice.lay_copy",

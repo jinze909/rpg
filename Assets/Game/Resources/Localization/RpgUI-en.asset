@@ -13062,6 +13062,10 @@ MonoBehaviour:
     m_Localized: "They say there's a hearing about him in the council hall this afternoon. A few people wait outside the office. After the ceasefire he ransomed forty-one people back; those who were willing to come, themselves or their families, are standing here for word."
     m_Metadata:
       m_Items: []
+  - m_Id: 8411767832091383
+    m_Localized: "He looks at you and speaks first.\nHan Qiao: \"You waited for the third call. I counted.\"\nYou don't answer.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

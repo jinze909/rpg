@@ -13058,6 +13058,10 @@ MonoBehaviour:
     m_Localized: "听说今天下午议事厅里有一场听证，问的是他。署外站着一些人：停战后他赎回过四十一个人，愿意来的，本人或家属，都在这儿等消息。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8411767832091383
+    m_Localized: "他看着你，先开了口。\n韩峤：“你等了三遍。我数了。”\n你没有答。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

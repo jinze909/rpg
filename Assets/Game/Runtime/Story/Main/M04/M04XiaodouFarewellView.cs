@@ -9,7 +9,7 @@ namespace Rpg.Runtime
     public sealed class M04XiaodouFarewellView : IDisposable
     {
         private const float PortraitAnswerHeight = 132f;
-        private const float PortraitAnswerTopRowY = -166f;
+        private const float PortraitAnswerTopRowY = -174f;
         private const float PortraitAnswerRowStride = 142f;
         private const string CanvasName = "M04 Xiaodou farewell canvas";
         private readonly M04XiaodouFarewell encounter;
@@ -172,7 +172,7 @@ namespace Rpg.Runtime
         {
             // The two portrait answer rows need extra paper below them, not a
             // smaller hit area. Preserve the top edge and body; extend only downward.
-            float extra = portraitLayout && encounter.Stage == M04FarewellStage.ChoosingTrueLine ? 138f : 0f;
+            float extra = portraitLayout && encounter.Stage == M04FarewellStage.ChoosingTrueLine ? 146f : 0f;
             SetRect(paper, 0f, -extra * 0.5f, RpgUiTheme.ReferenceWidth - 40f,
                 RpgUiTheme.ReferenceHeight - 25f + extra);
             SetRect(backdrop, 0f, -extra * 0.5f, RpgUiTheme.ReferenceWidth - 10f,

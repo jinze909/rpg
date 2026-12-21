@@ -15,7 +15,7 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static M10AssemblySession CreateVerifiedSession()
+        internal static M10AssemblySession CreateVerifiedSession()
         {
             var values = new Dictionary<string, int>();
             Func<string, int> read = Reader(values);
