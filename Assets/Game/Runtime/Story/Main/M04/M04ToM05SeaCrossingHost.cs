@@ -399,7 +399,10 @@ namespace Rpg.Runtime
             string lang = chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English;
             string L(string key) => RpgUiLocalization.Get(key, lang);
             bool qiQue = QiQueAboard;
-            return L(qiQue ? "m05.fog_night.epilogue.fee" : "m05.fog_night.epilogue.clear") +
+            // SCENE_SCRIPT_M05 section 1 writes the standard path, Qi Que's
+            // boat slipping round the waiting boat; other routes skip it.
+            return (qiQue ? L("m05.fog_night.epilogue.slip_past") : string.Empty) +
+                L(qiQue ? "m05.fog_night.epilogue.fee" : "m05.fog_night.epilogue.clear") +
                 L("m05.fog_night.epilogue.a_yuan") +
                 (qiQue ? L("m05.fog_night.epilogue.song") : string.Empty);
         }

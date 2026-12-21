@@ -13215,6 +13215,10 @@ MonoBehaviour:
     m_Key: m15.banquet.guests.st03_care_home
     m_Metadata:
       m_Items: []
+  - m_Id: 5048147253689461
+    m_Key: m05.fog_night.epilogue.slip_past
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
