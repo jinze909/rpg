@@ -59,6 +59,80 @@ namespace Rpg.Tests.Editor
             Assert.That(RpgUiLocalization.Get("m16.epilogue.afternoon.office_lu_jun_promise"), Is.Not.Empty);
         }
 
+        private static Action<Func<string, int>, Action<string, int>> BridgeChoice(
+            bool promised, M12TruthDisclosure disclosure) =>
+            (read, write) =>
+            {
+                M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
+                Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
+                    true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
+                    M10HanLedgerUse.KeepConfidential, M10SupplyContractStatus.SignedFullCoverage,
+                    leverageWeakenedByRC02: false, coversRC05MountainFamilies: false,
+                    bellTowerSeizureHeard: true), read, write), Is.True);
+                Assert.That(M11ReverseRescueFacts.TryRecord(new M11ReverseRescueRecord(
+                    true, M11PassEntryMethod.LandGateNegotiation, true,
+                    M11ThirdSquadConscriptionStance.NotInPass,
+                    M11RescueProvider.FallbackPaidArtisans, 0, false,
+                    M11ShenDivisionPact.NoneShenAbsent), read, write), Is.True);
+                // M03 history travels inside the M12 record: a promise needs the earlier confession.
+                Assert.That(M12BridgeTruthFacts.TryRecord(new M12BridgeTruthRecord(
+                    promised, promised, M12LuConfrontationReply.SomeWantNoMoreWar,
+                    false, M12StatementFlags.RequiredBase, false,
+                    false, disclosure), read, write), Is.True);
+            };
+
+        [Test]
+        public void ABrokenSecrecyPromiseShowsInHisFileFromASave()
+        {
+            AssertPromise(BridgeChoice(true, M12TruthDisclosure.WillingKnowersLedger), true,
+                "m16-lu-jun-broken-promise");
+            AssertPromise(BridgeChoice(true, M12TruthDisclosure.SealTruth), false, null);
+            AssertPromise(BridgeChoice(false, M12TruthDisclosure.PublishTruth), false, null);
+        }
+
+        private static void AssertPromise(Action<Func<string, int>, Action<string, int>> record,
+            bool expected, string capture)
+        {
+            var root = new GameObject("M16 Lu Jun promise");
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                var values = new Dictionary<string, int>();
+                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values, moreCases: record);
+                using (var host = new M16EpilogueHost(root.transform, () => true, () => true,
+                    () => M16RespectAgencyTone.RespectedOthersChoices, Reader(values),
+                    (key, value) => values[key] = value))
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    Assert.That(host.TryOpen(), Is.True);
+                    Assert.That(host.Session.LuJunRemembersBrokenPromise, Is.EqualTo(expected));
+                    var view = host.ActiveView;
+                    view.VisitOulinAndWestLaneButton.onClick.Invoke();
+                    view.VisitOulinAndWestLaneButton.onClick.Invoke();
+                    string zh = view.Pager.FullText.Replace("\n", "");
+                    Assert.That(zh.Contains("有人答应过我守口，后来没有守。这一笔，我记着。"), Is.EqualTo(expected));
+                    if (expected)
+                        Assert.That(zh.IndexOf("这一笔，我记着", StringComparison.Ordinal),
+                            Is.LessThan(zh.IndexOf("账不会因为结局就消掉", StringComparison.Ordinal)));
+                    var canvas = view.Body.GetComponentInParent<Canvas>();
+                    view.Pager.FinishAll();
+                    if (capture != null)
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-zh");
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    string en = view.Pager.FullText.Replace("\n", " ");
+                    Assert.That(en.Contains("I haven't forgotten."), Is.EqualTo(expected));
+                    view.Pager.FinishAll();
+                    if (capture != null)
+                        RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-en");
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertFile(Action<Func<string, int>, Action<string, int>> record,
             M14LuJunDisposition expected, string zhLine, string capture)
         {

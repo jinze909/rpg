@@ -114,8 +114,7 @@ namespace Rpg.Runtime
         public bool LuJunRemembersBrokenPromise { get; private set; }
 
         public static bool LuJunRemembersTheBrokenPromise(M12BridgeTruthRecord? m12) =>
-            m12.HasValue && m12.Value.M03SecrecyPromised &&
-            m12.Value.Disclosure != M12TruthDisclosure.SealTruth;
+            m12.HasValue && m12.Value.BreaksLuSecrecyPromise;
         public M16QiQueCupChoice QiQueCupChoice { get; private set; }
         /// <summary>
         /// At the warehouse with the cup in your bag and nothing decided yet;
