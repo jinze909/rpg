@@ -27,7 +27,8 @@ namespace Rpg.Tests.Editor
             M07RusFate rusFate = M07RusFate.Arrested,
             M07YidaChoice yida = M07YidaChoice.HandToInspector,
             bool xiaoqiByNumber = false,
-            bool zhengYuanVerified = false)
+            bool zhengYuanVerified = false,
+            bool recordM15 = true)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -90,6 +91,8 @@ namespace Rpg.Tests.Editor
                 lanternBidMode,
                 ST02LockRescueMethod.BraceHullStressPoint), read, write), Is.True);
 
+            if (!recordM15)
+                return;
             Assert.That(M15FinalRollCallFacts.TryRecord(new M15FinalRollCallRecord(
                 M15RollCallReader.Protagonist,
                 identity,
