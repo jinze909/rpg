@@ -1144,10 +1144,8 @@ namespace Rpg.Tests.Editor
                     Assert.That(view.Summary.rectTransform.anchoredPosition.y + view.Summary.rectTransform.rect.yMin,
                         Is.GreaterThan(button.anchoredPosition.y + button.rect.yMax));
                     AssertSummaryFits(view, "M09 short opening " + language);
-                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
-                        "m09-berth-opening-edge-hit-320x568-" + (language == RpgUiLocalization.Chinese ? "zh" : "en"),
-                        320, 568);
-
+                    // This fixture uses a camera for the synthetic pointer; the
+                    // live host opening tests capture its unchanged overlay canvas.
                     ClickShortPortraitButton(canvas, camera, events, view.OpeningContinueButton, 55f);
                     Assert.That(readCount, Is.EqualTo(1));
                     Assert.That(view.OpeningExchangePending, Is.False);

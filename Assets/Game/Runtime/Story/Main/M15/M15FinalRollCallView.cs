@@ -148,7 +148,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林", "A Yuan", "阿鸢", "Old woman", "老妇人", "Ruiya", "蕊亚", "Yida", "易达", "Uncle Liang", "梁伯");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林", "A Yuan", "阿鸢", "Old woman", "老妇人", "Ruiya", "蕊亚", "Yida", "易达", "Uncle Liang", "梁伯", "Ding Yue", "丁岳");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -467,7 +467,7 @@ namespace Rpg.Runtime
                 string own = named
                     ? string.Format(Copy("m15.final_roll_call.rollcall.self.xiaoqi_named", zh), xiaoqi)
                     : Copy("m15.final_roll_call.rollcall.self.xiaoqi_number", zh);
-                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ThirdSquadRollCallLine(zh));
+                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh));
             }
 
             // Han Qiao and Aunt Jiang each keep their own lines, so English
@@ -476,7 +476,7 @@ namespace Rpg.Runtime
             string xiaoqiTurn = named
                 ? string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_named" : "m15.final_roll_call.rollcall.jiang.xiaoqi_named", zh), xiaoqi)
                 : Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_number" : "m15.final_roll_call.rollcall.jiang.xiaoqi_number", zh);
-            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ThirdSquadRollCallLine(zh));
+            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh));
         }
 
         // RC-05: the third squad's line comes up on the roster. All twelve
@@ -535,6 +535,25 @@ namespace Rpg.Runtime
             if (session.YidaChoice == M07YidaChoice.TakeAlong)
                 text += Copy("m15.final_roll_call.rollcall.yida", zh);
             return text;
+        }
+
+        // SCENE_SCRIPT_M15 三·丁岳 (RC-04 五): after A Yuan, before the third
+        // squad. Brought ashore, he answers and hears no echo. Left on the reef
+        // (beacon, or the beast killed), nobody answers; no RC-04 record, no line.
+        private string DingYueRollCallLine(bool zh)
+        {
+            switch (session.DingYueResolution)
+            {
+                case RC04Resolution.BringDingYueBack:
+                    return Copy("m15.final_roll_call.rollcall.ding_yue", zh);
+                case RC04Resolution.LeaveWithSignalBeacon:
+                    return Copy("m15.final_roll_call.rollcall.ding_yue_beacon", zh);
+                case RC04Resolution.KillMimicBeastWithAyuanSong:
+                case RC04Resolution.KillMimicBeastWithPreparedDecoy:
+                    return Copy("m15.final_roll_call.rollcall.ding_yue_beast_dead", zh);
+                default:
+                    return string.Empty;
+            }
         }
 
         private string LiangRollCallLine(bool zh)
