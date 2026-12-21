@@ -40,6 +40,25 @@ namespace Rpg.Tests.Editor
             AssertFile(null, M14LuJunDisposition.NotSettledInRouteA, "陆钧那一摞更厚，一页一页，都留着。", null);
         }
 
+        [Test]
+        public void LuJunRemembersOnlyAPromiseThatWasBroken()
+        {
+            M12BridgeTruthRecord Bridge(bool promised, M12TruthDisclosure disclosure) => new M12BridgeTruthRecord(
+                false, promised, M12LuConfrontationReply.SomeWantNoMoreWar,
+                false, M12StatementFlags.RequiredBase, false, false, disclosure);
+
+            Assert.That(M16EpilogueSession.LuJunRemembersTheBrokenPromise(null), Is.False);
+            Assert.That(M16EpilogueSession.LuJunRemembersTheBrokenPromise(
+                Bridge(true, M12TruthDisclosure.PublishTruth)), Is.True);
+            Assert.That(M16EpilogueSession.LuJunRemembersTheBrokenPromise(
+                Bridge(true, M12TruthDisclosure.WillingKnowersLedger)), Is.True);
+            Assert.That(M16EpilogueSession.LuJunRemembersTheBrokenPromise(
+                Bridge(true, M12TruthDisclosure.SealTruth)), Is.False, "the promise was kept");
+            Assert.That(M16EpilogueSession.LuJunRemembersTheBrokenPromise(
+                Bridge(false, M12TruthDisclosure.PublishTruth)), Is.False, "no promise was made");
+            Assert.That(RpgUiLocalization.Get("m16.epilogue.afternoon.office_lu_jun_promise"), Is.Not.Empty);
+        }
+
         private static void AssertFile(Action<Func<string, int>, Action<string, int>> record,
             M14LuJunDisposition expected, string zhLine, string capture)
         {

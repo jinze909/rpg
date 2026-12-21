@@ -106,6 +106,16 @@ namespace Rpg.Runtime
         /// not saved.
         /// </summary>
         public M14LuJunDisposition LuJunDisposition { get; private set; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 陆钧·背诺: you promised Lu Jun secrecy in M03 and
+        /// M12 still published the truth or opened a willing-knowers ledger.
+        /// He remembers the broken promise; the ending does not erase it.
+        /// </summary>
+        public bool LuJunRemembersBrokenPromise { get; private set; }
+
+        public static bool LuJunRemembersTheBrokenPromise(M12BridgeTruthRecord? m12) =>
+            m12.HasValue && m12.Value.M03SecrecyPromised &&
+            m12.Value.Disclosure != M12TruthDisclosure.SealTruth;
         public M16QiQueCupChoice QiQueCupChoice { get; private set; }
         /// <summary>
         /// At the warehouse with the cup in your bag and nothing decided yet;
@@ -228,6 +238,7 @@ namespace Rpg.Runtime
             M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10);
             M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? m12);
             session.HanQiaoLostHisSeat = HanQiaoLosesHisSeat(m10, m12);
+            session.LuJunRemembersBrokenPromise = LuJunRemembersTheBrokenPromise(m12);
             if (M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? m14) && m14.HasValue)
                 session.LuJunDisposition = m14.Value.LuJunDisposition;
             if (M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) && m07.HasValue)
