@@ -6523,11 +6523,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268960
-    m_Localized: "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nWithout full backup, no one can promise A Yuan makes it back."
+    m_Localized: "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nQi Que: \"You said that last time.\"\nA Yuan smiles and says nothing more.\nWithout full backup, no one can promise A Yuan makes it back."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268961
-    m_Localized: "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nWithout full backup, A Yuan may leave the ship badly injured, or never return."
+    m_Localized: "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nQi Que: \"You said that last time.\"\nA Yuan smiles and says nothing more.\nWithout full backup, A Yuan may leave the ship badly injured, or never return."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268962
