@@ -114,6 +114,11 @@ namespace Rpg.Tests.Editor
                 M05FogNightCard epilogue = host.FogNightCard;
                 Assert.That(epilogue, Is.Not.Null);
                 Assert.That(epilogue.Pager.FullText, Does.Contain(epilogueLine));
+                // The script's standard path: Qi Que's boat slips round the
+                // waiting boat before she straightens up (SCENE_SCRIPT_M05 一).
+                bool slipsPast = epilogue.Pager.FullText.Contains("对面有人在打哈欠") ||
+                    epilogue.Pager.FullText.Contains("someone on the other boat yawning");
+                Assert.That(slipsPast, Is.EqualTo(qiQue));
                 epilogue.Pager.FinishAll();
                 if (capture != null)
                     RpgFrameCapture.CaptureStoryCanvas(epilogue.Panel.GetComponentInParent<Canvas>(),
