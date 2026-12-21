@@ -168,6 +168,18 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ShortPortraitFirstWorldNoticeRaisesAcknowledgeTargetTo44PxInEnglish()
+        {
+            AssertShortPortraitNoticeLayout(chinese: false);
+        }
+
+        [Test]
+        public void ShortPortraitFirstWorldNoticeRaisesAcknowledgeTargetTo44PxInChinese()
+        {
+            AssertShortPortraitNoticeLayout(chinese: true);
+        }
+
+        [Test]
         public void MissingPortraitLayoutChildRetiresViewOnResize()
         {
             var root = new GameObject("M08 notice missing border on resize");
@@ -274,10 +286,81 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void AssertShortPortraitNoticeLayout(bool chinese)
+        {
+            var root = new GameObject("M08 notice short portrait regression");
+            string savedLanguage = RpgUiLocalization.Language;
+            M08FirstWorldNoticeView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                int acks = 0;
+                view = new M08FirstWorldNoticeView(root.transform, () => { acks++; return true; });
+                view.LayoutForViewportAspect(320f / 568f);
+
+                Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
+                string suffix = chinese ? "-zh" : "-en";
+                var ackRect = (RectTransform)view.AcknowledgeButton.transform;
+                var ackLabel = view.AcknowledgeButton.GetComponentInChildren<Text>();
+
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1160f)));
+                Assert.That(view.Panel.anchoredPosition, Is.EqualTo(new Vector2(0f, 590f)));
+                Assert.That(ackRect.sizeDelta, Is.EqualTo(new Vector2(838f, 132f)));
+                Assert.That(ackRect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
+
+                float headingBottom = view.Heading.rectTransform.anchoredPosition.y - view.Heading.rectTransform.rect.height / 2f;
+                float noticeTop = view.Notice.rectTransform.anchoredPosition.y + view.Notice.rectTransform.rect.height / 2f;
+                float noticeBottom = view.Notice.rectTransform.anchoredPosition.y - view.Notice.rectTransform.rect.height / 2f;
+                float rosterTop = view.CaseList.rectTransform.anchoredPosition.y + view.CaseList.rectTransform.rect.height / 2f;
+                float rosterBottom = view.CaseList.rectTransform.anchoredPosition.y - view.CaseList.rectTransform.rect.height / 2f;
+                float ackTop = ackRect.anchoredPosition.y + ackRect.rect.height / 2f;
+                float ackBottom = ackRect.anchoredPosition.y - ackRect.rect.height / 2f;
+                Assert.That(noticeTop, Is.LessThan(headingBottom));
+                Assert.That(rosterTop, Is.LessThan(noticeBottom));
+                Assert.That(ackTop, Is.LessThan(rosterBottom));
+                Assert.That(ackBottom, Is.GreaterThan(-view.Panel.rect.height / 2f));
+
+                AssertNativePortraitRender(canvas,
+                    new[] { view.AcknowledgeButton },
+                    new[]
+                    {
+                        (view.Heading, 9, "Heading"),
+                        (view.Notice, 8, "Notice"),
+                        (view.CaseList, 8, "CaseList"),
+                        (ackLabel, 8, "AcknowledgeLabel")
+                    },
+                    viewportWidth: 320,
+                    viewportHeight: 568,
+                    minTouchPx: 43.5f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m08-notice-short-portrait" + suffix, 320, 568);
+
+                // Switching from short portrait to tall portrait restores the standard 1100f/72f layout.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1100f)));
+                Assert.That(view.Panel.anchoredPosition, Is.EqualTo(new Vector2(0f, 560f)));
+                Assert.That(ackRect.sizeDelta, Is.EqualTo(new Vector2(838f, 72f)));
+
+                // Return to short portrait and confirm acknowledge callback delivers cleanly.
+                view.LayoutForViewportAspect(320f / 568f);
+                view.AcknowledgeButton.onClick.Invoke();
+                Assert.That(acks, Is.EqualTo(1));
+                Assert.That(view.IsDelivered, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels,
+            int viewportWidth = 320,
+            int viewportHeight = 800,
+            float minTouchPx = 2f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -289,12 +372,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("M08 notice 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject("M08 notice canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(viewportWidth, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -305,8 +388,8 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min((float)viewportWidth / scaler.referenceResolution.x,
+                    (float)viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -319,8 +402,8 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y > 2f, Is.True, button.name + " must fit the evidence viewport.");
+                    Assert.That(low.x >= 0f && high.x <= viewportWidth && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= minTouchPx, Is.True, button.name + " must fit the evidence viewport.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
