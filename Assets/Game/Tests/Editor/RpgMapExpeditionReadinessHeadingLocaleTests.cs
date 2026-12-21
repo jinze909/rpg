@@ -35,7 +35,7 @@ namespace Rpg.Tests.Editor
                         int lockedLocal = panel.LastReport.LockedShortcutCount;
                         string localMap = panel.LastReport.MapDisplayNameZh;
                         string expectedLocalZh = $"【启程整备核验】{localMap}｜盐银余额 {balance}｜未通捷径 {lockedLocal} 处";
-                        string expectedLocalEn = $"[Departure check] {localMap} | salt silver {balance} | {lockedLocal} shortcuts still closed";
+                        string expectedLocalEn = $"[Departure check] Echo Well Caverns | salt silver {balance} | {lockedLocal} shortcuts still closed";
 
                         Assert.AreEqual(expectedLocalZh, panel.HeaderText);
                         panel.ApplyLayoutForViewportAspect(320f / 568f);
@@ -46,6 +46,7 @@ namespace Rpg.Tests.Editor
                         firstRow = rows.GetChild(0);
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                         Assert.AreEqual(expectedLocalEn, panel.HeaderText);
+                        StringAssert.Contains("Echo Well Caverns", panel.GradeBannerText);
                         Assert.AreSame(firstRow, rows.GetChild(0));
                         Assert.AreEqual(balance, boot.Driver.Facade.BountyAndSupply.SaltSilverBalance);
                         Assert.IsFalse(panel.IsPreviewingRemoteMap);
@@ -59,15 +60,17 @@ namespace Rpg.Tests.Editor
                         Transform previewRow = rows.GetChild(0);
                         int lockedRemote = panel.LastReport.LockedShortcutCount;
                         string remoteMap = panel.LastReport.MapDisplayNameZh;
-                        string expectedRemoteEn = $"[Expedition preview] {remoteMap} | salt silver {balance} | {lockedRemote} shortcuts still closed";
+                        string expectedRemoteEn = $"[Expedition preview] Red Salt Mine Camp | salt silver {balance} | {lockedRemote} shortcuts still closed";
                         string expectedRemoteZh = $"【远征预检】{remoteMap}｜盐银余额 {balance}｜未通捷径 {lockedRemote} 处";
                         Assert.AreEqual(expectedRemoteEn, panel.HeaderText);
+                        StringAssert.Contains("Red Salt Mine Camp", panel.GradeBannerText);
                         Canvas.ForceUpdateCanvases();
                         Assert.LessOrEqual(header.preferredHeight, header.rectTransform.rect.height + 1f);
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-readiness-heading-preview-320x568-en", 320, 568);
 
                         RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                         Assert.AreEqual(expectedRemoteZh, panel.HeaderText);
+                        StringAssert.Contains(remoteMap, panel.GradeBannerText);
                         Assert.AreSame(previewRow, rows.GetChild(0));
                         Assert.IsTrue(panel.IsPreviewingRemoteMap);
                     }

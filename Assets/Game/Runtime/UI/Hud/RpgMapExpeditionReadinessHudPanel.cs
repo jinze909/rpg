@@ -237,7 +237,7 @@ namespace Rpg.Runtime
                     RpgUiLocalization.Get(_displayedRemotePreview
                         ? "map.expedition.readiness.header_preview"
                         : "map.expedition.readiness.header"),
-                    _lastReport.MapDisplayNameZh,
+                    LocalizedRegionName(_lastReport),
                     _displayedSaltSilverBalance,
                     _lastReport.LockedShortcutCount);
             }
@@ -274,7 +274,7 @@ namespace Rpg.Runtime
             var sb = new StringBuilder(192);
             sb.Append(string.Format(
                 RpgUiLocalization.Get("map.expedition.readiness.summary_head"),
-                report.MapDisplayNameZh,
+                LocalizedRegionName(report),
                 report.Score,
                 LocalizedGradeLabel(report.Grade),
                 LocalizedRiskLabel(report.TravelRiskLevel)));
@@ -310,6 +310,20 @@ namespace Rpg.Runtime
                 sb.Append(RpgUiLocalization.Get("map.expedition.readiness.summary_rest"));
 
             return sb.ToString();
+        }
+
+        private static string LocalizedRegionName(RpgMapExpeditionReadinessReport report)
+        {
+            if (RpgUiLocalization.Language != RpgUiLocalization.Chinese)
+            {
+                foreach (RpgExpandedMapSpec spec in RpgExpandedWorldScale.AllSpecs)
+                {
+                    if (spec.MapId == report.MapId && !string.IsNullOrEmpty(spec.DisplayNameEn))
+                        return spec.DisplayNameEn;
+                }
+            }
+
+            return report.MapDisplayNameZh;
         }
 
         private static string LocalizedGradeLabel(RpgMapReadinessGrade grade)
