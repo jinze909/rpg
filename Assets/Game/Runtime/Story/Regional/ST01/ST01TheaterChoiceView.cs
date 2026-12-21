@@ -28,6 +28,7 @@ namespace Rpg.Runtime
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
         private bool? portraitLayout;
+        private bool? shortPortraitLayout;
         private bool submitting;
         private bool initialized;
         private bool restoringFinishedPager;
@@ -119,29 +120,34 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool keepFinished = initialized && pager != null && !pager.IsReading;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 760f : 256f;
+            float height = shortPortrait ? 980f : (portrait ? 760f : 256f);
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 390f : 138f);
+            panel.anchoredPosition = new Vector2(0f, shortPortrait ? 500f : (portrait ? 390f : 138f));
 
-            SetRect(heading.rectTransform, 0f, portrait ? 332f : 102f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, shortPortrait ? 442f : (portrait ? 332f : 102f), 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 144f : 37f, 842f, portrait ? 296f : 94f);
+            SetRect(body.rectTransform, 0f, shortPortrait ? 216f : (portrait ? 144f : 37f), 842f, portrait ? 296f : 94f);
             SetType(body, portrait ? 29 : 14);
             pager.ReserveNextControlFooter = portrait;
 
             for (int i = 0; i < buttons.Length; i++)
             {
+                // At 320 wide, 132 canvas units make a 44 px touch target.
                 float x = portrait ? 0f : (-286f + 286f * i);
-                float y = portrait ? (-114f - 86f * i) : -82f;
+                float y = shortPortrait
+                    ? (-116f - 146f * i)
+                    : (portrait ? (-114f - 86f * i) : -82f);
                 SetRect((RectTransform)buttons[i].transform, x, y,
-                    portrait ? 842f : 276f, portrait ? 72f : 38f);
+                    portrait ? 842f : 276f, shortPortrait ? 132f : (portrait ? 72f : 38f));
                 SetType(labels[i], portrait ? 28 : 13);
             }
 
