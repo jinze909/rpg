@@ -37,6 +37,92 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void RepairStallWalkShowsRusAndDoesNotReplayOrResolveTheNextStopOnShortPortrait()
+        {
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                CheckRusOnTheHarborMap(RpgUiLocalization.Chinese, "zh", "鲁斯", "修船摊");
+                CheckRusOnTheHarborMap(RpgUiLocalization.English, "en", "Rus", "repair stall");
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+            }
+        }
+
+        private static void CheckRusOnTheHarborMap(string language, string locale, string rus, string stall)
+        {
+            var root = new GameObject("M05 walked repair-stall short portrait");
+            var values = new Dictionary<string, int>();
+            SeedCompletedCrossing(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            RedSaltHarborExplorationHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                Assert.That(M05LandingFacts.TryRecord(new M05LandingReport(3, 10, true, true),
+                    read, write), Is.True);
+                host = new RedSaltHarborExplorationHost(root.transform, read, write);
+                WalkTo(host, 84.5f, 30.5f);
+                Assert.That(host.TryInteractAtCurrentPosition(), Is.True);
+                var view = host.ActiveHarborWalkView;
+                Assert.That(view.Beat, Is.EqualTo(M05HarborBeat.RepairStall));
+                view.LayoutForViewportAspect(320f / 568f);
+
+                var pager = view.Pager;
+                int firstRus = -1, firstStall = -1;
+                for (int i = 0; i < 24; i++)
+                {
+                    pager.RevealPage();
+                    string page = pager.PageText.text;
+                    bool capture = false;
+                    if (firstRus < 0 && page.Contains(rus)) { firstRus = i; capture = true; }
+                    if (firstStall < 0 && page.Contains(stall)) { firstStall = i; capture = true; }
+                    if (capture)
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(pager.PageText.preferredHeight,
+                            Is.LessThanOrEqualTo(pager.PageText.rectTransform.rect.height + 1f));
+                        RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                            $"m05-rus-walked-stall-{locale}-320x568-p{i + 1}", 320, 568);
+                    }
+                    if (!pager.HasMorePages) break;
+                    pager.NextButton.onClick.Invoke();
+                }
+                Assert.That(pager.HasMorePages, Is.False);
+                Assert.That(firstRus, Is.GreaterThanOrEqualTo(0));
+                Assert.That(firstStall, Is.GreaterThanOrEqualTo(firstRus));
+                Assert.That(read(M05HarborVisitFacts.VisitedMaskKey), Is.Zero,
+                    "Turning a page does not record the repair-stall visit.");
+                view.AdvanceButton.onClick.Invoke();
+                Assert.That(host.IsDialogueOpen, Is.False);
+                Assert.That(read(M05HarborVisitFacts.VisitedMaskKey), Is.EqualTo(1));
+                Assert.That(host.HarborWalkCompleted, Is.False);
+                Assert.That(host.TryInteractAtCurrentPosition(), Is.False,
+                    "The completed stall does not replay at the same position.");
+
+                // Follow the same safe walk as the harbor observation regression.
+                WalkTo(host, 118.5f, 22.5f, yFirst: true);
+                Assert.That(host.TryInteractAtCurrentPosition(), Is.True);
+                var neighbor = host.ActiveHarborWalkView;
+                Assert.That(neighbor.Beat, Is.EqualTo(M05HarborBeat.FisherRumor));
+                Assert.That(neighbor.Pager.FullText, Does.Not.Contain(rus));
+                Assert.That(read(M05HarborVisitFacts.VisitedMaskKey), Is.EqualTo(1),
+                    "Opening the next stop does not resolve it.");
+                neighbor.AdvanceButton.onClick.Invoke();
+                Assert.That(read(M05HarborVisitFacts.VisitedMaskKey), Is.EqualTo(3));
+                Assert.That(host.HarborWalkCompleted, Is.False);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void FishingNetDewdropsAttachOnlyToNetPileBesideFisherAndDisposeWithHarborMap()
         {
             var root = new GameObject("M05 fishing net dew map integration");
