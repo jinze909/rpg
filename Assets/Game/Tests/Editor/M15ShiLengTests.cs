@@ -60,6 +60,7 @@ namespace Rpg.Tests.Editor
         {
             var root = new GameObject("M15 Shi Leng short portrait");
             var facts = new Dictionary<string, int>();
+            RC05ThirdSquadViewHostTests.SeedM08RosterCasesAvailable(facts);
             Func<string, int> read = key => facts.TryGetValue(key, out int value) ? value : 0;
             Action<string, int> write = (key, value) => facts[key] = value;
             M15FinalRollCallHost host = null;
@@ -69,7 +70,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(RC02ZhengYuanFacts.TryRecord(new RC02ZhengYuanRecord(
                     RC02IntakeChecks.All, true, RC02Resolution.AdoptAsShiLeng,
                     motherCalledShiLeng: true, shiLengConsented: true, realZhengYuanFound: false),
-                    read, write), Is.True);
+                    read, write), Is.True, "The prerequisite roster must allow a valid RC-02 adoption.");
                 host = new M15FinalRollCallHost(
                     root.transform, () => true, () => false, () => 2, null, read, write);
                 Assert.That(host.TryOpen(), Is.True);
