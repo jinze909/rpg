@@ -418,6 +418,13 @@ namespace Rpg.Runtime
             // The one continuation on the consequence screen should be
             // easy to spot at 320px, without moving its existing hit target.
             SetType(advanceLabel, !portraitLayout ? 15 : liangResult ? 36 : 28);
+            var control = (RectTransform)advanceButton.transform;
+            // On a 320px-wide phone the legacy 72-unit button is only 24px
+            // tall. Expand this advance in the empty bottom of the voyage card.
+            bool portraitVoyage = portraitLayout &&
+                session.Stage == M07ExtractionStage.ReturnVoyage;
+            control.sizeDelta = new Vector2(control.sizeDelta.x,
+                portraitVoyage ? 132f : portraitLayout ? 72f : 36f);
         }
 
         private void LayoutReadingType()

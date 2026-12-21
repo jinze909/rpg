@@ -315,7 +315,7 @@ namespace Rpg.Tests.Editor
                         string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
                         string state = hasWaiters ? "shortfall" : "all-boarded";
                         string frame = "m07-next-boat-" + state + "-" + locale;
-                        CaptureNextBoatBeat(view, frame + "-castoff");
+                        CaptureNextBoatBeat(view, frame + "-castoff", includeShortPortrait: true);
                         for (int step = 0; step < 3 && view.Session.VoyagePage != M07ReturnVoyagePage.Roster; step++)
                         {
                             ReadCurrentDialogue(view);
@@ -328,7 +328,7 @@ namespace Rpg.Tests.Editor
                                 ? roster.Contains("愿意走、等下一班的")
                                 : roster.Contains("waiting for the next boat"),
                             Is.EqualTo(hasWaiters));
-                        CaptureNextBoatBeat(view, frame + "-roster");
+                        CaptureNextBoatBeat(view, frame + "-roster", includeShortPortrait: true);
                     }
                     finally
                     {
@@ -371,7 +371,8 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void CaptureNextBoatBeat(M07ExtractionNightView view, string filename, int height = 800)
+        private static void CaptureNextBoatBeat(M07ExtractionNightView view, string filename,
+            int height = 800, bool includeShortPortrait = false)
         {
             var canvas = view.Body.GetComponentInParent<Canvas>();
             Assert.That(canvas, Is.Not.Null);
@@ -382,7 +383,26 @@ namespace Rpg.Tests.Editor
             {
                 view.Pager.RevealPage();
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, filename + "-" + (i + 1), width, height);
-                if (!view.Pager.HasMorePages)
+                bool more = view.Pager.HasMorePages;
+                if (includeShortPortrait)
+                {
+                    var beforePage = view.Session.VoyagePage;
+                    int beforeParagraph = view.Pager.PageIndex;
+                    view.LayoutForViewportAspect(width / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    if (view.AdvanceButton.gameObject.activeInHierarchy && view.AdvanceButton.IsInteractable())
+                    {
+                        var target = (RectTransform)view.AdvanceButton.transform;
+                        Assert.That(target.rect.height * width / RpgUiTheme.ReferenceWidth, Is.GreaterThanOrEqualTo(44f));
+                        Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False,
+                            "The voyage action must not compete with the pager.");
+                    }
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, filename + "-320x568-" + (i + 1), width, 568);
+                    view.LayoutForViewportAspect((float)width / height);
+                    Assert.That(view.Session.VoyagePage, Is.EqualTo(beforePage));
+                    Assert.That(view.Pager.PageIndex, Is.EqualTo(beforeParagraph));
+                }
+                if (!more)
                     return;
                 view.Pager.NextButton.onClick.Invoke();
             }
