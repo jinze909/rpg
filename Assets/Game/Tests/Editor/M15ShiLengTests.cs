@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -36,6 +37,66 @@ namespace Rpg.Tests.Editor
             Assert.That(RollCall(RC02Resolution.AllowByException, null), Does.Not.Contain("石棱"));
             Assert.That(RollCall(RC02Resolution.ExposeImpostor, null), Does.Not.Contain("石棱"));
             Assert.That(RollCall(null, null), Does.Not.Contain("石棱"));
+        }
+
+        [Test]
+        public void AdoptedAnswerAndCaneAreShownOnShortPhoneThroughTheHost()
+        {
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                CheckShortHost(RpgUiLocalization.Chinese, "zh",
+                    "石棱：“在。”", "在石板上敲了一下");
+                CheckShortHost(RpgUiLocalization.English, "en",
+                    "Shi Leng: \"Here.\"", "taps her cane once");
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static void CheckShortHost(string language, string locale, string answer, string cane)
+        {
+            var root = new GameObject("M15 Shi Leng short portrait");
+            var facts = new Dictionary<string, int>();
+            Func<string, int> read = key => facts.TryGetValue(key, out int value) ? value : 0;
+            Action<string, int> write = (key, value) => facts[key] = value;
+            M15FinalRollCallHost host = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                Assert.That(RC02ZhengYuanFacts.TryRecord(new RC02ZhengYuanRecord(
+                    RC02IntakeChecks.All, true, RC02Resolution.AdoptAsShiLeng,
+                    motherCalledShiLeng: true, shiLengConsented: true, realZhengYuanFound: false),
+                    read, write), Is.True);
+                host = new M15FinalRollCallHost(
+                    root.transform, () => true, () => false, () => 2, null, read, write);
+                Assert.That(host.TryOpen(), Is.True);
+                var view = host.ActiveView;
+                const int width = 320;
+                const int height = 568;
+                view.LayoutForViewportAspect((float)width / height);
+                view.Pager.FinishAll();
+                view.AuntJiangReaderButton.onClick.Invoke();
+                Canvas.ForceUpdateCanvases();
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                RevealLine(view.Pager, answer);
+                int answerPage = view.Pager.PageIndex;
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m15-shi-leng-short-answer-" + locale, width, height);
+                RevealLine(view.Pager, cane);
+                Assert.That(view.Pager.PageIndex, Is.GreaterThanOrEqualTo(answerPage));
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m15-shi-leng-short-cane-" + locale, width, height);
+                Assert.That(host.IsCompleted, Is.False, "Reading must not submit the ceremony.");
+                Assert.That(read(M15FinalRollCallFacts.ConfirmedKey), Is.Zero);
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
 
         private static string RollCall(RC02Resolution? shiLeng, string capture)
