@@ -209,7 +209,8 @@ namespace Rpg.Runtime
             if (statusIcon != null)
                 RpgStoryArtResolver.ApplyPixelSprite(statusIcon, ResolveStatusSprite(ready));
             details.text = M04CastOffCopy.Describe(
-                ready ? manifest : null, sailed, zh);
+                ready ? manifest : null, sailed, zh,
+                M04QiQueCupFacts.TryRead(read, out bool carryingCup) && carryingCup);
             if (pager != null)
             {
                 pager.Sync();
@@ -369,7 +370,7 @@ namespace Rpg.Runtime
             RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
         public static string Describe(M04DepartureRecord? manifest,
-            bool sailed, bool zh)
+            bool sailed, bool zh, bool carryingCup = false)
         {
             if (!manifest.HasValue)
                 return Copy("m04.cast_off.no_manifest", zh);
@@ -379,7 +380,12 @@ namespace Rpg.Runtime
             // decision. Never derive this label from an unverified choice.
             string routeLine = string.Format(Copy("m04.cast_off.route_line", zh), RouteName(m.Route, zh));
             if (sailed)
-                return routeLine + Copy("m04.cast_off.sailed", zh);
+                // SCENE_SCRIPT_M04 section 4 ends on A Yuan's song (she is
+                // at the helm on every route) and, only when Qi Que's cup was
+                // actually taken, the cup still in your pack.
+                return routeLine + Copy("m04.cast_off.sailed", zh) +
+                    Copy("m04.cast_off.sailed.song", zh) +
+                    (carryingCup ? Copy("m04.cast_off.sailed.cup", zh) : string.Empty);
             return routeLine + string.Format(Copy("m04.cast_off.awaiting", zh),
                 m.AssignedCrew, m.AvailableBerths, m.ReturneesToBook);
         }

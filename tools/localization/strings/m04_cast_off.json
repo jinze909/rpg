@@ -4,6 +4,8 @@
   "m04.cast_off.action.cast_off": {"en": "Cast off now", "zh": "松缆，正式出航"},
   "m04.cast_off.route_line": {"en": "This voyage: {0}.\n", "zh": "本趟航路：{0}。\n"},
   "m04.cast_off.sailed": {"en": "A deckhand slips the last line and tosses it aboard. The end bounces on the planks, and without thinking you look down at it. Untied, not cut.\nThe sail goes up; the ship has left the dock and slides into the fog. The quay and the monument are gone.", "zh": "船工解开最后一根缆，扔上甲板。缆头在木板上弹了一下，你下意识地低头看了一眼它的断口。是解开的，不是断的。\n船帆升起，船已离岸，驶进茫茫雾海。码头和石碑都看不见了。"},
+  "m04.cast_off.sailed.song": {"en": " Only A Yuan's humming at the helm is left, and the words have changed again since yesterday.", "zh": "只剩阿鸢在舵边哼的那支歌，词又和昨天不一样。"},
+  "m04.cast_off.sailed.cup": {"en": "\nYou feel for the chipped cup in your pack. Still there.", "zh": "\n你摸了摸包里那只缺口的杯子。还在。"},
   "m04.cast_off.awaiting": {"en": "Checked and counted: {0} crew, {1} berths, {2} kept for the people you're going to fetch.\nThe ship is still at the dock. A deckhand holds the last line, waiting for your nod.", "zh": "领航船都点过了：船员 {0} 人，可用铺位 {1} 个，给要接的人留出 {2} 个。\n船还拴在码头上。船工攥着最后一根缆，等你点头。"},
   "m04.cast_off.no_manifest": {"en": "There is no verified hull or landing plan yet. Nobody casts off on a promise; the lines stay on the piles.", "zh": "船还没点过，船体和接应都没人核实。凭一句答应，缆绳松不得。"},
   "m04.cast_off.route.lu_jun_escort": {"en": "Lu Jun escort", "zh": "陆钧护航"},

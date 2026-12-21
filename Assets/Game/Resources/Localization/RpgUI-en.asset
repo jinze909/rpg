@@ -13118,6 +13118,18 @@ MonoBehaviour:
     m_Localized: "In the crowd, an old woman points at the old line.\nOld woman: \"My son's name is still up there. If another line is added, which one should I look at?\"\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7366784905831752
+    m_Localized: "Qi Que goes through the ledger three times before she believes it this time. \"That's how many places we kept for the ones we're fetching. I've done the sums.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6926537795080690
+    m_Localized: " Only A Yuan's humming at the helm is left, and the words have changed again since yesterday."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8949388173020546
+    m_Localized: "\nYou feel for the chipped cup in your pack. Still there."
+    m_Metadata:
+      m_Items: []
   - m_Id: 5949168007431179
     m_Localized: "The next name is Shen Li.\nShen Li: \"Here. Still fixing things.\"\n"
     m_Metadata:
