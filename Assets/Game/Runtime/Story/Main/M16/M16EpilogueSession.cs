@@ -87,6 +87,11 @@ namespace Rpg.Runtime
         /// so he has lost his seat and his desk at the harbor office is empty.
         /// </summary>
         public bool HanQiaoLostHisSeat { get; private set; }
+        /// <summary>
+        /// SCENE_SCRIPT_M16 石碑: M12 published the bridge truth, so the false
+        /// "all perished" line on the old stele still draws questions.
+        /// </summary>
+        public bool BridgeTruthPublished { get; private set; }
 
         /// <summary>
         /// SCENE_SCRIPT_M16 一·港务署: Han Qiao has lost his chair once the
@@ -243,6 +248,8 @@ namespace Rpg.Runtime
             M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10);
             M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? m12);
             session.HanQiaoLostHisSeat = HanQiaoLosesHisSeat(m10, m12);
+            session.BridgeTruthPublished =
+                m12.HasValue && m12.Value.Disclosure == M12TruthDisclosure.PublishTruth;
             session.LuJunRemembersBrokenPromise = LuJunRemembersTheBrokenPromise(m12);
             if (M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? m14) && m14.HasValue)
                 session.LuJunDisposition = m14.Value.LuJunDisposition;

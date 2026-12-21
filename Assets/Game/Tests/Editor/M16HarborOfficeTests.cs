@@ -28,7 +28,7 @@ namespace Rpg.Tests.Editor
                 bellTowerSeizureHeard: true), read, write), Is.True);
         }
 
-        private static void PublishBridgeTruth(Func<string, int> read, Action<string, int> write)
+        internal static void PublishBridgeTruth(Func<string, int> read, Action<string, int> write)
         {
             M09SplitCommitTestFacts.SeedStampedHanQiaoTable(read, write);
             Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(

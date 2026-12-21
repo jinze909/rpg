@@ -148,5 +148,6 @@
   "m16.epilogue.afternoon.office_han_hearing": {"en": "They say there's a hearing about him in the council hall this afternoon. A few people wait outside the office. After the ceasefire he ransomed forty-one people back; those who were willing to come, themselves or their families, are standing here for word.", "zh": "听说今天下午议事厅里有一场听证，问的是他。署外站着一些人：停战后他赎回过四十一个人，愿意来的，本人或家属，都在这儿等消息。"},
   "m16.epilogue.afternoon.office_lu_jun_promise": {"en": " The last page is a line in his own hand: \"Someone once promised me they would keep it quiet, and didn't. I haven't forgotten.\"", "zh": "最后一页是他亲手添的一行：“有人答应过我守口，后来没有守。这一笔，我记着。”"},
   "m16.epilogue.afternoon.office_yida_took_along": {"en": " Yida went with the boats and keeps books for someone in Jingwan now. The time he opened the sluice for you is in the file too: the help is written down, and so is everything else.", "zh": "易达跟着船走了，如今在镜湾给人做账。他偷偷开闸帮过你们那一次，卷里也记着：帮过的忙记着，该记的账也照样记着。"},
-  "m16.epilogue.afternoon.office_yida_left_behind": {"en": " Yida is still on the island. The file says only that; nothing that hasn't been checked is written in.", "zh": "易达还在岛上。卷里只写了这一句，没核实过的，一个字也没多写。"}
+  "m16.epilogue.afternoon.office_yida_left_behind": {"en": " Yida is still on the island. The file says only that; nothing that hasn't been checked is written in.", "zh": "易达还在岛上。卷里只写了这一句，没核实过的，一个字也没多写。"},
+  "m16.epilogue.stele.still_asked": {"en": "People still stop here, point at the line that says all perished, and ask whoever is beside them what really happened.\n", "zh": "碑前还有人停下来，指着“全员殉国”那一行，问身边的人当年到底是怎么回事。\n"}
 }
