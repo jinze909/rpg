@@ -306,7 +306,8 @@ namespace Rpg.Runtime
             // What the chart table shows tonight, told by the people at it.
             string riskLine;
             if (session.SafetyPreparationComplete)
-                riskLine = Copy("m13.departure_risk.risk.prepared", zh);
+                riskLine = Copy("m13.departure_risk.chart.lamp_oil", zh) +
+                    Copy("m13.departure_risk.risk.prepared", zh);
             else if (!session.QiQueWarningGiven)
                 riskLine = Copy("m13.departure_risk.risk.unbacked", zh);
             else if (!session.ExplicitHighRiskConsent)
@@ -320,7 +321,8 @@ namespace Rpg.Runtime
             string bellLine = session.ThreeBellReverseSignalAgreed
                 ? Copy("m13.departure_risk.bells.agreed", zh)
                 : Copy("m13.departure_risk.bells.pending", zh);
-            string answer = riskLine + "\n" + bellLine;
+            // SCENE_SCRIPT_M13 二: the lantern and the four weights on the chart.
+            string answer = Copy("m13.departure_risk.chart.table", zh) + "\n" + riskLine + "\n" + bellLine;
             summary.text = answered ? answer : CompanionScene(zh) + "\n" + answer;
 
             completePrepLabel.text = Copy("m13.departure_risk.action.verify_prep", zh);

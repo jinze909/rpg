@@ -47,6 +47,7 @@ namespace Rpg.Runtime
         private bool submitting;
         private bool delivered;
         private bool? portraitLayout;
+        private bool shortPortraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
@@ -179,7 +180,8 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool sameRenderedPassage = lastPagerPassageKey != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
@@ -187,16 +189,20 @@ namespace Rpg.Runtime
                 pager != null &&
                 !pager.IsReading;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 860f : 286f;
+            // On the narrow short screen, 132 authored units are 44 pixels,
+            // not the old 24. Grow the panel rather than shrinking the story or text.
+            float height = shortPortrait ? 1068f : portrait ? 860f : 286f;
+            float lift = shortPortrait ? 104f : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 440f : 154f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 440f + lift : 154f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 382f : 115f, 842f, portrait ? 56f : 27f);
+            SetRect(heading.rectTransform, 0f, portrait ? 382f + lift : 115f, 842f, portrait ? 56f : 27f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(story.rectTransform, 0f, portrait ? 176f : 53f, 842f, portrait ? 320f : 89f);
+            SetRect(story.rectTransform, 0f, portrait ? 176f + lift : 53f, 842f, portrait ? 320f : 89f);
             // At the narrow 320px reference, 36 canvas units render at 12px.
             // Keep the body readable and let the existing pager wrap the copy;
             // the landscape body and the reserved choices/footer stay unchanged.
@@ -211,16 +217,17 @@ namespace Rpg.Runtime
             };
             for (int i = 0; i < buttons.Length; i++)
             {
-                Vector2 pos = portrait ? new Vector2(0f, -94f - 86f * i) : legacyPositions[i];
+                Vector2 pos = shortPortrait ? new Vector2(0f, 30f - 144f * i)
+                    : portrait ? new Vector2(0f, -94f - 86f * i) : legacyPositions[i];
                 SetRect((RectTransform)buttons[i].transform, pos.x, pos.y,
-                    portrait ? 842f : 426f, portrait ? 72f : 40f);
+                    portrait ? 842f : 426f, shortPortrait ? 132f : portrait ? 72f : 40f);
                 SetType(labels[i], portrait ? 36 : 14);
                 if (i < questionButtons.Length)
                 {
                     // The full beast question wraps at 320px. Keep 12px portrait
                     // type and give both exclusive question rows room to breathe.
                     // They are never visible with the resolution actions.
-                    float questionY = portrait ? -104f - 144f * i : pos.y;
+                    float questionY = portrait ? -104f - lift - 144f * i : pos.y;
                     SetRect((RectTransform)questionButtons[i].transform, pos.x, questionY,
                         portrait ? 842f : 426f, portrait ? 132f : 40f);
                     SetType(questionLabels[i], portrait ? 36 : 14);
