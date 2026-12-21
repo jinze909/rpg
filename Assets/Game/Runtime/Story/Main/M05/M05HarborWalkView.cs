@@ -34,6 +34,8 @@ namespace Rpg.Runtime
         private Action<M05HarborBeat> onBeatObserved;
         private M05HarborBeat beat;
         private readonly bool singleBeat;
+        private bool closesTheDay;
+        private bool qiQueAboardAtDusk;
         private bool delivering;
         private bool disposed;
         private bool? portraitLayout;
@@ -43,6 +45,8 @@ namespace Rpg.Runtime
         private bool restoringFinishedPager;
 
         public M05HarborBeat Beat => beat;
+        /// <summary>The market is the last harbor conversation: SCENE_SCRIPT_M05 section 3 ends the day there.</summary>
+        public bool ClosesTheDay => closesTheDay;
         /// <summary>Reads each overheard conversation a page at a time.</summary>
         public RpgDialoguePager Pager => pager;
         public Text Dialogue => dialogue;
@@ -279,7 +283,7 @@ namespace Rpg.Runtime
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = dialogue.font = advanceLabel.font = font;
             heading.text = M05HarborWalkCopy.Title(beat, zh);
-            dialogue.text = M05HarborWalkCopy.Describe(beat, zh);
+            dialogue.text = M05HarborWalkCopy.Describe(beat, zh, closesTheDay, qiQueAboardAtDusk);
             SyncPagerPreservingFinishedState(preserveFinishedPager: false);
             advanceLabel.text = beat == M05HarborBeat.MarketAccusation
                 ? RpgUiLocalization.Get("m05.harbor_walk.action.leave_market")
@@ -322,6 +326,16 @@ namespace Rpg.Runtime
                 default:
                     return null;
             }
+        }
+
+        // Hosts call this when the salt market is the last of the three
+        // harbor conversations, so the walk back at nightfall closes M05.
+        public void CloseTheDayAfterTheMarket(bool qiQueAboard)
+        {
+            closesTheDay = true;
+            qiQueAboardAtDusk = qiQueAboard;
+            if (!disposed && beat == M05HarborBeat.MarketAccusation)
+                Refresh();
         }
 
         private void Advance()
@@ -378,6 +392,21 @@ namespace Rpg.Runtime
         }
     }
 
+    // Facts the M05 hosts read to close the day after the salt market.
+    public static class M05HarborDusk
+    {
+        // The repair stall and the fog rumor were already heard on this landing.
+        public static bool MarketIsTheLastStop(Func<string, int> getInt) =>
+            getInt != null && M05HarborVisitFacts.TryRead(getInt, out int mask) &&
+            M05HarborVisitFacts.Contains(mask, M05HarborBeat.RepairStall) &&
+            M05HarborVisitFacts.Contains(mask, M05HarborBeat.FisherRumor);
+
+        // Qi Que sails only on her own boat, as at the M04 ledger and the M05 fog night.
+        public static bool QiQueAboard(Func<string, int> getInt) =>
+            getInt != null && M04DepartureFacts.TryRead(getInt, out M04DepartureRecord? record) &&
+            record.HasValue && M04DepartureReadinessCopy.QiQueAboard(record.Value.Route);
+    }
+
     public static class M05HarborWalkCopy
     {
         // M9: copy lives in tools/localization/strings/m05_harbor.json and the saved
@@ -402,7 +431,24 @@ namespace Rpg.Runtime
             }
         }
 
-        public static string Describe(M05HarborBeat beat, bool zh)
+        public static string Describe(M05HarborBeat beat, bool zh) =>
+            Describe(beat, zh, false, false);
+
+        // SCENE_SCRIPT_M05 section 3 ends the day after the market: the walk
+        // back in the dark, Qi Que's bowl of soup when she sailed, and the
+        // lamps of the island where Shen Li still is.
+        public static string Describe(M05HarborBeat beat, bool zh,
+            bool closesTheDay, bool qiQueAboard)
+        {
+            if (beat == M05HarborBeat.MarketAccusation && closesTheDay)
+                return Copy("m05.harbor_walk.market_accusation", zh) +
+                    Copy("m05.harbor_walk.dusk.walk_back", zh) +
+                    (qiQueAboard ? Copy("m05.harbor_walk.dusk.qi_que_soup", zh) : string.Empty) +
+                    Copy("m05.harbor_walk.dusk.lights", zh);
+            return DescribeBeat(beat, zh);
+        }
+
+        private static string DescribeBeat(M05HarborBeat beat, bool zh)
         {
             switch (beat)
             {
