@@ -73,6 +73,11 @@ namespace Rpg.Runtime
         public M07YidaChoice? YidaChoice { get; }
         /// <summary>SCENE_SCRIPT_M15 三·梁伯: what M07 settled for him, or null without M07.</summary>
         public M07LiangChoice? LiangChoice { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M15 三·丁岳 (RC-04): how the reef case ended, or null
+        /// when it was never closed. Only a Ding Yue brought ashore answers.
+        /// </summary>
+        public RC04Resolution? DingYueResolution { get; }
 
         /// <summary>M10 published Han Qiao's draft or M12 published the bridge truth.</summary>
         public static bool ReadFalseReportPublic(Func<string, int> getInt)
@@ -102,7 +107,8 @@ namespace Rpg.Runtime
             bool falseReportPublic = false,
             M09RuiyaOutcome? ruiyaOutcome = null,
             M07YidaChoice? yidaChoice = null,
-            M07LiangChoice? liangChoice = null)
+            M07LiangChoice? liangChoice = null,
+            RC04Resolution? dingYueResolution = null)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -129,7 +135,14 @@ namespace Rpg.Runtime
             RuiyaOutcome = ruiyaOutcome;
             YidaChoice = yidaChoice;
             LiangChoice = liangChoice;
+            DingYueResolution = dingYueResolution;
         }
+
+        /// <summary>The saved RC-04 resolution, or null when the reef case was never closed.</summary>
+        public static RC04Resolution? ReadDingYueResolution(Func<string, int> getInt) =>
+            getInt != null && RC04DingYueReefFacts.TryRead(getInt, out RC04ReefRecord? reef) && reef.HasValue
+                ? reef.Value.Resolution
+                : (RC04Resolution?)null;
 
         /// <summary>The saved M14 outcome for A Yuan, or null without one.</summary>
         public static M14AyuanOutcome? ReadAyuanOutcome(Func<string, int> getInt) =>
