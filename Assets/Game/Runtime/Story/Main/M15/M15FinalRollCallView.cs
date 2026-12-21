@@ -467,7 +467,7 @@ namespace Rpg.Runtime
                 string own = named
                     ? string.Format(Copy("m15.final_roll_call.rollcall.self.xiaoqi_named", zh), xiaoqi)
                     : Copy("m15.final_roll_call.rollcall.self.xiaoqi_number", zh);
-                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh));
+                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ChenYanRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh));
             }
 
             // Han Qiao and Aunt Jiang each keep their own lines, so English
@@ -476,7 +476,7 @@ namespace Rpg.Runtime
             string xiaoqiTurn = named
                 ? string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_named" : "m15.final_roll_call.rollcall.jiang.xiaoqi_named", zh), xiaoqi)
                 : Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_number" : "m15.final_roll_call.rollcall.jiang.xiaoqi_number", zh);
-            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh));
+            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ChenYanRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh));
         }
 
         // RC-05: the third squad's line comes up on the roster. All twelve
@@ -536,6 +536,15 @@ namespace Rpg.Runtime
                 text += Copy("m15.final_roll_call.rollcall.yida", zh);
             return text;
         }
+
+        // SCENE_SCRIPT_M15 三 (RC-01 六·M15): Chen Yan is read after A Yuan.
+        // Kept marked dead, nobody answers and his name is not struck. A
+        // restored or new name is read only once he is there and willing,
+        // which nothing records yet, so those outcomes add no line.
+        private string ChenYanRollCallLine(bool zh) =>
+            session.ChenYanOutcome == RC01ChenYanOutcome.KeepMarkedDead
+                ? Copy("m15.final_roll_call.rollcall.chen_yan_unanswered", zh)
+                : string.Empty;
 
         // SCENE_SCRIPT_M15 三·丁岳 (RC-04 五): after A Yuan, before the third
         // squad. Brought ashore, he answers and hears no echo. Left on the reef
