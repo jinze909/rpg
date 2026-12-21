@@ -280,6 +280,48 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void CaptureShortBeastFight(RpgSkirmishView view, string stage)
+        {
+            Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+            string originalLanguage = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    view.LayoutForViewportAspect(320f / 568f);
+                    view.Refresh();
+                    Canvas.ForceUpdateCanvases();
+                    string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        $"st04-zhongling-beast-{stage}-{locale}-320x568", 320, 568);
+                    Assert.That(view.Commands[0].IsActive() && view.Commands[0].IsInteractable(),
+                        Is.True, $"{stage}/{locale}: the first decision must still be available.");
+                    foreach (var command in view.Commands)
+                    {
+                        if (!command.IsActive()) continue;
+                        var corners = new Vector3[4];
+                        ((RectTransform)command.transform).GetWorldCorners(corners);
+                        foreach (Vector3 corner in corners)
+                        {
+                            Vector3 local = view.Panel.InverseTransformPoint(corner);
+                            Rect panel = view.Panel.rect;
+                            Assert.That(local.x, Is.InRange(panel.xMin - 0.5f, panel.xMax + 0.5f),
+                                $"{stage}/{locale}: {command.name} goes beyond the panel width.");
+                            Assert.That(local.y, Is.InRange(panel.yMin - 0.5f, panel.yMax + 0.5f),
+                                $"{stage}/{locale}: {command.name} goes beyond the panel height.");
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(originalLanguage);
+                view.LayoutForViewportAspect(16f / 9f);
+                view.Refresh();
+            }
+        }
+
         [UnityTest]
         public IEnumerator WalkingTheZhonglingRoadIntoTheValleySettlesTheLongRoad()
         {
@@ -408,13 +450,15 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 RpgFrameCapture.CaptureOverlayCanvasAt(fight.View.Panel.GetComponentInParent<Canvas>(),
                     "st04-zhongling-beast-fight-zh-960x540", 960, 540);
+                CaptureShortBeastFight(fight.View, "commands");
                 yield return RC05MountainSkirmishTests.Fight(runner,
-                    (rules, state, ally) => ST04BeastFightTests.DriveOffLine(rules, state)[ally], 6);
+                    (rules, state, ally) => ST04BeastFightTests.DriveOffLine(rules, state)[ally], 6, fight.View);
                 yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20,
                     "ORK to end the fight", runner);
                 Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won));
                 Assert.That(written, Is.Empty, "Winning writes nothing by itself.");
-                fight.View.Commands[0].onClick.Invoke(); // go on
+                CaptureShortBeastFight(fight.View, "won");
+                RC05MountainSkirmishTests.SubmitBattleButton(fight.View.Commands[0]); // go on
                 yield return null;
                 Assert.That(view.Session.Phase, Is.EqualTo(ST04EchoValleyPhase.DecideRoadAndRainWall));
                 Assert.That(view.Session.BeastHandling, Is.EqualTo(ST04BeastHandling.LedBackToOldHabitat));

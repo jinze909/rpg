@@ -34,7 +34,8 @@ namespace Rpg.Runtime
         private readonly RectTransform border;
         private readonly RectTransform backing;
         private bool narrowViewport;
-        private enum ChoiceLayout { Default, PortraitAfternoon, PortraitDesk, PortraitEvening, PortraitCompleted }
+        private bool shortPortraitViewport;
+        private enum ChoiceLayout { Default, PortraitAfternoon, PortraitDesk, PortraitEvening, ShortPortraitEvening, PortraitCompleted }
         private ChoiceLayout choiceLayout;
         private readonly Text heading;
         private readonly Text body;
@@ -190,6 +191,7 @@ namespace Rpg.Runtime
                 (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
                  pager.PageIndex > 0);
             narrowViewport = aspect <= 0.60f;
+            shortPortraitViewport = narrowViewport && aspect >= 0.50f;
             if (ApplyChoiceLayout())
             {
                 if (sameRenderedPassage)
@@ -210,25 +212,27 @@ namespace Rpg.Runtime
             var layout = !narrowViewport ? ChoiceLayout.Default :
                 session.Phase == M16Phase.AfternoonWalk ? ChoiceLayout.PortraitAfternoon :
                 session.Phase == M16Phase.DeskLettersAndRegister ? ChoiceLayout.PortraitDesk :
-                session.Phase == M16Phase.FinalStandingAndFadeOut ? ChoiceLayout.PortraitEvening :
+                session.Phase == M16Phase.FinalStandingAndFadeOut ?
+                    (shortPortraitViewport ? ChoiceLayout.ShortPortraitEvening : ChoiceLayout.PortraitEvening) :
                 ChoiceLayout.PortraitCompleted;
             if (choiceLayout == layout)
                 return false;
             choiceLayout = layout;
             bool afternoon = layout == ChoiceLayout.PortraitAfternoon;
             bool desk = layout == ChoiceLayout.PortraitDesk;
-            bool evening = layout == ChoiceLayout.PortraitEvening;
+            bool shortEvening = layout == ChoiceLayout.ShortPortraitEvening;
+            bool evening = shortEvening || layout == ChoiceLayout.PortraitEvening;
             bool completed = layout == ChoiceLayout.PortraitCompleted;
             bool portrait = layout != ChoiceLayout.Default;
 
-            float panelHeight = afternoon ? 820f : evening ? 704f : desk ? 600f : completed ? 520f : 256f;
+            float panelHeight = afternoon ? 820f : evening ? (shortEvening ? 880f : 704f) : desk ? 600f : completed ? 520f : 256f;
             panel.sizeDelta = border.sizeDelta = new Vector2(904f, panelHeight);
             backing.sizeDelta = panel.sizeDelta - new Vector2(4f, 4f);
             panel.anchoredPosition = new Vector2(0f, panelHeight / 2f + 10f);
-            float headingY = afternoon ? 360f : evening ? 305f : desk ? 249f : completed ? 209f : 102f;
+            float headingY = afternoon ? 360f : evening ? (shortEvening ? 393f : 305f) : desk ? 249f : completed ? 209f : 102f;
             Place(heading.rectTransform, portrait ? 0f : -110f, headingY,
                 portrait ? 842f : 620f, portrait ? 62f : 28f);
-            float bodyY = afternoon ? 174f : evening ? 130f : desk ? 65f : completed ? 25f : 22f;
+            float bodyY = afternoon ? 174f : evening ? (shortEvening ? 202f : 130f) : desk ? 65f : completed ? 25f : 22f;
             float bodyH = afternoon ? 292f : evening ? 288f : (desk || completed) ? 276f : 120f;
             Place(body.rectTransform, 0f, bodyY, 842f, bodyH);
             SetType(heading, portrait ? 32 : 19);
@@ -250,7 +254,13 @@ namespace Rpg.Runtime
                 }
                 else if (evening)
                 {
-                    Place(rect, 0f, -90f - i * 87f, 842f, 72f);
+                    // 132 canvas units give a 44 px target at 320 px width.
+                    // Grow only the final short-portrait footer; leave
+                    // the body dimensions and other phases unchanged.
+                    if (shortEvening)
+                        Place(rect, 0f, -42f - i * 147f, 842f, 132f);
+                    else
+                        Place(rect, 0f, -90f - i * 87f, 842f, 72f);
                     SetType(choiceLabels[i], 30);
                 }
                 else if (desk && i < 2)
