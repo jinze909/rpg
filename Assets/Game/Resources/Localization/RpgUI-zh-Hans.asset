@@ -13198,6 +13198,10 @@ MonoBehaviour:
     m_Localized: "\n岛上的灯一盏一盏亮起来。沈砾就在那些灯底下的某个地方，在点工具，在骂一把漏油的扳手。\n而你逃走的那个月，那里发生过一件你还不知道的事。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8148257000467203
+    m_Localized: "下一个名字是石棱。\n那个年轻人站在一位拄着拐的老妇人旁边，答得很轻，用的是自己的名字。\n石棱：“在。”\n老妇人没有说话，拿拐杖在石板上敲了一下。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
