@@ -109,8 +109,16 @@ namespace Rpg.Tests.Editor
                             string alternate = chinese ? "有人端来一锅饭和咸鱼" : "Someone brings over a pot of rice and fish";
                             Assert.That(view.Pager.FullText, Does.Contain(oulin ? answer : alternate));
                             Assert.That(view.Pager.FullText, Does.Not.Contain(oulin ? alternate : answer));
-                            string target = oulin ? answer : alternate;
+                            // Speaker pages put the name in the heading, not in the body.
+                            string speaker = chinese ? "欧林" : "Oulin";
+                            string displayedScore = chinese ? "“三分。”" : "\"Three.\"";
+                            string target = oulin ? displayedScore : alternate;
                             RevealLine(view.Pager, target);
+                            if (oulin)
+                            {
+                                Assert.That(view.Pager.CurrentSpeaker, Is.EqualTo(speaker));
+                                Assert.That(view.Heading.text, Is.EqualTo(speaker));
+                            }
                             var page = view.Pager.PageText;
                             Canvas.ForceUpdateCanvases();
                             Assert.That(page.preferredHeight, Is.LessThanOrEqualTo(page.rectTransform.rect.height + 1f));

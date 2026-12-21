@@ -38,6 +38,34 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PublishingTheBridgeTruthAlsoCostsHanQiaoHisChair()
+        {
+            M10AssemblyRecord Assembly(M10HanLedgerUse use) => new M10AssemblyRecord(
+                true, M10RosterAccuracy.VerifiedFirstPass, M10BattleReportSource.CarriedFromM02,
+                use, M10SupplyContractStatus.SignedFullCoverage, false, false, true);
+            M12BridgeTruthRecord Bridge(M12TruthDisclosure disclosure) => new M12BridgeTruthRecord(
+                false, false, M12LuConfrontationReply.SomeWantNoMoreWar,
+                false, M12StatementFlags.RequiredBase, false, false, disclosure);
+
+            Assert.That(M16EpilogueSession.HanQiaoLosesHisSeat(null, null), Is.False);
+            Assert.That(M16EpilogueSession.HanQiaoLosesHisSeat(
+                Assembly(M10HanLedgerUse.KeepConfidential), null), Is.False);
+            Assert.That(M16EpilogueSession.HanQiaoLosesHisSeat(
+                Assembly(M10HanLedgerUse.PublishDraft), null), Is.True);
+            Assert.That(M16EpilogueSession.HanQiaoLosesHisSeat(
+                Assembly(M10HanLedgerUse.KeepConfidential), Bridge(M12TruthDisclosure.PublishTruth)), Is.True);
+            Assert.That(M16EpilogueSession.HanQiaoLosesHisSeat(
+                null, Bridge(M12TruthDisclosure.PublishTruth)), Is.True);
+            Assert.That(M16EpilogueSession.HanQiaoLosesHisSeat(
+                Assembly(M10HanLedgerUse.KeepConfidential), Bridge(M12TruthDisclosure.WillingKnowersLedger)), Is.False);
+            Assert.That(M16EpilogueSession.HanQiaoLosesHisSeat(
+                Assembly(M10HanLedgerUse.KeepConfidential), Bridge(M12TruthDisclosure.SealTruth)), Is.False);
+            Assert.That(M16EpilogueSession.HanQiaoLosesHisSeat(
+                Assembly(M10HanLedgerUse.PublishDraft), Bridge(M12TruthDisclosure.SealTruth)), Is.True,
+                "Sealing the bridge does not undo the M10 exposure.");
+        }
+
+        [Test]
         public void RusFileFollowsHisM07Fate()
         {
             AssertOffice(null, M07RusFate.LostContract, M07YidaChoice.LeaveBehind,

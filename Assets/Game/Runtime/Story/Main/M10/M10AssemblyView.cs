@@ -28,6 +28,9 @@ namespace Rpg.Runtime
         private readonly Func<bool> rc02LeverageWeakened;
         private readonly Func<bool> rc05NeedsSupplyContract;
         private readonly Func<M10RosterEvidence> rosterEvidence;
+        // SCENE_SCRIPT_M10 三·开口: Han Qiao speaks first only when the M00
+        // roll call was answered on the third call (identity_reveal).
+        private readonly Func<bool> waitedForThirdCall;
         private Action onCommitRequested;
         private bool submitting;
         private bool commitNotConfirmed;
@@ -66,7 +69,8 @@ namespace Rpg.Runtime
             Func<bool> rc05NeedsSupplyContract,
             Action onCommitRequested,
             Func<bool> matchedAtBench = null,
-            Func<M10RosterEvidence> rosterEvidence = null)
+            Func<M10RosterEvidence> rosterEvidence = null,
+            Func<bool> waitedForThirdCall = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -82,6 +86,7 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(onCommitRequested));
             this.matchedAtBench = matchedAtBench;
             this.rosterEvidence = rosterEvidence;
+            this.waitedForThirdCall = waitedForThirdCall;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M10 assembly canvas", 150).gameObject;
 
@@ -253,6 +258,9 @@ namespace Rpg.Runtime
                     {
                         bool carriesCopy = carriesM02BattleReport();
                         body.text = Copy("m10.assembly.corridor.opening", zh) +
+                            (waitedForThirdCall != null && waitedForThirdCall()
+                                ? Copy("m10.assembly.corridor.waited_three", zh)
+                                : string.Empty) +
                             (carriesCopy
                                 ? Copy("m10.assembly.corridor.carries_copy", zh)
                                 : Copy("m10.assembly.corridor.no_copy", zh));
