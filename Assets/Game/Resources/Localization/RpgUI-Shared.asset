@@ -13171,6 +13171,18 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.rollcall.liang_forced
     m_Metadata:
       m_Items: []
+  - m_Id: 6703255469602181
+    m_Key: m15.final_roll_call.rollcall.ding_yue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8634319527100186
+    m_Key: m15.final_roll_call.rollcall.ding_yue_beacon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5418779241433727
+    m_Key: m15.final_roll_call.rollcall.ding_yue_beast_dead
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
