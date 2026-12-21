@@ -13002,6 +13002,30 @@ MonoBehaviour:
     m_Localized: "That night A Yuan lies in the medical tent. A few of the crew stay with him, going over his dressings with the doctor and what he will live on now.\nQi Que spreads the helmsmen's watch list across her knees and counts the watches that are empty now, one by one.\nA fire burns on the dock. Someone says quietly that being alive is enough. Someone else cries in the dark. You don't look at them."
     m_Metadata:
       m_Items: []
+  - m_Id: 5142017251646618
+    m_Localized: "That night the crew light a fire on the dock. Nobody talks, and nobody feels the need to. Oulin cooks a pot of terrible soup: salted fish heads, cold rice, two limp scallions, and a lump of ginger no one remembers bringing. He sets the pot on the ground. Everyone gets a bowl; nobody comments, and everyone finishes it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326805264462480
+    m_Localized: "That night the crew light a fire on the dock. Nobody talks, and nobody feels the need to. Someone brings over a pot of rice and fish. Everyone gets a bowl; nobody comments, and everyone finishes it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7631685680740874
+    m_Localized: "A Yuan sits on a bollard, tries the strings, and sings that song again, the one whose real words nobody knows. The words are different again this time. Qi Que doesn't stop him changing them, and doesn't hum along off-key either. She leans against a crate with her eyes closed and listens."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5194832905559677
+    m_Localized: "Some raise their bowls; some clink cups. Xiaoqi takes a sip of the soup and screws up his face. \"What score is this?\"\nOulin: \"Three.\"\nXiaoqi: \"The one you gave five last time—\"\nOulin ignores him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7218954484217156
+    m_Localized: "Some raise their bowls; some clink cups."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7646491186426851
+    m_Localized: "Some turn away to wipe their eyes. You don't look at them."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
