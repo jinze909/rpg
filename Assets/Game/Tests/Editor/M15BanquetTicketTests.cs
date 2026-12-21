@@ -115,7 +115,7 @@ namespace Rpg.Tests.Editor
             {
                 { ST03BathhouseChoice.ReopenWithSubsidizedHours, M15BanquetGuests.BathhouseSignKey },
                 { ST03BathhouseChoice.ElderRunLaundryBackroom, M15BanquetGuests.BathhouseBackroomKey },
-                { ST03BathhouseChoice.SellAndRelocateToCareHome, null },
+                { ST03BathhouseChoice.SellAndRelocateToCareHome, M15BanquetGuests.BathhouseCareHomeKey },
             };
             foreach (var pair in expected)
             {
@@ -123,7 +123,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(ST03BathhouseFacts.TryRecord(new ST03BathhouseRecord(pair.Key, true, true, true, true),
                     Reader(values), (k, v) => values[k] = v), Is.True);
                 Assert.That(M15BanquetGuests.BathhouseKey(Reader(values)), Is.EqualTo(pair.Value),
-                    "A sold bathhouse puts no new sign up at the old site.");
+                    "A sold bathhouse puts no new sign up; the word is about the care home.");
             }
         }
 

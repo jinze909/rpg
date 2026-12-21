@@ -90,6 +90,65 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ShortPortraitEnglishShipAnswerShowsWhyQiQueKeptTheLoanQuiet()
+            => CheckShortPortraitShipAnswer(RpgUiLocalization.English, "someone else instead of her.", "en");
+
+        [Test]
+        public void ShortPortraitChineseShipAnswerShowsWhyQiQueKeptTheLoanQuiet()
+            => CheckShortPortraitShipAnswer(RpgUiLocalization.Chinese, "另找别人。", "zh");
+
+        private void CheckShortPortraitShipAnswer(string language, string finalPhrase, string suffix)
+        {
+            RpgUiLocalization.SetLanguage(language);
+            int delivered = 0;
+            view = new M02HarborDeskView(root.transform,
+                M01PensionChoice.KeepIdentityUnregistered, _ => delivered++, onLocation: true);
+            view.LayoutForViewportAspect(320f / 568f);
+
+            var pager = view.Pager;
+            Assert.That(pager, Is.Not.Null, "The on-location harbor office uses the dialogue pager.");
+            pager.RevealPage();
+            for (int i = 0; i < 24 && pager.HasMorePages; i++)
+            {
+                pager.NextButton.onClick.Invoke();
+                pager.RevealPage();
+            }
+            Assert.That(pager.HasMorePages, Is.False, "Finish the introduction before choosing a topic.");
+            var ship = view.GetActionButton(1);
+            Assert.That(ship.gameObject.activeInHierarchy && ship.interactable &&
+                ship.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
+            ship.onClick.Invoke();
+            Assert.That(view.Desk.QiQueDebtDiscovered, Is.True);
+            Assert.That(pager.FullText, Does.EndWith(finalPhrase));
+            pager.RevealPage();
+            int guard = 0;
+            while (!pager.PageText.text.Contains(finalPhrase) && pager.HasMorePages && guard++ < 12)
+            {
+                pager.NextButton.onClick.Invoke();
+                pager.RevealPage();
+            }
+
+            Assert.That(pager.PageText.text, Does.Contain(finalPhrase),
+                "The capture must show the answer, not just the beginning of the loan passage.");
+            Canvas.ForceUpdateCanvases();
+            Text body = pager.PageText;
+            Vector2 size = body.rectTransform.rect.size;
+            TextGenerationSettings settings = body.GetGenerationSettings(size);
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = body.fontSize;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            settings.scaleFactor = 1f;
+            Assert.That(new TextGenerator().GetPreferredHeight(body.text, settings),
+                Is.LessThanOrEqualTo(size.y + 1f),
+                "The revealed dialogue must not overrun the live short panel.");
+            Assert.That(view.Desk.LivingRegistryStamped, Is.False);
+            Assert.That(delivered, Is.Zero);
+            RpgFrameCapture.CaptureOverlayCanvasAt(
+                view.AuthoredPanel.GetComponentInParent<Canvas>(),
+                "m02-harbor-desk-qi-que-reason-short-" + suffix + "-320x568", 320, 568);
+        }
+
+        [Test]
         public void FocusMovesThroughUnheardSubjectsAndNeverCreatesAStampOrVoyage()
         {
             int delivered = 0;

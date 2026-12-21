@@ -13211,6 +13211,10 @@ MonoBehaviour:
     m_Key: m16.epilogue.letter.shi_leng_zheng_yuan
     m_Metadata:
       m_Items: []
+  - m_Id: 5572574830448970
+    m_Key: m15.banquet.guests.st03_care_home
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
