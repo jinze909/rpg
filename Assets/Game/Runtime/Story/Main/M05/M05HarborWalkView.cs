@@ -453,7 +453,10 @@ namespace Rpg.Runtime
             switch (beat)
             {
                 case M05HarborBeat.RepairStall:
-                    return Copy("m05.harbor_walk.repair_stall", zh);
+                    // SCENE_SCRIPT_M05 section 2: the harbor crowd, and the one
+                    // name nobody talks around, on the way to the repair stall.
+                    return Copy("m05.harbor_walk.crowd", zh) +
+                        Copy("m05.harbor_walk.repair_stall", zh);
                 case M05HarborBeat.FisherRumor:
                     return Copy("m05.harbor_walk.fisher_rumor", zh);
                 case M05HarborBeat.MarketAccusation:
