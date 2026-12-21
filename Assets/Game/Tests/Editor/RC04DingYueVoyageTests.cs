@@ -166,6 +166,41 @@ namespace Rpg.Tests.Editor
                     "Nothing is decided before Ding Yue is asked.");
                 Assert.That(reef.BringDingYueButton.gameObject.activeSelf, Is.False);
                 Assert.That(reef.Story.text.Replace("\n", ""), Does.Contain("却不敢承认"));
+                // At 320x568, the full sailing path must expose both questions on screen
+                // after the arrival dialogue, without prematurely exposing a resolution.
+                foreach (var locale in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
+                {
+                    RpgUiLocalization.SetLanguage(locale);
+                    voyage.LayoutForViewportAspect(320f / 568f);
+                    reef.LayoutForViewportAspect(320f / 568f);
+                    reef.Pager.FinishAll();
+                    Canvas.ForceUpdateCanvases();
+                    var beast = reef.AskAboutTheBeastButton;
+                    var names = reef.AskAboutTheNamesButton;
+                    Assert.That(beast.gameObject.activeInHierarchy && beast.IsInteractable());
+                    Assert.That(names.gameObject.activeInHierarchy && names.IsInteractable());
+                    Assert.That(reef.BringDingYueButton.gameObject.activeSelf, Is.False);
+                    Vector2 size = RpgUiTheme.LogicalCanvasSize(320f / 568f);
+                    Rect bounds = new Rect(-size * 0.5f, size);
+                    foreach (var button in new[] { beast, names })
+                    {
+                        var corners = new Vector3[4];
+                        ((RectTransform)button.transform).GetWorldCorners(corners);
+                        foreach (var corner in corners)
+                            Assert.That(bounds.Contains((Vector2)reefCanvas.transform.InverseTransformPoint(corner)),
+                                Is.True, "The whole question target must be in the short portrait.");
+                        var text = button.GetComponentInChildren<UnityEngine.UI.Text>();
+                        Assert.That(text.preferredHeight,
+                            Is.LessThanOrEqualTo(text.rectTransform.rect.height + 1f));
+                    }
+                    string suffix = locale == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(reefCanvas,
+                        "rc04-reef-question-" + suffix + "-320x568", 320, 568);
+                    Assert.That(written, Is.Empty, "Reading the questions writes nothing.");
+                }
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                voyage.LayoutForViewportAspect(16f / 9f);
+                reef.LayoutForViewportAspect(16f / 9f);
                 yield return ClickWhenReady(host, reef.Pager, () => reef.AskAboutTheNamesButton);
                 Assert.That(reef.AwaitingQuestion, Is.False);
                 Assert.That(reef.AskAboutTheBeastButton.gameObject.activeSelf, Is.False);
