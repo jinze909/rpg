@@ -13102,6 +13102,22 @@ MonoBehaviour:
     m_Localized: "The oil in the lantern has burned down a notch. "
     m_Metadata:
       m_Items: []
+  - m_Id: 6597020709457263
+    m_Localized: "The next name is A Yuan.\nA Yuan plucks a string.\nA Yuan: \"Here. Different tune.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8114390906391576
+    m_Localized: "The next name is A Yuan.\nA Yuan gets up on his crutch and plucks a string.\nA Yuan: \"Here. Different tune.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5693621067427434
+    m_Localized: "The next name is A Yuan.\nIt is called three times. No one answers.\nQi Que: \"He's here. He just can't answer.\"\nA few of the crew who sailed with him stand up and sing that song. This time, all the words are there.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5711550489074185
+    m_Localized: "In the crowd, an old woman points at the old line.\nOld woman: \"My son's name is still up there. If another line is added, which one should I look at?\"\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

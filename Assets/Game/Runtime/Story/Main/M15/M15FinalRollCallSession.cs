@@ -61,6 +61,22 @@ namespace Rpg.Runtime
         public M14AyuanOutcome? AyuanOutcome { get; }
         /// <summary>Oulin joined the extraction (M11), so he is the one cooking the soup.</summary>
         public bool OulinAtTheDock { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M15 五·家属的问题: the false battle report (M10) or the
+        /// bridge truth (M12) is already public, so a family member at the
+        /// stele asks which line to look at.
+        /// </summary>
+        public bool FalseReportPublic { get; }
+
+        /// <summary>M10 published Han Qiao's draft or M12 published the bridge truth.</summary>
+        public static bool ReadFalseReportPublic(Func<string, int> getInt)
+        {
+            if (getInt == null)
+                return false;
+            M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10);
+            M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? m12);
+            return M16EpilogueSession.HanQiaoLosesHisSeat(m10, m12);
+        }
         public bool IsCompleted { get; private set; }
         public M15FinalRollCallRecord? CompletedRecord { get; private set; }
         private bool committing;
@@ -76,7 +92,8 @@ namespace Rpg.Runtime
             RC05Resolution? thirdSquadResolution = null,
             bool zhengYuanVerified = false,
             M14AyuanOutcome? ayuanOutcome = null,
-            bool oulinAtTheDock = false)
+            bool oulinAtTheDock = false,
+            bool falseReportPublic = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -99,6 +116,7 @@ namespace Rpg.Runtime
             ZhengYuanVerified = thirdSquadResolution.HasValue && zhengYuanVerified;
             AyuanOutcome = ayuanOutcome;
             OulinAtTheDock = oulinAtTheDock;
+            FalseReportPublic = falseReportPublic;
         }
 
         /// <summary>The saved M14 outcome for A Yuan, or null without one.</summary>

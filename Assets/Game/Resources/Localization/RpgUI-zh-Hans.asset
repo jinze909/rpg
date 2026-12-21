@@ -13098,6 +13098,22 @@ MonoBehaviour:
     m_Localized: "风灯里的油下去了一截。"
     m_Metadata:
       m_Items: []
+  - m_Id: 6597020709457263
+    m_Localized: "下一个名字是阿鸢。\n阿鸢拨了一下弦。\n阿鸢：“在，换个调。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8114390906391576
+    m_Localized: "下一个名字是阿鸢。\n阿鸢拄着拐站起来，拨了一下弦。\n阿鸢：“在，换个调。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5693621067427434
+    m_Localized: "下一个名字是阿鸢。\n念了三遍，没有人答。\n祁雀：“他在。只是答不了。”\n跟他同船的几个人站起来，唱那首歌。这一次，词是完整的。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5711550489074185
+    m_Localized: "人群里，一个老妇人指着那行旧字。\n老妇人：“我儿子的名字还在这儿。要是另添一行，该去看哪一行？”\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

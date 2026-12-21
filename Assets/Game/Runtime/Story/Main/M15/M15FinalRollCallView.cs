@@ -148,7 +148,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林", "A Yuan", "阿鸢", "Old woman", "老妇人");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -465,7 +465,7 @@ namespace Rpg.Runtime
                 string own = named
                     ? string.Format(Copy("m15.final_roll_call.rollcall.self.xiaoqi_named", zh), xiaoqi)
                     : Copy("m15.final_roll_call.rollcall.self.xiaoqi_number", zh);
-                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own);
+                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own + AyuanRollCallLine(zh));
             }
 
             // Han Qiao and Aunt Jiang each keep their own lines, so English
@@ -474,7 +474,7 @@ namespace Rpg.Runtime
             string xiaoqiTurn = named
                 ? string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_named" : "m15.final_roll_call.rollcall.jiang.xiaoqi_named", zh), xiaoqi)
                 : Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_number" : "m15.final_roll_call.rollcall.jiang.xiaoqi_number", zh);
-            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn);
+            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn + AyuanRollCallLine(zh));
         }
 
         // RC-05: the third squad's line comes up on the roster. All twelve
@@ -489,6 +489,24 @@ namespace Rpg.Runtime
             if (session.ThirdSquadResolution == RC05Resolution.ContinueSmuggling)
                 return Copy("m15.final_roll_call.rollcall.third_squad_mountain", zh);
             return string.Empty;
+        }
+
+        // SCENE_SCRIPT_M15 三·阿鸢: after Xiaoqi. He answers with a strum when
+        // he came back; when he didn't, nobody answers and Qi Que speaks for him.
+        // No M14 record means A Yuan's line is not read out.
+        private string AyuanRollCallLine(bool zh)
+        {
+            switch (session.AyuanOutcome)
+            {
+                case M14AyuanOutcome.Safe:
+                    return Copy("m15.final_roll_call.rollcall.ayuan_safe", zh);
+                case M14AyuanOutcome.SeverelyInjuredRetired:
+                    return Copy("m15.final_roll_call.rollcall.ayuan_injured", zh);
+                case M14AyuanOutcome.Lost:
+                    return Copy("m15.final_roll_call.rollcall.ayuan_lost", zh);
+                default:
+                    return string.Empty;
+            }
         }
 
         private string TaoJiRollCallLine(bool zh)
@@ -545,7 +563,11 @@ namespace Rpg.Runtime
                 : Copy(session.ThirdSquadPresent
                     ? "m15.final_roll_call.stele.hao_mother_with_son"
                     : "m15.final_roll_call.stele.hao_mother", zh);
-            return stone + mother + Copy("m15.final_roll_call.stele.old_line", zh) + consent;
+            // 五·家属的问题: only once the false report or the bridge truth is public.
+            string family = session.FalseReportPublic
+                ? Copy("m15.final_roll_call.stele.family_question", zh)
+                : string.Empty;
+            return stone + mother + Copy("m15.final_roll_call.stele.old_line", zh) + family + consent;
         }
 
         private static string XiaodouAnswerKey(M12TruthDisclosure disclosure)
