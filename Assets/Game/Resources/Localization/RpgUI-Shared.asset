@@ -13003,6 +13003,34 @@ MonoBehaviour:
     m_Key: m04.xiaodou_farewell.crew_supper
     m_Metadata:
       m_Items: []
+  - m_Id: 7574751255974764
+    m_Key: rc04.reef_resolution.reef.arrival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8459529388659760
+    m_Key: rc04.reef_resolution.ask.beast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6750950275843467
+    m_Key: rc04.reef_resolution.ask.names
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7454921914620678
+    m_Key: rc04.reef_resolution.answer.beast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5266204793287424
+    m_Key: rc04.reef_resolution.answer.names
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7151092347756162
+    m_Key: rc04.reef_resolution.accusation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6978547038166502
+    m_Key: rc04.reef_resolution.reckoning.qi_que
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

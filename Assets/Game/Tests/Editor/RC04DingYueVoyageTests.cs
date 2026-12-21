@@ -159,6 +159,23 @@ namespace Rpg.Tests.Editor
                 Assert.That(voyage.FogSea.Backing.GetComponentInParent<Canvas>(), Is.SameAs(reefCanvas),
                     "The fog goes under the reef panel.");
                 RpgFrameCapture.CaptureOverlayCanvasAt(reefCanvas, "rc04-reef-ding-yue-zh-960x540", 960, 540);
+                // SCENE_SCRIPT_RC04 三·揭: one of two questions to Ding Yue
+                // before the three ways open; the boat is Qi Que's own.
+                Assert.That(reef.AwaitingQuestion, Is.True);
+                Assert.That(reef.CanChoose(RC04Resolution.LeaveWithSignalBeacon), Is.False,
+                    "Nothing is decided before Ding Yue is asked.");
+                Assert.That(reef.BringDingYueButton.gameObject.activeSelf, Is.False);
+                Assert.That(reef.Story.text.Replace("\n", ""), Does.Contain("却不敢承认"));
+                yield return ClickWhenReady(host, reef.Pager, () => reef.AskAboutTheNamesButton);
+                Assert.That(reef.AwaitingQuestion, Is.False);
+                Assert.That(reef.AskAboutTheBeastButton.gameObject.activeSelf, Is.False);
+                string answered = reef.Story.text.Replace("\n", "");
+                Assert.That(answered, Does.Contain("你为什么每晚都要对着雾叫名字"));
+                Assert.That(answered, Does.Contain("祁雀：“这只兽留着"),
+                    "Qi Que does the sums on her own boat.");
+                Assert.That(written, Is.Empty, "The question writes nothing.");
+                reef.Pager.FinishAll();
+                RpgFrameCapture.CaptureOverlayCanvasAt(reefCanvas, "rc04-reef-ding-yue-answer-zh-960x540", 960, 540);
                 Assert.That(reef.CanChoose(RC04Resolution.KillMimicBeastWithAyuanSong), Is.False,
                     "Nothing is killed before A Yuan sings and the crew win the fight (RC04BeastBranchesTests).");
                 Assert.That(reef.CanPrepare(RC04Resolution.KillMimicBeastWithAyuanSong), Is.True,

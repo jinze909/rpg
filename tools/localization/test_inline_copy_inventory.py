@@ -448,7 +448,7 @@ class InventoryTest(unittest.TestCase):
         # The pagers' speaker tokens stay inline because they match names inside the beats.
         expected = {
             "RC04ReefListeningView.cs": ['}, "The fisherwoman", "渔婆");'],
-            "RC04ReefResolutionView.cs": ['}, "Ding Yue", "丁岳", "The fisherwoman", "渔婆", "A Yuan", "阿鸢");'],
+            "RC04ReefResolutionView.cs": ['}, "Ding Yue", "丁岳", "The fisherwoman", "渔婆", "A Yuan", "阿鸢", "Qi Que", "祁雀");'],
         }
         for name, lines in expected.items():
             path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC04" / name
