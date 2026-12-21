@@ -26,7 +26,8 @@ namespace Rpg.Tests.Editor
             M15PensionClosure pension = M15PensionClosure.StoppedAndReconciled,
             M07RusFate rusFate = M07RusFate.Arrested,
             M07YidaChoice yida = M07YidaChoice.HandToInspector,
-            bool xiaoqiByNumber = false)
+            bool xiaoqiByNumber = false,
+            bool zhengYuanVerified = false)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -82,7 +83,7 @@ namespace Rpg.Tests.Editor
             }
             if (thirdSquad.HasValue)
                 Assert.That(RC05ThirdSquadFacts.TryRecord(new RC05ThirdSquadRecord(
-                    true, thirdSquad.Value, false, false, false), read, write), Is.True);
+                    true, thirdSquad.Value, false, zhengYuanVerified, false), read, write), Is.True);
             Assert.That(ST02RiverLanternsFacts.TryRecord(new ST02RiverLanternsRecord(
                 ST02InspectionFlags.All, true, true,
                 ST02TrialDisclosure.PublishToBoth,
