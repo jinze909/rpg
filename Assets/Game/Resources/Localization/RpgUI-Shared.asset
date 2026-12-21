@@ -13091,6 +13091,22 @@ MonoBehaviour:
     m_Key: m09.east_shore.departure.shen_li
     m_Metadata:
       m_Items: []
+  - m_Id: 6597020709457263
+    m_Key: m15.final_roll_call.rollcall.ayuan_safe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8114390906391576
+    m_Key: m15.final_roll_call.rollcall.ayuan_injured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5693621067427434
+    m_Key: m15.final_roll_call.rollcall.ayuan_lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5711550489074185
+    m_Key: m15.final_roll_call.stele.family_question
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
