@@ -13087,6 +13087,14 @@ MonoBehaviour:
     m_Key: m16.epilogue.stele.still_asked
     m_Metadata:
       m_Items: []
+  - m_Id: 7797558959427166
+    m_Key: m13.departure_risk.chart.table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6241520128819664
+    m_Key: m13.departure_risk.chart.lamp_oil
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

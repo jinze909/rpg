@@ -13090,6 +13090,14 @@ MonoBehaviour:
     m_Localized: "People still stop here, point at the line that says all perished, and ask whoever is beside them what really happened.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7797558959427166
+    m_Localized: "A storm lantern hangs overhead, swaying with the boat. Four weights hold the chart flat: a stone, a teacup, a wrench and a ledger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6241520128819664
+    m_Localized: "The oil in the lantern has burned down a notch. "
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

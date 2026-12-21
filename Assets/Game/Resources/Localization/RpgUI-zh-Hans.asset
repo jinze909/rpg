@@ -13086,6 +13086,14 @@ MonoBehaviour:
     m_Localized: "碑前还有人停下来，指着“全员殉国”那一行，问身边的人当年到底是怎么回事。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7797558959427166
+    m_Localized: "一盏风灯吊在头顶，跟着船轻轻地晃。海图上压着四块镇纸：一块石头，一只茶杯，一把扳手，还有一本账册。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6241520128819664
+    m_Localized: "风灯里的油下去了一截。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
