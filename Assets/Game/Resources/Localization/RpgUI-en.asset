@@ -13078,6 +13078,10 @@ MonoBehaviour:
     m_Localized: "\nThe old man clears his throat, sits up straight, and calls her name as if reading the roll.\nFather: \"Tao Ji.\"\nTao Ji: \"...Here.\"\nThe table goes quiet for a moment. Xiaoman laughs first, then the old man, and the laughing trails off into nothing.\nFather: \"All these years, I've wanted to call your name like that. Just once.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 5727183192443199
+    m_Localized: "\nAs the boat pulls away from the jetty, Qi Que sits down beside you, leafing through the berth table she has redone more times than anyone can count. Shen Li sits across from you.\nQi Que: \"I drew the line at the berths we actually have. Every extra name, I have to count one more bowl of rice.\"\nShen Li: \"Then I'll eat less.\"\nQi Que: \"You eat less, and my crew sit there watching you eat. Who do you think has the worse of it?\"\nShen Li doesn't answer. She takes the table, studies it for a long while, and hands it back."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -111,7 +111,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Ruiya", "蕊亚", "Shen Li", "沈砾", "You", "你");
+            }, "Ruiya", "蕊亚", "Shen Li", "沈砾", "You", "你", "Qi Que", "祁雀");
             nextLabel = pager.NextButton != null
                 ? pager.NextButton.GetComponentInChildren<Text>(true) : null;
             // Each spoken line gets its own page under her nameplate.
@@ -310,7 +310,13 @@ namespace Rpg.Runtime
                                 ? Copy("m09.east_shore.completed.deferred_short", zh)
                                 : Copy("m09.east_shore.completed.deferred", zh))
                             : Copy("m09.east_shore.completed.declined", zh)) +
-                        recruiter;
+                        recruiter +
+                        // SCENE_SCRIPT_M09 三·改船（第二次）: only while Shen Li is
+                        // still with the crossing, the boat pulls away on her
+                        // and Qi Que's four lines over the berth table.
+                        (shenLiPresentAtJetty
+                            ? Copy("m09.east_shore.departure.shen_li", zh)
+                            : string.Empty);
                     finishLabel.text = Copy("m09.east_shore.finish", zh);
                     finishButton.gameObject.SetActive(!delivered);
                     finishButton.interactable = !delivered;
