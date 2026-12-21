@@ -103,5 +103,14 @@
   "m15.final_roll_call.rollcall.ayuan_safe": {"zh": "下一个名字是阿鸢。\n阿鸢拨了一下弦。\n阿鸢：“在，换个调。”\n", "en": "The next name is A Yuan.\nA Yuan plucks a string.\nA Yuan: \"Here. Different tune.\"\n"},
   "m15.final_roll_call.rollcall.ayuan_injured": {"zh": "下一个名字是阿鸢。\n阿鸢拄着拐站起来，拨了一下弦。\n阿鸢：“在，换个调。”\n", "en": "The next name is A Yuan.\nA Yuan gets up on his crutch and plucks a string.\nA Yuan: \"Here. Different tune.\"\n"},
   "m15.final_roll_call.rollcall.ayuan_lost": {"zh": "下一个名字是阿鸢。\n念了三遍，没有人答。\n祁雀：“他在。只是答不了。”\n跟他同船的几个人站起来，唱那首歌。这一次，词是完整的。\n", "en": "The next name is A Yuan.\nIt is called three times. No one answers.\nQi Que: \"He's here. He just can't answer.\"\nA few of the crew who sailed with him stand up and sing that song. This time, all the words are there.\n"},
-  "m15.final_roll_call.stele.family_question": {"zh": "人群里，一个老妇人指着那行旧字。\n老妇人：“我儿子的名字还在这儿。要是另添一行，该去看哪一行？”\n", "en": "In the crowd, an old woman points at the old line.\nOld woman: \"My son's name is still up there. If another line is added, which one should I look at?\"\n"}
+  "m15.final_roll_call.stele.family_question": {"zh": "人群里，一个老妇人指着那行旧字。\n老妇人：“我儿子的名字还在这儿。要是另添一行，该去看哪一行？”\n", "en": "In the crowd, an old woman points at the old line.\nOld woman: \"My son's name is still up there. If another line is added, which one should I look at?\"\n"},
+  "m15.final_roll_call.rollcall.shen_li": {"en": "The next name is Shen Li.\nShen Li: \"Here. Still fixing things.\"\n", "zh": "下一个名字是沈砾。\n沈砾：“在。修着呢。”\n"},
+  "m15.final_roll_call.rollcall.qi_que": {"en": "The next name is Qi Que.\nQi Que: \"Here. It's on the books.\"\n", "zh": "下一个名字是祁雀。\n祁雀：“在，账上记着。”\n"},
+  "m15.final_roll_call.rollcall.oulin": {"en": "The next name is Oulin.\nOulin: \"Here. Don't search me.\"\n", "zh": "下一个名字是欧林。\n欧林：“在。别搜身。”\n"},
+  "m15.final_roll_call.rollcall.ruiya": {"en": "The next name is Ruiya.\nRuiya: \"Here.\"\n", "zh": "下一个名字是蕊亚。\n蕊亚：“在。”\n"},
+  "m15.final_roll_call.rollcall.ruiya_not_here": {"en": "The next name is Ruiya. It is called three times. No one answers.\n", "zh": "下一个名字是蕊亚。念了三遍，没有人答。\n"},
+  "m15.final_roll_call.rollcall.yida": {"en": "The next name is Yida.\nThe crowd is very quiet. After a long while, a very small voice.\nYida: \"Here.\"\n", "zh": "下一个名字是易达。\n人群里很安静。很久，一个很小的声音。\n易达：“在。”\n"},
+  "m15.final_roll_call.rollcall.liang_stays": {"en": "The next name is Uncle Liang. The reader notes from the roster: Uncle Liang, living, stayed on the island.\nThe crowd bursts out laughing.\n", "zh": "下一个名字是梁伯。念的人照着册子记了一句：梁伯，在世，留居。\n台下哄地笑了。\n"},
+  "m15.final_roll_call.rollcall.liang_here": {"en": "The next name is Uncle Liang.\nUncle Liang: \"Here.\"\n", "zh": "下一个名字是梁伯。\n梁伯：“在。”\n"},
+  "m15.final_roll_call.rollcall.liang_forced": {"en": "The next name is Uncle Liang. He hasn't come. The roster notes that he was taken off the island against his will.\n", "zh": "下一个名字是梁伯。他没有来。册子上记着他是被强带离岛的。\n"}
 }

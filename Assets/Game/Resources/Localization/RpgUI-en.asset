@@ -13138,6 +13138,42 @@ MonoBehaviour:
     m_Localized: "\nYou stand at the gangway a while. Belonging. You turn the word over and over in your head like a flatbread on the griddle, and cannot tell which side is done."
     m_Metadata:
       m_Items: []
+  - m_Id: 5949168007431179
+    m_Localized: "The next name is Shen Li.\nShen Li: \"Here. Still fixing things.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5973617192802256
+    m_Localized: "The next name is Qi Que.\nQi Que: \"Here. It's on the books.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7887240538980097
+    m_Localized: "The next name is Oulin.\nOulin: \"Here. Don't search me.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4974884151295627
+    m_Localized: "The next name is Ruiya.\nRuiya: \"Here.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6076916248673404
+    m_Localized: "The next name is Ruiya. It is called three times. No one answers.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8426304362670781
+    m_Localized: "The next name is Yida.\nThe crowd is very quiet. After a long while, a very small voice.\nYida: \"Here.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6594681489789428
+    m_Localized: "The next name is Uncle Liang. The reader notes from the roster: Uncle Liang, living, stayed on the island.\nThe crowd bursts out laughing.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6417654693976015
+    m_Localized: "The next name is Uncle Liang.\nUncle Liang: \"Here.\"\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5776066117837586
+    m_Localized: "The next name is Uncle Liang. He hasn't come. The roster notes that he was taken off the island against his will.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

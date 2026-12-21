@@ -67,6 +67,12 @@ namespace Rpg.Runtime
         /// stele asks which line to look at.
         /// </summary>
         public bool FalseReportPublic { get; }
+        /// <summary>SCENE_SCRIPT_M15 三·蕊亚: how M09 left her, or null without a table.</summary>
+        public M09RuiyaOutcome? RuiyaOutcome { get; }
+        /// <summary>SCENE_SCRIPT_M15 三·易达: where M07 left him, or null without M07.</summary>
+        public M07YidaChoice? YidaChoice { get; }
+        /// <summary>SCENE_SCRIPT_M15 三·梁伯: what M07 settled for him, or null without M07.</summary>
+        public M07LiangChoice? LiangChoice { get; }
 
         /// <summary>M10 published Han Qiao's draft or M12 published the bridge truth.</summary>
         public static bool ReadFalseReportPublic(Func<string, int> getInt)
@@ -93,7 +99,10 @@ namespace Rpg.Runtime
             bool zhengYuanVerified = false,
             M14AyuanOutcome? ayuanOutcome = null,
             bool oulinAtTheDock = false,
-            bool falseReportPublic = false)
+            bool falseReportPublic = false,
+            M09RuiyaOutcome? ruiyaOutcome = null,
+            M07YidaChoice? yidaChoice = null,
+            M07LiangChoice? liangChoice = null)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -117,6 +126,9 @@ namespace Rpg.Runtime
             AyuanOutcome = ayuanOutcome;
             OulinAtTheDock = oulinAtTheDock;
             FalseReportPublic = falseReportPublic;
+            RuiyaOutcome = ruiyaOutcome;
+            YidaChoice = yidaChoice;
+            LiangChoice = liangChoice;
         }
 
         /// <summary>The saved M14 outcome for A Yuan, or null without one.</summary>
