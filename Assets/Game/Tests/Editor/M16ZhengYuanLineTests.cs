@@ -33,6 +33,19 @@ namespace Rpg.Tests.Editor
             Assert.That(en, Does.Not.Contain("Zheng Yuan"));
         }
 
+        private static void RevealLine(RpgDialoguePager pager, string target)
+        {
+            pager.Sync();
+            pager.RevealPage();
+            while (!pager.PageText.text.Contains(target) && pager.HasMorePages)
+            {
+                pager.NextButton.onClick.Invoke();
+                pager.RevealPage();
+            }
+            Assert.That(pager.PageText.text.Contains(target), Is.True,
+                "The captured page must actually show: " + target);
+        }
+
         private static string ReadShiLengLetter(bool zhengYuanVerified, string capture, out string en)
         {
             var root = new GameObject("M16 Zheng Yuan line");
@@ -59,11 +72,17 @@ namespace Rpg.Tests.Editor
                     string zh = view.Body.text;
                     var canvas = view.Body.GetComponentInParent<Canvas>();
                     if (capture != null)
+                    {
+                        RevealLine(view.Pager, "屋顶我也上去看过了");
                         RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-zh");
+                    }
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     en = view.Body.text;
                     if (capture != null)
+                    {
+                        RevealLine(view.Pager, "roof too");
                         RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-en");
+                    }
                     return zh;
                 }
             }
