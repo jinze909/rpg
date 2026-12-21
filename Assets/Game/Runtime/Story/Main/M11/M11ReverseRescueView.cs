@@ -176,7 +176,8 @@ namespace Rpg.Runtime
             if (portraitEntry == portrait) return false;
             portraitEntry = portrait;
 
-            float addedHalf = portrait ? 18f : 0f;
+            // Each portrait action grows by 48 units while the bottom margin stays fixed.
+            float addedHalf = portrait ? 90f : 0f;
             float height = portrait ? 690f + 2f * addedHalf : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
@@ -189,9 +190,9 @@ namespace Rpg.Runtime
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
-                rect.anchoredPosition = portrait ? new Vector2(0f, -92f - addedHalf - 98f * i) : new Vector2(-282f + 282f * i, -72f);
-                rect.sizeDelta = portrait ? new Vector2(842f, 84f) : new Vector2(272f, 38f);
-                // Keep the 28px touch row and its separation. Match the
+                rect.anchoredPosition = portrait ? new Vector2(0f, -152f + addedHalf - 146f * i) : new Vector2(-282f + 282f * i, -72f);
+                rect.sizeDelta = portrait ? new Vector2(842f, 132f) : new Vector2(272f, 38f);
+                // At 320px wide, this is a 44px touch row with the same gap. Match the
                 // entry body's readable type scale instead of shrinking choices.
                 SetType(choiceLabels[i], portrait ? 36 : 13);
             }
