@@ -90,6 +90,46 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ShortPortraitEnglishShipAnswerShowsWhyQiQueKeptTheLoanQuiet()
+            => CheckShortPortraitShipAnswer(RpgUiLocalization.English, "someone else instead of her.", "en");
+
+        [Test]
+        public void ShortPortraitChineseShipAnswerShowsWhyQiQueKeptTheLoanQuiet()
+            => CheckShortPortraitShipAnswer(RpgUiLocalization.Chinese, "另找别人。", "zh");
+
+        private void CheckShortPortraitShipAnswer(string language, string finalPhrase, string suffix)
+        {
+            RpgUiLocalization.SetLanguage(language);
+            int delivered = 0;
+            view = new M02HarborDeskView(root.transform,
+                M01PensionChoice.KeepIdentityUnregistered, _ => delivered++);
+            view.LayoutForViewportAspect(320f / 568f);
+            view.GetActionButton(1).onClick.Invoke();
+
+            var pager = view.Pager;
+            Assert.That(view.Desk.QiQueDebtDiscovered, Is.True);
+            Assert.That(pager.FullText, Does.EndWith(finalPhrase));
+            pager.RevealPage();
+            int guard = 0;
+            while (!pager.PageText.text.Contains(finalPhrase) && pager.HasMorePages && guard++ < 12)
+            {
+                pager.NextButton.onClick.Invoke();
+                pager.RevealPage();
+            }
+
+            Assert.That(pager.PageText.text, Does.Contain(finalPhrase),
+                "The capture must show the answer, not just the beginning of the loan passage.");
+            Assert.That(pager.PageText.preferredHeight,
+                Is.LessThanOrEqualTo(pager.PageText.rectTransform.rect.height + 1f),
+                "The revealed dialogue must not overrun the live short panel.");
+            Assert.That(view.Desk.LivingRegistryStamped, Is.False);
+            Assert.That(delivered, Is.Zero);
+            RpgFrameCapture.CaptureOverlayCanvasAt(
+                view.AuthoredPanel.GetComponentInParent<Canvas>(),
+                "m02-harbor-desk-qi-que-reason-short-" + suffix + "-320x568", 320, 568);
+        }
+
+        [Test]
         public void FocusMovesThroughUnheardSubjectsAndNeverCreatesAStampOrVoyage()
         {
             int delivered = 0;
