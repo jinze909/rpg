@@ -118,7 +118,8 @@ namespace Rpg.Runtime
                 M15FinalRollCallSession.ReadFalseReportPublic(getInt),
                 M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt),
                 m07Record?.YidaChoice,
-                m07Record?.LiangChoice);
+                m07Record?.LiangChoice,
+                M15FinalRollCallSession.ReadDingYueResolution(getInt));
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);

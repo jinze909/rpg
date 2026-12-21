@@ -13174,6 +13174,18 @@ MonoBehaviour:
     m_Localized: "The next name is Uncle Liang. He hasn't come. The roster notes that he was taken off the island against his will.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 6703255469602181
+    m_Localized: "The next name is Ding Yue.\nA long while, then someone in the crowd answers.\nDing Yue: \"Here.\"\nHe listens for a moment himself. This time there is no echo.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8634319527100186
+    m_Localized: "The next name is Ding Yue. It is called three times. No one answers. The roster notes that he is still on the reef, calling names into the fog at night.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5418779241433727
+    m_Localized: "The next name is Ding Yue. It is called three times. No one answers. The roster notes that he is still on the reef, though he no longer calls names at night.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
