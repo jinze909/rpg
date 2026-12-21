@@ -523,7 +523,8 @@ namespace Rpg.Tests.Editor
                 CaptureFrames(town.World, feeCard.Canvas, "m09-shipwright-fee-card" + suffix,
                     feeCard.LayoutForViewportAspect);
                 CaptureShortShipwrightPanel(feeCard.Canvas, feeCard.Panel, feeCard.Body,
-                    feeCard.LayoutForViewportAspect, "m09-fee-quote-short" + suffix, feeCard.ContinueButton);
+                    feeCard.LayoutForViewportAspect, "m09-fee-quote-short" + suffix,
+                    true, feeCard.ContinueButton);
                 Assert.That(feeWrites, Is.Zero, "Opening the quote must not pay it.");
                 Assert.That(events.currentInputModule, Is.TypeOf<InputSystemUIInputModule>());
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(feeCard.ContinueButton.gameObject),
@@ -551,7 +552,7 @@ namespace Rpg.Tests.Editor
                     "m09-table-shipwright-paid" + suffix, table.LayoutForViewportAspect);
                 CaptureShortShipwrightPanel(table.Panel.GetComponentInParent<Canvas>(), table.Panel,
                     table.Summary, table.LayoutForViewportAspect, "m09-fee-paid-short" + suffix,
-                    table.HanQiaoButton, table.ShipwrightButton, table.QiQueButton, table.SettleButton);
+                    false, table.HanQiaoButton, table.ShipwrightButton, table.QiQueButton, table.SettleButton);
                 Assert.That(feeWrites, Is.EqualTo(1), "Readjusting the paid screen is not a second charge.");
             }
             finally
@@ -567,7 +568,7 @@ namespace Rpg.Tests.Editor
         // Use the actual story Canvas on the existing isolated evidence camera.
         // This pins the short-screen UI without depending on the world camera.
         private static void CaptureShortShipwrightPanel(Canvas canvas, RectTransform panel, Text body,
-            Action<float> layout, string stage, params Button[] buttons)
+            Action<float> layout, string stage, bool checkQuoteTapTarget, params Button[] buttons)
         {
             const int width = 320, height = 568;
             string previous = RpgUiLocalization.Language;
@@ -599,7 +600,18 @@ namespace Rpg.Tests.Editor
                         Text label = button.GetComponentInChildren<Text>(true);
                         Assert.That(label, Is.Not.Null, button.name);
                         Assert.That(label.text, Is.Not.Empty, button.name);
-                        Contained((RectTransform)button.transform, panel);
+                        RectTransform target = (RectTransform)button.transform;
+                        Contained(target, panel);
+                        if (checkQuoteTapTarget)
+                        {
+                            Assert.That(target.rect.height, Is.GreaterThanOrEqualTo(132f),
+                                "The 320-wide portrait quote button must be at least 44 pixels tall.");
+                            target.GetWorldCorners(corners);
+                            float targetTop = panel.InverseTransformPoint(corners[1]).y;
+                            body.rectTransform.GetWorldCorners(corners);
+                            float bodyBottom = panel.InverseTransformPoint(corners[0]).y;
+                            Assert.That(targetTop, Is.LessThan(bodyBottom), "The quote button overlaps the text box.");
+                        }
                     }
                     string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, stage + "-" + suffix + "-320x568", width, height);
