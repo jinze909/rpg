@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
@@ -44,8 +46,62 @@ namespace Rpg.Tests.Editor
             finally
             {
                 card?.Dispose();
-                Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(root);
                 RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        [Test]
+        public void TheResumedBanquetKeepsTheSoldBathhouseLineAndNextChoiceReadableOnShortPortrait()
+        {
+            var root = new GameObject("M15 short portrait banquet care home");
+            string priorLanguage = RpgUiLocalization.Language;
+            M06MineCampSceneHost resumed = null;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    bool zh = lang == RpgUiLocalization.Chinese;
+                    var facts = ReturnFinaleFlowHostTests.SeedThroughM14();
+                    Func<string, int> read = ReturnFinaleFlowHostTests.Reader(facts);
+                    Action<string, int> write = (key, value) => facts[key] = value;
+                    Assert.That(ST03BathhouseFacts.TryRecord(new ST03BathhouseRecord(
+                        ST03BathhouseChoice.SellAndRelocateToCareHome, true, true, true, true), read, write), Is.True);
+                    ReturnFinaleFlowHostTests.RecordM15KeptStele(read, write);
+                    var before = new Dictionary<string, int>(facts);
+
+                    Assert.That(M06MineCampSceneHost.TryCreateResume(root.transform,
+                        ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
+                    var guests = resumed.ActiveBanquetCard;
+                    Assert.That(guests, Is.Not.Null);
+                    guests.LayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    string body = guests.Body.text.Replace("\n", "");
+                    Assert.That(body, Does.Contain(zh ? "伍肃在疗养院里抱怨新浴桶太浅" : "the new tubs are too shallow"));
+                    Assert.That(guests.Body.preferredHeight,
+                        Is.LessThanOrEqualTo(guests.Body.rectTransform.rect.height + 0.5f));
+                    Assert.That(guests.ChoiceCount, Is.EqualTo(1));
+                    Assert.That(guests.Choice(0).interactable, Is.True);
+                    RpgFrameCapture.CaptureOverlayCanvasAt(guests.Canvas,
+                        "m15-banquet-care-home-short-" + (zh ? "zh" : "en"), 320, 568);
+                    Assert.That(facts, Is.EquivalentTo(before), "Opening the guests card does not write story facts.");
+
+                    guests.Choice(0).onClick.Invoke();
+                    var question = resumed.ActiveBanquetCard;
+                    Assert.That(question, Is.Not.Null.And.Not.SameAs(guests));
+                    Assert.That(question.ChoiceCount, Is.EqualTo(3));
+                    Assert.That(question.Body.text, Does.Not.Contain(zh ? "疗养院" : "care home"));
+                    Assert.That(facts, Is.EquivalentTo(before), "Taking a seat alone does not save the answer.");
+                    resumed.Dispose();
+                    resumed = null;
+                }
+            }
+            finally
+            {
+                resumed?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(priorLanguage);
             }
         }
     }
