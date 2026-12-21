@@ -99,6 +99,8 @@ namespace Rpg.Tests.Editor
                 false, "鲁斯丢了合同", false, null);
             AssertOffice(null, M07RusFate.Sheltered, M07YidaChoice.HandToInspector,
                 false, "鲁斯有人护着", true, null);
+            AssertOffice(null, M07RusFate.Arrested, M07YidaChoice.TakeAlong,
+                false, "鲁斯被捕了", false, "m16-harbor-office-yida-took-along");
         }
 
         private static void AssertOffice(Action<Func<string, int>, Action<string, int>> record,
@@ -138,6 +140,10 @@ namespace Rpg.Tests.Editor
                             StringAssert.Contains("一摞是鲁斯的，一摞是陆钧的", body);
                             StringAssert.Contains(rusZh, body);
                             Assert.That(body.Contains("易达的证词"), Is.EqualTo(yidaInFile));
+                            Assert.That(body.Contains("易达跟着船走了，如今在镜湾给人做账"),
+                                Is.EqualTo(yida == M07YidaChoice.TakeAlong));
+                            Assert.That(body.Contains("易达还在岛上。卷里只写了这一句"),
+                                Is.EqualTo(yida == M07YidaChoice.LeaveBehind));
                             StringAssert.Contains("账不会因为结局就消掉。我会一直留着。", body);
                         }
                         else

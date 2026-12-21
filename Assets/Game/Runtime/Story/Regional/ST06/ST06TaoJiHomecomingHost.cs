@@ -88,7 +88,12 @@ namespace Rpg.Runtime
             session = created;
             openedArrivalSequence = arrivalSequence;
             activeView = new ST06TaoJiHomecomingView(
-                parent, session, HandleSettleRequested);
+                parent, session, HandleSettleRequested,
+                // Read only: Tao Ji read "I fixed the doorstep" herself in M06.
+                () => M06FamilyLetterDeliveryFacts.TryRead(getInt,
+                          out M06FamilyLetterDeliverySnapshot letters) &&
+                      letters.StatusFor(M06FamilyLetterRecipient.TaoJi) ==
+                          M06FamilyLetterStatus.DeliveredAndReadTwice);
             return true;
         }
 

@@ -14,7 +14,7 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static void SeedM07TaoJiRescued(Dictionary<string, int> values)
+        internal static void SeedM07TaoJiRescued(Dictionary<string, int> values)
         {
             Action<string, int> write = (key, value) => values[key] = value;
             Func<string, int> read = Reader(values);
