@@ -234,6 +234,18 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ShortPortraitReefListeningChoicesReach44PxTargetsInEnglish()
+        {
+            AssertShortPortraitReefListeningChoices(chinese: false);
+        }
+
+        [Test]
+        public void ShortPortraitReefListeningChoicesReach44PxTargetsInChinese()
+        {
+            AssertShortPortraitReefListeningChoices(chinese: true);
+        }
+
+        [Test]
         public void MissingPortraitLayoutChildRetiresViewOnResize()
         {
             var root = new GameObject("RC04 listening missing border on resize");
@@ -385,10 +397,102 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static void AssertShortPortraitReefListeningChoices(bool chinese)
+        {
+            var root = new GameObject("RC04 listening short portrait regression");
+            string savedLanguage = RpgUiLocalization.Language;
+            RC04ReefListeningView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                var session = new RC04DingYueReefSession();
+                view = new RC04ReefListeningView(root.transform, session, _ => true);
+                view.LayoutForViewportAspect(320f / 568f);
+
+                Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
+                string suffix = chinese ? "-zh" : "-en";
+                var choices = new[] { view.SlowEchoButton, view.FastEchoButton };
+                var choiceLabels = new[]
+                {
+                    choices[0].GetComponentInChildren<Text>(true),
+                    choices[1].GetComponentInChildren<Text>(true)
+                };
+                var approachLabel = view.ApproachButton.GetComponentInChildren<Text>(true);
+
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 820f)));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 320f)));
+
+                view.Pager.FinishAll();
+                Assert.That(view.Pager.IsReading, Is.False);
+
+                float previousBottom = view.Body.rectTransform.anchoredPosition.y -
+                    view.Body.rectTransform.rect.height / 2f;
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    var rect = (RectTransform)choices[i].transform;
+                    Assert.That(choices[i].gameObject.activeSelf, Is.True);
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
+                    float top = rect.anchoredPosition.y + rect.rect.height / 2f;
+                    float bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
+                    Assert.That(top, Is.LessThan(previousBottom));
+                    previousBottom = bottom;
+                }
+                Assert.That(previousBottom, Is.GreaterThan(-view.Panel.rect.height / 2f));
+
+                AssertNativePortraitRender(canvas,
+                    choices,
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (choiceLabels[0], 8, "SlowEcho"),
+                        (choiceLabels[1], 8, "FastEcho")
+                    },
+                    viewportHeight: 568,
+                    minButtonHeightPx: 43.5f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc04-reef-listening-short-choices" + suffix, 320, 568);
+
+                for (int r = 0; r < 3; r++)
+                {
+                    view.Pager.FinishAll();
+                    view.SlowEchoButton.onClick.Invoke();
+                }
+                view.Pager.FinishAll();
+                Assert.That(session.TidalWindowLocated, Is.True);
+                Assert.That(view.ApproachButton.gameObject.activeSelf, Is.True);
+                Assert.That(((RectTransform)view.ApproachButton.transform).rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
+
+                AssertNativePortraitRender(canvas,
+                    new[] { view.ApproachButton },
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (approachLabel, 8, "Approach")
+                    },
+                    viewportHeight: 568,
+                    minButtonHeightPx: 43.5f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc04-reef-listening-short-approach" + suffix, 320, 568);
+
+                // Switching from short portrait to tall portrait restores the tall portrait layout.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 700f)));
+                Assert.That(((RectTransform)view.SlowEchoButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
+                Assert.That(((RectTransform)view.FastEchoButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
+                Assert.That(((RectTransform)view.ApproachButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels,
+            int viewportHeight = 800,
+            float minButtonHeightPx = 23.5f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -400,12 +504,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("RC04 listening 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject($"RC04 listening 320x{viewportHeight} canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -417,7 +521,7 @@ namespace Rpg.Tests.Editor
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -430,8 +534,8 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= minButtonHeightPx, Is.True, button.name + " must fit the evidence viewport.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
