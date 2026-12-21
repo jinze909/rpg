@@ -16,6 +16,7 @@ namespace Rpg.Runtime
         private readonly RectTransform panelBorder;
         private readonly RectTransform panelBacking;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private readonly Text heading;
         private readonly Text summary;
         private readonly Text confirmLabel;
@@ -120,7 +121,8 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             string passageKey = CurrentPassageKey();
             bool sameRenderedPassage = lastPagerPassageKey != null &&
@@ -130,21 +132,24 @@ namespace Rpg.Runtime
                 (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
                  (!pager.IsReading && pager.PageIndex > 0));
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 620f : 206f;
+            float shortLift = shortPortrait ? 60f : 0f;
+            float shortHalfLift = shortLift * 0.5f;
+            float height = portrait ? 620f + shortLift : 206f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 10f : 114f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 254f : 78f, 842f, portrait ? 72f : 30f);
+            SetRect(heading.rectTransform, 0f, portrait ? 254f + shortHalfLift : 78f, 842f, portrait ? 72f : 30f);
             SetType(heading, portrait ? 30 : 19);
 
-            SetRect(summary.rectTransform, 0f, portrait ? 44f : 8f, 842f, portrait ? 320f : 112f);
+            SetRect(summary.rectTransform, 0f, portrait ? 44f + shortHalfLift : 8f, 842f, portrait ? 320f : 112f);
             SetType(summary, portrait ? 29 : 16);
 
             SetRect((RectTransform)confirmButton.transform,
                 portrait ? 0f : 302f, portrait ? -240f : -79f,
-                portrait ? 842f : 222f, portrait ? 72f : 35f);
+                portrait ? 842f : 222f, portrait ? (shortPortrait ? 132f : 72f) : 35f);
             SetType(confirmLabel, portrait ? 28 : 16);
 
             var next = pager.NextButton;

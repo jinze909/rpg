@@ -6171,7 +6171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268872
-    m_Localized: "Night, on the dock. You sit side by side on the stone steps, still a little warm from the day.\nShe tells you about miner friends you never met: who snored like a bellows, who hid half a bun in his shoe for a month. You tell her about Linchao people she doesn't know: Aunt Jiang's soup, Xiaodou's lines, Qi Que's cupboard of ugly cups.\nThen neither of you talks. The tide slaps the steps, again and again.\nShen Li looks out at the black water and starts to speak, flatly, like reading off a measurement she took long ago.\nShen Li: \"When it got light, there was a length of cut cable hanging off the bridge post on our bank.\""
+    m_Localized: "Night, on the dock. You sit side by side on the stone steps, still a little warm from the day.\nShe tells you about miner friends you never met: who snored like a bellows, who hid half a bun in his shoe for a month. You tell her about Linchao people she doesn't know: Aunt Jiang's soup, Xiaodou's lines, Qi Que's cupboard of ugly cups. For the first time you see that \"she had a hard time\" does not begin to cover her years.\nThen neither of you talks. The sea wind crosses the water, and the tide slaps the steps, again and again.\nShen Li looks out at the black water and starts to speak, flatly, like reading off a measurement she took long ago.\nShen Li: \"When it got light, there was a length of cut cable hanging off the bridge post on our bank.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268873
@@ -13172,6 +13172,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5776066117837586
     m_Localized: "The next name is Uncle Liang. He hasn't come. The roster notes that he was taken off the island against his will.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6703255469602181
+    m_Localized: "The next name is Ding Yue.\nA long while, then someone in the crowd answers.\nDing Yue: \"Here.\"\nHe listens for a moment himself. This time there is no echo.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8634319527100186
+    m_Localized: "The next name is Ding Yue. It is called three times. No one answers. The roster notes that he is still on the reef, calling names into the fog at night.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5418779241433727
+    m_Localized: "The next name is Ding Yue. It is called three times. No one answers. The roster notes that he is still on the reef, though he no longer calls names at night.\n"
     m_Metadata:
       m_Items: []
   references:
