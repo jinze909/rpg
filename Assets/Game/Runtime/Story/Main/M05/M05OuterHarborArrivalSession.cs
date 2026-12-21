@@ -223,6 +223,8 @@ namespace Rpg.Runtime
                 parent, OnHarborWalkFinished, OnHarborBeatObserved);
             try
             {
+                // In this sequence the salt market is always the last stop.
+                next.CloseTheDayAfterTheMarket(M05HarborDusk.QiQueAboard(getInt));
                 if (lastAspect.HasValue)
                     next.LayoutForViewportAspect(lastAspect.Value);
             }
