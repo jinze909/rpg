@@ -425,10 +425,75 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ShortStaircaseRejectsUnpaidReturnInEnglish()
+        {
+            AssertShortStaircase(false);
+        }
+
+        [Test]
+        public void ShortStaircaseRejectsUnpaidReturnInChinese()
+        {
+            AssertShortStaircase(true);
+        }
+
+        private static void AssertShortStaircase(bool chinese)
+        {
+            var root = new GameObject("ST05 short staircase choice");
+            var values = new Dictionary<string, int>();
+            string oldLocale = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                var s = CreateSession(values);
+                using (var view = new ST05TwoDoorsView(root.transform, s, () => false, () => true,
+                    () => true, () => true, () => true, () => true,
+                    () => Assert.Fail("Choosing how to move the bed cannot settle the home."),
+                    () => Assert.Fail("Choosing how to move the bed cannot settle Cheng's job.")))
+                {
+                    view.LayoutForViewportAspect(320f / 800f);
+                    view.Pager.FinishAll();
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Assert.That(view.Pager.IsReading, Is.False);
+                    Assert.That(s.Phase, Is.EqualTo(ST05TwoDoorsPhase.UnblockStaircase));
+                    var controls = new[] { view.RemoveDoorFrameButton, view.ConvertToBenchesButton,
+                        view.ReturnBedButton };
+                    Assert.That(controls[0].IsInteractable(), Is.True);
+                    Assert.That(controls[1].IsInteractable(), Is.True);
+                    Assert.That(controls[2].IsInteractable(), Is.True);
+                    foreach (var button in controls)
+                        Assert.That(((RectTransform)button.transform).rect.height, Is.EqualTo(132f));
+                    Canvas canvas = view.Body.GetComponentInParent<Canvas>();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-staircase-unpaid-320x568-" +
+                        (chinese ? "zh" : "en"), 320, 568);
+                    AssertNativePortraitRender(canvas, controls, new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (controls[0].GetComponentInChildren<Text>(), 8, "RemoveFrame"),
+                        (controls[1].GetComponentInChildren<Text>(), 8, "MakeBenches"),
+                        (controls[2].GetComponentInChildren<Text>(), 8, "ReturnUnpaid")
+                    }, 568, 43.9f, hit =>
+                    {
+                        hit(controls[2]);
+                        Assert.That(s.Phase, Is.EqualTo(ST05TwoDoorsPhase.UnblockStaircase));
+                        hit(controls[1]);
+                        Assert.That(s.Phase, Is.EqualTo(ST05TwoDoorsPhase.TestMarketGifts));
+                    });
+                    Assert.That(values, Is.Empty);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(oldLocale);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels, int height = 800,
+            float minHitHeight = 23.5f, Action<Action<Button>> drive = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -445,7 +510,7 @@ namespace Rpg.Tests.Editor
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, height, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -457,7 +522,7 @@ namespace Rpg.Tests.Editor
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    height / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -470,8 +535,8 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= height &&
+                        high.y - low.y >= minHitHeight, Is.True, button.name + " must fit the evidence viewport.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
@@ -503,6 +568,18 @@ namespace Rpg.Tests.Editor
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                         fieldName + " must render unclipped at portrait size.");
                 }
+                drive?.Invoke(button =>
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(corners);
+                    Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    data.position = new Vector2((low.x + high.x) * 0.5f, low.y + 1f);
+                    hits.Clear();
+                    raycaster.Raycast(data, hits);
+                    Assert.That(hits, Is.Not.Empty);
+                    Assert.That(ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, data,
+                        ExecuteEvents.pointerClickHandler), Is.SameAs(button.gameObject));
+                });
             }
             finally
             {

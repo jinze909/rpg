@@ -33,6 +33,7 @@ namespace Rpg.Runtime
         private ST05ChengAssignment? pendingAssignment;
         private bool submitting;
         private bool? portraitLayout;
+        private bool? shortPortraitLayout;
         private bool disposed;
         private string lastPagerPassageKey;
         private bool restoringFinishedPager;
@@ -156,22 +157,24 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool wasFinishedBeforeLayout = lastPagerPassageKey != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
                 !pager.IsReading;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 780f : 256f;
+            float height = shortPortrait ? 980f : (portrait ? 780f : 256f);
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 400f : 138f);
+            panel.anchoredPosition = new Vector2(0f, shortPortrait ? 500f : (portrait ? 400f : 138f));
 
-            SetRect(heading.rectTransform, 0f, portrait ? 342f : 102f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, shortPortrait ? 442f : (portrait ? 342f : 102f), 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 136f : 38f, 842f, portrait ? 320f : 88f);
+            SetRect(body.rectTransform, 0f, shortPortrait ? 216f : (portrait ? 136f : 38f), 842f, portrait ? 320f : 88f);
             SetType(body, portrait ? 29 : 15);
 
             var legacyPositions = new[]
@@ -182,9 +185,12 @@ namespace Rpg.Runtime
             };
             for (int i = 0; i < choiceButtons.Length; i++)
             {
-                Vector2 pos = portrait ? new Vector2(0f, -138f - 86f * i) : legacyPositions[i];
+                // At 320 wide, 132 canvas units make a 44 px touch target.
+                Vector2 pos = shortPortrait
+                    ? new Vector2(0f, -116f - 146f * i)
+                    : (portrait ? new Vector2(0f, -138f - 86f * i) : legacyPositions[i]);
                 SetRect((RectTransform)choiceButtons[i].transform, pos.x, pos.y,
-                    portrait ? 842f : 272f, portrait ? 72f : 38f);
+                    portrait ? 842f : 272f, shortPortrait ? 132f : (portrait ? 72f : 38f));
                 SetType(choiceLabels[i], portrait ? 28 : 13);
             }
 
