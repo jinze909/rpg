@@ -490,6 +490,13 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ShortPortraitEchoValleyKeepsAllChoicesReachableInBothLanguages()
+        {
+            AssertPortraitEchoValleyLayout(chinese: false, viewportHeight: 568);
+            AssertPortraitEchoValleyLayout(chinese: true, viewportHeight: 568);
+        }
+
+        [Test]
         public void MissingPortraitLayoutChildRetiresViewOnResize()
         {
             var root = new GameObject("ST04 missing border on resize");
@@ -516,7 +523,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertPortraitEchoValleyLayout(bool chinese)
+        private static void AssertPortraitEchoValleyLayout(bool chinese, int viewportHeight = 800)
         {
             var root = new GameObject("ST04 portrait regression");
             var values = new Dictionary<string, int>();
@@ -529,10 +536,10 @@ namespace Rpg.Tests.Editor
                     root.transform, new FakeEvidence(), Read(values), Write(values));
                 Assert.That(host.TryOpen(), Is.True);
                 ST04EchoValleyView view = host.ActiveView;
-                view.LayoutForViewportAspect(320f / 800f);
+                view.LayoutForViewportAspect(320f / viewportHeight);
 
                 Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
-                string suffix = chinese ? "-zh" : "-en";
+                string suffix = (viewportHeight == 568 ? "-320x568" : "") + (chinese ? "-zh" : "-en");
                 var nextRect = (RectTransform)view.Pager.NextButton.transform;
                 var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
                 var choices = new[] { view.FirstOption, view.SecondOption, view.ThirdOption };
@@ -543,7 +550,7 @@ namespace Rpg.Tests.Editor
                     view.ThirdOption.GetComponentInChildren<Text>(true)
                 };
 
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 780f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 960f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(840f, 320f)));
@@ -563,8 +570,8 @@ namespace Rpg.Tests.Editor
                     {
                         (view.Heading, 8, "Heading"),
                         (nextLabel, 9, "NextLabel")
-                    });
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st04-valley-portrait-reading" + suffix, 320, 800);
+                    }, viewportHeight);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st04-valley-portrait-reading" + suffix, 320, viewportHeight);
 
                 Assert.That(view.Pager.PageIndex, Is.Zero);
                 view.Pager.NextButton.onClick.Invoke();
@@ -578,7 +585,7 @@ namespace Rpg.Tests.Editor
                 {
                     var rect = (RectTransform)choices[i].transform;
                     Assert.That(choices[i].gameObject.activeSelf, Is.True);
-                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
                     Assert.That(choiceLabels[i].fontSize, Is.EqualTo(28));
                     Assert.That(choiceLabels[i].resizeTextMaxSize, Is.EqualTo(28));
                     float top = rect.anchoredPosition.y + rect.rect.height / 2f;
@@ -596,8 +603,8 @@ namespace Rpg.Tests.Editor
                         (choiceLabels[0], 8, "FirstOption"),
                         (choiceLabels[1], 8, "SecondOption"),
                         (choiceLabels[2], 8, "ThirdOption")
-                    });
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st04-valley-portrait-choices" + suffix, 320, 800);
+                    }, viewportHeight, minimumHitHeight: 44f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st04-valley-portrait-choices" + suffix, 320, viewportHeight);
 
                 // Restore 16:9 legacy layout and verify exact legacy metrics.
                 view.LayoutForViewportAspect(16f / 9f);
@@ -623,7 +630,7 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st04-valley-legacy-layout" + suffix, 960, 540);
 
                 // Return to portrait and verify clue inspection still advances cleanly.
-                view.LayoutForViewportAspect(320f / 800f);
+                view.LayoutForViewportAspect(320f / viewportHeight);
                 view.Pager.FinishAll();
                 view.FirstOption.onClick.Invoke();
                 view.SecondOption.onClick.Invoke();
@@ -641,7 +648,8 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels,
+            int viewportHeight, float minimumHitHeight = 24f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -653,12 +661,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("ST04 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject("ST04 portrait canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(320, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -670,7 +678,7 @@ namespace Rpg.Tests.Editor
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
                 canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                    viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -683,9 +691,9 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True,
-                        button.name + " must fit the evidence viewport and meet the 24px touch floor.");
+                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= minimumHitHeight - 0.01f, Is.True,
+                        button.name + " must fit the evidence viewport and meet the expected hit-size floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);

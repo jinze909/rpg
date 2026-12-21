@@ -162,15 +162,15 @@ namespace Rpg.Runtime
                 !pager.IsReading;
             portraitLayout = portrait;
 
-            float height = portrait ? 780f : 256f;
+            float height = portrait ? 960f : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 400f : 138f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 490f : 138f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 342f : 100f, 840f, portrait ? 56f : 30f);
+            SetRect(heading.rectTransform, 0f, portrait ? 432f : 100f, 840f, portrait ? 56f : 30f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 136f : 30f, 840f, portrait ? 320f : 106f);
+            SetRect(body.rectTransform, 0f, portrait ? 226f : 30f, 840f, portrait ? 320f : 106f);
             SetType(body, portrait ? 29 : 14);
 
             var legacyPositions = new[]
@@ -181,9 +181,9 @@ namespace Rpg.Runtime
             };
             for (int i = 0; i < buttons.Length; i++)
             {
-                Vector2 pos = portrait ? new Vector2(0f, -138f - 86f * i) : legacyPositions[i];
+                Vector2 pos = portrait ? new Vector2(0f, -108f - 146f * i) : legacyPositions[i];
                 SetRect((RectTransform)buttons[i].transform, pos.x, pos.y,
-                    portrait ? 840f : 272f, portrait ? 72f : 42f);
+                    portrait ? 840f : 272f, portrait ? 132f : 42f);
                 SetType(labels[i], portrait ? 28 : 13);
             }
 
