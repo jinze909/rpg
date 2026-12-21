@@ -61,7 +61,8 @@ namespace Rpg.Tests.Editor
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                var session = new M15FinalRollCallSession(false, 2, null, 0, null, shenLi, false,
+                // Tao Ji answered once before (Red Salt), so she answers here too.
+                var session = new M15FinalRollCallSession(false, 2, null, 1, null, shenLi, false,
                     thirdSquad, false, ayuan, oulin, false, ruiya, yida, liang);
                 view = new M15FinalRollCallView(root.transform, session, (r, i, s) => { });
                 view.AuntJiangReaderButton.onClick.Invoke();
