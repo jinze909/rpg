@@ -129,11 +129,31 @@ namespace Rpg.Tests.Editor
                 var canvas = view.Panel.GetComponentInParent<Canvas>();
                 RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-question-" + language);
 
+                // Preserve the actual question, and make both short-screen choices reachable.
+                view.LayoutForViewportAspect(320f / 568f);
+                view.Pager.FinishAll();
+                Assert.That(answers, Is.Empty);
+                Assert.That(view.FinishButton.gameObject.activeSelf, Is.False);
+                var first = (RectTransform)view.OfferNamesButton.transform;
+                var second = (RectTransform)view.NoRushButton.transform;
+                Assert.That(first.rect.height / 3f, Is.EqualTo(44f));
+                Assert.That(second.rect.height / 3f, Is.EqualTo(44f));
+                Assert.That(first.anchoredPosition.y + first.rect.yMin -
+                    second.anchoredPosition.y - second.rect.yMax, Is.EqualTo(12f));
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.False);
+                Assert.That(view.OfferNamesButton.IsInteractable() && view.NoRushButton.IsInteractable(), Is.True);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, capture + "-question-320x568-" + language, 320, 568);
+
                 view.OfferNamesButton.onClick.Invoke();
                 Assert.That(answers, Is.EqualTo(new[] { M08XiaoqiNameAdvice.OfferedSomeNames }));
                 Assert.That(view.OfferNamesButton.gameObject.activeSelf, Is.False, "He asks once.");
                 Assert.That(view.Pager.FullText, Does.Contain(letterLine));
                 Assert.That(view.Pager.FullText, Does.Contain(luJun));
+                view.Pager.FinishAll();
+                Assert.That(((RectTransform)view.FinishButton.transform).rect.height / 3f, Is.EqualTo(44f));
+                Assert.That(view.NoRushButton.gameObject.activeInHierarchy, Is.False);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, capture + "-note-320x568-" + language, 320, 568);
+                view.LayoutForViewportAspect(16f / 9f);
                 view.Pager.FinishAll();
                 RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-note-" + language);
                 view.FinishButton.onClick.Invoke();
