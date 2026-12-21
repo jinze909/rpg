@@ -226,7 +226,7 @@ namespace Rpg.Tests.Editor
                         {
                             var rect = (RectTransform)button.transform;
                             Assert.That(button.IsInteractable(), Is.True);
-                            Assert.That(rect.rect.height / 3f, Is.EqualTo(28f).Within(0.1f));
+                            Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
                             AssertEntryChoiceCaptionFits(button);
                             Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(edge));
                             edge = rect.anchoredPosition.y - rect.rect.height / 2f;
@@ -335,6 +335,8 @@ namespace Rpg.Tests.Editor
                     Vector2 lt = RectTransformUtility.WorldToScreenPoint(camera, points[1]);
                     Vector2 rb = RectTransformUtility.WorldToScreenPoint(camera, points[3]);
                     Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= height, Is.True, button.name);
+                    if (hits.Length == 3)
+                        Assert.That(lt.y - rb.y, Is.GreaterThanOrEqualTo(43.99f), button.name);
                     float mid = (lt.x + rb.x) / 2f;
                     Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
                     Assert.That(Receiver(new Vector2(mid, rb.y + 1f)), Is.SameAs(button.gameObject));
