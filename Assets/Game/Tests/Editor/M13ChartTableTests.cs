@@ -78,12 +78,18 @@ namespace Rpg.Tests.Editor
                         return session.TryConfirmSafetyPreparation(true);
                     }))
                 {
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(((RectTransform)view.CompletePrepButton.transform).sizeDelta.y,
+                        Is.EqualTo(72f), "Tall portrait keeps its existing proportions.");
                     view.LayoutForViewportAspect(320f / 568f);
                     string chart = Compact(zh ? "海图上压着四块镇纸" : "Four weights hold the chart flat");
                     string oil = Compact(zh ? "风灯里的油下去了一截" : "The oil in the lantern has burned down a notch");
                     string language = zh ? "zh" : "en";
                     var canvas = view.Panel.GetComponentInParent<Canvas>();
                     Assert.That(canvas, Is.Not.Null);
+                    AssertShortActionGeometry(view, canvas);
+                    Assert.That(view.RouteBButton.IsInteractable(), Is.False,
+                        "A larger target cannot unlock the bell-tower route.");
 
                     string before = ReadChartPages(view, canvas, language + "-before");
                     Assert.That(before, Does.Contain(chart).And.Not.Contain(oil));
@@ -110,6 +116,34 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(originalLanguage);
                 Object.DestroyImmediate(root);
             }
+        }
+
+        private static void AssertShortActionGeometry(M13DepartureRiskView view, Canvas canvas)
+        {
+            Canvas.ForceUpdateCanvases();
+            var size = RpgUiTheme.LogicalCanvasSize(320f / 568f);
+            var bounds = new Rect(-size * 0.5f, size);
+            float previousBottom = float.PositiveInfinity;
+            foreach (var button in new[] { view.CompletePrepButton, view.AgreeThreeBellsButton,
+                view.AcceptRiskConsentButton, view.RouteAButton, view.RouteBButton, view.RouteCButton })
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)button.transform).GetWorldCorners(corners);
+                Vector2 bottom = canvas.transform.InverseTransformPoint(corners[0]);
+                Vector2 top = canvas.transform.InverseTransformPoint(corners[2]);
+                Assert.That(bounds.Contains(bottom) && bounds.Contains(top), Is.True, button.name);
+                Assert.That((top.y - bottom.y) * 568f / size.y, Is.GreaterThanOrEqualTo(43.9f), button.name);
+                Assert.That(top.y, Is.LessThan(previousBottom), "Neighboring actions must not overlap.");
+                previousBottom = bottom.y;
+            }
+            var read = new Vector3[4];
+            ((RectTransform)view.Pager.NextButton.transform).GetWorldCorners(read);
+            var prep = new Vector3[4];
+            ((RectTransform)view.CompletePrepButton.transform).GetWorldCorners(prep);
+            if (view.Pager.NextButton.gameObject.activeInHierarchy)
+                Assert.That(view.Panel.InverseTransformPoint(read[0]).y,
+                    Is.GreaterThan(view.Panel.InverseTransformPoint(prep[1]).y),
+                    "Turning a chart page stays physically separate from preparation.");
         }
 
         private static string ReadChartPages(M13DepartureRiskView view, Canvas canvas, string state)
