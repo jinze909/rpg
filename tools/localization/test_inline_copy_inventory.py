@@ -369,7 +369,7 @@ class InventoryTest(unittest.TestCase):
         found = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
                  if inv.LITERAL.search(line) and not line.strip().startswith("//")]
         self.assertEqual(found, [
-            '}, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀");',
+            '}, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林");',
         ])
 
     def test_m16_epilogue_keeps_only_speaker_tokens_inline(self):
@@ -448,7 +448,7 @@ class InventoryTest(unittest.TestCase):
         # The pagers' speaker tokens stay inline because they match names inside the beats.
         expected = {
             "RC04ReefListeningView.cs": ['}, "The fisherwoman", "渔婆");'],
-            "RC04ReefResolutionView.cs": ['}, "Ding Yue", "丁岳", "The fisherwoman", "渔婆", "A Yuan", "阿鸢");'],
+            "RC04ReefResolutionView.cs": ['}, "Ding Yue", "丁岳", "The fisherwoman", "渔婆", "A Yuan", "阿鸢", "Qi Que", "祁雀");'],
         }
         for name, lines in expected.items():
             path = inv.ROOT / "Assets/Game/Runtime/Story/Regional/RC04" / name

@@ -99,6 +99,8 @@ namespace Rpg.Runtime
             host.Settled = ShowEnding;
             host.PreparationAvailable = CanPrepare;
             host.PreparationRequested = Prepare;
+            // Out on Qi Que's own boat: ask Ding Yue first, and she does the sums.
+            host.AskDingYueFirst = true;
         }
 
         /// <summary>

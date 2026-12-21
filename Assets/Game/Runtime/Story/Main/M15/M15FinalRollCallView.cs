@@ -148,7 +148,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -406,6 +406,15 @@ namespace Rpg.Runtime
                             ? "m15.final_roll_call.harbor.night_lost_oulin"
                             : "m15.final_roll_call.harbor.night_lost_meal", zh) + "\n" +
                         Copy("m15.final_roll_call.harbor.night_lost_qi_que", zh);
+                case M14AyuanOutcome.Safe:
+                    return Copy(session.OulinAtTheDock
+                            ? "m15.final_roll_call.harbor.night_safe_oulin"
+                            : "m15.final_roll_call.harbor.night_safe_meal", zh) + "\n" +
+                        Copy("m15.final_roll_call.harbor.night_safe_song", zh) + "\n" +
+                        Copy(session.OulinAtTheDock
+                            ? "m15.final_roll_call.harbor.night_safe_score"
+                            : "m15.final_roll_call.harbor.night_safe_toast", zh) + "\n" +
+                        Copy("m15.final_roll_call.harbor.night_safe_close", zh);
                 case M14AyuanOutcome.SeverelyInjuredRetired:
                     return Copy("m15.final_roll_call.harbor.night_injured", zh);
                 default:
