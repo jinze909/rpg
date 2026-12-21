@@ -191,15 +191,16 @@ namespace Rpg.Runtime
                 !pager.IsReading;
             portraitLayout = portrait;
 
-            float height = portrait ? 780f : 256f;
+            const float extraPortraitHalf = 63f;
+            float height = portrait ? 780f + 2f * extraPortraitHalf : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 400f : 138f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 400f + extraPortraitHalf : 138f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 342f : 102f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 342f + extraPortraitHalf : 102f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 136f : 32f, 842f, portrait ? 320f : 100f);
+            SetRect(body.rectTransform, 0f, portrait ? 136f + extraPortraitHalf : 32f, 842f, portrait ? 320f : 100f);
             SetType(body, portrait ? 29 : 15);
 
             var legacyPositions = new[]
@@ -210,9 +211,9 @@ namespace Rpg.Runtime
             };
             for (int i = 0; i < choiceButtons.Length; i++)
             {
-                Vector2 pos = portrait ? new Vector2(0f, -124f - 104f * i) : legacyPositions[i];
+                Vector2 pos = portrait ? new Vector2(0f, -82f - 146f * i) : legacyPositions[i];
                 SetRect((RectTransform)choiceButtons[i].transform, pos.x, pos.y,
-                    portrait ? 842f : 272f, portrait ? 90f : 38f);
+                    portrait ? 842f : 272f, portrait ? 132f : 38f);
                 SetType(choiceLabels[i], portrait ? 28 : 13);
             }
 
