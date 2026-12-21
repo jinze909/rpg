@@ -84,6 +84,12 @@ namespace Rpg.Runtime
         /// name is read and nobody answers.
         /// </summary>
         public RC01ChenYanOutcome? ChenYanOutcome { get; }
+        /// <summary>
+        /// SCENE_SCRIPT_M15 三·石棱 (RC-02 六·M15): how the Jingwan intake
+        /// case ended, or null while it is open. Only an adopted Shi Leng,
+        /// registered under his own name, answers.
+        /// </summary>
+        public RC02Resolution? ShiLengResolution { get; }
 
         /// <summary>M10 published Han Qiao's draft or M12 published the bridge truth.</summary>
         public static bool ReadFalseReportPublic(Func<string, int> getInt)
@@ -115,7 +121,8 @@ namespace Rpg.Runtime
             M07YidaChoice? yidaChoice = null,
             M07LiangChoice? liangChoice = null,
             RC04Resolution? dingYueResolution = null,
-            RC01ChenYanOutcome? chenYanOutcome = null)
+            RC01ChenYanOutcome? chenYanOutcome = null,
+            RC02Resolution? shiLengResolution = null)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -144,7 +151,14 @@ namespace Rpg.Runtime
             LiangChoice = liangChoice;
             DingYueResolution = dingYueResolution;
             ChenYanOutcome = chenYanOutcome;
+            ShiLengResolution = shiLengResolution;
         }
+
+        /// <summary>The settled RC-02 resolution, or null while the intake case is open.</summary>
+        public static RC02Resolution? ReadShiLengResolution(Func<string, int> getInt) =>
+            getInt != null && RC02ZhengYuanFacts.TryRead(getInt, out RC02ZhengYuanRecord? intake) && intake.HasValue
+                ? intake.Value.Resolution
+                : (RC02Resolution?)null;
 
         /// <summary>The settled RC-01 outcome, or null while the ferry case is open.</summary>
         public static RC01ChenYanOutcome? ReadChenYanOutcome(Func<string, int> getInt) =>

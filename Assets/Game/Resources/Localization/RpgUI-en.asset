@@ -13190,6 +13190,10 @@ MonoBehaviour:
     m_Localized: "The next name is Chen Yan. It is called three times. No one answers. The name is not struck out.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 8148257000467203
+    m_Localized: "The next name is Shi Leng.\nThe young man stands beside an old woman with a cane, and answers quietly, in his own name.\nShi Leng: \"Here.\"\nThe old woman says nothing. She taps her cane once on the flagstones.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
