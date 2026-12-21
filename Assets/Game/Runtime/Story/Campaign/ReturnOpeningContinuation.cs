@@ -1137,6 +1137,8 @@ namespace Rpg.Runtime
                     "Unable to open the current voyage's M04-to-M05 crossing.");
 
             seaCrossing = next;
+            // The first night at sea is read around the listening.
+            seaCrossing.ShowFogNightDialogue = true;
             dockPreflight?.Dispose();
             dockPreflight = null;
             dockVerification?.Dispose();

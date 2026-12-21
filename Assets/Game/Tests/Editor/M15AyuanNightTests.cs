@@ -87,7 +87,7 @@ namespace Rpg.Tests.Editor
                 string zh = view.Pager.FullText;
                 if (capture != null)
                 {
-                    RevealLine(view.Pager, outcome == M14AyuanOutcome.Lost ? "偏左半格" : "医棚里");
+                    RevealLine(view.Pager, outcome == M14AyuanOutcome.Lost ? "偏左半格" : "阿鸢躺在医棚里");
                     RpgFrameCapture.CaptureStoryCanvas(view.Panel.GetComponentInParent<Canvas>(), capture + "-zh");
                 }
                 view.Dispose();
