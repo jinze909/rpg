@@ -330,6 +330,7 @@ namespace Rpg.Tests.Editor
             "m04.dock.preflight.title.verify_route",
             "m04.dock.preflight.title.verify_readiness",
             "m04.dock.preflight.dawn_supply",
+            "m04.dock.preflight.belonging",
             "m04.dock.preflight.verify_readiness",
             "m04.dock.preflight.route.lu_jun_escort",
             "m04.dock.preflight.route.qi_que_merchant",
