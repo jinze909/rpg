@@ -24,6 +24,7 @@ namespace Rpg.Runtime
         private readonly bool shenContinuesTogether;
         private bool acknowledging;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private bool delivered;
         private bool disposed;
 
@@ -91,28 +92,32 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 1100f : 304f;
+            float shortLift = shortPortrait ? 60f : 0f;
+            float shortHalfLift = shortLift * 0.5f;
+            float height = portrait ? 1100f + shortLift : 304f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 560f : 163f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 560f + shortHalfLift : 163f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 496f : 126f, 838f, portrait ? 64f : 28f);
+            SetRect(heading.rectTransform, 0f, portrait ? 496f + shortHalfLift : 126f, 838f, portrait ? 64f : 28f);
             SetType(heading, portrait ? 34 : 19);
 
-            SetRect(notice.rectTransform, 0f, portrait ? 314f : 64f, 838f, portrait ? 276f : 92f);
+            SetRect(notice.rectTransform, 0f, portrait ? 314f + shortHalfLift : 64f, 838f, portrait ? 276f : 92f);
             notice.resizeTextForBestFit = !portrait;
             SetType(notice, portrait ? 30 : 16);
 
-            SetRect(caseList.rectTransform, 0f, portrait ? -110f : -43f, 838f, portrait ? 544f : 105f);
+            SetRect(caseList.rectTransform, 0f, portrait ? -110f + shortHalfLift : -43f, 838f, portrait ? 544f : 105f);
             caseList.resizeTextForBestFit = !portrait;
             SetType(caseList, portrait ? 30 : 14);
 
             SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -468f : -127f,
-                portrait ? 838f : 474f, portrait ? 72f : 38f);
+                portrait ? 838f : 474f, portrait ? (shortPortrait ? 132f : 72f) : 38f);
             SetType(acknowledgeLabel, portrait ? 28 : 14);
         }
 

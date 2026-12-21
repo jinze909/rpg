@@ -2031,7 +2031,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267837
-    m_Localized: "You tell him Qi Que has a ship, and she has already run the numbers.\nHan Qiao glances up and drums his fingers on the desk.\nHan Qiao: \"Qi Que's ship loan falls due on the fifth of next month. Her ship is still mortgaged to this office, and I keep that account. She didn't tell you?\"\nYou say nothing. She didn't."
+    m_Localized: "You tell him Qi Que has a ship, and she has already run the numbers.\nHan Qiao glances up and drums his fingers on the desk.\nHan Qiao: \"Qi Que's ship loan falls due on the fifth of next month. Her ship is still mortgaged to this office, and I keep that account. She didn't tell you?\"\nYou say nothing. She didn't. Only later do you learn why: she was afraid that if you knew, you would go to someone else instead of her."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267838
@@ -13184,6 +13184,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5418779241433727
     m_Localized: "The next name is Ding Yue. It is called three times. No one answers. The roster notes that he is still on the reef, though he no longer calls names at night.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7535222452037539
+    m_Localized: "The next name is Chen Yan. It is called three times. No one answers. The name is not struck out.\n"
     m_Metadata:
       m_Items: []
   references:
