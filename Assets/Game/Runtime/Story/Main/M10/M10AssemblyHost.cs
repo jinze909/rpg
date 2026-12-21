@@ -146,7 +146,11 @@ namespace Rpg.Runtime
                 // The hall opens at the quay only after Yi Lei's bench matched the names.
                 matchedAtBench: threeRecordsMatched,
                 // Read-only: the hall shows the roster cases already settled.
-                rosterEvidence: () => M10AssemblyFacts.ReadRosterEvidence(getInt));
+                rosterEvidence: () => M10AssemblyFacts.ReadRosterEvidence(getInt),
+                // Han Qiao counted the three calls at the memorial (M00).
+                waitedForThirdCall: () =>
+                    M00RollCallFacts.TryRead(getInt, out M00RollCallOutcome reveal) &&
+                    reveal == M00RollCallOutcome.AnsweredThird);
             return true;
         }
 
