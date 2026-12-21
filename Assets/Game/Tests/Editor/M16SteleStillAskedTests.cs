@@ -89,11 +89,19 @@ namespace Rpg.Tests.Editor
                         if (i == count - 1)
                             break;
                         foreach (Button choice in standing)
-                            Assert.That(choice.IsInteractable(), Is.False, "Do not skip unread pages.");
+                        {
+                            // EditMode can invoke a Selectable directly; the visible UI gate is the CanvasGroup.
+                            var gate = choice.GetComponent<CanvasGroup>();
+                            Assert.That(gate.alpha, Is.Zero, "Unread pages must hide standing choices.");
+                            Assert.That(gate.blocksRaycasts, Is.False, "Do not skip unread pages by clicking.");
+                        }
                         ClickAvailable(pager.NextButton);
                     }
                     foreach (Button choice in standing)
+                    {
+                        Assert.That(choice.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
                         Assert.That(choice.IsInteractable(), Is.True, "The final standing choices remain open.");
+                    }
                     Assert.That(rendered.ToString().Replace("\n", " ").Replace(" ", "")
                         .Contains(chinese ? "问身边的人当年到底是怎么回事" : "askwhoeverisbesidethemwhatreallyhappened"),
                         Is.EqualTo(published));
