@@ -13062,6 +13062,10 @@ MonoBehaviour:
     m_Localized: "They say there's a hearing about him in the council hall this afternoon. A few people wait outside the office. After the ceasefire he ransomed forty-one people back; those who were willing to come, themselves or their families, are standing here for word."
     m_Metadata:
       m_Items: []
+  - m_Id: 7862073908897069
+    m_Localized: " The last page is a line in his own hand: \"Someone once promised me they would keep it quiet, and didn't. I haven't forgotten.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -13058,6 +13058,10 @@ MonoBehaviour:
     m_Localized: "听说今天下午议事厅里有一场听证，问的是他。署外站着一些人：停战后他赎回过四十一个人，愿意来的，本人或家属，都在这儿等消息。"
     m_Metadata:
       m_Items: []
+  - m_Id: 7862073908897069
+    m_Localized: "最后一页是他亲手添的一行：“有人答应过我守口，后来没有守。这一笔，我记着。”"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
