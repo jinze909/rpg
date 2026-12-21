@@ -13199,6 +13199,10 @@ MonoBehaviour:
     m_Key: m05.harbor_walk.dusk.lights
     m_Metadata:
       m_Items: []
+  - m_Id: 8645640607436182
+    m_Key: m05.harbor_walk.crowd
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
