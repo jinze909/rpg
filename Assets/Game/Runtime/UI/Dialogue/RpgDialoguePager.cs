@@ -49,6 +49,9 @@ namespace Rpg.Runtime
         private Font renderedFont;
         private float renderedScale;
         private string renderedText = string.Empty;
+        // True while renderedText carries its own line breaks and hangs a
+        // closing mark past the right edge, so it is drawn without wrapping.
+        private bool renderedHangs;
         private TextGenerator renderGenerator;
         private int page;
         private int readingAnchor;
@@ -250,6 +253,7 @@ namespace Rpg.Runtime
                 renderedFontSize = pagedFontSize;
                 renderedFont = pagedFont;
                 renderedScale = scale;
+                renderedHangs = false;
                 if (renderGenerator == null)
                     renderGenerator = new TextGenerator();
                 TextGenerationSettings reference = CreatePageGenerationSettings();
@@ -262,9 +266,32 @@ namespace Rpg.Runtime
                     TextGenerationSettings actual = reference;
                     actual.scaleFactor = scale;
                     string candidate = WrapChineseKinsoku(shown, renderGenerator, actual);
-                    if (candidate != renderedText &&
-                        FitsRenderedPage(candidate, renderGenerator, reference, actual, pagedSize.y))
-                        renderedText = candidate;
+                    if (candidate != renderedText)
+                    {
+                        if (FitsRenderedPage(candidate, renderGenerator, reference, actual, pagedSize.y))
+                        {
+                            renderedText = candidate;
+                        }
+                        else
+                        {
+                            // A full page has no room to carry a character
+                            // down with its comma. Hang the comma at the end
+                            // of the line above instead (as print does), so
+                            // the page keeps its lines and no line starts
+                            // with closing punctuation.
+                            string hung = HangChineseClosingPunctuation(renderedText, renderGenerator, actual);
+                            TextGenerationSettings referenceUnwrapped = reference;
+                            referenceUnwrapped.horizontalOverflow = HorizontalWrapMode.Overflow;
+                            TextGenerationSettings actualUnwrapped = actual;
+                            actualUnwrapped.horizontalOverflow = HorizontalWrapMode.Overflow;
+                            if (hung != null && FitsRenderedPage(hung, renderGenerator, referenceUnwrapped,
+                                    actualUnwrapped, pagedSize.y))
+                            {
+                                renderedText = hung;
+                                renderedHangs = true;
+                            }
+                        }
+                    }
                 }
                 return renderedText;
             }
@@ -715,6 +742,9 @@ namespace Rpg.Runtime
         private void Render()
         {
             string current = RenderedPage;
+            HorizontalWrapMode wrap = renderedHangs ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
+            if (pageText.horizontalOverflow != wrap)
+                pageText.horizontalOverflow = wrap;
             int shown = revealedAll
                 ? current.Length
                 : TypedCount(current, (Time.unscaledTime - pageShownAt) * TypingSpeed);
@@ -949,8 +979,82 @@ namespace Rpg.Runtime
             settings.resizeTextForBestFit = false;
             settings.fontSize = pagedFontSize;
             settings.verticalOverflow = VerticalWrapMode.Overflow;
+            // Pages are always measured wrapped, also while a hung page is drawn.
+            settings.horizontalOverflow = HorizontalWrapMode.Wrap;
             settings.scaleFactor = 1f;
             return settings;
+        }
+
+        /// <summary>
+        /// Most closing marks a hung line may carry past the right edge
+        /// ("。”" at most), so the overhang stays within the box's margin.
+        /// </summary>
+        public const int MaxHangingPunctuation = 2;
+
+        /// <summary>
+        /// Breaks <paramref name="text"/> where UGUI wraps it under
+        /// <paramref name="settings"/>, but moves a run of Chinese closing
+        /// punctuation that would open a line to the end of the line above.
+        /// The result is meant to be drawn without wrapping. Returns null when
+        /// nothing would open a line with closing punctuation, when a run is
+        /// longer than <see cref="MaxHangingPunctuation"/>, or when opening
+        /// punctuation ends a line (that needs a character carried down,
+        /// which a hung line cannot give).
+        /// </summary>
+        public static string HangChineseClosingPunctuation(string text, TextGenerator generator,
+            TextGenerationSettings settings)
+        {
+            if (string.IsNullOrEmpty(text) || generator == null || settings.generationExtents.x <= 1f)
+                return null;
+            settings.horizontalOverflow = HorizontalWrapMode.Wrap;
+            generator.Populate(text, settings);
+            IList<UILineInfo> lines = generator.lines;
+            if (lines == null || lines.Count <= 1)
+                return null;
+
+            var breaks = new List<int>();
+            bool hung = false;
+            int previous = 0;
+            for (int lineIndex = 1; lineIndex < lines.Count; lineIndex++)
+            {
+                int start = lines[lineIndex].startCharIdx;
+                if (start <= lines[lineIndex - 1].startCharIdx || start >= text.Length)
+                    continue;
+                if (text[start - 1] == '\n' || text[start - 1] == '\r')
+                {
+                    previous = start;
+                    continue;
+                }
+                if (IsChineseNoEnd(text[start - 1]))
+                    return null;
+                int next = start;
+                if (text[start - 1] != ' ')
+                    while (next < text.Length && IsChineseNoStart(text[next]))
+                        next++;
+                if (next - start > MaxHangingPunctuation)
+                    return null;
+                if (next > start)
+                    hung = true;
+                // A line of nothing but the hung marks' tail needs no break.
+                if (next >= text.Length || next <= previous)
+                    continue;
+                if (text[next] == '\n' || text[next] == '\r')
+                    continue;
+                breaks.Add(next);
+                previous = next;
+            }
+            if (!hung)
+                return null;
+
+            var result = new StringBuilder(text.Length + breaks.Count);
+            int from = 0;
+            foreach (int at in breaks)
+            {
+                result.Append(text, from, at - from).Append('\n');
+                from = at;
+            }
+            result.Append(text, from, text.Length - from);
+            return result.ToString();
         }
 
         private static bool IsChineseNoStart(char c) => ChinesePageNoStart.IndexOf(c) >= 0;
