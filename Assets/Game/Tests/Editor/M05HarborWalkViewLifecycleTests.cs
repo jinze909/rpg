@@ -89,6 +89,93 @@ namespace Rpg.Tests.Editor
             AssertPortraitViewportReadableAndHittable(RpgUiLocalization.English, "en");
         }
 
+        [Test]
+        public void ShortPortraitViewportUsesMinimumTouchTargetHeightInChinese()
+        {
+            AssertShortPortraitViewportTouchTargets(RpgUiLocalization.Chinese, "zh");
+        }
+
+        [Test]
+        public void ShortPortraitViewportUsesMinimumTouchTargetHeightInEnglish()
+        {
+            AssertShortPortraitViewportTouchTargets(RpgUiLocalization.English, "en");
+        }
+
+        private static void AssertShortPortraitViewportTouchTargets(string language, string localeTag)
+        {
+            var root = new GameObject("M05HarborWalkShortPortrait_" + localeTag);
+            string previousLanguage = RpgUiLocalization.Language;
+            M05HarborWalkView view = null;
+
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                view = new M05HarborWalkView(root.transform, () => { });
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                Assert.That(canvas, Is.Not.Null);
+
+                view.LayoutForViewportAspect(320f / 568f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 860f)));
+                Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
+                Assert.That(view.Pager.IsReading, Is.True);
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+
+                var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                var advanceLabel = view.AdvanceButton.GetComponentInChildren<Text>(true);
+                Assert.That(nextLabel, Is.Not.Null);
+                Assert.That(advanceLabel, Is.Not.Null);
+
+                AssertNativePortraitRender(
+                    canvas,
+                    new[] { view.Pager.NextButton },
+                    new[]
+                    {
+                        (view.Heading, 8, "heading"),
+                        (view.Pager.PageText, 8, "dialogue"),
+                        (nextLabel, 8, "next")
+                    },
+                    320, 568, 43.5f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    canvas, "m05-harbor-walk-short-portrait-reading-" + localeTag, 320, 568);
+
+                int guard = 0;
+                while (view.Pager.IsReading && guard++ < 16)
+                    view.Pager.NextButton.onClick.Invoke();
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.True);
+
+                AssertNativePortraitRender(
+                    canvas,
+                    new[] { view.AdvanceButton },
+                    new[]
+                    {
+                        (view.Heading, 8, "heading"),
+                        (view.Pager.PageText, 8, "dialogue"),
+                        (advanceLabel, 8, "advance")
+                    },
+                    320, 568, 43.5f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(
+                    canvas, "m05-harbor-walk-short-portrait-advance-" + localeTag, 320, 568);
+
+                // Switching between short portrait and tall portrait must not rewind finished reading state.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 720f)));
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.True);
+
+                view.LayoutForViewportAspect(320f / 568f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 860f)));
+                Assert.That(view.Pager.IsReading, Is.False);
+                Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(previousLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         private static void AssertPortraitViewportReadableAndHittable(string language, string localeTag)
         {
             var root = new GameObject("M05HarborWalkPortrait_" + localeTag);
@@ -183,7 +270,10 @@ namespace Rpg.Tests.Editor
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels,
+            int viewportWidth = 320,
+            int viewportHeight = 800,
+            float minControlHeightPx = 23.5f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -195,12 +285,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("M05Harbor 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject($"M05Harbor {viewportWidth}x{viewportHeight} canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(viewportWidth, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -211,8 +301,8 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min(viewportWidth / scaler.referenceResolution.x,
+                    viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -225,8 +315,8 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    Assert.That(low.x >= 0f && high.x <= viewportWidth && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= minControlHeightPx, Is.True, button.name + " must fit the evidence viewport.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
