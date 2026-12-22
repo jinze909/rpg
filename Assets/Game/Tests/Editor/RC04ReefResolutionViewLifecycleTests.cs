@@ -317,6 +317,25 @@ namespace Rpg.Tests.Editor
                     });
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc04-reef-resolution-portrait-reading" + suffix, 320, 800);
 
+                view.LayoutForViewportAspect(320f / 568f);
+                Assert.That(view.Pager.IsReading, Is.True);
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)));
+                view.Pager.RevealPage();
+                AssertNativePortraitRender(canvas,
+                    new[] { view.Pager.NextButton },
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (view.Pager.PageText, 12, "Story body"),
+                        (nextLabel, 9, "NextLabel")
+                    },
+                    height: 568,
+                    minButtonHeightPx: 43.5f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc04-reef-resolution-short-reading" + suffix, 320, 568);
+
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+
                 var body = view.Pager.PageText;
                 int portraitPages = view.Pager.PageCount;
                 Assert.That(portraitPages, Is.GreaterThan(1));
@@ -383,7 +402,7 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 568f);
                 Assert.That(view.Pager.IsReading, Is.False);
                 Assert.That(session.IsResolved, Is.False);
-                AssertNativePortraitRender(canvas, buttons, labels, height: 568);
+                AssertNativePortraitRender(canvas, buttons, labels, height: 568, minButtonHeightPx: 43.5f);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                     "rc04-reef-resolution-short-portrait-choices" + suffix, 320, 568);
 
@@ -428,7 +447,8 @@ namespace Rpg.Tests.Editor
             Canvas canvas,
             Button[] controls,
             (Text label, int minRenderedPx, string fieldName)[] labels,
-            int height = 800)
+            int height = 800,
+            float minButtonHeightPx = 23.5f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -471,7 +491,7 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= height &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                        high.y - low.y >= minButtonHeightPx, Is.True, button.name + " must fit the evidence viewport.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
