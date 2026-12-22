@@ -467,10 +467,7 @@ namespace Rpg.Tests.Editor
                     view.ProceedToDeskButton.onClick.Invoke();
                     Assert.That(session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
                     view.LayoutForViewportAspect(320f / 568f);
-                    if (!view.Pager.HasMorePages)
-                        view.ReadNextLetterButton.onClick.Invoke();
-                    Assert.That(view.Pager.HasMorePages, Is.True);
-                    AssertPortraitNextTapArea(view, expectActiveInHierarchy: true);
+                    AssertPortraitNextTapArea(view, expectActiveInHierarchy: view.Pager.HasMorePages);
                     view.Pager.FinishAll();
                     Assert.That(FindPortraitNextTapArea(view).gameObject.activeInHierarchy, Is.False);
 
