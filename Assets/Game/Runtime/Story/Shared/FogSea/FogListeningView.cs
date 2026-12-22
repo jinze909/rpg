@@ -17,6 +17,8 @@ namespace Rpg.Runtime
         public const int ClearCueThreshold = 60;
 
         private const float NarrowPortraitAspect = 0.60f;
+        private const float ShortPortraitMinAspect = 0.50f;
+        private const float PhonePrimaryControlHeight = 136f;
         private const int DesktopStatusFontSize = 13;
         private const int PortraitStatusFontSize = 23;
         private const float PortraitStatusLineSpacing = 0.75f;
@@ -34,6 +36,8 @@ namespace Rpg.Runtime
         private readonly FogListeningSession session;
         private readonly GameObject canvasObject;
         private readonly RectTransform authored;
+        private readonly RectTransform backdrop;
+        private readonly RectTransform paper;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image cueIcon;
         private readonly FogListeningAudioCuePlayer cueAudio;
@@ -61,6 +65,7 @@ namespace Rpg.Runtime
         private FogResolution? lastResolution;
         private bool delivered;
         private bool narrowPortrait;
+        private bool shortPortrait;
         private bool disposed;
 
         public FogListeningSession Session => session;
@@ -100,6 +105,10 @@ namespace Rpg.Runtime
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "Fog listening canvas", 131, out authored,
                 FogBackdropColor, FogPaperColor);
+            backdrop = canvasObject.transform.Find(
+                "Fog listening canvas backdrop") as RectTransform;
+            paper = authored.Find(
+                "Fog listening canvas paper") as RectTransform;
 
             // The crossing is seen, not only read: a framed sea where the
             // boat runs east through drifting fog. The fog thins as the
@@ -165,9 +174,16 @@ namespace Rpg.Runtime
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
 
             bool portrait = aspect <= NarrowPortraitAspect;
-            if (narrowPortrait != portrait)
+            bool compactPortrait = portrait && aspect >= ShortPortraitMinAspect;
+            if (narrowPortrait != portrait || shortPortrait != compactPortrait)
             {
                 narrowPortrait = portrait;
+                shortPortrait = compactPortrait;
+                if (backdrop != null)
+                    backdrop.sizeDelta = new Vector2(950f, compactPortrait ? 1200f : 530f);
+                authored.sizeDelta = new Vector2(960f, compactPortrait ? 1160f : 540f);
+                if (paper != null)
+                    paper.sizeDelta = new Vector2(920f, compactPortrait ? 1120f : 515f);
                 SetHelmCaptionSize(portLabel, portrait);
                 SetHelmCaptionSize(holdLabel, portrait);
                 SetHelmCaptionSize(starboardLabel, portrait);
@@ -199,26 +215,41 @@ namespace Rpg.Runtime
             // The strip between the cue and the first helm row is only 71
             // authored units. Move the already disabled rows together so the
             // completion target can grow without covering the sea or feedback.
-            bool taller = narrowPortrait && session.IsComplete;
             var target = (RectTransform)continueButton.transform;
+            var replay = (RectTransform)replayButton.transform;
+            if (shortPortrait)
+            {
+                target.anchoredPosition = new Vector2(330f, -142f);
+                target.sizeDelta = new Vector2(200f, PhonePrimaryControlHeight);
+                replay.anchoredPosition = new Vector2(330f, -142f);
+                replay.sizeDelta = new Vector2(200f, PhonePrimaryControlHeight);
+                SetHelmRow(portButton, holdButton, starboardButton, -298f, PhonePrimaryControlHeight);
+                SetHelmRow(focusButton, slowButton, signalButton, -454f, PhonePrimaryControlHeight);
+                return;
+            }
+            bool taller = narrowPortrait && session.IsComplete;
             target.anchoredPosition = new Vector2(330f, taller ? -115f : -102f);
             target.sizeDelta = new Vector2(200f, taller ? 84f : 44f);
-            SetHelmRow(portButton, holdButton, starboardButton, taller ? -182f : -162f);
-            SetHelmRow(focusButton, slowButton, signalButton, taller ? -232f : -212f);
+            replay.anchoredPosition = new Vector2(330f, -102f);
+            replay.sizeDelta = new Vector2(200f, 44f);
+            SetHelmRow(portButton, holdButton, starboardButton, taller ? -182f : -162f, 40f);
+            SetHelmRow(focusButton, slowButton, signalButton, taller ? -232f : -212f, 40f);
         }
 
-        private static void SetHelmRow(Button left, Button middle, Button right, float y)
+        private static void SetHelmRow(Button left, Button middle, Button right, float y, float height)
         {
-            SetButtonY(left, y);
-            SetButtonY(middle, y);
-            SetButtonY(right, y);
+            SetButtonGeometry(left, y, height);
+            SetButtonGeometry(middle, y, height);
+            SetButtonGeometry(right, y, height);
         }
 
-        private static void SetButtonY(Button button, float y)
+        private static void SetButtonGeometry(Button button, float y, float height)
         {
             var rect = (RectTransform)button.transform;
             if (rect.anchoredPosition.y != y)
                 rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y);
+            if (rect.sizeDelta.y != height)
+                rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
         }
 
         public void Refresh()
