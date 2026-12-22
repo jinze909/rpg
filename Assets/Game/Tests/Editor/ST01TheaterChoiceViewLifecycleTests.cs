@@ -183,11 +183,29 @@ namespace Rpg.Tests.Editor
                 using (var view = new ST01TheaterChoiceView(root.transform,
                     ST01DepartureChoice.TalkTogether, expected, _ => true, submitted.Add))
                 {
+                    var canvas = view.Body.GetComponentInParent<Canvas>();
+                    view.LayoutForViewportAspect(320f / 568f);
+                    view.Pager.RevealPage();
+                    Assert.That(view.Pager.HasMorePages, Is.True);
+                    Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                    var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                    var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "st01-theater-reading-320x568-" + (chinese ? "zh" : "en"), 320, 568);
+                    AssertNativePortraitRender(canvas,
+                        new[] { view.Pager.NextButton },
+                        new[] { (view.Heading, 9), (view.Pager.PageText, 9), (nextLabel, 9) },
+                        height: 568, minHitHeight: 43.9f, clickAtLowerEdge: null);
+                    view.Pager.NextButton.onClick.Invoke();
+                    Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
+                    Assert.That(submitted, Is.Empty);
+
                     view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
                     view.Pager.FinishAll();
                     view.LayoutForViewportAspect(320f / 568f);
                     Assert.That(view.Pager.IsReading, Is.False);
-                    var canvas = view.Body.GetComponentInParent<Canvas>();
                     var buttons = new[] { view.RewriteButton, view.ContractButton, view.BoycottButton };
                     var labels = new (Text label, int minRenderedPx)[buttons.Length + 1];
                     labels[0] = (view.Heading, 9);
