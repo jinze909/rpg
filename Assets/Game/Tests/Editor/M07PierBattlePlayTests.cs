@@ -154,6 +154,23 @@ namespace Rpg.Tests.Editor
                         }
                         if (size.aspect <= 0.60f)
                         {
+                            // Every card name reads at (nearly) its portrait size: none
+                            // is squeezed by best fit into a few pixels on a phone.
+                            for (int i = 0; i < view.EnemyCount + view.AllyCount; i++)
+                            {
+                                Text name = i < view.EnemyCount
+                                    ? view.EnemyNameLabel(i) : view.AllyNameLabel(i - view.EnemyCount);
+                                if (string.IsNullOrEmpty(name.text)) continue;
+                                TextGenerationSettings nameSettings =
+                                    name.GetGenerationSettings(name.rectTransform.rect.size);
+                                var generated = new TextGenerator();
+                                generated.Populate(name.text, nameSettings);
+                                float used = name.resizeTextForBestFit && generated.fontSizeUsedForBestFit > 0
+                                    ? generated.fontSizeUsedForBestFit / Mathf.Max(0.0001f, nameSettings.scaleFactor)
+                                    : name.fontSize;
+                                Assert.That(used, Is.GreaterThanOrEqualTo(name.fontSize * 0.75f),
+                                    $"card name '{name.text}' is not squeezed: {stage} {suffix} {size.size}");
+                            }
                             float pixelsPerUnit = size.width /
                                 RpgUiTheme.LogicalCanvasSize(size.aspect).x * view.Panel.localScale.y;
                             for (int i = 0; i < view.Commands.Count; i++)
