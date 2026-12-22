@@ -595,7 +595,12 @@ namespace Rpg.Runtime
             {
                 case 1: return Copy("m15.final_roll_call.rollcall.taoji_second", zh);
                 case 2: return Copy("m15.final_roll_call.rollcall.taoji_third", zh);
-                default: return string.Empty;
+                default:
+                    // ST-06 六·M15: away as the traveling mender, the roster
+                    // records where she is and nobody answers for her.
+                    return session.TaoJiAway
+                        ? Copy("m15.final_roll_call.rollcall.taoji_away", zh)
+                        : string.Empty;
             }
         }
 
