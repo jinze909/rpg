@@ -13270,6 +13270,14 @@ MonoBehaviour:
     m_Localized: "Some do not unpick theirs. They take back their tickets, look at them a while, and walk back to the wall to stand beside the line of soldiers. The supervisor writes their names in the book too: staying by their own choice.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 8693273483631575
+    m_Localized: "Yi Lei closes the book. It is much thicker than it was this morning.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4659832870141261
+    m_Localized: " The man who tucked his ticket into his sleeve has not boarded. He stands at the edge of the square, looking at the sea, waiting for first light."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

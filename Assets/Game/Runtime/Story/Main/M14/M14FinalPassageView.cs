@@ -661,10 +661,33 @@ namespace Rpg.Runtime
         // What getting through cost, and A Yuan at the helm.
         private string CastOffScene(bool zh)
         {
-            string helm = session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian
+            bool routeA = session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian;
+            string helm = routeA
                 ? Copy("m14.final_passage.helm.route_a", zh)
                 : Copy("m14.final_passage.helm.relief", zh);
-            return RouteCost(zh) + helm + Copy("m14.final_passage.helm.cast_off", zh);
+            return RouteCost(zh) + (routeA ? RouteAPullingAway(zh) : string.Empty) +
+                helm + Copy("m14.final_passage.helm.cast_off", zh);
+        }
+
+        // 三·代价, route A, before A Yuan pushes off: Yi Lei closes the book,
+        // the boats leave the dock, and on the standard path the man with the
+        // ticket in his sleeve waits ashore for first light. The host closes
+        // the panel as soon as the passage is recorded, so the Completed page
+        // is never read; this is where the player sees the boats go.
+        private string RouteAPullingAway(bool zh)
+        {
+            string text = (session.YiLeiPresentWithAuthority
+                    ? Copy("m14.final_passage.away.book_closed", zh) : string.Empty) +
+                (session.VerifiedDepartingCount == 0
+                    ? Copy("m14.final_passage.away.one_boat", zh)
+                    : Copy("m14.final_passage.away.boats", zh));
+            if (session.VerifiedStayingCount > 0)
+                text += Copy("m14.final_passage.away.stayers", zh);
+            if (session.VerifiedDepartingCount > 0 && session.UndecidedHoldingTicketCount > 0)
+                text += Copy("m14.final_passage.away.sleeve_man", zh);
+            else if (session.UndecidedHoldingTicketCount > 0)
+                text += Copy("m14.final_passage.away.undecided", zh);
+            return text + "\n";
         }
 
         private bool CanApplyChoice(int index, M14Phase expectedPhase)

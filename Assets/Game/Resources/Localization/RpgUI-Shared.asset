@@ -13267,6 +13267,14 @@ MonoBehaviour:
     m_Key: m14.final_passage.exit.kept_cloth_supervisor
     m_Metadata:
       m_Items: []
+  - m_Id: 8693273483631575
+    m_Key: m14.final_passage.away.book_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4659832870141261
+    m_Key: m14.final_passage.away.sleeve_man
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

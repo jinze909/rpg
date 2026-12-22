@@ -881,6 +881,8 @@ namespace Rpg.Tests.Editor
             "m14.final_passage.block.port_guarantee",
             "m14.final_passage.block.supervision",
             "m14.final_passage.away.undecided",
+            "m14.final_passage.away.book_closed",
+            "m14.final_passage.away.sleeve_man",
             "m14.final_passage.away.stayers",
             "m14.final_passage.away.boats",
             "m14.final_passage.away.one_boat",
