@@ -23,6 +23,7 @@ namespace Rpg.Runtime
         private bool acknowledging;
         private bool delivered;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private bool disposed;
 
         public RectTransform Panel => panel;
@@ -81,23 +82,27 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 620f : 230f;
+            float height = shortPortrait ? 664f : (portrait ? 620f : 230f);
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 320f : 126f);
+            panel.anchoredPosition = new Vector2(0f, shortPortrait ? 342f : (portrait ? 320f : 126f));
 
-            SetRect(heading.rectTransform, 0f, portrait ? 260f : 84f, 838f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, shortPortrait ? 282f : (portrait ? 260f : 84f),
+                838f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 20);
 
-            SetRect(notice.rectTransform, 0f, portrait ? 32f : 6f, 838f, portrait ? 376f : 118f);
+            SetRect(notice.rectTransform, 0f, shortPortrait ? 54f : (portrait ? 32f : 6f),
+                838f, portrait ? 376f : 118f);
             SetType(notice, portrait ? 29 : 18);
 
             SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -247f : -82f,
-                portrait ? 838f : 474f, portrait ? 90f : 42f);
+                portrait ? 838f : 474f, shortPortrait ? 134f : (portrait ? 90f : 42f));
             SetType(acknowledgeLabel, portrait ? 28 : 16);
         }
 
