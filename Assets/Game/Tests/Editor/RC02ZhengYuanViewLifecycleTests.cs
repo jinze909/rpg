@@ -494,7 +494,21 @@ namespace Rpg.Tests.Editor
                 using (var view = new RC02ZhengYuanView(root.transform, session, () => true,
                     _ => Assert.Fail("Intake checks cannot submit a resolution.")))
                 {
+                    Canvas canvas = view.Body.GetComponentInParent<Canvas>();
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Assert.That(view.Pager.IsReading, Is.True);
+                    var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)));
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "rc02-reading-320x568-" + (chinese ? "zh" : "en"), 320, 568);
+                    AssertNativePortraitRender(canvas, new[] { view.Pager.NextButton }, new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (view.Pager.NextButton.GetComponentInChildren<Text>(true), 9, "NextLabel")
+                    }, 568, 43.9f);
+
                     view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
                     view.Pager.FinishAll();
                     view.LayoutForViewportAspect(320f / 568f);
                     Assert.That(view.Pager.IsReading, Is.False);
@@ -510,7 +524,6 @@ namespace Rpg.Tests.Editor
                         Assert.That(button.IsInteractable(), Is.True);
                         Assert.That(((RectTransform)button.transform).rect.height, Is.EqualTo(132f));
                     }
-                    Canvas canvas = view.Body.GetComponentInParent<Canvas>();
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                         "rc02-intake-320x568-" + (chinese ? "zh" : "en"), 320, 568);
                     AssertNativePortraitRender(canvas, controls, new[]
