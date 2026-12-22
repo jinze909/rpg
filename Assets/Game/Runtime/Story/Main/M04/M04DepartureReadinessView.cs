@@ -31,7 +31,9 @@ namespace Rpg.Runtime
         private bool disposed;
         private bool delivered;
         private bool navigatingBack;
+        private const float PhonePrimaryControlHeight = 136f;
         private bool? portraitLayout;
+        private bool? shortPortraitLayout;
         private RpgDialoguePager pager;
         private string lastPagerPassageKey;
         private bool restoringFinishedPager;
@@ -136,47 +138,55 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool preserveFinishedPager = lastPagerPassageKey != null &&
                 pager != null && !pager.IsReading &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             if (backdrop != null)
-                backdrop.sizeDelta = new Vector2(950f, portrait ? 1520f : 530f);
-            authored.sizeDelta = new Vector2(960f, portrait ? 1480f : 540f);
+                backdrop.sizeDelta = new Vector2(950f,
+                    shortPortrait ? 1680f : portrait ? 1520f : 530f);
+            authored.sizeDelta = new Vector2(960f,
+                shortPortrait ? 1640f : portrait ? 1480f : 540f);
             if (paper != null)
-                paper.sizeDelta = new Vector2(920f, portrait ? 1440f : 515f);
+                paper.sizeDelta = new Vector2(920f,
+                    shortPortrait ? 1600f : portrait ? 1440f : 515f);
 
             if (statusIcon != null)
             {
                 SetRect(statusIcon.rectTransform,
-                    portrait ? -356f : -372f, portrait ? 620f : 118f,
+                    portrait ? -356f : -372f, shortPortrait ? 700f : portrait ? 620f : 118f,
                     portrait ? 112f : 76f, portrait ? 112f : 76f);
             }
 
             SetRect(heading.rectTransform,
-                portrait ? 74f : 0f, portrait ? 620f : 209f,
+                portrait ? 74f : 0f, shortPortrait ? 700f : portrait ? 620f : 209f,
                 portrait ? 692f : 820f, portrait ? 96f : 46f);
             SetType(heading, portrait ? 34 : 24);
 
             if (divider != null)
-                SetRect(divider, 0f, portrait ? 544f : 183f, portrait ? 840f : 760f, 2f);
+                SetRect(divider, 0f, shortPortrait ? 624f : portrait ? 544f : 183f,
+                    portrait ? 840f : 760f, 2f);
 
             SetRect(details.rectTransform,
-                portrait ? 0f : 44f, portrait ? 120f : 40f,
+                portrait ? 0f : 44f, shortPortrait ? 200f : portrait ? 120f : 40f,
                 portrait ? 840f : 742f, portrait ? 780f : 277f);
             SetType(details, portrait ? 30 : 18);
 
             SetRect((RectTransform)confirm.transform,
-                portrait ? 0f : -210f, portrait ? -430f : -207f,
-                portrait ? 840f : 340f, portrait ? 88f : 46f);
+                portrait ? 0f : -210f, shortPortrait ? -464f : portrait ? -430f : -207f,
+                portrait ? 840f : 340f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 88f : 46f);
             SetType(confirmLabel, portrait ? 32 : 18);
 
             SetRect((RectTransform)back.transform,
-                portrait ? 0f : 210f, portrait ? -544f : -207f,
-                portrait ? 840f : 340f, portrait ? 88f : 46f);
+                portrait ? 0f : 210f, shortPortrait ? -616f : portrait ? -544f : -207f,
+                portrait ? 840f : 340f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 88f : 46f);
             SetType(backLabel, portrait ? 32 : 18);
 
             if (pager != null)
@@ -185,7 +195,8 @@ namespace Rpg.Runtime
                 {
                     var nextRect = (RectTransform)pager.NextButton.transform;
                     nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-                    nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+                    nextRect.sizeDelta = shortPortrait ? new Vector2(200f, PhonePrimaryControlHeight) :
+                        portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
                 }
                 if (nextLabel != null)
                 {
