@@ -26,12 +26,19 @@ namespace Rpg.Runtime
         private readonly Text progressLabel;
         // On location only: the dark frame behind the portrait, shown only
         // while the portrait has a sprite.
+        private readonly Image dialogueBox;
+        private readonly RectTransform dialogueBoxFill;
         private readonly Image portraitFrame;
         private Action onFinished;
         private bool delivered;
         private bool disposed;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private bool warehouseNextPortrait;
+        private bool warehouseNextShortPortrait;
+        private bool warehouseChromeShortPortrait;
+
+        private const float PhonePrimaryControlHeight = 136f;
 
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
@@ -82,8 +89,10 @@ namespace Rpg.Runtime
                 // The lit warehouse door stays on screen in the night town:
                 // only a dialogue box along the bottom, clear of the player.
                 RpgUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
-                RpgUiTheme.CreateBorderedPanel(authoredView, "M02 Qi Que dialogue box",
+                dialogueBox = RpgUiTheme.CreateBorderedPanel(authoredView, "M02 Qi Que dialogue box",
                     RpgUiTheme.DialogueBoxPosition, RpgUiTheme.DialogueBoxSize);
+                dialogueBoxFill = dialogueBox.transform.Find(
+                    "M02 Qi Que dialogue box fill") as RectTransform;
                 portraitFrame = RpgUiTheme.CreateBorderedPanel(authoredView,
                     "M02 Qi Que portrait frame", RpgUiTheme.DialoguePortraitPosition,
                     RpgUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
@@ -147,7 +156,8 @@ namespace Rpg.Runtime
                 // portrait turn to Qi Que while she speaks.
                 pager.SpeakerPages = true;
                 pager.ReserveNextControlFooter = true;
-                ApplyWarehouseNext(aspect <= 0.60f);
+                bool initialPortrait = aspect <= 0.60f;
+                ApplyWarehouseNext(initialPortrait, initialPortrait && aspect >= 0.50f);
                 pager.HoldChoices(progressButton);
             }
             Refresh();
@@ -174,15 +184,17 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
+            bool portrait = aspect <= 0.60f;
+            bool shortPortrait = portrait && aspect >= 0.50f;
             if (!OnLocation)
             {
-                ApplyCardLayout(aspect <= 0.60f);
+                ApplyCardLayout(portrait, shortPortrait);
                 return;
             }
 
             // Re-page larger narrow-screen type into the existing footer-safe box.
-            bool portrait = aspect <= 0.60f;
-            ApplyWarehouseNext(portrait);
+            ApplyWarehouseChrome(shortPortrait);
+            ApplyWarehouseNext(portrait, shortPortrait);
             int bodySize = portrait ? OnLocationPortraitBodyTextSize : OnLocationBodyTextSize;
             if (dialogue.fontSize == bodySize && dialogue.resizeTextMaxSize == bodySize)
                 return;
@@ -207,54 +219,96 @@ namespace Rpg.Runtime
             }
         }
 
-        private void ApplyWarehouseNext(bool portrait)
+        private void ApplyWarehouseChrome(bool shortPortrait)
         {
-            if (pager == null || warehouseNextPortrait == portrait)
+            if (warehouseChromeShortPortrait == shortPortrait)
+                return;
+            warehouseChromeShortPortrait = shortPortrait;
+            if (dialogueBox != null)
+            {
+                Vector2 fillSize = shortPortrait ? new Vector2(900f, 326f) : RpgUiTheme.DialogueBoxSize;
+                Vector2 boxPos = shortPortrait ? new Vector2(0f, -233f) : RpgUiTheme.DialogueBoxPosition;
+                Vector2 borderPad = new Vector2(2f * RpgUiTheme.DialogueBorderWidth,
+                    2f * RpgUiTheme.DialogueBorderWidth);
+                SetRect(dialogueBox.rectTransform, boxPos.x, boxPos.y,
+                    fillSize.x + borderPad.x, fillSize.y + borderPad.y);
+                if (dialogueBoxFill != null)
+                    dialogueBoxFill.sizeDelta = fillSize;
+            }
+            if (shortPortrait)
+            {
+                SetRect((RectTransform)progressButton.transform,
+                    0f, -296f, 840f, PhonePrimaryControlHeight);
+                SetType(progressLabel, 30, false);
+            }
+            else
+            {
+                SetRect((RectTransform)progressButton.transform,
+                    RpgUiTheme.DialogueAdvancePosition.x, RpgUiTheme.DialogueAdvancePosition.y,
+                    RpgUiTheme.DialogueAdvanceSize.x, RpgUiTheme.DialogueAdvanceSize.y);
+                SetType(progressLabel, 16, true);
+            }
+        }
+
+        private void ApplyWarehouseNext(bool portrait, bool shortPortrait)
+        {
+            if (pager == null ||
+                (warehouseNextPortrait == portrait && warehouseNextShortPortrait == shortPortrait))
                 return;
             warehouseNextPortrait = portrait;
+            warehouseNextShortPortrait = shortPortrait;
             var next = (RectTransform)pager.NextButton.transform;
             // Grow left and down from the pager's existing footer anchor.
             // The portrait control stays below the text and inside the box;
             // the final story action is still held by the pager until reveal.
-            next.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
-            next.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            next.pivot = shortPortrait
+                ? new Vector2(0.82f, 0.90f)
+                : portrait
+                    ? new Vector2(0.75f, 0.78f)
+                    : new Vector2(0.5f, 0.5f);
+            next.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait
+                    ? new Vector2(144f, 76f)
+                    : new Vector2(64f, 26f);
             Text label = pager.NextButton.GetComponentInChildren<Text>(true);
             SetType(label, portrait ? 30 : 14, !portrait);
             label.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
             label.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-10f, -2f);
         }
 
-        private void ApplyCardLayout(bool portrait)
+        private void ApplyCardLayout(bool portrait, bool shortPortrait)
         {
-            if (portraitLayout == portrait)
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             if (backdrop != null)
-                backdrop.sizeDelta = new Vector2(950f, portrait ? 1840f : 530f);
-            authoredView.sizeDelta = new Vector2(960f, portrait ? 1800f : 540f);
+                backdrop.sizeDelta = new Vector2(950f, shortPortrait ? 1660f : portrait ? 1840f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, shortPortrait ? 1640f : portrait ? 1800f : 540f);
             if (paper != null)
-                paper.sizeDelta = new Vector2(920f, portrait ? 1760f : 515f);
+                paper.sizeDelta = new Vector2(920f, shortPortrait ? 1600f : portrait ? 1760f : 515f);
 
             if (stageIcon != null)
                 SetRect(stageIcon.rectTransform,
-                    portrait ? -344f : -346f, portrait ? 770f : 39f,
+                    portrait ? -344f : -346f, shortPortrait ? 690f : portrait ? 770f : 39f,
                     portrait ? 120f : 112f, portrait ? 120f : 112f);
 
             SetRect(heading.rectTransform,
-                portrait ? 72f : 0f, portrait ? 770f : 211f,
+                portrait ? 72f : 0f, shortPortrait ? 690f : portrait ? 770f : 211f,
                 portrait ? 680f : 835f, portrait ? 100f : 50f);
             SetType(heading, portrait ? 32 : 25, !portrait);
 
             SetRect(dialogue.rectTransform,
-                portrait ? 0f : 72f, portrait ? 110f : 39f,
-                portrait ? 840f : 678f, portrait ? 1140f : 265f);
+                portrait ? 0f : 72f, shortPortrait ? 50f : portrait ? 110f : 39f,
+                portrait ? 840f : 678f, shortPortrait ? 1100f : portrait ? 1140f : 265f);
             dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             SetType(dialogue, portrait ? 26 : 21, !portrait);
 
             SetRect((RectTransform)progressButton.transform,
-                0f, portrait ? -642f : -213f,
-                portrait ? 840f : 540f, portrait ? 104f : 55f);
+                0f, shortPortrait ? -650f : portrait ? -642f : -213f,
+                portrait ? 840f : 540f, shortPortrait ? PhonePrimaryControlHeight : portrait ? 104f : 55f);
             SetType(progressLabel, portrait ? 30 : 18, !portrait);
         }
 
