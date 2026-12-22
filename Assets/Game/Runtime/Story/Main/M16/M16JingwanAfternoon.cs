@@ -93,7 +93,10 @@ namespace Rpg.Runtime
                 return false;
             var created = new M16JingwanAfternoon(parent, getInt, setInt, visit, finished);
             var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey,
-                (LandKey, created.Land));
+                (LandKey, created.Land))
+            {
+                LargePortraitChoiceTargets = true
+            };
             created.card = crossing;
             created.CrossingSea = new FogSeaCardBackdrop(crossing, CrossingFogDensity);
             RpgInputAdapter.SetUiContext();
@@ -179,7 +182,10 @@ namespace Rpg.Runtime
 
         private IRpgCampaignStopView StopCard(string heading, string body)
         {
-            var stop = new RpgStoryChoiceCardView(parent, heading, body, (CloseKey, CloseCard));
+            var stop = new RpgStoryChoiceCardView(parent, heading, body, (CloseKey, CloseCard))
+            {
+                LargePortraitChoiceTargets = true
+            };
             card = stop;
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(stop.Panel);
             RpgInputAdapter.SetUiContext();
@@ -206,7 +212,10 @@ namespace Rpg.Runtime
             if (!Live || !onQuay || ActiveCard != null)
                 return;
             var evening = new RpgStoryChoiceCardView(parent, EveningHeadingKey, EveningBodyKey,
-                (StandKey, Stand), (WalkOnKey, CloseCard));
+                (StandKey, Stand), (WalkOnKey, CloseCard))
+            {
+                LargePortraitChoiceTargets = true
+            };
             card = evening;
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(evening.Panel);
             RpgInputAdapter.SetUiContext();
