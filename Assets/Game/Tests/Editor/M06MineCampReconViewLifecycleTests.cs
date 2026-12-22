@@ -258,14 +258,15 @@ namespace Rpg.Tests.Editor
                     view.Pager.FinishAll();
                     Canvas.ForceUpdateCanvases();
 
-                    Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 680f)));
+                    Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 780f)));
                     var confirmRect = (RectTransform)view.ConfirmButton.transform;
                     var confirmLabel = view.ConfirmButton.GetComponentInChildren<Text>();
                     var next = (RectTransform)view.Pager.NextButton.transform;
                     float panelBottom = -view.Panel.rect.height / 2f;
 
                     Assert.That(view.ConfirmButton.IsInteractable(), Is.True);
-                    Assert.That(confirmRect.sizeDelta, Is.EqualTo(new Vector2(842f, 132f)));
+                    Assert.That(confirmRect.sizeDelta, Is.EqualTo(new Vector2(842f, 136f)));
+                    Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(200f, 136f)));
                     Assert.That(confirmRect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
                     Assert.That(confirmRect.anchoredPosition.y + confirmRect.rect.height / 2f,
                         Is.LessThan(next.anchoredPosition.y + next.rect.yMin));
