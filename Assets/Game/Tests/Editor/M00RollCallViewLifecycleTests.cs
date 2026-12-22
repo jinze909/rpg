@@ -139,6 +139,18 @@ namespace Rpg.Tests.Editor
             AssertPortraitLayout(RpgUiLocalization.English);
         }
 
+        [Test]
+        public void ShortPortraitLayoutMeets44PxTouchTargetChinese()
+        {
+            AssertShortPortraitLayout(RpgUiLocalization.Chinese);
+        }
+
+        [Test]
+        public void ShortPortraitLayoutMeets44PxTouchTargetEnglish()
+        {
+            AssertShortPortraitLayout(RpgUiLocalization.English);
+        }
+
         private void AssertPortraitLayout(string language)
         {
             RpgUiLocalization.SetLanguage(language);
@@ -234,10 +246,102 @@ namespace Rpg.Tests.Editor
             Assert.That(deliveredOutcome, Is.EqualTo(M00RollCallOutcome.AnsweredFirst));
         }
 
+        private void AssertShortPortraitLayout(string language)
+        {
+            RpgUiLocalization.SetLanguage(language);
+            string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
+            M00RollCallSequence sequence = Begun();
+            M00RollCallOutcome? deliveredOutcome = null;
+            int continuedCount = 0;
+            view = new M00RollCallView(root.transform, sequence, outcome =>
+            {
+                continuedCount++;
+                deliveredOutcome = outcome;
+            });
+
+            var canvas = view.AuthoredPanel.GetComponentInParent<Canvas>();
+            Assert.That(canvas, Is.Not.Null);
+            var choiceButtons = new[]
+            {
+                view.GetChoiceButton(0),
+                view.GetChoiceButton(1),
+                view.GetChoiceButton(2)
+            };
+            var choiceLabels = new[]
+            {
+                choiceButtons[0].GetComponentInChildren<Text>(),
+                choiceButtons[1].GetComponentInChildren<Text>(),
+                choiceButtons[2].GetComponentInChildren<Text>()
+            };
+            var continueLabel = view.ContinueButton.GetComponentInChildren<Text>();
+
+            view.LayoutForViewportAspect(320f / 568f);
+            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1580f)));
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var rect = (RectTransform)choiceButtons[i].transform;
+                Assert.That(rect.sizeDelta, Is.EqualTo(new Vector2(840f, 134f)));
+                Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
+            }
+            AssertNativePortraitRender(canvas,
+                choiceButtons,
+                new[]
+                {
+                    (view.TitleText, 8, "Title"),
+                    (view.SpeakerText, 8, "Speaker"),
+                    (view.GuidanceText, 8, "Guidance"),
+                    (choiceLabels[0], 8, "Choice0"),
+                    (choiceLabels[1], 8, "Choice1"),
+                    (choiceLabels[2], 8, "Choice2")
+                },
+                viewportWidth: 320,
+                viewportHeight: 568,
+                minButtonHeightPx: 44f);
+            RpgFrameCapture.CaptureOverlayCanvasAt(
+                canvas, "m00-rollcall-short-portrait-choices" + suffix, 320, 568);
+
+            // Answer first call -> finished beat with 44px Continue button.
+            choiceButtons[0].onClick.Invoke();
+            Assert.That(view.IsComplete, Is.True);
+            var continueRect = (RectTransform)view.ContinueButton.transform;
+            Assert.That(continueRect.sizeDelta, Is.EqualTo(new Vector2(840f, 134f)));
+            Assert.That(continueRect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
+            AssertNativePortraitRender(canvas,
+                new[] { view.ContinueButton },
+                new[]
+                {
+                    (view.TitleText, 8, "Title"),
+                    (view.SpeakerText, 8, "Speaker"),
+                    (view.GuidanceText, 8, "Guidance"),
+                    (continueLabel, 8, "ContinueButton")
+                },
+                viewportWidth: 320,
+                viewportHeight: 568,
+                minButtonHeightPx: 44f);
+            RpgFrameCapture.CaptureOverlayCanvasAt(
+                canvas, "m00-rollcall-short-portrait-finished" + suffix, 320, 568);
+
+            // Switching between tall portrait and short portrait must keep each geometry distinct.
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1500f)));
+            Assert.That(continueRect.sizeDelta, Is.EqualTo(new Vector2(840f, 104f)));
+
+            view.LayoutForViewportAspect(320f / 568f);
+            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1580f)));
+            Assert.That(continueRect.sizeDelta, Is.EqualTo(new Vector2(840f, 134f)));
+
+            view.ContinueButton.onClick.Invoke();
+            Assert.That(continuedCount, Is.EqualTo(1));
+            Assert.That(deliveredOutcome, Is.EqualTo(M00RollCallOutcome.AnsweredFirst));
+        }
+
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels,
+            int viewportWidth = 320,
+            int viewportHeight = 800,
+            float minButtonHeightPx = 23.5f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -249,12 +353,14 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("M00 Roll Call 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject(
+                $"M00 Roll Call {viewportWidth}x{viewportHeight} canvas raycast",
+                typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(viewportWidth, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -265,8 +371,9 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min(
+                    (float)viewportWidth / scaler.referenceResolution.x,
+                    (float)viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -279,8 +386,9 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    Assert.That(low.x >= 0f && high.x <= viewportWidth && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= minButtonHeightPx, Is.True,
+                        button.name + $" must fit the {viewportWidth}x{viewportHeight} viewport and meet the {minButtonHeightPx}px touch floor.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
