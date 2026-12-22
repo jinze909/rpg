@@ -370,6 +370,9 @@ namespace Rpg.Runtime
         public static bool NarrowPortrait(float aspect) =>
             aspect > 0f && !float.IsInfinity(aspect) && aspect <= NarrowPortraitAspect;
 
+        public static bool ShortPortrait(float aspect) =>
+            NarrowPortrait(aspect) && aspect >= 0.50f;
+
         public static Vector2 ExitButtonSizeFor(float aspect) =>
             NarrowPortrait(aspect) ? NarrowPortraitExitButtonSize : ExitButtonSize;
 
@@ -402,8 +405,9 @@ namespace Rpg.Runtime
         {
             if (!NarrowPortrait(aspect))
                 aspect = 9f / 16f;
+            bool shortPortrait = ShortPortrait(aspect);
             float halfHeight = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect).y;
-            const float boxHeight = 320f;
+            float boxHeight = shortPortrait ? 420f : 320f;
             float boxTop = -halfHeight + 36f + boxHeight;
             var stage = new NarrowPortraitStage
             {
@@ -413,8 +417,8 @@ namespace Rpg.Runtime
                 Plate = Centered(new Vector2(-270f, boxTop + 20f), new Vector2(360f, 52f)),
                 // Four 30pt lines plus the pager's footer for its next control.
                 Narration = Centered(new Vector2(0f, boxTop - 127f), new Vector2(880f, 186f)),
-                // Room for a two-line control hint.
-                Instructions = Centered(new Vector2(0f, boxTop - 268f), new Vector2(880f, 72f)),
+                // Room for a two-line control hint, clear below the 44px short-portrait NextButton.
+                Instructions = Centered(new Vector2(0f, boxTop - (shortPortrait ? 372f : 268f)), new Vector2(880f, 72f)),
                 Continue = Centered(new Vector2(0f, boxTop + 90f), new Vector2(520f, 64f)),
                 Title = Centered(new Vector2(0f, 256f), new Vector2(700f, 56f)),
                 Subtitle = Centered(new Vector2(0f, 200f), new Vector2(700f, 40f)),
@@ -647,7 +651,7 @@ namespace Rpg.Runtime
                     SetStageType(skipCompletedReplayLabel, narrow ? text : 13, narrow);
                 }
             }
-            ApplyPagerNextControl(narrow);
+            ApplyPagerNextControl(narrow, ShortPortrait(aspect));
         }
 
         private static void SetStageType(Text label, int size, bool narrow)
@@ -663,15 +667,19 @@ namespace Rpg.Runtime
 
         // The pager's "▼ 1/5" control: 30pt on a phone, in the footer the
         // pager keeps clear under the last line, right edge on the text's.
-        private void ApplyPagerNextControl(bool narrow)
+        private void ApplyPagerNextControl(bool narrow, bool shortPortrait)
         {
             if (pager == null || pager.NextButton == null)
                 return;
             if (pager.ReserveNextControlFooter != narrow)
                 pager.ReserveNextControlFooter = narrow;
             var nextRect = (RectTransform)pager.NextButton.transform;
-            nextRect.pivot = narrow ? new Vector2(116f / 150f, 0.5f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = narrow ? new Vector2(150f, 40f) : new Vector2(64f, 26f);
+            nextRect.pivot = shortPortrait ? new Vector2(146f / 180f, 113f / 132f)
+                : narrow ? new Vector2(116f / 150f, 0.5f)
+                : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = shortPortrait ? new Vector2(180f, 132f)
+                : narrow ? new Vector2(150f, 40f)
+                : new Vector2(64f, 26f);
             Text nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             if (nextLabel == null)
                 return;

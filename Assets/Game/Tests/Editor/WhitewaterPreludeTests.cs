@@ -201,6 +201,20 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void S00ShortPortraitLayoutReserves44PxNextControlRoom()
+        {
+            Assert.That(WhitewaterPrelude.ShortPortrait(320f / 568f), Is.True);
+            Assert.That(WhitewaterPrelude.ShortPortrait(320f / 800f), Is.False);
+            Assert.That(WhitewaterPrelude.ShortPortrait(16f / 9f), Is.False);
+            WhitewaterPrelude.NarrowPortraitStage shortPhone =
+                WhitewaterPrelude.NarrowPortraitLayout(320f / 568f);
+            Assert.That(shortPhone.Box.height, Is.EqualTo(420f));
+            Assert.That(shortPhone.Narration.yMin - shortPhone.Instructions.yMax,
+                Is.GreaterThan(101f),
+                "Short-portrait dialogue box must leave room for the 132-unit (44 px) NextButton above instructions.");
+        }
+
         private static Rect Centered(Vector2 center, Vector2 size) =>
             new Rect(center - 0.5f * size, size);
 
