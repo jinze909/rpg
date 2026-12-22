@@ -10,6 +10,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class M04QiQueCupView : IDisposable
     {
+        private const float PhonePrimaryControlHeight = 136f;
+
         private readonly M04QiQueCupEncounter cup;
         private readonly GameObject canvasObject;
         private readonly RectTransform backdrop;
@@ -29,6 +31,7 @@ namespace Rpg.Runtime
         private bool delivered;
         private bool disposed;
         private bool? portraitLayout;
+        private bool shortPortraitLayout;
         private RpgDialoguePager pager;
         private string lastPagerPassageKey;
         private bool restoringFinishedPager;
@@ -118,34 +121,39 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool preserveFinishedPager = lastPagerPassageKey != null &&
                 pager != null && !pager.IsReading &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             if (backdrop != null)
-                backdrop.sizeDelta = new Vector2(950f, portrait ? 1520f : 530f);
-            authored.sizeDelta = new Vector2(960f, portrait ? 1480f : 540f);
+                backdrop.sizeDelta = new Vector2(950f, shortPortrait ? 1680f : portrait ? 1520f : 530f);
+            authored.sizeDelta = new Vector2(960f, shortPortrait ? 1640f : portrait ? 1480f : 540f);
             if (paper != null)
-                paper.sizeDelta = new Vector2(920f, portrait ? 1440f : 515f);
+                paper.sizeDelta = new Vector2(920f, shortPortrait ? 1600f : portrait ? 1440f : 515f);
 
             if (giftIcon != null)
                 SetRect(giftIcon.rectTransform, portrait ? -352f : -346f,
-                    portrait ? 620f : 75f, 112f, 112f);
+                    shortPortrait ? 712f : portrait ? 620f : 75f, 112f, 112f);
 
-            SetRect(heading.rectTransform, portrait ? 74f : 0f, portrait ? 620f : 210f,
+            SetRect(heading.rectTransform, portrait ? 74f : 0f,
+                shortPortrait ? 712f : portrait ? 620f : 210f,
                 portrait ? 692f : 840f, portrait ? 84f : 48f);
             SetType(heading, portrait ? 34 : 24);
 
-            SetRect(dialogue.rectTransform, portrait ? 0f : 72f, portrait ? 276f : 75f,
-                portrait ? 840f : 678f, portrait ? 512f : 175f);
+            SetRect(dialogue.rectTransform, portrait ? 0f : 72f,
+                shortPortrait ? 326f : portrait ? 276f : 75f,
+                portrait ? 840f : 678f, shortPortrait ? 616f : portrait ? 512f : 175f);
             SetType(dialogue, portrait ? 30 : 20);
 
-            float choiceHeight = portrait ? 86f : 40f;
-            float step = choiceHeight + (portrait ? 16f : 5f);
-            float firstChoice = portrait ? -80f :
+            // Short 16:9 phones (320x568) expand Next, choices, and Continue to the 44 px floor.
+            float choiceHeight = shortPortrait ? PhonePrimaryControlHeight : portrait ? 86f : 40f;
+            float step = choiceHeight + (shortPortrait ? 12f : portrait ? 16f : 5f);
+            float firstChoice = shortPortrait ? -256f : portrait ? -80f :
                 RpgUiTheme.CardFooterY(paper, choiceHeight) + (choices.Length - 1) * step;
             for (int i = 0; i < choices.Length; i++)
             {
@@ -155,15 +163,19 @@ namespace Rpg.Runtime
                 SetType(choiceLabels[i], portrait ? 28 : 17);
             }
 
-            SetRect((RectTransform)advance.transform, 0f, portrait ? -560f : RpgUiTheme.CardFooterY(paper, 38f),
-                portrait ? 840f : 460f, portrait ? 88f : 38f);
+            SetRect((RectTransform)advance.transform, 0f,
+                shortPortrait ? -700f : portrait ? -560f : RpgUiTheme.CardFooterY(paper, 38f),
+                portrait ? 840f : 460f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 88f : 38f);
             SetType(advanceLabel, portrait ? 32 : 17);
 
             if (pager != null && pager.NextButton != null)
             {
                 var nextRect = (RectTransform)pager.NextButton.transform;
                 nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-                nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+                nextRect.sizeDelta = shortPortrait
+                    ? new Vector2(200f, PhonePrimaryControlHeight)
+                    : portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
                 if (nextLabel != null)
                 {
                     SetType(nextLabel, portrait ? 30 : 14);
