@@ -11,6 +11,7 @@ namespace Rpg.Tests.Editor
     /// RC-01 (kept marked dead), RC-02 (Shi Leng adopted) and RC-04 (Ding Yue
     /// brought ashore) from the save, so the names are read the way the
     /// session-level tests expect. Without the cases none of them is read.
+    /// The same host also reads M07's settlement for Uncle Liang and Yida.
     /// </summary>
     public sealed class M15RosterCaseSavePathTests
     {
@@ -37,6 +38,17 @@ namespace Rpg.Tests.Editor
             Assert.That(zh, Does.Not.Contain("陈砚"));
             Assert.That(zh, Does.Not.Contain("丁岳"));
             Assert.That(zh, Does.Not.Contain("石棱"));
+        }
+
+        [Test]
+        public void TheHostReadsWhatM07SettledForUncleLiangAndYida()
+        {
+            // The seeded M07 keeps Uncle Liang on the island and hands Yida
+            // to the inspector, so Liang's line is read and Yida does not answer.
+            string zh = OpenAndRead(values =>
+                M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values, recordM15: false));
+            StringAssert.Contains("梁伯，在世，留居。", zh);
+            Assert.That(zh, Does.Not.Contain("易达：“在。”"));
         }
 
         private static string OpenAndRead(Action<Dictionary<string, int>> seed)
