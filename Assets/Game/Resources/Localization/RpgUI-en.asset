@@ -13238,6 +13238,10 @@ MonoBehaviour:
     m_Localized: "\nShen Li sits on a rock, wrings out her soaked sleeves, then pulls the wrench from her belt and wipes the water off it. She wipes it for a long time before she looks up at you.\nShen Li: \"I called three times. Three calls and no answer, and the name gets struck. You were too slow.\"\nYou say: \"I was thinking about what to answer.\"\nShen Li: \"Say 'here.' One word.\"\nThe sky lightens bit by bit. You lay out the next run at Huilan Pass piece by piece: who knows the outer water, who opens the locks inside, who goes under the bell tower. In the end it comes around to the harder question: who has the right to agree to danger on someone else's behalf."
     m_Metadata:
       m_Items: []
+  - m_Id: 7022334844209411
+    m_Localized: "Down the table, someone is passing round a public playbill. Liu Ling's name is still on it."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
