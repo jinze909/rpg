@@ -207,6 +207,164 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void HangingMovesOnlyClosingMarksAndKeepsEveryLine()
+        {
+            var root = new GameObject("Hanging punctuation fixture", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                var generator = new TextGenerator();
+                const string closing = "，。！？、；：）】》〉」』〕］｝”’…—";
+
+                TextGenerationSettings Settings(float width, HorizontalWrapMode wrap)
+                {
+                    var settings = text.GetGenerationSettings(new Vector2(width, 240f));
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = 17;
+                    settings.scaleFactor = 1f;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    settings.horizontalOverflow = wrap;
+                    return settings;
+                }
+
+                bool OpensALineWithClosing(string value, TextGenerationSettings settings)
+                {
+                    generator.Populate(value, settings);
+                    for (int i = 1; i < generator.lineCount; i++)
+                    {
+                        int start = generator.lines[i].startCharIdx;
+                        if (start <= 0 || start >= value.Length || value[start - 1] == '\n')
+                            continue;
+                        if (closing.IndexOf(value[start]) >= 0)
+                            return true;
+                    }
+                    return false;
+                }
+
+                const string scene = "甲乙丙丁，戊己庚辛。甲乙丙丁，戊己庚辛。";
+                float width = 0f;
+                for (float w = 48f; w <= 200f && width == 0f; w++)
+                    if (OpensALineWithClosing(scene, Settings(w, HorizontalWrapMode.Wrap)))
+                        width = w;
+                Assert.That(width, Is.GreaterThan(0f), "Find a width where raw UGUI opens a line with a closing mark.");
+
+                generator.Populate(scene, Settings(width, HorizontalWrapMode.Wrap));
+                int wrappedLines = generator.lineCount;
+                string hung = RpgDialoguePager.HangChineseClosingPunctuation(scene, generator,
+                    Settings(width, HorizontalWrapMode.Wrap));
+                Assert.That(hung, Is.Not.Null);
+                Assert.That(hung.Replace("\n", string.Empty), Is.EqualTo(scene), "Every character survives in order.");
+                var flat = Settings(width, HorizontalWrapMode.Overflow);
+                generator.Populate(hung, flat);
+                Assert.That(generator.lineCount, Is.LessThanOrEqualTo(wrappedLines), "Hanging never adds a line.");
+                Assert.That(OpensALineWithClosing(hung, flat), Is.False, hung);
+                Assert.That(generator.GetPreferredWidth(hung, flat),
+                    Is.LessThanOrEqualTo(width + RpgDialoguePager.MaxHangingPunctuation * 17f + 0.5f),
+                    "Only the hung marks reach past the box.");
+
+                Assert.That(RpgDialoguePager.HangChineseClosingPunctuation(
+                    "Han Qiao checks the ledger, then closes it.", generator, Settings(80f, HorizontalWrapMode.Wrap)),
+                    Is.Null, "English has nothing to hang.");
+                Assert.That(RpgDialoguePager.HangChineseClosingPunctuation(
+                    scene, generator, Settings(1000f, HorizontalWrapMode.Wrap)), Is.Null, "One line has nothing to hang.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        // A page cut to the reference layout has no spare line, so at another
+        // canvas scale the comma cannot take a character down with it. The
+        // page hangs it at the end of the line above instead, and wraps
+        // normally again once the scale no longer needs it.
+        [Test]
+        public void AFullPageHangsTheCommaInsteadOfOpeningALineWithIt()
+        {
+            var root = new GameObject("Full page hanging fixture", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                Canvas canvas = root.GetComponent<Canvas>();
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                const string body = "甲乙丙丁戊己，庚辛壬癸。甲乙丙丁戊己，庚辛壬癸。甲乙丙丁戊己，庚辛壬癸。";
+                text.text = body;
+                text.rectTransform.sizeDelta = new Vector2(200f, 400f);
+                var pager = RpgDialoguePager.Attach(text);
+                var generator = new TextGenerator();
+                const string closing = "，。";
+                bool exercised = false;
+                for (float scale = 0.5f; scale <= 1.6f && !exercised; scale += 0.05f)
+                {
+                    for (int width = 130; width <= 300 && !exercised; width++)
+                    {
+                        canvas.scaleFactor = 1f;
+                        var reference = pager.PageText.GetGenerationSettings(new Vector2(width, 400f));
+                        reference.resizeTextForBestFit = false;
+                        reference.scaleFactor = 1f;
+                        reference.verticalOverflow = VerticalWrapMode.Overflow;
+                        reference.horizontalOverflow = HorizontalWrapMode.Wrap;
+                        string wrapped = RpgDialoguePager.WrapChineseKinsoku(body, generator, reference);
+                        float full = generator.GetPreferredHeight(wrapped, reference);
+                        text.rectTransform.sizeDelta = new Vector2(width, full + 0.25f);
+                        Canvas.ForceUpdateCanvases();
+                        pager.RevealPage();
+                        if (pager.PageCount != 1)
+                            continue;
+                        canvas.scaleFactor = scale;
+                        Canvas.ForceUpdateCanvases();
+                        pager.RevealPage();
+                        if (pager.PageText.horizontalOverflow != HorizontalWrapMode.Overflow)
+                            continue;
+
+                        exercised = true;
+                        string drawn = pager.PageText.text;
+                        Assert.That(pager.CurrentPage, Is.EqualTo(body));
+                        Assert.That(pager.PageCount, Is.EqualTo(1));
+                        Assert.That(drawn.Replace("\n", string.Empty), Is.EqualTo(body));
+                        Vector2 box = pager.PageText.rectTransform.rect.size;
+                        var actual = pager.PageText.GetGenerationSettings(box);
+                        actual.resizeTextForBestFit = false;
+                        actual.verticalOverflow = VerticalWrapMode.Overflow;
+                        generator.Populate(drawn, actual);
+                        for (int n = 1; n < generator.lineCount; n++)
+                        {
+                            int start = generator.lines[n].startCharIdx;
+                            if (start <= 0 || start >= drawn.Length)
+                                continue;
+                            Assert.That(closing.IndexOf(drawn[start]), Is.LessThan(0),
+                                $"At scale {scale}, width {width}, line {n} opens with '{drawn[start]}': {drawn}");
+                        }
+                        Assert.That(generator.GetPreferredHeight(drawn, actual) / actual.scaleFactor,
+                            Is.LessThanOrEqualTo(box.y + 0.5f), "The page keeps its lines.");
+                        Assert.That(generator.GetPreferredWidth(drawn, actual) / actual.scaleFactor,
+                            Is.LessThanOrEqualTo(box.x + RpgDialoguePager.MaxHangingPunctuation * 17f + 0.5f),
+                            "Only the hung marks reach past the box.");
+
+                        canvas.scaleFactor = 1f;
+                        Canvas.ForceUpdateCanvases();
+                        pager.RevealPage();
+                        Assert.That(pager.PageText.horizontalOverflow, Is.EqualTo(HorizontalWrapMode.Wrap),
+                            "Back at the reference scale the page wraps as authored.");
+                        Assert.That(pager.PageText.text, Is.EqualTo(wrapped));
+                    }
+                }
+                Assert.That(exercised, Is.True, "Exercise a full page that would open a line with a comma.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
         // The ST-03 word card from Zhongling showed "，" at the start of its
         // second line at 960x540: the card had wrapped at one canvas scale
         // and was drawn at another. Whatever scale the canvas settles at,

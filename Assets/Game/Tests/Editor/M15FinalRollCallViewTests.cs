@@ -527,7 +527,9 @@ namespace Rpg.Tests.Editor
             settings.resizeTextForBestFit = false;
             settings.fontSize = pageText.fontSize;
             settings.scaleFactor = 1f;
-            settings.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Measure as drawn: a page that hangs a closing mark carries its
+            // own line breaks and is drawn without wrapping.
+            settings.horizontalOverflow = pageText.horizontalOverflow;
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var generator = new TextGenerator())
                 Assert.That(generator.GetPreferredHeight(pageText.text, settings),

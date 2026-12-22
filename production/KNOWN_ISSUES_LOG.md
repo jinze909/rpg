@@ -401,6 +401,7 @@
 - 真正修好需要：分页在缩放变化时重算，并且各场景按页数、页高断言的测试改成按实际缩放量。影响面大，不是一个小修。
 - 未验证：真实玩家常见分辨率（1366×768、1536×864 等）下实际出现的频率。
 - 部分修复（#3167，2026-12-20 合入）：分页不变，只在现有页能同时放下实际缩放和参考缩放两种排法时，按实际缩放重排标点；挤满的页仍用原排法，所以问题不能关闭。
+- 悬挂标点（2026-12-22，分支 `codex/pending/pager-hanging-punctuation`）：挤满的页在实际缩放下会把“，”“。”等排到行首时，`RpgDialoguePager.HangChineseClosingPunctuation` 按实际缩放的断行位置加显式换行，并把行首的一到两个收尾标点留在上一行末尾，这一页改为不自动换行绘制；分页、页数和行数都不变，回到参考缩放即恢复自动换行。不处理：行末是开引号或开括号（需要带一个字下去，挤满的页放不下）、连续三个以上收尾标点，这两种仍按原排法。悬出的标点最多两个字宽，各场景文本框右侧留白够不够，只有真机或截图能确认。测试：`RpgDialogueKinsokuTests.HangingMovesOnlyClosingMarksAndKeepsEveryLine`、`AFullPageHangsTheCommaInsteadOfOpeningALineWithIt`。
 
 ## M07-PIERBATTLE-001 · M07 强行突围栈桥之战，未验证项与占位（2026-12-19）
 
