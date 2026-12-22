@@ -372,6 +372,9 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 568f);
 
                 Canvas canvas = view.Body.GetComponentInParent<Canvas>();
+                string locale = chinese ? "zh" : "en";
+                void CaptureShort(string stage) => RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m08-dock-truth-short-" + stage + "-320x568-" + locale, 320, 568);
                 var nextRect = (RectTransform)view.Pager.NextButton.transform;
                 var nextText = view.Pager.NextButton.GetComponentInChildren<Text>();
                 var hearRect = (RectTransform)view.HearButton.transform;
@@ -391,6 +394,7 @@ namespace Rpg.Tests.Editor
                         new[] { view.Pager.NextButton },
                         new[] { (view.Heading, 9), (nextText, 9) },
                         320, 568, 44f);
+                    CaptureShort("reading");
                 }
 
                 view.Pager.FinishAll();
@@ -398,6 +402,7 @@ namespace Rpg.Tests.Editor
                     new[] { view.HearButton },
                     new[] { (view.Heading, 9), (hearText, 8) },
                     320, 568, 44f);
+                CaptureShort("hear");
 
                 // Switching between short (320x568) and tall (320x800) portrait updates button height
                 // without rewinding a finished pager back into reading mode.
@@ -435,6 +440,7 @@ namespace Rpg.Tests.Editor
                     lowerEdge = rect.anchoredPosition.y - rect.rect.height / 2f;
                 }
                 AssertNativePortraitRender(canvas, responses, responseLabels, 320, 568, 44f);
+                CaptureShort("choices");
 
                 view.FirstResponseButton.onClick.Invoke();
                 Assert.That(session.Stage, Is.EqualTo(M08DockTruthStage.AwaitingHost));
@@ -443,6 +449,7 @@ namespace Rpg.Tests.Editor
                     new[] { view.FinishButton },
                     new[] { (view.Heading, 9), (finishText, 8) },
                     320, 568, 44f);
+                CaptureShort("finish");
 
                 view.FinishButton.onClick.Invoke();
                 Assert.That(writes, Is.EqualTo(1));
