@@ -142,7 +142,10 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         var advanceRect = (RectTransform)view.AdvanceButton.transform;
                         Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
-                        Assert.That(advanceRect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                        if (viewportHeight == 568)
+                            Assert.That(advanceRect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f - 0.01f));
+                        else
+                            Assert.That(advanceRect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
                         Assert.That(view.AdvanceButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                         AssertPortraitOverlayEdges(canvas, new[] { view.AdvanceButton },
                             new[] { view.Pager.NextButton }, viewportHeight: viewportHeight);
