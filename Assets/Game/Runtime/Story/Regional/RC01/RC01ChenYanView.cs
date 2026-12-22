@@ -197,7 +197,7 @@ namespace Rpg.Runtime
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
             nextRect.sizeDelta = portrait
-                ? (large ? new Vector2(196f, 98f) : new Vector2(180f, 72f)) : new Vector2(64f, 26f);
+                ? (large ? new Vector2(196f, 132f) : new Vector2(180f, shortCase ? 132f : 72f)) : new Vector2(64f, 26f);
             SetType(nextLabel, large ? 38 : portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
