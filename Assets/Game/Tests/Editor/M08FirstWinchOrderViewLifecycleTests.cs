@@ -180,6 +180,118 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ShortPortraitWinchControlsAndPagerReach44PxTouchFloorInChinese()
+        {
+            AssertShortPortraitWinchTouchTargets(RpgUiLocalization.Chinese);
+        }
+
+        [Test]
+        public void ShortPortraitWinchControlsAndPagerReach44PxTouchFloorInEnglish()
+        {
+            AssertShortPortraitWinchTouchTargets(RpgUiLocalization.English);
+        }
+
+        private static void AssertShortPortraitWinchTouchTargets(string language)
+        {
+            var root = new GameObject("M08 winch short portrait 44px");
+            string savedLanguage = RpgUiLocalization.Language;
+            M08FirstWinchOrderView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                var session = new M08FirstWinchOrderSession();
+                view = new M08FirstWinchOrderView(root.transform, session, _ => { });
+                view.LayoutForViewportAspect(320f / 568f);
+
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1040f)));
+                Assert.That(((RectTransform)view.PrimaryButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 136f)));
+                Assert.That(((RectTransform)view.SecondaryButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 136f)));
+                Assert.That(((RectTransform)view.FinishButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 136f)));
+                Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta, Is.EqualTo(new Vector2(200f, 136f)));
+
+                if (view.Pager.IsReading && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    AssertShortPortraitButtonTargets(root, new[] { view.Pager.NextButton });
+
+                view.Pager.FinishAll();
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    AssertShortPortraitButtonTargets(root, new[] { view.PrimaryButton, view.SecondaryButton });
+
+                // Switching short (320x568) <-> tall (320x800) portrait updates button heights
+                // without rewinding a finished pager back into reading mode.
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 764f)));
+                Assert.That(((RectTransform)view.PrimaryButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
+                Assert.That(view.Pager.IsReading, Is.False);
+
+                view.LayoutForViewportAspect(320f / 568f);
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1040f)));
+                Assert.That(((RectTransform)view.PrimaryButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 136f)));
+                Assert.That(view.Pager.IsReading, Is.False);
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertShortPortraitButtonTargets(GameObject root, Button[] buttons)
+        {
+            const int width = 320, height = 568;
+            var canvas = buttons[0].GetComponentInParent<Canvas>();
+            var probe = new GameObject("M08 winch short portrait raycast", typeof(Camera));
+            var camera = probe.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 0);
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            var old = (canvas.renderMode, canvas.worldCamera, canvas.planeDistance, canvas.scaleFactor, scaler.enabled);
+            var click = new PointerEventData(EventSystem.current ?? root.AddComponent<EventSystem>())
+                { button = PointerEventData.InputButton.Left };
+            try
+            {
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                scaler.enabled = false;
+                canvas.scaleFactor = Mathf.Min(width / scaler.referenceResolution.x, height / scaler.referenceResolution.y);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                var corners = new Vector3[4];
+                var result = new List<RaycastResult>();
+                var raycaster = canvas.GetComponent<GraphicRaycaster>();
+                foreach (var button in buttons)
+                {
+                    ((RectTransform)button.transform).GetWorldCorners(corners);
+                    Vector2 lower = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+                    Vector2 upper = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+                    Assert.That(upper.y - lower.y + 0.001f, Is.GreaterThanOrEqualTo(44f), button.name);
+                    Assert.That(lower.x >= 0f && upper.x <= width && lower.y >= 0f && upper.y <= height, Is.True, button.name);
+                    foreach (float y in new[] { lower.y + 1f, upper.y - 1f })
+                    {
+                        click.position = new Vector2((lower.x + upper.x) * 0.5f, y);
+                        result.Clear();
+                        raycaster.Raycast(click, result);
+                        Assert.That(result, Is.Not.Empty, button.name);
+                        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(result[0].gameObject);
+                        Assert.That(handler, Is.SameAs(button.gameObject), button.name);
+                    }
+                }
+            }
+            finally
+            {
+                (canvas.renderMode, canvas.worldCamera, canvas.planeDistance, canvas.scaleFactor, scaler.enabled) = old;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.DestroyImmediate(probe);
+            }
+        }
+
         private static void ClickShortPortraitDeliveryEdge(GameObject root, Button button)
         {
             const int width = 320, height = 568;
@@ -210,7 +322,7 @@ namespace Rpg.Tests.Editor
                 ((RectTransform)button.transform).GetWorldCorners(corners);
                 Vector2 lower = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                 Vector2 upper = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                Assert.That(upper.y - lower.y + 0.001f, Is.GreaterThanOrEqualTo(24f));
+                Assert.That(upper.y - lower.y + 0.001f, Is.GreaterThanOrEqualTo(44f));
                 Assert.That(lower.x >= 0f && upper.x <= width && lower.y >= 0f && upper.y <= height, Is.True);
                 var result = new List<RaycastResult>();
                 var raycaster = canvas.GetComponent<GraphicRaycaster>();
