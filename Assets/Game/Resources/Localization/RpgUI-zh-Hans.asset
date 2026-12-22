@@ -13238,6 +13238,10 @@ MonoBehaviour:
     m_Localized: "长桌那头，有人在传看一张公开的戏单。柳翎的名字还在上面。"
     m_Metadata:
       m_Items: []
+  - m_Id: 6932611252633816
+    m_Localized: "下一个名字是陶霁。她不在。册子上记着她的去向：在外地，做流动修补匠。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -13242,6 +13242,10 @@ MonoBehaviour:
     m_Localized: "Down the table, someone is passing round a public playbill. Liu Ling's name is still on it."
     m_Metadata:
       m_Items: []
+  - m_Id: 6932611252633816
+    m_Localized: "The next name is Tao Ji. She isn't here. The roster notes where she is: away, working as a traveling mender.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
