@@ -414,6 +414,36 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.WastebasketButton.IsInteractable(), Is.False);
                 Assert.That(view.Session.Phase, Is.EqualTo(ST01WhiteReedPhase.InspectBackstage));
             });
+
+            // Advance to Liu Man's speaker-split passage (guaranteed >= 2 pages in ZH and EN)
+            // so pager.NextButton stays active after RevealPage() in EditMode tests.
+            if (view.WastebasketButton.IsInteractable())
+                Choose(view, view.WastebasketButton);
+            Choose(view, view.RehearsalBookButton);
+            Choose(view, view.LedgerButton);
+            Choose(view, view.AskLiuManButton);
+
+            var nextRect = (RectTransform)view.Pager.NextButton.transform;
+            var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+            Assert.That(view.Pager.HasMorePages, Is.True);
+            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+            Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)));
+            view.Pager.RevealPage();
+
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                "st01-backstage-reading-320x568-" + (chinese ? "zh" : "en"), 320, 568);
+            AssertNativeShortPortraitRender(canvas,
+                new[] { view.Pager.NextButton },
+                new[]
+                {
+                    (view.Heading, 8, "Heading"),
+                    (view.Pager.PageText, 9, "Body"),
+                    (nextLabel, 9, "NextLabel")
+                },
+                drive: null);
+
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
             Assert.That(facts.Writes, Is.Empty, "Inspecting backstage props must not write final facts.");
         }
 
