@@ -449,7 +449,24 @@ namespace Rpg.Tests.Editor
                         Assert.That(session.TryCommit(read, (k, v) => values[k] = v), Is.True);
                     }))
                 {
+                    Canvas canvas = view.Body.GetComponentInParent<Canvas>();
+                    string language = chinese ? "zh" : "en";
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Assert.That(view.Pager.IsReading, Is.True);
+                    Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta,
+                        Is.EqualTo(new Vector2(180f, 132f)));
+                    view.Pager.RevealPage();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                        "st03-bathhouse-reading-" + language + "-320x568", 320, 568);
+                    AssertNativePortraitRender(canvas, new[] { view.Pager.NextButton }, new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (view.Pager.PageText, 8, "Body"),
+                        (view.Pager.NextButton.GetComponentInChildren<Text>(true), 8, "NextLabel")
+                    }, 568, 43.9f, false);
                     view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta,
+                        Is.EqualTo(new Vector2(180f, 72f)));
                     foreach (Button step in new[] { view.BoilerClueButton, view.LockersClueButton,
                         view.LettersClueButton, view.InterviewWuSuButton, view.MakeSafeRouteButton,
                         view.CompleteTrialNightButton, view.ReconcileBudgetButton })
@@ -470,8 +487,6 @@ namespace Rpg.Tests.Editor
                         Assert.That(button.IsInteractable(), Is.True);
                         Assert.That(((RectTransform)button.transform).rect.height, Is.EqualTo(132f));
                     }
-                    Canvas canvas = view.Body.GetComponentInParent<Canvas>();
-                    string language = chinese ? "zh" : "en";
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
                         "st03-bathhouse-plans-" + language + "-320x568", 320, 568);
                     AssertNativePortraitRender(canvas, buttons, new[]

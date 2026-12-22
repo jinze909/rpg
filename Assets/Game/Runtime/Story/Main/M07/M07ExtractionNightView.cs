@@ -26,6 +26,7 @@ namespace Rpg.Runtime
         private readonly RectTransform panelBorder;
         private readonly RectTransform panelBacking;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private readonly Text heading;
         private readonly Text body;
         private readonly RpgPixelArtManifest artManifest;
@@ -69,6 +70,9 @@ namespace Rpg.Runtime
         public const float VoyageSeaMargin = 12f;
         /// <summary>Screens this narrow or narrower use the tall portrait panel.</summary>
         public const float PortraitAspectLimit = 0.60f;
+        /// <summary>Short portrait screens (between 9:18 and 3:5) need a taller bottom panel for 44 px buttons.</summary>
+        private const float ShortPortraitAspectFloor = 0.50f;
+        private const float PhonePrimaryControlHeight = 136f;
         private static readonly Color VoyageBackdropColor = new Color(0.03f, 0.06f, 0.08f, 1f);
 
         public M07ExtractionNightSession Session => session;
@@ -252,7 +256,8 @@ namespace Rpg.Runtime
             (activePierBattle as M07PierBattle)?.LayoutForViewportAspect(aspect);
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= PortraitAspectLimit;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect > ShortPortraitAspectFloor;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
             {
                 LayoutVoyageSea();
                 return;
@@ -265,44 +270,59 @@ namespace Rpg.Runtime
                 (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
                  (!pager.IsReading && pager.PageIndex > 0));
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 844f : 264f;
+            float height = shortPortrait ? 1168f : portrait ? 844f : 264f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height * 0.5f + 10f);
 
-            SetRect(heading.rectTransform, portrait ? -80f : -40f, portrait ? 372f : 106f,
+            SetRect(heading.rectTransform, portrait ? -80f : -40f,
+                shortPortrait ? 532f : portrait ? 372f : 106f,
                 portrait ? 682f : 762f, portrait ? 56f : 28f);
-            SetType(heading, portrait ? 32 : 19);
+            SetType(heading, shortPortrait ? 30 : portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, portrait ? 0f : -40f, portrait ? 160f : 28f,
-                portrait ? 842f : 762f, portrait ? 336f : 120f);
+            SetRect(body.rectTransform, portrait ? 0f : -40f,
+                shortPortrait ? 342f : portrait ? 160f : 28f,
+                portrait ? 842f : 762f,
+                shortPortrait ? 300f : portrait ? 336f : 120f);
             LayoutReadingType();
 
             if (primaryIcon != null)
-                primaryIcon.rectTransform.anchoredPosition = portrait
-                    ? new Vector2(314f, 372f) : new Vector2(388f, 90f);
+                primaryIcon.rectTransform.anchoredPosition = shortPortrait
+                    ? new Vector2(314f, 532f)
+                    : portrait ? new Vector2(314f, 372f) : new Vector2(388f, 90f);
             if (secondaryIcon != null)
-                secondaryIcon.rectTransform.anchoredPosition = portrait
-                    ? new Vector2(388f, 372f) : new Vector2(388f, 24f);
+                secondaryIcon.rectTransform.anchoredPosition = shortPortrait
+                    ? new Vector2(388f, 532f)
+                    : portrait ? new Vector2(388f, 372f) : new Vector2(388f, 24f);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 float x = portrait ? 0f : (i % 2 == 0 ? -216f : 216f);
-                float y = portrait ? (-106f - 86f * i) : (i < 2 ? -54f : -100f);
+                float y = shortPortrait
+                    ? (-48f - 148f * i)
+                    : portrait ? (-106f - 86f * i) : (i < 2 ? -54f : -100f);
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
-                    portrait ? 842f : 414f, portrait ? 72f : 36f);
+                    portrait ? 842f : 414f,
+                    shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 36f);
                 SetType(choiceLabels[i], portrait ? 28 : 14);
+                choiceLabels[i].resizeTextMinSize = shortPortrait ? 24 : 10;
             }
 
             SetRect((RectTransform)taoJiVesselButton.transform,
-                portrait ? 0f : 388f, portrait ? -39f : -50f,
-                portrait ? 842f : 240f, portrait ? 56f : 24f);
-            SetType(taoJiVesselLabel, portrait ? 24 : 12);
+                portrait ? 0f : 388f,
+                shortPortrait ? 100f : portrait ? -39f : -50f,
+                portrait ? 842f : 240f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 56f : 24f);
+            SetType(taoJiVesselLabel, shortPortrait ? 26 : portrait ? 24 : 12);
+            taoJiVesselLabel.resizeTextMinSize = shortPortrait ? 24 : 10;
 
             SetRect((RectTransform)advanceButton.transform,
-                portrait ? 0f : 302f, portrait ? -340f : -100f,
-                portrait ? 842f : 222f, portrait ? 72f : 36f);
+                portrait ? 0f : 302f,
+                shortPortrait ? -492f : portrait ? -340f : -100f,
+                portrait ? 842f : 222f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 36f);
             LayoutAdvanceType();
 
             LayoutNextCaption();
@@ -418,13 +438,15 @@ namespace Rpg.Runtime
             // The one continuation on the consequence screen should be
             // easy to spot at 320px, without moving its existing hit target.
             SetType(advanceLabel, !portraitLayout ? 15 : liangResult ? 36 : 28);
+            advanceLabel.resizeTextMinSize = shortPortraitLayout ? 24 : 10;
             var control = (RectTransform)advanceButton.transform;
             // On a 320px-wide phone the legacy 72-unit button is only 24px
             // tall. Expand this advance in the empty bottom of the voyage card.
             bool portraitVoyage = portraitLayout &&
                 session.Stage == M07ExtractionStage.ReturnVoyage;
             control.sizeDelta = new Vector2(control.sizeDelta.x,
-                portraitVoyage ? 132f : portraitLayout ? 72f : 36f);
+                shortPortraitLayout ? PhonePrimaryControlHeight
+                    : portraitVoyage ? 132f : portraitLayout ? 72f : 36f);
         }
 
         private void LayoutReadingType()
@@ -450,9 +472,19 @@ namespace Rpg.Runtime
         {
             bool portrait = portraitLayout;
             bool voyageCaption = portrait && session.Stage == M07ExtractionStage.ReturnVoyage;
+            var target = (RectTransform)pager.NextButton.transform;
+            if (shortPortraitLayout)
+            {
+                target.pivot = new Vector2(1f, 1f);
+                target.sizeDelta = new Vector2(200f, PhonePrimaryControlHeight);
+                SetType(nextLabel, 28);
+                nextLabel.resizeTextForBestFit = false;
+                nextLabel.rectTransform.offsetMin = new Vector2(10f, 0f);
+                nextLabel.rectTransform.offsetMax = new Vector2(-10f, 0f);
+                return;
+            }
             // Keep the extraction pager footer readable without changing the
             // return-voyage caption or the legacy landscape control.
-            var target = (RectTransform)pager.NextButton.transform;
             target.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
             target.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             SetType(nextLabel, voyageCaption ? 27 : portrait ? 30 : 14);
