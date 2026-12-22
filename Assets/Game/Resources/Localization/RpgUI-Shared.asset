@@ -13219,6 +13219,22 @@ MonoBehaviour:
     m_Key: m05.fog_night.epilogue.slip_past
     m_Metadata:
       m_Items: []
+  - m_Id: 8727416969256896
+    m_Key: m11.reverse_rescue.cove.her_friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7353349979588384
+    m_Key: m11.reverse_rescue.cove.landing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4769976184722060
+    m_Key: m11.reverse_rescue.cove.oulin_counts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5384130021597552
+    m_Key: m11.reverse_rescue.cove.shen_talks
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

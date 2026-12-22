@@ -360,6 +360,17 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static string M11CoveText(M11ReverseRescueView view)
+        {
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                return view.Body.text;
+            }
+            finally { RpgUiLocalization.SetLanguage(language); }
+        }
+
         [Test]
         public void FullFlowWithShenLiAbsentOulinAndRC05EnlistedCommitsShoreBoatmanOnce()
         {
@@ -401,6 +412,14 @@ namespace Rpg.Tests.Editor
 
                 view.AnswerPresentButton.onClick.Invoke();
                 Assert.That(host.Session.Phase, Is.EqualTo(M11Phase.PostRescuePact));
+                // SCENE_SCRIPT_M11 sections 3-4: her craft and her new friends
+                // got you out; the cove landing comes before her "say 'here'".
+                string cove = M11CoveText(view);
+                Assert.That(cove, Does.Contain("她带来的是她的手艺，和她新交的朋友。这一次，是他们把你救了出来。"));
+                Assert.That(cove, Does.Contain("那个孩子终于哭了出来").And.Contain("把湿透的袖子拧干"));
+                Assert.That(cove.IndexOf("他们把你救了出来"), Is.LessThan(cove.IndexOf("答‘在’。就一个字。")));
+                Assert.That(cove, Does.Not.Contain("欧林点着人数"),
+                    "Oulin counts heads only when he came along.");
 
                 view.MutualDivisionButton.onClick.Invoke();
                 view.ConfirmRescueButton.onClick.Invoke();
