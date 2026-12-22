@@ -205,7 +205,7 @@ namespace Rpg.Runtime
 
             var actorSize = new Vector2(32f, 48f);
             oldWomanImage = RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView,
-                "M00 old woman wiping Hao Lie’s name", new Vector2(OldWomanX, LaneY),
+                "M00 old woman wiping Hao Lie's name", new Vector2(OldWomanX, LaneY),
                 actorSize, artManifest?.M00MemorialWoman);
             // The blue-cuffed former soldiers watch from the crowd edge.
             RpgStoryArtResolver.CreateOrUpdatePixelIcon(authoredView, "M00 blue-cuffed watcher left",

@@ -483,6 +483,21 @@ def check_localization_code_keys() -> list[str]:
             for k in LOC_CALL.findall(strip_cs_comments(read(f))) if k not in keys]
 
 
+CS_STRING = re.compile(r'(?<![@\w])"((?:[^"\\\n]|\\.)*)"')
+CJK_TEXT = re.compile("[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]")
+
+
+def check_english_inline_punctuation() -> list[str]:
+    """English text written in game code follows the tables' rule (see CJK_PUNCTUATION_IN_ENGLISH):
+    a string literal with Latin letters and no CJK uses straight quotes and "..."."""
+    out = []
+    for f in _cs(RUNTIME):
+        for s in CS_STRING.findall(strip_cs_comments(read(f))):
+            if re.search("[A-Za-z]", s) and not CJK_TEXT.search(s) and CJK_PUNCTUATION_IN_ENGLISH.search(s):
+                out.append(f"loc: {f} English literal {s[:40]!r} uses curly quotes or \u2026; use ' \" and ...")
+    return out
+
+
 # --- Merge hygiene -------------------------------------------------------
 
 CONFLICT_MARKER = re.compile(r"^(<{7}|>{7})(?: |$)", re.M)
@@ -692,6 +707,7 @@ CHECKS = {
     "localization": check_localization,
     "locsources": check_localization_sources,
     "lockeys": check_localization_code_keys,
+    "locinline": check_english_inline_punctuation,
     "narrative": check_superseded,
     "agents": check_agents_and_skills,
     "budget": check_budget,

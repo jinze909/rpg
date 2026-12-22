@@ -93,7 +93,7 @@ namespace Rpg.Tests.Editor
                 AssertAuthoredImage(memorial, "M00 memorial stone", "memorial_polished_stele");
                 AssertAuthoredImage(memorial, "M00 memorial statue", "memorial_statue");
                 AssertAuthoredImage(memorial, "M00 small stage", "memorial_small_stage");
-                AssertAuthoredImage(memorial, "M00 old woman wiping Hao Lie’s name", "memorial_woman_wiping");
+                AssertAuthoredImage(memorial, "M00 old woman wiping Hao Lie's name", "memorial_woman_wiping");
                 AssertAuthoredImage(memorial, "M00 blue-cuffed watcher left", "blue_cuff_veteran");
                 AssertAuthoredImage(memorial, "M00 Xiaodou in oversized uniform", "xiaodou_costumed_sugar_figure");
                 var squareCanvas = memorial.GetComponentsInChildren<Canvas>(true)
