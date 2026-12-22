@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEngine;
 using UnityEngine.Localization.Tables;
+using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -269,6 +270,79 @@ namespace Rpg.Tests.Editor
                     "A repeated S00 visit must not promise loading an unavailable checkpoint.");
                 Assert.That(zh.GetEntry(key)?.LocalizedValue, Does.Contain("重玩"),
                     "The same replay warning must remain readable after switching language.");
+            }
+        }
+
+        [Test]
+        public void S00ShortPortraitNextControlReaches44PxInBothLanguages()
+        {
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                    var root = new GameObject("S00 short portrait next control " + suffix);
+                    try
+                    {
+                        var stage = root.AddComponent<WhitewaterPrelude>();
+                        stage.Begin(() => { });
+                        stage.LayoutForAspect(320f / 568f);
+                        stage.Pager.RevealPage();
+                        Canvas.ForceUpdateCanvases();
+
+                        Assert.That(stage.Pager.HasMorePages, Is.True, suffix);
+                        Assert.That(stage.Pager.NextButton.gameObject.activeInHierarchy, Is.True, suffix);
+
+                        var nextRect = (RectTransform)stage.Pager.NextButton.transform;
+                        Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)), suffix);
+                        Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(146f / 180f, 113f / 132f)), suffix);
+                        Text nextLabel = stage.Pager.NextButton.GetComponentInChildren<Text>(true);
+                        Assert.That(nextLabel, Is.Not.Null, suffix);
+                        Assert.That(nextLabel.fontSize, Is.EqualTo(WhitewaterPrelude.NarrowPortraitTextSize), suffix);
+
+                        var canvas = (RectTransform)stage.transform.Find("S00 Whitewater playable canvas");
+                        Assert.That(canvas, Is.Not.Null, suffix);
+                        var boxRect = (RectTransform)canvas.Find("S00 dialogue box");
+                        Assert.That(boxRect, Is.Not.Null, suffix);
+                        Bounds nextBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas, nextRect);
+                        Bounds pageBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                            canvas, stage.Pager.PageText.rectTransform);
+                        Bounds boxBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas, boxRect);
+                        WhitewaterPrelude.NarrowPortraitStage phone = WhitewaterPrelude.NarrowPortraitLayout(320f / 568f);
+
+                        Assert.That(nextBounds.max.y, Is.LessThan(pageBounds.min.y),
+                            "Short-portrait NextButton must stay below revealed body text: " + suffix);
+                        Assert.That(nextBounds.min.y, Is.GreaterThan(phone.Instructions.yMax),
+                            "Short-portrait NextButton must stay clear above the control hint: " + suffix);
+                        Assert.That(nextBounds.min.x, Is.GreaterThanOrEqualTo(boxBounds.min.x - 0.5f), suffix);
+                        Assert.That(nextBounds.max.x, Is.LessThanOrEqualTo(boxBounds.max.x + 0.5f), suffix);
+                        Assert.That(nextBounds.min.y, Is.GreaterThanOrEqualTo(boxBounds.min.y - 0.5f), suffix);
+
+                        RpgFrameCapture.CaptureWhitewaterAt(stage, "s00-short-portrait-next-" + suffix, 320, 568);
+
+                        int pageBefore = stage.Pager.PageIndex;
+                        stage.Pager.NextButton.onClick.Invoke();
+                        Assert.That(stage.Pager.PageIndex, Is.EqualTo(pageBefore + 1), suffix);
+
+                        stage.LayoutForAspect(320f / 800f);
+                        Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(150f, 40f)), suffix);
+                        Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(116f / 150f, 0.5f)), suffix);
+
+                        stage.LayoutForAspect(16f / 9f);
+                        Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)), suffix);
+                        Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)), suffix);
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(root);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
             }
         }
 
