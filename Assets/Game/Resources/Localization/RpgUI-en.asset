@@ -13258,6 +13258,18 @@ MonoBehaviour:
     m_Localized: "You walk with her, finding the way by what she remembers. The narrow bridge over the river has become two, side by side. She stands at the end a moment, takes the left one, and halfway across looks back at the right.\nTwo signs hang over the old shop door. The old one has lost half its letters, its wood rain-soaked black; the new one is clean-lettered, its paint still bright.\nThe girl who opens the door still has a measuring rule in her hand. She is Tao Ji's niece, Tao Xiaoman. Tao Ji was still an apprentice when she was taken. In the years since, the shop passed to Xiaoman, and so, by law, did the compensation ledger and the deed.\nXiaoman: \"Auntie?\"\nTao Ji: \"Look how you've grown.\"\nXiaoman: \"You look... hardly changed.\"\nTao Ji: \"You look like you're measuring me.\"\nXiaoman tucks the rule behind her back.\nXiaoman: \"Habit of the trade.\"\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 7173790507599434
+    m_Localized: "\nSeveral men in old clothes, as they reach the tables, unpick the blue cloth from their sleeves, fold it, lay it on the corner of the table, and walk to the dock with their tickets.\nThe blue cloth on the corner of the table piles higher.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5411797698660000
+    m_Localized: "Some do not unpick theirs. They take back their tickets, look at them a while, and walk back to the wall to stand beside the line of soldiers. Yi Lei writes their names in the book too: staying by their own choice.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7396811299449579
+    m_Localized: "Some do not unpick theirs. They take back their tickets, look at them a while, and walk back to the wall to stand beside the line of soldiers. The supervisor writes their names in the book too: staying by their own choice.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
