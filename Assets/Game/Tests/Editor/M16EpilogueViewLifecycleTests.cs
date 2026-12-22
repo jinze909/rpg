@@ -431,6 +431,116 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void PortraitPhasesExpose44PxNextTapAreaWithoutCoveringTextOrOverflowingPanel()
+        {
+            string previousLanguage = RpgUiLocalization.Language;
+            foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+            {
+                var root = new GameObject($"M16 portrait next tap area {language}");
+                var values = new Dictionary<string, int>();
+                M16EpilogueView view = null;
+                try
+                {
+                    M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values);
+                    Func<string, int> read = Reader(values);
+                    Action<string, int> write = (k, v) => values[k] = v;
+                    Assert.That(M16EpilogueSession.TryCreateFromSavedFacts(
+                        read, true, M16RespectAgencyTone.RespectedOthersChoices,
+                        out M16EpilogueSession session), Is.True);
+
+                    RpgUiLocalization.SetLanguage(language);
+                    view = new M16EpilogueView(root.transform, session, spot =>
+                    {
+                        Assert.That(session.TryChooseStandingSpotAndCommit(spot, read, write), Is.True);
+                    });
+
+                    // AfternoonWalk (short portrait 320x568 and tall portrait 320x800).
+                    view.LayoutForViewportAspect(320f / 568f);
+                    AssertPortraitNextTapArea(view, expectActiveInHierarchy: view.Pager.HasMorePages);
+                    view.LayoutForViewportAspect(320f / 800f);
+                    AssertPortraitNextTapArea(view, expectActiveInHierarchy: view.Pager.HasMorePages);
+                    view.Pager.FinishAll();
+                    Assert.That(FindPortraitNextTapArea(view).gameObject.activeInHierarchy, Is.False);
+
+                    // DeskLettersAndRegister (320x568).
+                    view.ProceedToDeskButton.onClick.Invoke();
+                    Assert.That(session.Phase, Is.EqualTo(M16Phase.DeskLettersAndRegister));
+                    view.LayoutForViewportAspect(320f / 568f);
+                    if (!view.Pager.HasMorePages)
+                        view.ReadNextLetterButton.onClick.Invoke();
+                    Assert.That(view.Pager.HasMorePages, Is.True);
+                    AssertPortraitNextTapArea(view, expectActiveInHierarchy: true);
+                    view.Pager.FinishAll();
+                    Assert.That(FindPortraitNextTapArea(view).gameObject.activeInHierarchy, Is.False);
+
+                    // FinalStandingAndFadeOut (tall portrait 320x800 and short portrait 320x568).
+                    view.StepOutsideButton.onClick.Invoke();
+                    Assert.That(session.Phase, Is.EqualTo(M16Phase.FinalStandingAndFadeOut));
+                    view.LayoutForViewportAspect(320f / 800f);
+                    Assert.That(view.Pager.HasMorePages, Is.True);
+                    AssertPortraitNextTapArea(view, expectActiveInHierarchy: true);
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Assert.That(view.Pager.HasMorePages, Is.True);
+                    AssertPortraitNextTapArea(view, expectActiveInHierarchy: true);
+                    view.Pager.FinishAll();
+                    Assert.That(FindPortraitNextTapArea(view).gameObject.activeInHierarchy, Is.False);
+
+                    // Completed (320x568).
+                    view.SteleButton.onClick.Invoke();
+                    Assert.That(session.Phase, Is.EqualTo(M16Phase.Completed));
+                    view.LayoutForViewportAspect(320f / 568f);
+                    AssertPortraitNextTapArea(view, expectActiveInHierarchy: view.Pager.HasMorePages);
+
+                    // Returning to landscape disables the portrait-only hit area.
+                    view.LayoutForViewportAspect(16f / 9f);
+                    Assert.That(FindPortraitNextTapArea(view).gameObject.activeSelf, Is.False);
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        private static Image FindPortraitNextTapArea(M16EpilogueView view)
+        {
+            var nextTarget = (RectTransform)view.Pager.NextButton.transform;
+            Transform child = nextTarget.Find("M16 portrait desk page tap area");
+            Assert.That(child, Is.Not.Null);
+            return child.GetComponent<Image>();
+        }
+
+        private static void AssertPortraitNextTapArea(M16EpilogueView view, bool expectActiveInHierarchy)
+        {
+            Canvas.ForceUpdateCanvases();
+            Image hit = FindPortraitNextTapArea(view);
+            Assert.That(hit.gameObject.activeSelf, Is.True);
+            Assert.That(hit.gameObject.activeInHierarchy, Is.EqualTo(expectActiveInHierarchy));
+            Assert.That(hit.raycastTarget, Is.True);
+            Assert.That(hit.color.a, Is.Zero);
+            Assert.That(hit.rectTransform.rect.size * (320f / 960f), Is.EqualTo(new Vector2(44f, 44f)));
+
+            if (!expectActiveInHierarchy)
+                return;
+
+            var nextTarget = (RectTransform)view.Pager.NextButton.transform;
+            var panel = (RectTransform)nextTarget.parent;
+            var body = view.Pager.PageText.rectTransform;
+            var corners = new Vector3[4];
+            hit.rectTransform.GetWorldCorners(corners);
+            foreach (Vector3 corner in corners)
+                Assert.That(panel.rect.Contains((Vector2)panel.InverseTransformPoint(corner)), Is.True,
+                    "The 44 px portrait tap area must stay inside the epilogue panel.");
+            var highestTap = (Vector2)panel.InverseTransformPoint(corners[1]);
+            body.GetWorldCorners(corners);
+            var lowestInk = (Vector2)panel.InverseTransformPoint(corners[0]);
+            Assert.That(highestTap.y, Is.LessThanOrEqualTo(lowestInk.y + 0.1f),
+                "The 44 px portrait tap area must stay below the reading text.");
+        }
+
         private static void AssertControlVisible(Button button)
         {
             Assert.That(button.gameObject.activeSelf, Is.True);
