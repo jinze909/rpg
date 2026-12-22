@@ -27,7 +27,10 @@ namespace Rpg.Runtime
         private readonly Text finishLabel;
         private Func<M08DockTruthResponse, bool> recordResponse;
         private bool acknowledging;
+        // Expand draws the 960-wide reference canvas at one third scale on a 320px phone.
+        private const float PhonePrimaryControlHeight = 136f;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
         private Text nextLabel;
@@ -136,7 +139,8 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool sameRenderedPassage = lastPagerPassageKey != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
@@ -145,39 +149,48 @@ namespace Rpg.Runtime
                 !pager.IsReading &&
                 string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 760f : 248f;
+            float height = shortPortrait ? 1040f : portrait ? 760f : 248f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 390f : 134f);
+            panel.anchoredPosition = new Vector2(0f, shortPortrait ? 530f : portrait ? 390f : 134f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 332f : 98f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f, shortPortrait ? 462f : portrait ? 332f : 98f,
+                842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 144f : 20f, 842f, portrait ? 296f : 120f);
+            SetRect(body.rectTransform, 0f, shortPortrait ? 220f : portrait ? 144f : 20f,
+                842f, shortPortrait ? 380f : portrait ? 296f : 120f);
             SetType(body, portrait ? 29 : 15);
 
-            SetRect((RectTransform)hearButton.transform, 0f, portrait ? -114f : -83f,
-                portrait ? 842f : 418f, portrait ? 72f : 38f);
+            float buttonHeight = shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 38f;
+            float firstButtonY = shortPortrait ? -62f : portrait ? -114f : -83f;
+            float responseStep = shortPortrait ? 154f : 86f;
+
+            SetRect((RectTransform)hearButton.transform, 0f, firstButtonY,
+                portrait ? 842f : 418f, buttonHeight);
             SetType(hearLabel, portrait ? 28 : 15);
 
             for (int i = 0; i < responseButtons.Length; i++)
             {
                 float x = portrait ? 0f : (-286f + 286f * i);
-                float y = portrait ? (-114f - 86f * i) : -83f;
+                float y = portrait ? (firstButtonY - responseStep * i) : -83f;
                 SetRect((RectTransform)responseButtons[i].transform, x, y,
-                    portrait ? 842f : 280f, portrait ? 72f : 38f);
+                    portrait ? 842f : 280f, buttonHeight);
                 SetType(responseLabels[i], portrait ? 28 : 14);
             }
 
-            SetRect((RectTransform)finishButton.transform, 0f, portrait ? -114f : -105f,
-                portrait ? 842f : 388f, portrait ? 72f : 34f);
+            SetRect((RectTransform)finishButton.transform, 0f,
+                portrait ? firstButtonY : -105f,
+                portrait ? 842f : 388f, shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 34f);
             SetType(finishLabel, portrait ? 28 : 15);
 
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait
-                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            nextRect.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
