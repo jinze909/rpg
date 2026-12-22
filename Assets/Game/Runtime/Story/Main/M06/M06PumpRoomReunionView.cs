@@ -12,6 +12,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class M06PumpRoomReunionView : IDisposable
     {
+        private const float PhonePrimaryControlHeight = 136f;
+
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
         private readonly RectTransform panelBorder;
@@ -26,6 +28,7 @@ namespace Rpg.Runtime
         private Action<M06RescuePlan> onPlanConfirmed;
         private bool submittingPlan;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private bool disposed;
         // The letter whose handoff was just played (presentation only).
         private M06FamilyLetterRecipient? lastLetter;
@@ -162,7 +165,8 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             string passageKey = CurrentPassageKey();
             bool sameRenderedPassage = lastPagerPassageKey != null &&
@@ -172,22 +176,30 @@ namespace Rpg.Runtime
                 (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
                  (!pager.IsReading && pager.PageIndex > 0));
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             float addedHalf = portrait ? 22f : 0f;
-            float height = portrait ? 836f + 2f * addedHalf : 244f;
+            float height = shortPortrait ? 1140f : portrait ? 836f + 2f * addedHalf : 244f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 428f + addedHalf : 132f);
+            panel.anchoredPosition = new Vector2(0f, shortPortrait ? 580f : portrait ? 428f + addedHalf : 132f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 370f + addedHalf : 96f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f,
+                shortPortrait ? 522f : portrait ? 370f + addedHalf : 96f,
+                842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 142f + addedHalf : 27f, 842f, portrait ? 376f : 102f);
+            SetRect(body.rectTransform, 0f,
+                shortPortrait ? 276f : portrait ? 142f + addedHalf : 27f,
+                842f, shortPortrait ? 420f : portrait ? 376f : 102f);
             SetType(body, portrait ? 29 : 15);
 
             var nextRect = (RectTransform)pager.NextButton.transform;
-            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            nextRect.pivot = shortPortrait ? new Vector2(1f, 1f) :
+                portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
@@ -202,18 +214,23 @@ namespace Rpg.Runtime
             };
             for (int i = 0; i < choiceButtons.Length; i++)
             {
-                Vector2 pos = portrait ? new Vector2(0f, -98f - addedHalf - 86f * i) : legacyChoicePositions[i];
+                Vector2 pos = shortPortrait
+                    ? new Vector2(0f, -24f - 150f * i)
+                    : portrait ? new Vector2(0f, -98f - addedHalf - 86f * i) : legacyChoicePositions[i];
                 SetRect((RectTransform)choiceButtons[i].transform, pos.x, pos.y,
-                    portrait ? 842f : 414f, portrait ? 72f : 36f);
+                    portrait ? 842f : 414f, shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 36f);
                 SetType(choiceLabels[i], portrait ? 28 : 14);
             }
 
             float legacyAdvanceX = session.Stage == M06ReunionStage.LetterHandoff ? 216f : 302f;
             SetRect((RectTransform)advanceButton.transform,
-                portrait ? 0f : legacyAdvanceX, portrait ? -356f - addedHalf : -92f,
-                portrait ? 842f : 222f, portrait ? 72f : 36f);
+                portrait ? 0f : legacyAdvanceX,
+                shortPortrait ? -474f : portrait ? -356f - addedHalf : -92f,
+                portrait ? 842f : 222f, shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 36f);
             SetType(advanceLabel, portrait ? 28 : 15);
 
+            if (session.Stage == M06ReunionStage.LetterHandoff)
+                PositionLetterHandoffControls();
             LayoutRescuePlanChoices();
             if (sameRenderedPassage)
             {
@@ -234,7 +251,10 @@ namespace Rpg.Runtime
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
-                rect.sizeDelta = new Vector2(rect.sizeDelta.x, portraitLayout ? (planning ? 82f : 72f) : 36f);
+                float buttonHeight = shortPortraitLayout
+                    ? PhonePrimaryControlHeight
+                    : portraitLayout ? (planning ? 82f : 72f) : 36f;
+                rect.sizeDelta = new Vector2(rect.sizeDelta.x, buttonHeight);
                 SetType(choiceLabels[i], portraitLayout ? (planning ? 32 : 28) : 14);
                 // Fit the two lines without dropping the font size on the narrow canvas.
                 choiceLabels[i].lineSpacing = portraitLayout && planning ? 0.88f : 1f;
@@ -477,6 +497,14 @@ namespace Rpg.Runtime
 
         private void PositionLetterHandoffControls()
         {
+            if (shortPortraitLayout)
+            {
+                ((RectTransform)choiceButtons[2].transform).anchoredPosition =
+                    new Vector2(0f, -324f);
+                ((RectTransform)advanceButton.transform).anchoredPosition =
+                    new Vector2(0f, -474f);
+                return;
+            }
             if (portraitLayout)
             {
                 ((RectTransform)choiceButtons[2].transform).anchoredPosition =
