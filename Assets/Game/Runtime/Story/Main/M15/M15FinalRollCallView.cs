@@ -532,8 +532,14 @@ namespace Rpg.Runtime
                 text += Copy("m15.final_roll_call.rollcall.ruiya", zh);
             else if (session.RuiyaOutcome.HasValue)
                 text += Copy("m15.final_roll_call.rollcall.ruiya_not_here", zh);
+            // SCENE_SCRIPT_M15 三·总则: absent, he is entered by where he
+            // actually is (with the inspectors, or still on the island).
             if (session.YidaChoice == M07YidaChoice.TakeAlong)
                 text += Copy("m15.final_roll_call.rollcall.yida", zh);
+            else if (session.YidaChoice == M07YidaChoice.HandToInspector)
+                text += Copy("m15.final_roll_call.rollcall.yida_inspectors", zh);
+            else if (session.YidaChoice == M07YidaChoice.LeaveBehind)
+                text += Copy("m15.final_roll_call.rollcall.yida_island", zh);
             return text;
         }
 

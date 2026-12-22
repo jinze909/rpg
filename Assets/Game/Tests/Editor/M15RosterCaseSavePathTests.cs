@@ -49,6 +49,7 @@ namespace Rpg.Tests.Editor
                 M16EpilogueLettersViewTests.SeedM15WithCompletedRC01AndST02(values, recordM15: false));
             StringAssert.Contains("梁伯，在世，留居。", zh);
             Assert.That(zh, Does.Not.Contain("易达：“在。”"));
+            StringAssert.Contains("册子上记着他的去向：由监察看管。", zh);
         }
 
         private static string OpenAndRead(Action<Dictionary<string, int>> seed)
