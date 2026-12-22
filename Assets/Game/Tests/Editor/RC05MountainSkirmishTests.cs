@@ -276,6 +276,25 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
                     string shortFrame = $"rc05-skirmish-{stage}-{suffix}-short";
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, shortFrame, 320, 568);
+                    foreach (var command in view.Commands)
+                    {
+                        if (!command.IsActive()) continue;
+                        var rect = (RectTransform)command.transform;
+                        float pxHeight = rect.rect.height * view.Panel.localScale.y / 3f;
+                        Assert.That(pxHeight, Is.GreaterThanOrEqualTo(44f - 0.5f),
+                            $"{stage}/{suffix}: {command.name} must meet the 44px touch target floor at 320x568.");
+                        var corners = new Vector3[4];
+                        rect.GetWorldCorners(corners);
+                        foreach (Vector3 corner in corners)
+                        {
+                            Vector3 local = view.Panel.InverseTransformPoint(corner);
+                            Rect panel = view.Panel.rect;
+                            Assert.That(local.x, Is.InRange(panel.xMin - 0.5f, panel.xMax + 0.5f),
+                                $"{stage}/{suffix}: {command.name} goes beyond the panel width.");
+                            Assert.That(local.y, Is.InRange(panel.yMin - 0.5f, panel.yMax + 0.5f),
+                                $"{stage}/{suffix}: {command.name} goes beyond the panel height.");
+                        }
+                    }
                     if (language == RpgUiLocalization.Chinese && (stage == "won" || stage == "lost"))
                     {
                         Assert.That(view.Log.text, Does.Contain("。"), "Preserve the actual punctuation.");
@@ -303,7 +322,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(texture.width, Is.EqualTo(320));
                 Assert.That(texture.height, Is.EqualTo(568));
                 Color32[] pixels = texture.GetPixels32();
-                const int x0 = 15, x1 = 305, y0 = 388, y1 = 454;
+                const int x0 = 15, x1 = 305, y0 = 364, y1 = 430;
                 int Measure(int x, int y)
                 {
                     var pixel = pixels[(567 - y) * 320 + x];

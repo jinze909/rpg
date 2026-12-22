@@ -1161,7 +1161,7 @@ namespace Rpg.Tests.Editor
                 settings.fontSize = text.resizeTextForBestFit ? Mathf.RoundToInt(used / scale) : text.fontSize;
                 settings.verticalOverflow = VerticalWrapMode.Overflow;
                 var unclipped = new TextGenerator();
-                Assert.That(unclipped.Populate(text.text, settings), Is.True, text.text);
+                Assert.That(unclipped.Populate(RpgCjkText.DrawnTextOf(text), settings), Is.True, text.text);
                 Assert.That(actual.characterCountVisible, Is.GreaterThan(0), text.text);
                 Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                     "Every character shows: " + text.text);

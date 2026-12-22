@@ -577,7 +577,7 @@ namespace Rpg.Tests.Editor
                         : label.fontSize;
                     settings.verticalOverflow = VerticalWrapMode.Overflow;
                     var unclipped = new TextGenerator();
-                    Assert.That(unclipped.Populate(label.text, settings), Is.True, label.name);
+                    Assert.That(unclipped.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True, label.name);
                     Assert.That(actual.characterCountVisible, Is.GreaterThan(0), label.name);
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                         label.name + " must render unclipped at portrait size.");
@@ -667,7 +667,7 @@ namespace Rpg.Tests.Editor
 
                             TextGenerationSettings actualSettings = label.GetGenerationSettings(labelRect.size);
                             var actual = new TextGenerator();
-                            Assert.That(actual.Populate(label.text, actualSettings), Is.True,
+                            Assert.That(actual.Populate(RpgCjkText.DrawnTextOf(label), actualSettings), Is.True,
                                 context + " label " + i + " failed to populate.");
                             Assert.That(actual.characterCountVisible, Is.GreaterThan(0),
                                 context + " label " + i + " must render visible characters.");
@@ -681,7 +681,7 @@ namespace Rpg.Tests.Editor
                             }
                             settings.verticalOverflow = VerticalWrapMode.Overflow;
                             var unclipped = new TextGenerator();
-                            Assert.That(unclipped.Populate(label.text, settings), Is.True,
+                            Assert.That(unclipped.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True,
                                 context + " label " + i + " failed to populate unclipped.");
                             Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                                 context + " label " + i + " is clipped.");

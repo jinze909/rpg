@@ -551,7 +551,7 @@ namespace Rpg.Tests.Editor
                 layout.verticalOverflow = VerticalWrapMode.Overflow;
                 using (var lines = new TextGenerator())
                 {
-                    Assert.That(lines.Populate(label.text, layout), Is.True);
+                    Assert.That(lines.Populate(RpgCjkText.DrawnTextOf(label), layout), Is.True);
                     Assert.That(lines.lineCount, Is.EqualTo(2), "The stamp notice must fit as one complete line.");
                 }
             }
@@ -601,7 +601,7 @@ namespace Rpg.Tests.Editor
                         "The full label fits at the authored readability floor.");
                     if (voyage)
                     {
-                        Assert.That(lines.Populate(label.text, layout), Is.True);
+                        Assert.That(lines.Populate(RpgCjkText.DrawnTextOf(label), layout), Is.True);
                         Assert.That(lines.lineCount, Is.LessThanOrEqualTo(2),
                             "A ship option and its prerequisite fit on no more than two lines.");
                     }

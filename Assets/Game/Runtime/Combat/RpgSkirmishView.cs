@@ -430,22 +430,24 @@ namespace Rpg.Runtime
             }
             if (portrait)
             {
-                float cardH = 130f;
+                float cardH = 120f;
                 for (int i = 0; i < enemyCards.Length; i++)
                     PlaceCard(enemyCards[i], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
-                y -= enemyCards.Length * (cardH + 10f) + 24f;
+                y -= enemyCards.Length * (cardH + 10f) + 14f;
                 for (int i = 0; i < allyCards.Length; i++)
                     PlaceCard(allyCards[i], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
-                y -= allyCards.Length * (cardH + 10f) + 12f;
+                y -= allyCards.Length * (cardH + 10f) + 10f;
                 Place(log, 0f, y - 100f, inner, 200f, Size(14, k));
-                y -= 216f;
-                Place(prompt, 0f, y - 30f, inner, 56f, Size(15, k));
-                y -= 72f;
+                y -= 210f;
+                Place(prompt, 0f, y - 28f, inner, 56f, Size(15, k));
+                y -= 64f;
+                const float commandHeight = 132f;
+                const float commandPitch = commandHeight + 12f;
                 for (int i = 0; i < CommandCount; i++)
                 {
                     float x = i % 2 == 0 ? -inner / 4f - 6f : inner / 4f + 6f;
-                    float row = y - 50f - (i / 2) * 112f;
-                    PlaceButton(i, x, row, inner / 2f - 12f, 96f, Size(14, k));
+                    float row = y - commandHeight / 2f - (i / 2) * commandPitch;
+                    PlaceButton(i, x, row, inner / 2f - 12f, commandHeight, Size(14, k));
                 }
             }
             else
@@ -496,7 +498,7 @@ namespace Rpg.Runtime
                 y -= 212f;
                 Place(prompt, 0f, y - 28f, inner, 56f, Size(15, k));
                 y -= 64f;
-                float commandHeight = pierBattle ? 132f : 96f;
+                const float commandHeight = 132f;
                 float commandPitch = commandHeight + 12f;
                 for (int i = 0; i < CommandCount; i++)
                 {
