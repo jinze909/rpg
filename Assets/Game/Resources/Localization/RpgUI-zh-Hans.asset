@@ -13266,6 +13266,14 @@ MonoBehaviour:
     m_Localized: "也有人没有拆。他们拿回船票，看了一会儿，又走回了墙根底下，站到那排兵的旁边。监察人在册子上把他们的名字也一一记下：本人愿留。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 8693273483631575
+    m_Localized: "伊蕾把册子合上，册子比早上厚了很多。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4659832870141261
+    m_Localized: "那个把票收进袖子的人没有上船，他站在广场边上，看着海，等着天亮。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
