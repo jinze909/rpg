@@ -268,12 +268,14 @@ namespace Rpg.Tests.Editor
         public void PortraitTwoDoorsScalesReadableTypeAndTouchTargetsInEnglish()
         {
             AssertPortraitTwoDoorsLayout(chinese: false);
+            AssertPortraitTwoDoorsLayout(chinese: false, viewportHeight: 568);
         }
 
         [Test]
         public void PortraitTwoDoorsScalesReadableTypeAndTouchTargetsInChinese()
         {
             AssertPortraitTwoDoorsLayout(chinese: true);
+            AssertPortraitTwoDoorsLayout(chinese: true, viewportHeight: 568);
         }
 
         [Test]
@@ -303,7 +305,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertPortraitTwoDoorsLayout(bool chinese)
+        private static void AssertPortraitTwoDoorsLayout(bool chinese, int viewportHeight = 800)
         {
             var root = new GameObject("ST05 portrait regression");
             var values = new Dictionary<string, int>();
@@ -316,10 +318,12 @@ namespace Rpg.Tests.Editor
                 view = new ST05TwoDoorsView(
                     root.transform, session, () => true, () => true, () => true,
                     () => true, () => true, () => true, () => { }, () => { });
-                view.LayoutForViewportAspect(320f / 800f);
+                view.LayoutForViewportAspect(320f / viewportHeight);
 
+                bool shortPortrait = viewportHeight == 568;
+                float minHitHeight = shortPortrait ? 43.9f : 23.5f;
                 Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
-                string suffix = chinese ? "-zh" : "-en";
+                string suffix = (shortPortrait ? "-320x568" : "") + (chinese ? "-zh" : "-en");
                 var nextRect = (RectTransform)view.Pager.NextButton.transform;
                 var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
                 var choices = new[]
@@ -335,14 +339,14 @@ namespace Rpg.Tests.Editor
                     choices[2].GetComponentInChildren<Text>(true)
                 };
 
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 780f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, shortPortrait ? 980f : 780f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
-                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 320f)));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, shortPortrait ? 304f : 320f)));
                 Assert.That(view.Body.fontSize, Is.EqualTo(29));
                 Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
                 Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
-                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, shortPortrait ? 132f : 72f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextForBestFit, Is.False);
@@ -355,10 +359,15 @@ namespace Rpg.Tests.Editor
                     {
                         (view.Heading, 8, "Heading"),
                         (nextLabel, 9, "NextLabel")
-                    });
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-two-doors-portrait-reading" + suffix, 320, 800);
+                    }, viewportHeight, minHitHeight);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-two-doors-portrait-reading" + suffix, 320, viewportHeight);
 
-                view.Pager.NextButton.onClick.Invoke();
+                if (shortPortrait && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    AssertNativePortraitRender(canvas, new[] { view.Pager.NextButton },
+                        Array.Empty<(Text, int, string)>(), viewportHeight, minHitHeight,
+                        drive: click => click(view.Pager.NextButton));
+                else
+                    view.Pager.NextButton.onClick.Invoke();
                 Assert.That(view.Pager.PageIndex, Is.EqualTo(1));
                 view.Pager.FinishAll();
                 Assert.That(view.Pager.IsReading, Is.False);
@@ -369,7 +378,7 @@ namespace Rpg.Tests.Editor
                 {
                     var rect = (RectTransform)choices[i].transform;
                     Assert.That(choices[i].gameObject.activeSelf, Is.True);
-                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(shortPortrait ? 44f : 24f));
                     Assert.That(choiceLabels[i].fontSize, Is.EqualTo(28));
                     Assert.That(choiceLabels[i].resizeTextMaxSize, Is.EqualTo(28));
                     float top = rect.anchoredPosition.y + rect.rect.height / 2f;
@@ -387,8 +396,8 @@ namespace Rpg.Tests.Editor
                         (choiceLabels[0], 8, "RemoveDoorFrame"),
                         (choiceLabels[1], 8, "ConvertToBenches"),
                         (choiceLabels[2], 8, "ReturnBed")
-                    });
-                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-two-doors-portrait-choices" + suffix, 320, 800);
+                    }, viewportHeight, minHitHeight);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-two-doors-portrait-choices" + suffix, 320, viewportHeight);
 
                 // Restore 16:9 legacy layout and verify exact legacy metrics.
                 view.LayoutForViewportAspect(16f / 9f);
@@ -412,7 +421,7 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st05-two-doors-legacy-layout" + suffix, 960, 540);
 
                 // Return to portrait and verify staircase choice advances cleanly.
-                view.LayoutForViewportAspect(320f / 800f);
+                view.LayoutForViewportAspect(320f / viewportHeight);
                 view.Pager.FinishAll();
                 view.ConvertToBenchesButton.onClick.Invoke();
                 Assert.That(session.Phase, Is.EqualTo(ST05TwoDoorsPhase.TestMarketGifts));

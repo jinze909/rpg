@@ -174,7 +174,9 @@ namespace Rpg.Runtime
             SetRect(heading.rectTransform, 0f, shortPortrait ? 442f : (portrait ? 342f : 102f), 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, shortPortrait ? 216f : (portrait ? 136f : 38f), 842f, portrait ? 320f : 88f);
+            // Keep the 44px page button above the first short-portrait choice.
+            SetRect(body.rectTransform, 0f, shortPortrait ? 238f : (portrait ? 136f : 38f),
+                842f, shortPortrait ? 304f : portrait ? 320f : 88f);
             SetType(body, portrait ? 29 : 15);
 
             var legacyPositions = new[]
@@ -196,7 +198,8 @@ namespace Rpg.Runtime
 
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, shortPortrait ? 132f : 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
