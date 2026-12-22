@@ -43,13 +43,19 @@ namespace Rpg.Tests.Editor
             Assert.That(zh, Does.Not.Contain("别搜身"));
             StringAssert.Contains("祁雀：“在，账上记着。”", zh);
             StringAssert.Contains("下一个名字是蕊亚。念了三遍，没有人答。", zh);
-            Assert.That(zh, Does.Not.Contain("易达"));
+            Assert.That(zh, Does.Not.Contain("易达：“在。”"));
+            StringAssert.Contains("下一个名字是易达。他不在。册子上记着他的去向：由监察看管。", zh);
             StringAssert.Contains("册子上记着他是被强带离岛的", zh);
             Assert.That(zh, Does.Not.Contain("留居"));
+
+            string island = RollCall(false, false, null, M07YidaChoice.LeaveBehind, null, null, null, null);
+            StringAssert.Contains("下一个名字是易达。他不在。册子上记着他的去向：还在岛上。", island);
+            Assert.That(island, Does.Not.Contain("易达：“在。”"));
 
             string none = RollCall(false, false, null, null, null, null, null, null);
             Assert.That(none, Does.Not.Contain("蕊亚"));
             Assert.That(none, Does.Not.Contain("梁伯"));
+            Assert.That(none, Does.Not.Contain("易达"));
         }
 
         private static string RollCall(bool shenLi, bool oulin, M09RuiyaOutcome? ruiya, M07YidaChoice? yida,

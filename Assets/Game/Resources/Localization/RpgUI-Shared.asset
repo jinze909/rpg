@@ -13243,6 +13243,14 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.rollcall.taoji_away
     m_Metadata:
       m_Items: []
+  - m_Id: 8171087312635392
+    m_Key: m15.final_roll_call.rollcall.yida_inspectors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5800592450244951
+    m_Key: m15.final_roll_call.rollcall.yida_island
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

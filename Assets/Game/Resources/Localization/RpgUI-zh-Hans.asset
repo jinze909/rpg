@@ -13242,6 +13242,14 @@ MonoBehaviour:
     m_Localized: "下一个名字是陶霁。她不在。册子上记着她的去向：在外地，做流动修补匠。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 8171087312635392
+    m_Localized: "下一个名字是易达。他不在。册子上记着他的去向：由监察看管。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5800592450244951
+    m_Localized: "下一个名字是易达。他不在。册子上记着他的去向：还在岛上。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

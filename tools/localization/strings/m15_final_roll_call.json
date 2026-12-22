@@ -120,5 +120,7 @@
   "m15.final_roll_call.rollcall.shi_leng": {"en": "The next name is Shi Leng.\nThe young man stands beside an old woman with a cane, and answers quietly, in his own name.\nShi Leng: \"Here.\"\nThe old woman says nothing. She taps her cane once on the flagstones.\n", "zh": "下一个名字是石棱。\n那个年轻人站在一位拄着拐的老妇人旁边，答得很轻，用的是自己的名字。\n石棱：“在。”\n老妇人没有说话，拿拐杖在石板上敲了一下。\n"},
   "m15.banquet.guests.st03_care_home": {"en": "Word comes from Zhongling: the old bathhouse was sold, and no new sign went up at the old site. Wu Su grumbles at the care home that the new tubs are too shallow.", "zh": "钟岭那边捎来话：旧浴堂卖掉了，原址上没有挂新牌子。伍肃在疗养院里抱怨新浴桶太浅。"},
   "m15.banquet.guests.st01_playbill": {"en": "Down the table, someone is passing round a public playbill. Liu Ling's name is still on it.", "zh": "长桌那头，有人在传看一张公开的戏单。柳翎的名字还在上面。"},
-  "m15.final_roll_call.rollcall.taoji_away": {"en": "The next name is Tao Ji. She isn't here. The roster notes where she is: away, working as a traveling mender.\n", "zh": "下一个名字是陶霁。她不在。册子上记着她的去向：在外地，做流动修补匠。\n"}
+  "m15.final_roll_call.rollcall.taoji_away": {"en": "The next name is Tao Ji. She isn't here. The roster notes where she is: away, working as a traveling mender.\n", "zh": "下一个名字是陶霁。她不在。册子上记着她的去向：在外地，做流动修补匠。\n"},
+  "m15.final_roll_call.rollcall.yida_inspectors": {"en": "The next name is Yida. He isn't here. The roster notes where he is: in the inspectors' custody.\n", "zh": "下一个名字是易达。他不在。册子上记着他的去向：由监察看管。\n"},
+  "m15.final_roll_call.rollcall.yida_island": {"en": "The next name is Yida. He isn't here. The roster notes where he is: still on the island.\n", "zh": "下一个名字是易达。他不在。册子上记着他的去向：还在岛上。\n"}
 }
