@@ -34,7 +34,7 @@ namespace Rpg.Tests.Editor
                 int restCalls = 0;
                 restCard = new M08NightTownCardView(
                     root.transform,
-                    M08LinchaoNightTown.RestHeadingKey,
+                    M08LinchaoNightTown.RestTitleKey,
                     M08LinchaoNightTown.RestBodyKey,
                     () => restCalls++);
                 restCard.LayoutForViewportAspect(320f / 568f);
