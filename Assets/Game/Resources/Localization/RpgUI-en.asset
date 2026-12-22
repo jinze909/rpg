@@ -13242,6 +13242,10 @@ MonoBehaviour:
     m_Localized: "Down the table, someone is passing round a public playbill. Liu Ling's name is still on it."
     m_Metadata:
       m_Items: []
+  - m_Id: 5139659202148424
+    m_Localized: "You walk with her, finding the way by what she remembers. The narrow bridge over the river has become two, side by side. She stands at the end a moment, takes the left one, and halfway across looks back at the right.\nTwo signs hang over the old shop door. The old one has lost half its letters, its wood rain-soaked black; the new one is clean-lettered, its paint still bright.\nThe girl who opens the door still has a measuring rule in her hand. She is Tao Ji's niece, Tao Xiaoman. Tao Ji was still an apprentice when she was taken. In the years since, the shop passed to Xiaoman, and so, by law, did the compensation ledger and the deed.\nXiaoman: \"Auntie?\"\nTao Ji: \"Look how you've grown.\"\nXiaoman: \"You look... hardly changed.\"\nTao Ji: \"You look like you're measuring me.\"\nXiaoman tucks the rule behind her back.\nXiaoman: \"Habit of the trade.\"\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -127,7 +127,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(ST06TaoJiHomecomingSession.TryCreateFromSavedFacts(Reader(values), out var session), Is.True);
                 view = new ST06TaoJiHomecomingView(root.transform, session,
                     _ => Assert.Fail("Reading dialogue must not settle the case."));
-                for (int i = 0; i < view.Pager.PageCount * 2 && view.Pager.CurrentSpeaker != speaker; i++)
+                // Xiaoman first speaks at the shop door; page on to her line
+                // about the chair.
+                for (int i = 0; i < view.Pager.PageCount * 2 &&
+                        (view.Pager.CurrentSpeaker != speaker || !view.Pager.PageText.text.Contains(copy)); i++)
                     view.Pager.Continue();
 
                 Assert.That(view.Pager.CurrentSpeaker, Is.EqualTo(speaker));
