@@ -48,7 +48,7 @@ namespace Rpg.Tests.Editor
             };
         }
 
-        private static void SeedThroughM09(Dictionary<string, int> values, bool recordReturnVoyage = true)
+        internal static void SeedThroughM09(Dictionary<string, int> values, bool recordReturnVoyage = true)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -231,7 +231,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RecordM10AndM11(Func<string, int> read, Action<string, int> write, bool shenCame,
+        internal static void RecordM10AndM11(Func<string, int> read, Action<string, int> write, bool shenCame,
             M10HanLedgerUse hanLedgerUse = M10HanLedgerUse.KeepConfidential)
         {
             Assert.That(M10AssemblyFacts.TryRecord(new M10AssemblyRecord(
@@ -249,7 +249,7 @@ namespace Rpg.Tests.Editor
                     M11ShenDivisionPact.NoneShenAbsent), read, write), Is.True);
         }
 
-        private static void WriteM03Camp(Action<string, int> write,
+        internal static void WriteM03Camp(Action<string, int> write,
             M03LuConfession confession, M03SecrecyAnswer secrecy)
         {
             write(M03LuJunFacts.VoyageKey, 0);
@@ -477,7 +477,8 @@ namespace Rpg.Tests.Editor
                     ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
                 var card = resumed.ActiveDockEveCard;
                 Assert.That(card, Is.Not.Null);
-                card.Choice(0).onClick.Invoke();
+                card.Choice(0).onClick.Invoke(); // after the bell tower: continue
+                card.Choice(0).onClick.Invoke(); // call everyone to the boatyard
                 var m13 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM13Host;
                 var view = m13?.ActiveView;
                 Assert.That(view, Is.Not.Null);
@@ -560,6 +561,15 @@ namespace Rpg.Tests.Editor
                 var card = resumed.ActiveDockEveCard;
                 Assert.That(card, Is.Not.Null, "After the bell tower the story goes on to the boatyard, not to the ledger.");
                 Assert.That(card.Heading.text, Does.Contain("出发前夜"));
+                // The willing-knowers ledger: what the table did after the choice.
+                string after = card.Body.text.Replace("\n", "");
+                Assert.That(after, Does.Contain("在页眉写上日期"));
+                Assert.That(after, Does.Contain("围裙的那只手，慢慢松开了"));
+                Assert.That(after.Contains("又回去守船了"), Is.EqualTo(shenCame));
+                Assert.That(after, Does.Contain("天亮以前"));
+                Assert.That(after, Does.Not.Contain("船坞"));
+                card.Choice(0).onClick.Invoke();
+                Assert.That(resumed.ActiveDockEveCard, Is.SameAs(card));
                 Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("船坞"));
                 Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
                     "A saved bell-tower talk is not yet a briefing at the boatyard.");

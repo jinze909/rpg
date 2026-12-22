@@ -35,6 +35,7 @@
   "m13.departure_risk.scene.all_eyes": {"en": "Everyone has had their say. They're all looking at you.", "zh": "所有人都说完了，看着你。"},
   "m13.dock_eve.heading": {"en": "THE EVE OF SAILING", "zh": "出发前夜"},
   "m13.dock_eve.body": {"en": "The talk at the bell tower is over. Before the run into Huilan Pass, you call everyone willing to come down to the boatyard, so each of them can say to your face what they'll take on and where they draw the line.", "zh": "钟楼那边的话谈完了。进回澜关之前，你把愿意同行的人叫到船坞，让每个人当面说清楚自己负责哪一部分，底线在哪里。"},
+  "m13.dock_eve.continue": {"en": "Continue", "zh": "继续"},
   "m13.dock_eve.gather": {"en": "Call everyone to the boatyard", "zh": "把大家叫到船坞"},
   "m13.departure_risk.chart.table": {"en": "A storm lantern hangs overhead, swaying with the boat. Four weights hold the chart flat: a stone, a teacup, a wrench and a ledger.", "zh": "一盏风灯吊在头顶，跟着船轻轻地晃。海图上压着四块镇纸：一块石头，一只茶杯，一把扳手，还有一本账册。"},
   "m13.departure_risk.chart.lamp_oil": {"en": "The oil in the lantern has burned down a notch. ", "zh": "风灯里的油下去了一截。"}

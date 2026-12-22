@@ -13278,6 +13278,26 @@ MonoBehaviour:
     m_Localized: " The man who tucked his ticket into his sleeve has not boarded. He stands at the edge of the square, looking at the sea, waiting for first light."
     m_Metadata:
       m_Items: []
+  - m_Id: 7018508353237731
+    m_Localized: "Yi Lei draws the stack of blank pages back toward her, opens the first one and writes the date at the top. Han Qiao finally opens his ledger, takes out a sheet, and borrows a pen from beside Yi Lei's hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7227056579651267
+    m_Localized: "Han Qiao finally opens his ledger, takes out a sheet, and borrows a pen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6731085643774931
+    m_Localized: "Shen Li looks at you and says nothing. She goes to the door, lifts the curtain, and heads back to guard the boat. Before the curtain falls you see her stand outside a moment, looking toward the pass."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7644630490878628
+    m_Localized: "Aunt Jiang keeps her head down. The hand that has been twisting her apron all evening slowly lets go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8586421049371752
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
