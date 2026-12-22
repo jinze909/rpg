@@ -560,7 +560,7 @@ namespace Rpg.Runtime
                 string verifiedEntry = yiLei
                     ? Copy("m14.final_passage.exit.entry_yi_lei", zh)
                     : Copy("m14.final_passage.exit.entry_verified", zh);
-                string luJun = FormatRouteALuJun(zh, yiLei, luJunAtPass);
+                string luJun = FormatRouteALuJun(zh, yiLei, luJunAtPass, string.Empty);
                 // The census may legally contain no departing or undecided civilians.
                 // Do not stage the standard-path boarding/deferral on those paths.
                 if (counts.Departing <= 0 || counts.Undecided <= 0)
@@ -576,9 +576,19 @@ namespace Rpg.Runtime
                         account += Copy("m14.final_passage.exit.staying", zh);
                     return verifiedEntry + account + luJun;
                 }
+                // 二·两张桌子, standard path: the blue cloth piling up on the
+                // table corner, and those who keep theirs and go back to the
+                // wall, between Lu Jun on the balcony and his afternoon.
+                string cloth = (counts.Departing > 1
+                        ? Copy("m14.final_passage.exit.blue_cloth", zh) : string.Empty) +
+                    (counts.Staying > 0
+                        ? Copy(yiLei ? "m14.final_passage.exit.kept_cloth_yi_lei"
+                            : "m14.final_passage.exit.kept_cloth_supervisor", zh)
+                        : string.Empty);
                 return verifiedEntry + (yiLei
                     ? Copy("m14.final_passage.exit.line_yi_lei", zh)
-                    : Copy("m14.final_passage.exit.line_supervisor", zh)) + luJun;
+                    : Copy("m14.final_passage.exit.line_supervisor", zh)) +
+                    FormatRouteALuJun(zh, yiLei, luJunAtPass, cloth);
             }
             if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
             {
@@ -589,34 +599,47 @@ namespace Rpg.Runtime
             return Copy("m14.final_passage.exit.canal", zh);
         }
 
-        private string FormatRouteALuJun(bool zh, bool yiLei, bool luJunAtPass)
+        // tables: what happens at the two tables while Lu Jun watches; it goes
+        // between the balcony and his afternoon, or before the disposition
+        // when he is not at the pass.
+        private string FormatRouteALuJun(bool zh, bool yiLei, bool luJunAtPass, string tables)
         {
             if (luJunAtPass)
             {
                 string balcony = Copy("m14.final_passage.lu.balcony", zh);
                 string custodian = Copy(yiLei ? "m14.final_passage.lu.custodian_yi_lei" : "m14.final_passage.lu.custodian_supervisor", zh);
+                string afternoon;
                 switch (session.LuJunDisposition)
                 {
                     case M14LuJunDisposition.RelievedOfCommand:
-                        return balcony + string.Format(Copy("m14.final_passage.lu.relieved_at_pass", zh), custodian);
+                        afternoon = string.Format(Copy("m14.final_passage.lu.relieved_at_pass", zh), custodian);
+                        break;
                     case M14LuJunDisposition.Detained:
-                        return balcony + string.Format(Copy("m14.final_passage.lu.detained_at_pass", zh), custodian);
+                        afternoon = string.Format(Copy("m14.final_passage.lu.detained_at_pass", zh), custodian);
+                        break;
                     case M14LuJunDisposition.WithdrewWithVolunteers:
-                        return balcony + Copy("m14.final_passage.lu.withdrew_at_pass", zh);
+                        afternoon = Copy("m14.final_passage.lu.withdrew_at_pass", zh);
+                        break;
                     default:
                         return string.Empty;
                 }
+                // The afternoon line follows the balcony on the same line; after
+                // the tables it starts a line of its own.
+                return string.IsNullOrEmpty(tables)
+                    ? balcony + afternoon
+                    : balcony + tables + afternoon.TrimStart(' ');
             }
+            string before = tables.TrimStart('\n');
             switch (session.LuJunDisposition)
             {
                 case M14LuJunDisposition.RelievedOfCommand:
-                    return Copy("m14.final_passage.lu.relieved", zh);
+                    return before + Copy("m14.final_passage.lu.relieved", zh);
                 case M14LuJunDisposition.Detained:
-                    return Copy("m14.final_passage.lu.detained", zh);
+                    return before + Copy("m14.final_passage.lu.detained", zh);
                 case M14LuJunDisposition.WithdrewWithVolunteers:
-                    return Copy("m14.final_passage.lu.withdrew", zh);
+                    return before + Copy("m14.final_passage.lu.withdrew", zh);
                 default:
-                    return string.Empty;
+                    return before;
             }
         }
 

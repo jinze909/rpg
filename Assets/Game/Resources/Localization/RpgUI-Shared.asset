@@ -13255,6 +13255,18 @@ MonoBehaviour:
     m_Key: st06.taoji_homecoming.arrival.body
     m_Metadata:
       m_Items: []
+  - m_Id: 7173790507599434
+    m_Key: m14.final_passage.exit.blue_cloth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5411797698660000
+    m_Key: m14.final_passage.exit.kept_cloth_yi_lei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7396811299449579
+    m_Key: m14.final_passage.exit.kept_cloth_supervisor
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

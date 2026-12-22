@@ -14,7 +14,7 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int value) ? value : 0;
         }
 
-        private static void SeedM13Departure(
+        internal static void SeedM13Departure(
             Dictionary<string, int> values,
             M13ApproachRoute route,
             bool safetyPrepComplete,
