@@ -1350,7 +1350,7 @@ namespace Rpg.Tests.Editor
                 {
                     (Name: "960x540", Aspect: 960f / 540f, PanelTop: 274f),
                     (Name: "320x800", Aspect: 320f / 800f, PanelTop: 854f),
-                    (Name: "1080x1920", Aspect: 1080f / 1920f, PanelTop: 854f),
+                    (Name: "1080x1920", Aspect: 1080f / 1920f, PanelTop: 1178f),
                     (Name: "4:3", Aspect: 4f / 3f, PanelTop: 274f),
                     (Name: "21:9", Aspect: 21f / 9f, PanelTop: 274f),
                     (Name: "32:9", Aspect: 32f / 9f, PanelTop: 274f)
