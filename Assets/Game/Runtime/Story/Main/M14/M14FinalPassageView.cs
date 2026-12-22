@@ -52,8 +52,11 @@ namespace Rpg.Runtime
         private bool invalidCensusRecheckPending;
         private bool civilianCountRetryBlocked;
         private M14CivilianCounts? shownCivilianCounts;
+        private const float PhonePrimaryControlHeight = 136f;
+
         private bool disposed;
         private bool narrowChoiceLayout;
+        private bool shortPortraitLayout;
         private RpgDialoguePager pager;
         private string lastPagerPassageKey;
         private string completedPassageKey;
@@ -191,7 +194,8 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool narrow = aspect <= 0.60f;
-            if (narrowChoiceLayout == narrow) return;
+            bool shortPortrait = narrow && aspect >= 0.50f;
+            if (narrowChoiceLayout == narrow && shortPortraitLayout == shortPortrait) return;
             bool sameRenderedPassage = lastPagerPassageKey != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             bool wasFinishedBeforeLayout = sameRenderedPassage &&
@@ -200,21 +204,23 @@ namespace Rpg.Runtime
                 (string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal) ||
                  pager.PageIndex > 0);
             narrowChoiceLayout = narrow;
+            shortPortraitLayout = shortPortrait;
 
             // Grow toward the top in portrait so the nameplate and the
             // paginated text can be read without moving the decision targets.
+            // Short 16:9 phones (320x568) expand Next and choice rows to 44px+.
             const float wideHeight = 268f;
             const float portraitChoicesHeight = 480f;
             // Give the larger portrait Next its own vertical space without
             // reducing the body height or moving the three choice targets.
             float portraitNextSpace = narrow ? 30f : 0f;
-            float height = narrow ? 552f + portraitNextSpace : wideHeight;
+            float height = shortPortrait ? 880f : narrow ? 552f + portraitNextSpace : wideHeight;
             float addedHalf = (height - wideHeight) * 0.5f;
             float portraitReadingGrowth = narrow ? height - portraitChoicesHeight : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, 144f + addedHalf);
-            heading.rectTransform.anchoredPosition = new Vector2(0f, 108f + addedHalf);
+            heading.rectTransform.anchoredPosition = new Vector2(0f, shortPortrait ? 396f : 108f + addedHalf);
             heading.rectTransform.sizeDelta = new Vector2(842f, narrow ? 42f : 30f);
             heading.fontSize = heading.resizeTextMaxSize = narrow ? 33 : 21;
             heading.resizeTextMinSize = narrow ? 30 : 10;
@@ -222,7 +228,7 @@ namespace Rpg.Runtime
             float textHeight = narrow ? 176f : 112f;
             body.rectTransform.sizeDelta = new Vector2(842f, textHeight);
             body.rectTransform.anchoredPosition = new Vector2(0f,
-                34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth + portraitNextSpace);
+                shortPortrait ? 250f : 34f + addedHalf + (textHeight - 112f) * 0.5f - portraitReadingGrowth + portraitNextSpace);
             body.fontSize = body.resizeTextMaxSize = narrow ? 36 : 18;
 
             if (pager != null)
@@ -231,8 +237,10 @@ namespace Rpg.Runtime
                 // portrait control left/down so its ink occupies the footer;
                 // choices are not interactable while Next is visible.
                 var next = (RectTransform)pager.NextButton.transform;
-                next.pivot = narrow ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
-                next.sizeDelta = narrow ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+                next.pivot = shortPortrait ? new Vector2(1f, 1f) : narrow ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+                next.sizeDelta = shortPortrait
+                    ? new Vector2(200f, PhonePrimaryControlHeight)
+                    : narrow ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
                 var label = pager.NextButton.GetComponentInChildren<Text>(true);
                 label.fontSize = label.resizeTextMaxSize = narrow ? 30 : 14;
                 label.resizeTextForBestFit = !narrow;
@@ -241,10 +249,13 @@ namespace Rpg.Runtime
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
-                rect.anchoredPosition = narrow
-                    ? new Vector2(0f, 20f - portraitReadingGrowth * 0.5f - 92f * i)
+                rect.anchoredPosition = shortPortrait
+                    ? new Vector2(0f, -50f - 148f * i)
+                    : narrow ? new Vector2(0f, 20f - portraitReadingGrowth * 0.5f - 92f * i)
                     : new Vector2((i - 1) * 282f, -86f);
-                rect.sizeDelta = narrow ? new Vector2(840f, 84f) : new Vector2(272f, 46f);
+                rect.sizeDelta = shortPortrait
+                    ? new Vector2(840f, PhonePrimaryControlHeight)
+                    : narrow ? new Vector2(840f, 84f) : new Vector2(272f, 46f);
                 // These short decisions need the same nominal reading size as
                 // the passage on phones. Keep the original wide best-fit behavior.
                 Text caption = choiceLabels[i];
