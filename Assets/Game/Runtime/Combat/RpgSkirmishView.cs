@@ -167,6 +167,10 @@ namespace Rpg.Runtime
 
         public string EnemyLine(int index) => enemyCards[index].Line.text;
         public string AllyLine(int index) => allyCards[index].Line.text;
+        public Text EnemyNameLabel(int index) => enemyCards[index].Name;
+        public Text AllyNameLabel(int index) => allyCards[index].Name;
+        public int EnemyCount => enemyCards.Length;
+        public int AllyCount => allyCards.Length;
 
         public RpgSkirmishView(Transform parent, RpgSkirmishRunner runner, RpgSkirmishCopy copy,
             Action<bool> finished) : this(parent, runner, copy, finished, null)
@@ -471,12 +475,16 @@ namespace Rpg.Runtime
             LayoutArenaBand(y - arenaH / 2f, inner, arenaH, k, portrait);
             y -= arenaH + (portrait ? 16f : 8f);
             float cardW = (inner - 20f) / 3f;
-            float cardH = portrait ? 150f : 60f;
+            // Portrait: a third of the panel is too narrow to share one row
+            // between a name like 押运队员（领头） and its HP, so best fit shrank
+            // the name and the intent to a few pixels on a phone. Give the name
+            // its own full-width row, then the HP, then the intent.
+            float cardH = portrait ? 190f : 60f;
             for (int i = 0; i < enemyCards.Length; i++)
-                PlaceCard(enemyCards[i], (i - 1) * (cardW + 10f), y - cardH / 2f, cardW, cardH, k);
+                PlaceCard(enemyCards[i], (i - 1) * (cardW + 10f), y - cardH / 2f, cardW, cardH, k, portrait);
             y -= cardH + (portrait ? 12f : 6f);
             for (int i = 0; i < allyCards.Length; i++)
-                PlaceCard(allyCards[i], (i - 1) * (cardW + 10f), y - cardH / 2f, cardW, cardH, k);
+                PlaceCard(allyCards[i], (i - 1) * (cardW + 10f), y - cardH / 2f, cardW, cardH, k, portrait);
             y -= cardH + (portrait ? 12f : 6f);
             if (portrait)
             {
@@ -519,7 +527,8 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
-        private static void PlaceCard(Card card, float x, float y, float w, float h, float k)
+        private static void PlaceCard(Card card, float x, float y, float w, float h, float k,
+            bool nameOnItsOwnRow = false)
         {
             card.Root.anchoredPosition = new Vector2(x, y);
             card.Root.sizeDelta = new Vector2(w, h);
@@ -527,6 +536,16 @@ namespace Rpg.Runtime
             // Name row on top, the intent line in the rest of the card: never overlapping.
             float nameH = 26f * k;
             float nameY = h / 2f - 6f - nameH / 2f;
+            if (nameOnItsOwnRow)
+            {
+                float hpH = 22f * k;
+                float hpY = nameY - nameH / 2f - hpH / 2f;
+                Place(card.Name, 0f, nameY, w - pad * 2f, nameH, Size(15, k));
+                Place(card.Hp, 0f, hpY, w - pad * 2f, hpH, Size(14, k));
+                float top = hpY - hpH / 2f - 2f, bottom = -h / 2f + 6f;
+                Place(card.Line, 0f, (top + bottom) / 2f, w - pad * 2f, top - bottom, Size(14, k));
+                return;
+            }
             Place(card.Name, -w / 4f + pad / 2f, nameY, w / 2f - pad, nameH, Size(15, k));
             Place(card.Hp, w / 4f - pad / 2f, nameY, w / 2f - pad, nameH, Size(14, k));
             float lineTop = h / 2f - 6f - nameH - 2f, lineBottom = -h / 2f + 6f;
