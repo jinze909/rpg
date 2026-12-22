@@ -337,13 +337,15 @@ namespace Rpg.Tests.Editor
         }
 
         private static void AssertAndCapturePortraitDisclosure(M12BridgeTruthView view, string language,
-            bool expectLinSu)
+            bool expectLinSu, int height)
         {
+            bool shortSheet = height == 568;
+            string size = shortSheet ? "-short" : "";
             var caption = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
             var canvas = view.Panel.GetComponentInParent<Canvas>();
             var buttons = new[] { view.PublishTruthButton, view.WillingKnowersButton, view.SealTruthButton };
             var fullText = view.Pager.FullText;
-            view.LayoutForViewportAspect(320f / 800f);
+            view.LayoutForViewportAspect(320f / height);
             view.Pager.RevealPage();
             Assert.That(view.Pager.HasMorePages, Is.True);
             Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(30));
@@ -352,7 +354,7 @@ namespace Rpg.Tests.Editor
             var next = (RectTransform)view.Pager.NextButton.transform;
             var nextLabel = view.Pager.NextButton.GetComponentInChildren<UnityEngine.UI.Text>(true);
             Canvas.ForceUpdateCanvases();
-            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, shortSheet ? 132f : 76f)));
             Assert.That(nextLabel.fontSize, Is.EqualTo(30));
             Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
             Assert.That(nextLabel.resizeTextForBestFit, Is.False);
@@ -367,7 +369,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(group.alpha, Is.Zero);
                 Assert.That(group.blocksRaycasts, Is.False);
             }
-            RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-reading" + caption, 320, 800);
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-reading" + size + caption, 320, height);
 
             view.Pager.FinishAll();
             float bottom = next.anchoredPosition.y + next.rect.yMin;
@@ -375,7 +377,7 @@ namespace Rpg.Tests.Editor
             {
                 var rect = (RectTransform)choice.transform;
                 Assert.That(choice.IsInteractable(), Is.True);
-                Assert.That(rect.rect.height, Is.EqualTo(80f));
+                Assert.That(rect.rect.height, Is.EqualTo(shortSheet ? 132f : 80f));
                 AssertReadableActionCaption(choice.GetComponentInChildren<UnityEngine.UI.Text>(), 36);
                 Assert.That(rect.anchoredPosition.y + rect.rect.height / 2f, Is.LessThan(bottom));
                 bottom = rect.anchoredPosition.y - rect.rect.height / 2f;
@@ -388,9 +390,11 @@ namespace Rpg.Tests.Editor
                 var echo = (RectTransform)view.LinSuEchoButton.transform;
                 Assert.That(echo.anchoredPosition.y + echo.rect.height / 2f, Is.LessThan(bottom));
                 Assert.That(view.LinSuEchoButton.IsInteractable(), Is.True);
+                Assert.That(echo.rect.height, Is.EqualTo(shortSheet ? 132f : 74f));
+                Assert.That(echo.anchoredPosition.y + echo.rect.yMin, Is.GreaterThan(view.Panel.rect.yMin));
                 AssertReadableActionCaption(view.LinSuEchoButton.GetComponentInChildren<UnityEngine.UI.Text>(), 34);
             }
-            RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-choices" + caption, 320, 800);
+            RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "m12-disclosure-portrait-choices" + size + caption, 320, height);
 
             view.LayoutForViewportAspect(16f / 9f);
             view.Pager.FinishAll();
@@ -467,6 +471,7 @@ namespace Rpg.Tests.Editor
                         foreach (string language in new[] { RpgUiLocalization.English, RpgUiLocalization.Chinese })
                         {
                             RpgUiLocalization.SetLanguage(language);
+                            foreach (int height in new[] { 800, 568 })
                             using (var langHost = new M12BridgeTruthHost(
                                 root.transform, () => true, () => true, () => true,
                                 () => true, () => true, read,
@@ -478,7 +483,7 @@ namespace Rpg.Tests.Editor
                                 langView.HearHanAndYiLeiButton.onClick.Invoke();
                                 langView.HearJiangShenButton.onClick.Invoke();
                                 langView.HearShenLiButton.onClick.Invoke();
-                                AssertAndCapturePortraitDisclosure(langView, language, expectLinSu: true);
+                                AssertAndCapturePortraitDisclosure(langView, language, expectLinSu: true, height: height);
                             }
                         }
                     }
