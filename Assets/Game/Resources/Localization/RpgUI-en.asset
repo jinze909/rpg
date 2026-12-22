@@ -1319,11 +1319,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267658
-    m_Localized: "“My leg won’t hold. Go back to the southwest gap, then down to the iron gate.”"
+    m_Localized: "\"My leg won't hold. Go back to the southwest gap, then down to the iron gate.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267659
-    m_Localized: "“East from here. That cable will lift the gate.”"
+    m_Localized: "\"East from here. That cable will lift the gate.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267660
@@ -1331,7 +1331,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267661
-    m_Localized: "“I can see daylight.” Follow the corridor east and bring him to the ladder."
+    m_Localized: "\"I can see daylight.\" Follow the corridor east and bring him to the ladder."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267662
@@ -1615,7 +1615,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267733
-    m_Localized: "Daytime. Linchao Harbor. The sea wind carries a vendor’s call for “hero sugar figures.” Children line up to touch the memorial; one patch of stone has been polished bright."
+    m_Localized: "Daytime. Linchao Harbor. The sea wind carries a vendor's call for \"hero sugar figures.\" Children line up to touch the memorial; one patch of stone has been polished bright."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267734
@@ -1627,7 +1627,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267736
-    m_Localized: "Xiaodou: “...the bridge...”"
+    m_Localized: "Xiaodou: \"...the bridge...\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267737
@@ -1663,7 +1663,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267745
-    m_Localized: "At the stage: press interact to respond to Xiaodou’s forgotten line."
+    m_Localized: "At the stage: press interact to respond to Xiaodou's forgotten line."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267746
@@ -1675,11 +1675,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267748
-    m_Localized: "The stone is warm from the sun. It reads:\n“The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.”\nName after name below. Yours is there, cut deep, its edges worn round by children’s fingers."
+    m_Localized: "The stone is warm from the sun. It reads:\n\"The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.\"\nName after name below. Yours is there, cut deep, its edges worn round by children's fingers."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267749
-    m_Localized: "Beside the Third Brigade’s stone stands a statue. The you in stone is taller than you, and cleaner: chin up, cloak carved as if into the wind."
+    m_Localized: "Beside the Third Brigade's stone stands a statue. The you in stone is taller than you, and cleaner: chin up, cloak carved as if into the wind."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267750
@@ -1687,11 +1687,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267751
-    m_Localized: "Xiaodou (loudly): “While the bridge stands, so do I!”"
+    m_Localized: "Xiaodou (loudly): \"While the bridge stands, so do I!\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267752
-    m_Localized: "She is wiping “3rd Brigade, 1st Battalion, 3rd Squad · Hao Lie,” stroke by stroke, as if the name could hurt. Someone shoves past; she gives half a step without a word, then goes back to it."
+    m_Localized: "She is wiping \"3rd Brigade, 1st Battalion, 3rd Squad · Hao Lie,\" stroke by stroke, as if the name could hurt. Someone shoves past; she gives half a step without a word, then goes back to it."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267753
@@ -1711,11 +1711,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267757
-    m_Localized: "You push two steps closer and say it low, toward the stage: “Who has spare rope?”\nXiaodou blinks at you. She doesn’t repeat it, but the sword comes down and the red fades. She nods, and finds the rest on her own."
+    m_Localized: "You push two steps closer and say it low, toward the stage: \"Who has spare rope?\"\nXiaodou blinks at you. She doesn't repeat it, but the sword comes down and the red fades. She nods, and finds the rest on her own."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267758
-    m_Localized: "You skirt the stage and push out through the crowd to find someone. Behind you, the laughter hasn’t stopped."
+    m_Localized: "You skirt the stage and push out through the crowd to find someone. Behind you, the laughter hasn't stopped."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267759
@@ -1743,7 +1743,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267765
-    m_Localized: "Continue whenever you’re ready."
+    m_Localized: "Continue whenever you're ready."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267766
@@ -1779,7 +1779,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267774
-    m_Localized: "Who picked the cloak? I didn’t even have a blanket back then."
+    m_Localized: "Who picked the cloak? I didn't even have a blanket back then."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267775
@@ -1791,23 +1791,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267777
-    m_Localized: "You: “The nose is too straight.”\nA sugar-figure seller glances back, doesn’t follow, and goes back to calling his wares."
+    m_Localized: "You: \"The nose is too straight.\"\nA sugar-figure seller glances back, doesn't follow, and goes back to calling his wares."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267778
-    m_Localized: "You: “Who picked the cloak? I didn’t even have a blanket back then.”\nA child in the queue looks up at the statue, then at you."
+    m_Localized: "You: \"Who picked the cloak? I didn't even have a blanket back then.\"\nA child in the queue looks up at the statue, then at you."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267779
-    m_Localized: "You: “Take it down.”\nThe sea wind carries it off. The children keep queuing to touch the stone."
+    m_Localized: "You: \"Take it down.\"\nThe sea wind carries it off. The children keep queuing to touch the stone."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267780
-    m_Localized: "You: “Who paid for this?”\nNobody answers. The sugar-figure seller only calls louder."
+    m_Localized: "You: \"Who paid for this?\"\nNobody answers. The sugar-figure seller only calls louder."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267781
-    m_Localized: "Step forward and prompt: “Who has spare rope?”"
+    m_Localized: "Step forward and prompt: \"Who has spare rope?\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267782
@@ -2575,7 +2575,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267973
-    m_Localized: "A Yuan: “I'll take the helm. Two deckhands are aboard. The tender's tied up east; go have a look.”"
+    m_Localized: "A Yuan: \"I'll take the helm. Two deckhands are aboard. The tender's tied up east; go have a look.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267974
@@ -3087,7 +3087,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268101
-    m_Localized: "\nYou sit on the steps and go through them one by one.\nThe first is thin, a single sheet with one line: “I fixed the doorstep.”\nThe second is a full page of household accounts, entry after entry, crammed almost past reading.\nThe third has no words at all. It's a child's drawing, the lines wobbly, the colors run past the edges.\nThe other five are everyday family news. You fold them as they were and tie the hemp cord again."
+    m_Localized: "\nYou sit on the steps and go through them one by one.\nThe first is thin, a single sheet with one line: \"I fixed the doorstep.\"\nThe second is a full page of household accounts, entry after entry, crammed almost past reading.\nThe third has no words at all. It's a child's drawing, the lines wobbly, the colors run past the edges.\nThe other five are everyday family news. You fold them as they were and tie the hemp cord again."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268102
@@ -3131,7 +3131,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268112
-    m_Localized: "The fog shouts your own “Catch!” back at you. The line comes up empty."
+    m_Localized: "The fog shouts your own \"Catch!\" back at you. The line comes up empty."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268113
@@ -3155,7 +3155,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268118
-    m_Localized: "“Any later and the night shift sleeps in the shed again.”\n"
+    m_Localized: "\"Any later and the night shift sleeps in the shed again.\"\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268119
@@ -3163,7 +3163,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268120
-    m_Localized: "“Someone in the fog keeps calling me Mum.”\n"
+    m_Localized: "\"Someone in the fog keeps calling me Mum.\"\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268121
@@ -3171,7 +3171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268122
-    m_Localized: "One last turn of the Taxman. The night ferry casts off.\n“Keep my supper hot!”"
+    m_Localized: "One last turn of the Taxman. The night ferry casts off.\n\"Keep my supper hot!\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268123
@@ -3179,7 +3179,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268124
-    m_Localized: "Her son comes ashore, clutching the rope. Both are silent.\nOut in the fog, a voice calls “Mum” again."
+    m_Localized: "Her son comes ashore, clutching the rope. Both are silent.\nOut in the fog, a voice calls \"Mum\" again."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268125
@@ -6327,7 +6327,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268911
-    m_Localized: "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass. Qi Que only said, “I see,” and asked nothing more; since then, her finger keeps tracing the east-shore route on the strait map until it stops at Huilan Pass."
+    m_Localized: "A runner brought word that the army had \"borrowed\" a friend's cargo ship near Huilan Pass. Qi Que only said, \"I see,\" and asked nothing more; since then, her finger keeps tracing the east-shore route on the strait map until it stops at Huilan Pass."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268912
@@ -6427,11 +6427,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268936
-    m_Localized: "Shen Li: “Ruiya, are you taking this boat?”"
+    m_Localized: "Shen Li: \"Ruiya, are you taking this boat?\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268937
-    m_Localized: "You: “Ruiya, are you taking this boat?”"
+    m_Localized: "You: \"Ruiya, are you taking this boat?\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268938
@@ -6635,7 +6635,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268988
-    m_Localized: "Oulin: \"The rescue still needs arranging. After this run, I’ll see to it.\""
+    m_Localized: "Oulin: \"The rescue still needs arranging. After this run, I'll see to it.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268989
@@ -9463,7 +9463,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269695
-    m_Localized: "Continue whenever you’re ready."
+    m_Localized: "Continue whenever you're ready."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269696

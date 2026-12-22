@@ -64,14 +64,14 @@ namespace Rpg.Tests.Editor
 
                         string expectedQuestion = shenLiPresentAtOpening
                             ? (chinese ? "沈砾：“蕊亚，这班船，你们走不走？”"
-                                       : "Shen Li: “Ruiya, are you taking this boat?”")
+                                       : "Shen Li: \"Ruiya, are you taking this boat?\"")
                             : (chinese ? "你：“蕊亚，这班船，你们走不走？”"
-                                       : "You: “Ruiya, are you taking this boat?”");
+                                       : "You: \"Ruiya, are you taking this boat?\"");
                         string otherQuestion = shenLiPresentAtOpening
                             ? (chinese ? "你：“蕊亚，这班船，你们走不走？”"
-                                       : "You: “Ruiya, are you taking this boat?”")
+                                       : "You: \"Ruiya, are you taking this boat?\"")
                             : (chinese ? "沈砾：“蕊亚，这班船，你们走不走？”"
-                                       : "Shen Li: “Ruiya, are you taking this boat?”");
+                                       : "Shen Li: \"Ruiya, are you taking this boat?\"");
                         string expectedSpeaker = shenLiPresentAtOpening
                             ? (chinese ? "沈砾" : "Shen Li")
                             : (chinese ? "你" : "You");

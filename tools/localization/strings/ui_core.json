@@ -6,7 +6,7 @@
   "ui.pause.log.back": {"en": "Back", "zh": "返回"},
   "ui.pause.heading": {"en": "Paused", "zh": "已暂停"},
   "ui.pause.heading.confirm": {"en": "Return to title?", "zh": "返回标题界面？"},
-  "ui.pause.detail": {"en": "Continue whenever you’re ready.", "zh": "准备好后可以继续。"},
+  "ui.pause.detail": {"en": "Continue whenever you're ready.", "zh": "准备好后可以继续。"},
   "ui.pause.detail.confirm": {"en": "Unsaved progress in this scene will be lost.", "zh": "本场景尚未保存的进度将丢失。"},
   "ui.pause.cancel": {"en": "Cancel", "zh": "取消"},
   "ui.pause.continue": {"en": "Continue", "zh": "继续游戏"},

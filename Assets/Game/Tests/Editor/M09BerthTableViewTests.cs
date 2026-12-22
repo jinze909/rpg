@@ -669,7 +669,7 @@ namespace Rpg.Tests.Editor
                             showSecondWorldNotice: true);
                         string expected = zh
                             ? "跑船人带来消息：祁雀老友的货船在回澜关附近被军方“借用”了。"
-                            : "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass.";
+                            : "A runner brought word that the army had \"borrowed\" a friend's cargo ship near Huilan Pass.";
                         Assert.That(view.Summary.text, Does.Contain(expected));
                         RpgFrameCapture.CaptureStoryCanvas(
                             view.Panel.GetComponentInParent<Canvas>(),

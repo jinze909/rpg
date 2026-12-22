@@ -364,6 +364,9 @@ def check_version_pins() -> list[str]:
 LOC = "Assets/Game/Resources/Localization"
 # English-only on purpose (see RpgUiLocalizationTests).
 ZH_ENGLISH_ONLY = frozenset({"diagnostic.fallback"})
+# The only font (RpgCjk) gives these the full em width of a CJK glyph, which leaves a visible gap
+# around every quote and apostrophe in English text. Chinese copy keeps its “”.
+CURLY_QUOTES = re.compile("[\u2018\u2019\u201c\u201d]")
 
 
 LOC_KEY = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z0-9_-]+)+")
@@ -429,6 +432,9 @@ def check_localization() -> list[str]:
             bad = [p for p in PLACEHOLDER.findall(v) if not re.fullmatch(r"\{\d+\}", p)]
             if bad or v.count("{") != v.count("}"):
                 out.append(f"loc: {table} {keys.get(i, i)} uses {bad or 'unbalanced braces'}; only {{0}}-style placeholders")
+            if table == "RpgUI-en.asset" and CURLY_QUOTES.search(v):
+                out.append(f"loc: {table} {keys.get(i, i)} uses curly quotes; RpgCjk draws them full-width, "
+                           "so English copy uses straight ' and \"")
     en, zh = values["RpgUI-en.asset"], values["RpgUI-zh-Hans.asset"]
     for i in sorted(set(en) & set(zh)):
         a, b = set(re.findall(r"\{\d+\}", en[i])), set(re.findall(r"\{\d+\}", zh[i]))
