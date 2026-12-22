@@ -1094,14 +1094,89 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void ShortPortraitOpeningAcceptsAnEdgeTapWithoutSettlingTheBerthTable()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                Assert.Ignore("Native-size pointer raycasts require the graphics device used by story evidence.");
+
+            string previousLanguage = RpgUiLocalization.Language;
+            foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+            {
+                var root = new GameObject("M09 short opening");
+                var cameraHost = new GameObject("M09 portrait opening raycast camera", typeof(Camera));
+                var camera = cameraHost.GetComponent<Camera>();
+                camera.enabled = false;
+                camera.orthographic = true;
+                camera.transform.position = new Vector3(0f, 0f, -10f);
+                var target = RenderTexture.GetTemporary(320, 568, 24);
+                GameObject eventOwner = null;
+                M09BerthTableView view = null;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(language);
+                    var events = UnityEngine.EventSystems.EventSystem.current;
+                    if (events == null)
+                    {
+                        eventOwner = new GameObject("M09 opening test events", typeof(UnityEngine.EventSystems.EventSystem));
+                        events = eventOwner.GetComponent<UnityEngine.EventSystems.EventSystem>();
+                    }
+                    int readCount = 0;
+                    var session = new M09BerthTableSession(shenLiPresent: true);
+                    int initialBerths = session.TotalBerths;
+                    view = new M09BerthTableView(root.transform, session, _ => { },
+                        showSecondWorldNotice: true, showOpeningExchange: true, onOpeningExchangeRead: () => readCount++);
+                    var canvas = view.Panel.GetComponentInParent<Canvas>();
+                    camera.targetTexture = target;
+                    canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    canvas.worldCamera = camera;
+                    canvas.planeDistance = 1f;
+                    view.LayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+                    Canvas.ForceUpdateCanvases();
+
+                    var button = (RectTransform)view.OpeningContinueButton.transform;
+                    float canvasPixels = 320f / RpgUiTheme.LogicalCanvasSize(320f / 568f).x;
+                    Assert.That(button.rect.height * canvasPixels, Is.GreaterThanOrEqualTo(44f));
+                    Assert.That(button.anchoredPosition.y + 55f, Is.GreaterThan(-376f),
+                        "The tap must be above the original 72-unit button.");
+                    Assert.That(view.Summary.rectTransform.anchoredPosition.y + view.Summary.rectTransform.rect.yMin,
+                        Is.GreaterThan(button.anchoredPosition.y + button.rect.yMax));
+                    AssertSummaryFits(view, "M09 short opening " + language);
+                    // This fixture uses a camera for the synthetic pointer; the
+                    // live host opening tests capture its unchanged overlay canvas.
+                    ClickShortPortraitButton(canvas, camera, events, view.OpeningContinueButton, 55f);
+                    Assert.That(readCount, Is.EqualTo(1));
+                    Assert.That(view.OpeningExchangePending, Is.False);
+                    Assert.That(view.OpeningContinueButton.gameObject.activeSelf, Is.False);
+                    Assert.That(session.IsSettled, Is.False);
+                    Assert.That(session.TotalBerths, Is.EqualTo(initialBerths));
+                    Assert.That(((RectTransform)view.SettleButton.transform).rect.height, Is.EqualTo(72f),
+                        "The subsequent action column must not change.");
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(previousLanguage);
+                    camera.targetTexture = null;
+                    RenderTexture.ReleaseTemporary(target);
+                    UnityEngine.Object.DestroyImmediate(cameraHost);
+                    UnityEngine.Object.DestroyImmediate(root);
+                    if (eventOwner != null)
+                        UnityEngine.Object.DestroyImmediate(eventOwner);
+                }
+            }
+        }
+
         private static void ClickShortPortraitButton(Canvas canvas, Camera camera,
-            UnityEngine.EventSystems.EventSystem events, UnityEngine.UI.Button expected)
+            UnityEngine.EventSystems.EventSystem events, UnityEngine.UI.Button expected, float offsetY = 0f)
         {
             Canvas.ForceUpdateCanvases();
             var rect = (RectTransform)expected.transform;
             var pointer = new UnityEngine.EventSystems.PointerEventData(events)
             {
-                position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center)),
+                position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center + Vector2.up * offsetY)),
                 button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
             };
             var hits = new List<UnityEngine.EventSystems.RaycastResult>();
