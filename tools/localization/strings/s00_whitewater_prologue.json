@@ -124,10 +124,10 @@
   "s00.bridgehead.command.leave": {"en": "Leave", "zh": "离开"},
   "s00.aftermath.prompt.seek": {"en": "{0}  Move · Someone is tapping on stone beside the drain to the east.", "zh": "{0} 移动　东边的排水沟旁，有人在敲石头。"},
   "s00.aftermath.prompt.help": {"en": "{0}  Help the surveyor to his feet", "zh": "{0}　扶起测路人"},
-  "s00.aftermath.prompt.south": {"en": "“My leg won’t hold. Go back to the southwest gap, then down to the iron gate.”", "zh": "测路人：「腿使不上劲。回到西南缺口，走南边的铁闸暗廊。」"},
-  "s00.aftermath.prompt.east": {"en": "“East from here. That cable will lift the gate.”", "zh": "测路人：「往东。这条牵索能把铁闸吊起来。」"},
+  "s00.aftermath.prompt.south": {"en": "\"My leg won't hold. Go back to the southwest gap, then down to the iron gate.\"", "zh": "测路人：「腿使不上劲。回到西南缺口，走南边的铁闸暗廊。」"},
+  "s00.aftermath.prompt.east": {"en": "\"East from here. That cable will lift the gate.\"", "zh": "测路人：「往东。这条牵索能把铁闸吊起来。」"},
   "s00.aftermath.prompt.lift": {"en": "{0}  Haul the cable to raise the gate", "zh": "{0}　收紧牵索，吊起铁闸"},
-  "s00.aftermath.prompt.hatch": {"en": "“I can see daylight.” Follow the corridor east and bring him to the ladder.", "zh": "测路人：「我能看见光了。」沿暗廊向东，带他到井梯旁。"},
+  "s00.aftermath.prompt.hatch": {"en": "\"I can see daylight.\" Follow the corridor east and bring him to the ladder.", "zh": "测路人：「我能看见光了。」沿暗廊向东，带他到井梯旁。"},
   "s00.aftermath.prompt.lift_patient": {"en": "{0}  Support his leg and take the ladder together", "zh": "{0}　托住伤腿，一起攀上井梯"},
   "s00.aftermath.prompt.return": {"en": "The surveyor is safe above ground.  {0}  Return to port", "zh": "测路人已安全出井。　{0}　回港"},
   "s00.aftermath.prompt.retreat": {"en": "{0}  Retreat", "zh": "{0}　撤退"}

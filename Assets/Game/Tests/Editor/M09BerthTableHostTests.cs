@@ -1128,7 +1128,7 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 host = NewHost(root.transform, values);
                 Assert.That(host.TryOpen(), Is.True);
-                const string notice = "A runner brought word that the army had “borrowed” a friend's cargo ship near Huilan Pass.";
+                const string notice = "A runner brought word that the army had \"borrowed\" a friend's cargo ship near Huilan Pass.";
                 // Shen Li is here, so the news is read on the opening page
                 // and not repeated in the table body after Continue.
                 Assert.That(host.ActiveView.OpeningExchangePending, Is.True);
