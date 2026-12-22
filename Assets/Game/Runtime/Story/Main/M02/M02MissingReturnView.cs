@@ -31,6 +31,8 @@ namespace Rpg.Runtime
         private readonly Text leaveText;
         // On location only: the dark frame behind the portrait (shown only
         // while the portrait has a sprite) and the request/stamp column.
+        private readonly Image dialogueBox;
+        private readonly RectTransform dialogueBoxFill;
         private readonly Image portraitFrame;
         private readonly Image choicePanel;
         private readonly Image choicePanelFill;
@@ -38,10 +40,18 @@ namespace Rpg.Runtime
         private const int OnLocationTextSize = 17;
         private const int OnLocationPortraitTextSize = 24;
         private const float NarrowPortraitAspect = 0.60f;
+        private const float ShortPortraitMinAspect = 0.50f;
+        private const float PhonePrimaryControlHeight = 136f;
+        private const float ShortPortraitChoiceWidth = 840f;
+        private const float ShortPortraitChoiceSpacing = 16f;
+        private const float ShortPortraitChoicePadding = 14f;
+        private const float ShortPortraitChoiceBottom = -32f;
         private int onLocationBodySize = OnLocationTextSize;
         private bool disposed;
         private bool delivered;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
+        private bool onLocationShortPortrait;
 
         /// <summary>Smallest body text size on location (best fit never goes below it).</summary>
         public const int OnLocationMinTextSize = 14;
@@ -94,8 +104,10 @@ namespace Rpg.Runtime
                 // the bottom, the request and the stamp in a column on the
                 // right, clear of the player framed above the box.
                 RpgUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
-                RpgUiTheme.CreateBorderedPanel(authoredView, "M02 missing-return dialogue box",
+                dialogueBox = RpgUiTheme.CreateBorderedPanel(authoredView, "M02 missing-return dialogue box",
                     RpgUiTheme.DialogueBoxPosition, RpgUiTheme.DialogueBoxSize);
+                dialogueBoxFill = dialogueBox.transform.Find(
+                    "M02 missing-return dialogue box fill") as RectTransform;
                 portraitFrame = RpgUiTheme.CreateBorderedPanel(authoredView,
                     "M02 missing-return portrait frame", RpgUiTheme.DialoguePortraitPosition,
                     RpgUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
@@ -181,7 +193,8 @@ namespace Rpg.Runtime
                 // to Han Qiao while he speaks.
                 pager.SpeakerPages = true;
                 pager.ReserveNextControlFooter = true;
-                ApplyOnLocationNextControlLayout(onLocationBodySize == OnLocationPortraitTextSize);
+                ApplyOnLocationNextControlLayout(
+                    onLocationBodySize == OnLocationPortraitTextSize, onLocationShortPortrait);
                 pager.HoldChoices(requestButton, stampButton);
             }
             Refresh();
@@ -207,10 +220,11 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             bool portrait = aspect <= NarrowPortraitAspect;
+            bool shortPortrait = portrait && aspect >= ShortPortraitMinAspect;
             if (OnLocation)
             {
                 int bodySize = portrait ? OnLocationPortraitTextSize : OnLocationTextSize;
-                if (bodySize == onLocationBodySize)
+                if (bodySize == onLocationBodySize && shortPortrait == onLocationShortPortrait)
                     return;
                 string passageKey = CurrentPassageKey();
                 bool sameRenderedPassage = lastPagerPassageKey != null &&
@@ -221,8 +235,10 @@ namespace Rpg.Runtime
                      (!pager.IsReading && pager.PageIndex > 0));
 
                 onLocationBodySize = bodySize;
+                onLocationShortPortrait = shortPortrait;
                 narrative.fontSize = narrative.resizeTextMaxSize = bodySize;
-                ApplyOnLocationNextControlLayout(portrait);
+                ApplyOnLocationChrome(shortPortrait);
+                ApplyOnLocationNextControlLayout(portrait, shortPortrait);
                 if (pager != null)
                 {
                     if (sameRenderedPassage)
@@ -240,45 +256,46 @@ namespace Rpg.Runtime
                 return;
             }
 
-            if (portraitLayout == portrait)
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             if (backdrop != null)
-                backdrop.sizeDelta = new Vector2(950f, portrait ? 1840f : 530f);
-            authoredView.sizeDelta = new Vector2(960f, portrait ? 1800f : 540f);
+                backdrop.sizeDelta = new Vector2(950f, shortPortrait ? 1660f : portrait ? 1840f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, shortPortrait ? 1640f : portrait ? 1800f : 540f);
             if (paper != null)
-                paper.sizeDelta = new Vector2(920f, portrait ? 1760f : 515f);
+                paper.sizeDelta = new Vector2(920f, shortPortrait ? 1600f : portrait ? 1760f : 515f);
 
             if (documentIcon != null)
                 SetRect(documentIcon.rectTransform,
-                    portrait ? -344f : -346f, portrait ? 770f : 64f,
+                    portrait ? -344f : -346f, shortPortrait ? 690f : portrait ? 770f : 64f,
                     portrait ? 120f : 112f, portrait ? 120f : 112f);
 
             SetRect(heading.rectTransform,
-                portrait ? 72f : 0f, portrait ? 770f : 210f,
+                portrait ? 72f : 0f, shortPortrait ? 690f : portrait ? 770f : 210f,
                 portrait ? 680f : 835f, portrait ? 100f : 50f);
             SetType(heading, portrait ? 32 : 25, !portrait);
 
             SetRect(narrative.rectTransform,
-                portrait ? 0f : 72f, portrait ? 210f : 52f,
-                portrait ? 840f : 678f, portrait ? 940f : 225f);
+                portrait ? 0f : 72f, shortPortrait ? 190f : portrait ? 210f : 52f,
+                portrait ? 840f : 678f, shortPortrait ? 840f : portrait ? 940f : 225f);
             narrative.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             SetType(narrative, portrait ? 26 : 20, !portrait);
 
             SetRect((RectTransform)requestButton.transform,
-                0f, portrait ? -450f : -90f,
-                portrait ? 840f : 790f, portrait ? 104f : 49f);
+                0f, shortPortrait ? -340f : portrait ? -450f : -90f,
+                portrait ? 840f : 790f, shortPortrait ? PhonePrimaryControlHeight : portrait ? 104f : 49f);
             SetType(requestText, portrait ? 28 : 17, !portrait);
 
             SetRect((RectTransform)stampButton.transform,
-                0f, portrait ? -574f : -150f,
-                portrait ? 840f : 790f, portrait ? 104f : 49f);
+                0f, shortPortrait ? -496f : portrait ? -574f : -150f,
+                portrait ? 840f : 790f, shortPortrait ? PhonePrimaryControlHeight : portrait ? 104f : 49f);
             SetType(stampText, portrait ? 28 : 17, !portrait);
 
             SetRect((RectTransform)leaveButton.transform,
-                0f, portrait ? -708f : -211f,
-                portrait ? 840f : 420f, portrait ? 104f : 49f);
+                0f, shortPortrait ? -652f : portrait ? -708f : -211f,
+                portrait ? 840f : 420f, shortPortrait ? PhonePrimaryControlHeight : portrait ? 104f : 49f);
             SetType(leaveText, portrait ? 30 : 17, !portrait);
         }
 
@@ -288,17 +305,53 @@ namespace Rpg.Runtime
             rect.sizeDelta = new Vector2(width, height);
         }
 
-        private void ApplyOnLocationNextControlLayout(bool portrait)
+        private void ApplyOnLocationChrome(bool shortPortrait)
+        {
+            if (dialogueBox != null)
+            {
+                Vector2 fillSize = shortPortrait ? new Vector2(900f, 480f) : RpgUiTheme.DialogueBoxSize;
+                Vector2 boxPos = shortPortrait ? new Vector2(0f, -310f) : RpgUiTheme.DialogueBoxPosition;
+                Vector2 borderPad = new Vector2(2f * RpgUiTheme.DialogueBorderWidth,
+                    2f * RpgUiTheme.DialogueBorderWidth);
+                SetRect(dialogueBox.rectTransform, boxPos.x, boxPos.y,
+                    fillSize.x + borderPad.x, fillSize.y + borderPad.y);
+                if (dialogueBoxFill != null)
+                    dialogueBoxFill.sizeDelta = fillSize;
+            }
+            if (shortPortrait)
+            {
+                SetRect((RectTransform)leaveButton.transform,
+                    0f, -450f, ShortPortraitChoiceWidth, PhonePrimaryControlHeight);
+                SetType(leaveText, 30, false);
+            }
+            else
+            {
+                SetRect((RectTransform)leaveButton.transform,
+                    RpgUiTheme.DialogueAdvancePosition.x, RpgUiTheme.DialogueAdvancePosition.y,
+                    RpgUiTheme.DialogueAdvanceSize.x, RpgUiTheme.DialogueAdvanceSize.y);
+                SetType(leaveText, 16, true);
+            }
+        }
+
+        private void ApplyOnLocationNextControlLayout(bool portrait, bool shortPortrait)
         {
             if (pager == null || pager.NextButton == null)
                 return;
             var nextRect = (RectTransform)pager.NextButton.transform;
-            nextRect.pivot = portrait ? new Vector2(0.75f, 0.65f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(124f, 36f) : new Vector2(64f, 26f);
+            nextRect.pivot = shortPortrait
+                ? new Vector2(1f, 1f)
+                : portrait
+                    ? new Vector2(0.75f, 0.65f)
+                    : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait
+                    ? new Vector2(124f, 36f)
+                    : new Vector2(64f, 26f);
             var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             if (nextLabel != null)
             {
-                SetType(nextLabel, portrait ? OnLocationPortraitTextSize : 14, !portrait);
+                SetType(nextLabel, portrait ? (shortPortrait ? 30 : OnLocationPortraitTextSize) : 14, !portrait);
                 nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
                 nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             }
@@ -410,19 +463,48 @@ namespace Rpg.Runtime
                 choicePanel.gameObject.SetActive(rows > 0 && (pager == null || !pager.HasMorePages));
                 if (rows > 0)
                 {
-                    Vector2 size = RpgUiTheme.ChoiceColumnSize(rows);
+                    Vector2 size = onLocationShortPortrait
+                        ? new Vector2(ShortPortraitChoiceWidth + 2f * ShortPortraitChoicePadding,
+                            rows * PhonePrimaryControlHeight + (rows - 1) * ShortPortraitChoiceSpacing +
+                            2f * ShortPortraitChoicePadding)
+                        : RpgUiTheme.ChoiceColumnSize(rows);
+                    Vector2 position = onLocationShortPortrait
+                        ? new Vector2(0f, ShortPortraitChoiceBottom + size.y * 0.5f)
+                        : RpgUiTheme.ChoiceColumnPosition(rows);
                     choicePanel.rectTransform.sizeDelta = size + new Vector2(
                         2f * RpgUiTheme.DialogueBorderWidth, 2f * RpgUiTheme.DialogueBorderWidth);
-                    choicePanel.rectTransform.anchoredPosition = RpgUiTheme.ChoiceColumnPosition(rows);
+                    choicePanel.rectTransform.anchoredPosition = position;
                     if (choicePanelFill != null)
                         choicePanelFill.rectTransform.sizeDelta = size;
                 }
             }
             int row = 0;
             foreach (Button step in steps)
-                if (step.gameObject.activeSelf)
-                    ((RectTransform)step.transform).anchoredPosition =
-                        RpgUiTheme.ChoicePosition(row++, rows);
+            {
+                if (!step.gameObject.activeSelf)
+                    continue;
+                var rect = (RectTransform)step.transform;
+                Text label = step == requestButton ? requestText : stampText;
+                if (onLocationShortPortrait)
+                {
+                    float columnHeight = rows * PhonePrimaryControlHeight +
+                        Mathf.Max(0, rows - 1) * ShortPortraitChoiceSpacing +
+                        2f * ShortPortraitChoicePadding;
+                    float top = ShortPortraitChoiceBottom + columnHeight;
+                    float y = top - ShortPortraitChoicePadding - PhonePrimaryControlHeight * 0.5f -
+                        row * (PhonePrimaryControlHeight + ShortPortraitChoiceSpacing);
+                    SetRect(rect, 0f, y, ShortPortraitChoiceWidth, PhonePrimaryControlHeight);
+                    SetType(label, 28, false);
+                }
+                else
+                {
+                    SetRect(rect, RpgUiTheme.ChoicePosition(row, rows).x,
+                        RpgUiTheme.ChoicePosition(row, rows).y,
+                        RpgUiTheme.ChoiceSize.x, RpgUiTheme.ChoiceSize.y);
+                    SetType(label, 16, true);
+                }
+                row++;
+            }
         }
 
         private Sprite ResolveDocumentSprite()
