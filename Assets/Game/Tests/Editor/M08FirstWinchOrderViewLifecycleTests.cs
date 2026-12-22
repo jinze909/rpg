@@ -210,12 +210,23 @@ namespace Rpg.Tests.Editor
                 Assert.That(((RectTransform)view.FinishButton.transform).sizeDelta, Is.EqualTo(new Vector2(842f, 136f)));
                 Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta, Is.EqualTo(new Vector2(200f, 136f)));
 
-                if (view.Pager.IsReading && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                bool captureNative = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
+                string locale = language == RpgUiLocalization.Chinese ? "zh" : "en";
+                Canvas canvas = view.PrimaryButton.GetComponentInParent<Canvas>();
+                void CaptureShort(string stage) => RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m08-winch-short-" + stage + "-320x568-" + locale, 320, 568);
+                if (view.Pager.IsReading && captureNative)
+                {
                     AssertShortPortraitButtonTargets(root, new[] { view.Pager.NextButton });
+                    CaptureShort("reading");
+                }
 
                 view.Pager.FinishAll();
-                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                if (captureNative)
+                {
                     AssertShortPortraitButtonTargets(root, new[] { view.PrimaryButton, view.SecondaryButton });
+                    CaptureShort("choices");
+                }
 
                 // Switching short (320x568) <-> tall (320x800) portrait updates button heights
                 // without rewinding a finished pager back into reading mode.
