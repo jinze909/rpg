@@ -172,13 +172,13 @@ namespace Rpg.Tests.Editor
         {
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
             var constrained = new TextGenerator();
-            Assert.That(constrained.Populate(label.text, settings), Is.True, label.text);
+            Assert.That(constrained.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True, label.text);
             if (settings.resizeTextForBestFit)
                 settings.fontSize = constrained.fontSizeUsedForBestFit;
             settings.resizeTextForBestFit = false;
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             var unbounded = new TextGenerator();
-            Assert.That(unbounded.Populate(label.text, settings), Is.True, label.text);
+            Assert.That(unbounded.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True, label.text);
             Assert.That(unbounded.characterCountVisible, Is.GreaterThan(0), label.text);
             Assert.That(constrained.characterCountVisible, Is.EqualTo(unbounded.characterCountVisible),
                 "The portrait journal cuts off text: " + label.text);

@@ -449,7 +449,7 @@ namespace Rpg.Runtime
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var full = new TextGenerator())
             {
-                Require(full.Populate(label.text, settings) && full.characterCountVisible == visible,
+                Require(full.Populate(RpgCjkText.DrawnTextOf(label), settings) && full.characterCountVisible == visible,
                     $"Combat feedback at {frame} was clipped: {visible}/{full.characterCountVisible} characters.");
             }
             Require(FitScreen(label.rectTransform, out Rect labelBounds), $"Combat feedback left the viewport at {frame}.");

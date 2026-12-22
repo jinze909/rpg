@@ -101,7 +101,7 @@ namespace Rpg.Tests.Editor
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
             using (var generator = new TextGenerator())
             {
-                Assert.IsTrue(generator.Populate(label.text, settings), label.name);
+                Assert.IsTrue(generator.Populate(RpgCjkText.DrawnTextOf(label), settings), label.name);
                 Assert.Greater(generator.verts.Count, 4, label.name + " was truncated out of the row.");
             }
         }

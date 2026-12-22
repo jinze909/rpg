@@ -277,13 +277,13 @@ namespace Rpg.Tests.Editor
             using (var actual = new TextGenerator())
             using (var unclipped = new TextGenerator())
             {
-                Assert.That(actual.Populate(label.text, settings), Is.True, button.name);
+                Assert.That(actual.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True, button.name);
                 settings.fontSize = settings.resizeTextForBestFit
                     ? actual.fontSizeUsedForBestFit : settings.fontSize;
                 Assert.That(settings.fontSize, Is.GreaterThan(30), button.name);
                 settings.resizeTextForBestFit = false;
                 settings.verticalOverflow = VerticalWrapMode.Overflow;
-                Assert.That(unclipped.Populate(label.text, settings), Is.True, button.name);
+                Assert.That(unclipped.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True, button.name);
                 Assert.That(actual.characterCountVisible,
                     Is.EqualTo(unclipped.characterCountVisible), button.name);
             }
