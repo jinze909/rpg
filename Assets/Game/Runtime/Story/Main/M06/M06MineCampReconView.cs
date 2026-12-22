@@ -11,6 +11,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class M06MineCampReconView : IDisposable
     {
+        private const float PhonePrimaryControlHeight = 136f;
+
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
         private readonly RectTransform panelBorder;
@@ -134,30 +136,36 @@ namespace Rpg.Runtime
             portraitLayout = portrait;
             shortPortraitLayout = shortPortrait;
 
-            float shortLift = shortPortrait ? 60f : 0f;
-            float shortHalfLift = shortLift * 0.5f;
-            float height = portrait ? 620f + shortLift : 206f;
+            float height = shortPortrait ? 740f : portrait ? 620f : 206f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 10f : 114f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 254f + shortHalfLift : 78f, 842f, portrait ? 72f : 30f);
+            SetRect(heading.rectTransform, 0f,
+                shortPortrait ? 314f : portrait ? 254f : 78f,
+                842f, portrait ? 72f : 30f);
             SetType(heading, portrait ? 30 : 19);
 
-            SetRect(summary.rectTransform, 0f, portrait ? 44f + shortHalfLift : 8f, 842f, portrait ? 320f : 112f);
+            SetRect(summary.rectTransform, 0f,
+                shortPortrait ? 74f : portrait ? 44f : 8f,
+                842f, shortPortrait ? 392f : portrait ? 320f : 112f);
             SetType(summary, portrait ? 29 : 16);
 
             SetRect((RectTransform)confirmButton.transform,
-                portrait ? 0f : 302f, portrait ? -240f : -79f,
-                portrait ? 842f : 222f, portrait ? (shortPortrait ? 132f : 72f) : 35f);
+                portrait ? 0f : 302f, shortPortrait ? -270f : portrait ? -240f : -79f,
+                portrait ? 842f : 222f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 35f);
             SetType(confirmLabel, portrait ? 28 : 16);
 
             var next = pager.NextButton;
             var nextRect = (RectTransform)next.transform;
             // The pager owns this anchor; grow the portrait button inward and
             // downward into the reserved footer so the fixed 30pt caption fits.
-            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            nextRect.pivot = shortPortrait ? new Vector2(1f, 1f) :
+                portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
