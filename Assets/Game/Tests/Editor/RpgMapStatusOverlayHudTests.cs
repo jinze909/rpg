@@ -318,7 +318,7 @@ namespace Rpg.Tests.Editor
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var full = new TextGenerator())
             {
-                Assert.That(full.Populate(label.text, settings), Is.True);
+                Assert.That(full.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True);
                 Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
                     "All text must be visible at this viewport, including the last economy line.");
             }

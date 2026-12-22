@@ -1642,7 +1642,7 @@ namespace Rpg.Tests.Editor
             Assert.That(extent.y, Is.GreaterThan(0f), button.name);
             var actual = new TextGenerator();
             TextGenerationSettings actualSettings = label.GetGenerationSettings(extent);
-            Assert.That(actual.Populate(label.text, actualSettings), Is.True, button.name);
+            Assert.That(actual.Populate(RpgCjkText.DrawnTextOf(label), actualSettings), Is.True, button.name);
             Assert.That(actual.characterCountVisible, Is.GreaterThan(0), button.name);
             TextGenerationSettings unclippedSettings = label.GetGenerationSettings(extent);
             unclippedSettings.resizeTextForBestFit = false;
@@ -1652,7 +1652,7 @@ namespace Rpg.Tests.Editor
                 : label.fontSize;
             unclippedSettings.verticalOverflow = VerticalWrapMode.Overflow;
             var unclipped = new TextGenerator();
-            Assert.That(unclipped.Populate(label.text, unclippedSettings), Is.True, button.name);
+            Assert.That(unclipped.Populate(RpgCjkText.DrawnTextOf(label), unclippedSettings), Is.True, button.name);
             Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                 button.name + " label must fit its actual bounds.");
         }

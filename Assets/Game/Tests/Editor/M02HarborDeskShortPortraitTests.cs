@@ -288,7 +288,7 @@ namespace Rpg.Tests.Editor
                         : label.fontSize;
                     settings.verticalOverflow = VerticalWrapMode.Overflow;
                     var unclipped = new TextGenerator();
-                    Assert.That(unclipped.Populate(label.text, settings), Is.True, fieldName);
+                    Assert.That(unclipped.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True, fieldName);
                     Assert.That(actual.characterCountVisible, Is.GreaterThan(0), fieldName);
                     Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible),
                         fieldName + " must render unclipped on 320x568.");

@@ -238,7 +238,7 @@ namespace Rpg.Tests.Editor
             Assert.That(labelRect.height, Is.GreaterThan(0f), context);
             TextGenerationSettings settings = label.GetGenerationSettings(labelRect.size);
             var actual = new TextGenerator();
-            Assert.That(actual.Populate(label.text, settings), Is.True, context);
+            Assert.That(actual.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True, context);
             Assert.That(actual.characterCountVisible, Is.GreaterThan(0), context);
             if (label.resizeTextForBestFit && actual.fontSizeUsedForBestFit > 0)
             {
@@ -248,7 +248,7 @@ namespace Rpg.Tests.Editor
             }
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             var unclipped = new TextGenerator();
-            Assert.That(unclipped.Populate(label.text, settings), Is.True, context);
+            Assert.That(unclipped.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True, context);
             Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible), context);
         }
 
