@@ -53,9 +53,19 @@ namespace Rpg.Tests.Editor
             return departure.Value;
         }
 
-        [TestCase("zh-Hans")]
-        [TestCase("en")]
-        public void ShortPortraitLayoutKeepsAllControlsAtPhoneTouchFloorInBothLocales(string language)
+        [Test]
+        public void ShortPortraitLayoutKeepsAllControlsAtPhoneTouchFloorInChinese()
+        {
+            VerifyShortPortraitLayout(RpgUiLocalization.Chinese);
+        }
+
+        [Test]
+        public void ShortPortraitLayoutKeepsAllControlsAtPhoneTouchFloorInEnglish()
+        {
+            VerifyShortPortraitLayout(RpgUiLocalization.English);
+        }
+
+        private static void VerifyShortPortraitLayout(string language)
         {
             string savedLanguage = RpgUiLocalization.Language;
             var root = new GameObject("M05 landing observation short portrait");
