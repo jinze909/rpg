@@ -182,6 +182,12 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
+            // Only the page control changes between portrait buckets. Do not resync
+            // the passage on this resize: preserve the page and typewriter position.
+            var nextRect = (RectTransform)pager.NextButton.transform;
+            nextRect.sizeDelta = portrait
+                ? new Vector2(180f, aspect >= 0.50f ? 132f : 72f)
+                : new Vector2(64f, 26f);
             if (portraitLayout == portrait)
                 return;
             bool sameRenderedPassage = lastPagerPassageKey != null &&
@@ -217,9 +223,7 @@ namespace Rpg.Runtime
                 SetType(choiceLabels[i], portrait ? 28 : 13);
             }
 
-            var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
