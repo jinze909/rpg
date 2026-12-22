@@ -58,7 +58,7 @@ namespace Rpg.Tests.Editor
 
             view.LayoutForViewportAspect(320f / 568f);
             Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1168f)));
-            Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
             Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta.y, Is.EqualTo(136f));
 
             view.LayoutForViewportAspect(320f / 800f);
@@ -73,7 +73,7 @@ namespace Rpg.Tests.Editor
 
             view.LayoutForViewportAspect(320f / 568f);
             Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1168f)));
-            Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
+            Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
             Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta.y, Is.EqualTo(136f));
         }
 
@@ -107,7 +107,7 @@ namespace Rpg.Tests.Editor
                 new[]
                 {
                     (view.Heading, 9, "route heading"),
-                    (view.Body, 8, "route body"),
+                    (view.Pager.PageText, 8, "route body"),
                     (view.ExecutePlanButton.GetComponentInChildren<Text>(true), 8, "execute plan"),
                     (view.PivotFallbackButton.GetComponentInChildren<Text>(true), 8, "pivot fallback")
                 });
@@ -116,12 +116,13 @@ namespace Rpg.Tests.Editor
             view.ExecutePlanButton.onClick.Invoke();
             Assert.That(session.Stage, Is.EqualTo(M07ExtractionStage.OulinLockAndYidaGate));
             Assert.That(view.Pager.IsReading, Is.True);
+            view.Pager.RevealPage();
             AssertNativeShortPortraitRender(canvas,
                 new[] { view.Pager.NextButton },
                 new[]
                 {
                     (view.Heading, 9, "reading heading"),
-                    (view.Body, 8, "reading body"),
+                    (view.Pager.PageText, 8, "reading body"),
                     (nextLabel, 9, "pager next")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
@@ -133,7 +134,7 @@ namespace Rpg.Tests.Editor
                 new[]
                 {
                     (view.Heading, 9, "tunnel heading"),
-                    (view.Body, 8, "tunnel body"),
+                    (view.Pager.PageText, 8, "tunnel body"),
                     (advanceLabel, 8, "tunnel advance")
                 });
 
@@ -151,7 +152,7 @@ namespace Rpg.Tests.Editor
             AssertNativeShortPortraitRender(canvas, rusChoices, new[]
             {
                 (view.Heading, 9, "rus heading"),
-                (view.Body, 8, "rus body"),
+                (view.Pager.PageText, 8, "rus body"),
                 (rusChoices[0].GetComponentInChildren<Text>(true), 8, "rus choice 0"),
                 (rusChoices[1].GetComponentInChildren<Text>(true), 8, "rus choice 1"),
                 (rusChoices[2].GetComponentInChildren<Text>(true), 8, "rus choice 2"),
@@ -180,7 +181,7 @@ namespace Rpg.Tests.Editor
             AssertNativeShortPortraitRender(canvas, rollCallControls, new[]
             {
                 (view.Heading, 9, "rollcall heading"),
-                (view.Body, 8, "rollcall body"),
+                (view.Pager.PageText, 8, "rollcall body"),
                 (taoJiLabel, 8, "tao ji vessel"),
                 (view.LiangStayButton.GetComponentInChildren<Text>(true), 8, "liang stay"),
                 (view.LiangPersuadeButton.GetComponentInChildren<Text>(true), 8, "liang persuade"),
@@ -205,7 +206,7 @@ namespace Rpg.Tests.Editor
                 new[]
                 {
                     (view.Heading, 9, "voyage heading"),
-                    (view.Body, 10, "voyage body"),
+                    (view.Pager.PageText, 10, "voyage body"),
                     (advanceLabel, 8, "voyage advance")
                 });
             RpgFrameCapture.CaptureOverlayCanvasAt(
@@ -218,6 +219,7 @@ namespace Rpg.Tests.Editor
             while (view.Pager.IsReading && guard++ < 24)
                 view.Pager.NextButton.onClick.Invoke();
             Assert.That(view.Pager.IsReading, Is.False);
+            view.Pager.RevealPage();
         }
 
         private static Func<string, int> Reader(Dictionary<string, int> values)

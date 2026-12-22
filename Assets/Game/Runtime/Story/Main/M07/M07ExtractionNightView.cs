@@ -325,7 +325,6 @@ namespace Rpg.Runtime
                 shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 36f);
             LayoutAdvanceType();
 
-            pager.ReserveNextControlFooter = !shortPortrait;
             LayoutNextCaption();
             LayoutVoyageSea();
             if (sameRenderedPassage)
