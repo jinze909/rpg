@@ -539,7 +539,8 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / viewportHeight);
 
                 Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
-                string suffix = (viewportHeight == 568 ? "-320x568" : "") + (chinese ? "-zh" : "-en");
+                bool shortPortrait = viewportHeight == 568;
+                string suffix = (shortPortrait ? "-320x568" : "") + (chinese ? "-zh" : "-en");
                 var nextRect = (RectTransform)view.Pager.NextButton.transform;
                 var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
                 var choices = new[] { view.FirstOption, view.SecondOption, view.ThirdOption };
@@ -553,12 +554,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 960f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
-                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(840f, 320f)));
+                Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(840f, shortPortrait ? 312f : 320f)));
                 Assert.That(view.Body.fontSize, Is.EqualTo(29));
                 Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
                 Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
                 Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(1f, 1f)));
-                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, shortPortrait ? 132f : 72f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextForBestFit, Is.False);
@@ -570,7 +571,7 @@ namespace Rpg.Tests.Editor
                     {
                         (view.Heading, 8, "Heading"),
                         (nextLabel, 9, "NextLabel")
-                    }, viewportHeight);
+                    }, viewportHeight, minimumHitHeight: shortPortrait ? 44f : 24f);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st04-valley-portrait-reading" + suffix, 320, viewportHeight);
 
                 Assert.That(view.Pager.PageIndex, Is.Zero);
