@@ -70,7 +70,7 @@ namespace Rpg.Runtime
 
         private static readonly HashSet<string> MirroredNames = new HashSet<string>(StringComparer.Ordinal)
         {
-            Stone, Statue, Xiaodou, "M00 old woman wiping Hao Lie’s name",
+            Stone, Statue, Xiaodou, "M00 old woman wiping Hao Lie's name",
             "M00 blue-cuffed watcher left", "M00 blue-cuffed watcher right", "M00 player",
         };
 
