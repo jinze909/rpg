@@ -193,7 +193,7 @@ namespace Rpg.Tests.Editor
                 input.Release(gamepad.buttonEast);
                 yield return null;
                 Assert.That(resume.gameObject.activeInHierarchy, Is.True, "Gamepad B must also pause.");
-                Assert.That(returnToTitle.GetComponentInChildren<Text>().text, Is.EqualTo("Return to title…"));
+                Assert.That(returnToTitle.GetComponentInChildren<Text>().text, Is.EqualTo("Return to title..."));
                 resume.onClick.Invoke();
                 yield return null;
                 Assert.That(entry.MemorialSquareOpen, Is.True);

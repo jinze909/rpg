@@ -273,8 +273,10 @@ class Localization(Repo):
     def test_english_copy_uses_straight_quotes(self):
         self.real_tables('"Qi Que said, \u201cI see.\u201d"', '"祁雀说：\u201c知道了。\u201d"')
         self.assertEqual(check.check_localization(),
-                         ["loc: RpgUI-en.asset a.b uses curly quotes; RpgCjk draws them full-width, "
-                          "so English copy uses straight ' and \""])
+                         ["loc: RpgUI-en.asset a.b uses curly quotes or …; RpgCjk draws them as CJK "
+                          "punctuation, so English copy uses straight ' and \" and ..."])
+        self.real_tables('"Return to title\u2026"', '"返回标题界面\u2026"')
+        self.assertEqual(len(check.check_localization()), 1)
         self.real_tables('"Qi Que said, \\"I see,\\" and didn\u2019t ask."', '"知道了。"')
         self.assertEqual(len(check.check_localization()), 1)
         self.real_tables('"Qi Que said, \\"I see,\\" and didn\'t ask."', '"祁雀说：\u201c知道了。\u201d"')
