@@ -31,7 +31,9 @@ namespace Rpg.Runtime
         private M05LetterDecision? selected;
         private bool packetOpened;
         private bool delivered;
+        private const float PhonePrimaryControlHeight = 136f;
         private bool? portraitLayout;
+        private bool? shortPortraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
@@ -131,7 +133,8 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
             bool narrow = aspect <= 0.60f;
-            if (portraitLayout == narrow)
+            bool shortPortrait = narrow && aspect >= 0.50f;
+            if (portraitLayout == narrow && shortPortraitLayout == shortPortrait)
                 return;
             string passageKey = CurrentPassageKey();
             bool sameRenderedPassage = lastPagerPassageKey != null &&
@@ -141,6 +144,7 @@ namespace Rpg.Runtime
                 (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
                  (!pager.IsReading && pager.PageIndex > 0));
             portraitLayout = narrow;
+            shortPortraitLayout = shortPortrait;
 
             // Expand the sheet vertically in portrait so the heading, paged
             // dialogue, Next control, and decision rows stay readable at phone
@@ -167,18 +171,22 @@ namespace Rpg.Runtime
             dialogue.alignment = narrow ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             dialogue.fontSize = dialogue.resizeTextMaxSize = narrow ? 30 : 19;
 
-            LayoutLetterAction(takeButton, takeLabel, narrow ? 840f : 780f, narrow ? -190f : -139f, narrow);
-            LayoutLetterAction(leaveButton, leaveLabel, narrow ? 840f : 780f, narrow ? -310f : -192f, narrow);
+            LayoutLetterAction(takeButton, takeLabel, narrow ? 840f : 780f,
+                shortPortrait ? -240f : narrow ? -190f : -139f, narrow, shortPortrait);
+            LayoutLetterAction(leaveButton, leaveLabel, narrow ? 840f : 780f,
+                shortPortrait ? -400f : narrow ? -310f : -192f, narrow, shortPortrait);
             LayoutLetterAction(readPacketButton, readPacketLabel, narrow ? 840f : 580f,
-                narrow ? -190f : -155f, narrow);
+                shortPortrait ? -240f : narrow ? -190f : -155f, narrow, shortPortrait);
             LayoutLetterAction(continueButton, continueLabel, narrow ? 840f : 580f,
-                narrow ? -310f : -210f, narrow);
+                shortPortrait ? -400f : narrow ? -310f : -210f, narrow, shortPortrait);
 
             if (pager != null && pager.NextButton != null)
             {
                 var nextRect = (RectTransform)pager.NextButton.transform;
                 nextRect.pivot = narrow ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-                nextRect.sizeDelta = narrow ? new Vector2(200f, 80f) : new Vector2(64f, 26f);
+                nextRect.sizeDelta = shortPortrait
+                    ? new Vector2(200f, PhonePrimaryControlHeight)
+                    : narrow ? new Vector2(200f, 80f) : new Vector2(64f, 26f);
                 if (nextLabel != null)
                 {
                     nextLabel.resizeTextForBestFit = !narrow;
@@ -207,11 +215,13 @@ namespace Rpg.Runtime
             rect.sizeDelta = new Vector2(width, height);
         }
 
-        private static void LayoutLetterAction(Button button, Text label, float width, float y, bool narrow)
+        private static void LayoutLetterAction(
+            Button button, Text label, float width, float y, bool narrow, bool shortPortrait)
         {
             var rect = (RectTransform)button.transform;
             rect.anchoredPosition = new Vector2(0f, y);
-            rect.sizeDelta = new Vector2(width, narrow ? 100f : 45f);
+            rect.sizeDelta = new Vector2(width,
+                shortPortrait ? PhonePrimaryControlHeight : narrow ? 100f : 45f);
             label.fontSize = narrow ? 29 : 18;
             label.resizeTextMinSize = narrow ? 24 : 10;
             label.resizeTextMaxSize = narrow ? 29 : 18;
