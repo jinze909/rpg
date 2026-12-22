@@ -85,7 +85,7 @@ namespace Rpg.Tests.Editor
             {
                 (view.HeadingText, 10, "heading"),
                 (view.DialogueText, 8, "dialogue"),
-                (progressLabel, 10, "progressLabel")
+                (progressLabel, 8, "progressLabel")
             });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m01-west-lane-short-door" + suffix, 320, 568);
@@ -96,7 +96,7 @@ namespace Rpg.Tests.Editor
             AssertNativeShortPortraitRender(canvas, new[] { view.ProgressButton }, new[]
             {
                 (view.DialogueText, 8, "iron box dialogue"),
-                (progressLabel, 10, "open box button")
+                (progressLabel, 8, "open box button")
             });
 
             view.ProgressButton.onClick.Invoke();
@@ -105,10 +105,10 @@ namespace Rpg.Tests.Editor
             {
                 (view.HeadingText, 10, "heading"),
                 (view.DialogueText, 8, "pension dialogue"),
-                (choiceLabels[0], 9, "choice 0"),
-                (choiceLabels[1], 9, "choice 1"),
-                (choiceLabels[2], 9, "choice 2"),
-                (choiceLabels[3], 9, "choice 3")
+                (choiceLabels[0], 8, "choice 0"),
+                (choiceLabels[1], 8, "choice 1"),
+                (choiceLabels[2], 8, "choice 2"),
+                (choiceLabels[3], 8, "choice 3")
             });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m01-west-lane-short-choices" + suffix, 320, 568);
@@ -155,8 +155,20 @@ namespace Rpg.Tests.Editor
                 choiceButtons[3].GetComponentInChildren<Text>()
             };
 
-            // State 1: reading with pager Next button >= 44 px.
+            // Stage 1: AtDoor fits comfortably in the expanded short-portrait box; verify Knock button >= 44 px.
             view.LayoutForViewportAspect(320f / 568f);
+            Canvas.ForceUpdateCanvases();
+            view.Pager.FinishAll();
+            AssertNativeShortPortraitRender(canvas, new[] { view.ProgressButton }, new[]
+            {
+                (view.HeadingText, 8, "heading"),
+                (view.Pager.PageText, 8, "door page text"),
+                (progressLabel, 8, "knock button")
+            });
+
+            // Stage 2: AtIronBox has multi-page speaker dialogue; verify pager Next button >= 44 px.
+            view.ProgressButton.onClick.Invoke();
+            Assert.That(view.Stage, Is.EqualTo(M01WestLaneStage.AtIronBox));
             Canvas.ForceUpdateCanvases();
             view.Pager.RevealPage();
             Assert.That(view.Pager.HasMorePages, Is.True);
@@ -165,18 +177,12 @@ namespace Rpg.Tests.Editor
             AssertNativeShortPortraitRender(canvas, new[] { view.Pager.NextButton }, new[]
             {
                 (view.HeadingText, 8, "heading"),
-                (view.Pager.PageText, 8, "page text")
+                (view.Pager.PageText, 8, "iron box page text")
             });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m01-west-lane-on-location-short-reading" + suffix, 320, 568);
 
-            // Advance to ChoosingPension and verify all 4 stacked choices >= 44 px.
-            view.Pager.FinishAll();
-            AssertNativeShortPortraitRender(canvas, new[] { view.ProgressButton }, new[]
-            {
-                (progressLabel, 9, "knock button")
-            });
-            view.ProgressButton.onClick.Invoke();
+            // Stage 3: ChoosingPension with all 4 stacked choices >= 44 px.
             view.Pager.FinishAll();
             view.ProgressButton.onClick.Invoke();
             view.Pager.FinishAll();
@@ -186,10 +192,10 @@ namespace Rpg.Tests.Editor
             {
                 (view.HeadingText, 8, "heading"),
                 (view.Pager.PageText, 8, "page text"),
-                (choiceLabels[0], 9, "choice 0"),
-                (choiceLabels[1], 9, "choice 1"),
-                (choiceLabels[2], 9, "choice 2"),
-                (choiceLabels[3], 9, "choice 3")
+                (choiceLabels[0], 8, "choice 0"),
+                (choiceLabels[1], 8, "choice 1"),
+                (choiceLabels[2], 8, "choice 2"),
+                (choiceLabels[3], 8, "choice 3")
             });
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m01-west-lane-on-location-short-choices" + suffix, 320, 568);

@@ -269,31 +269,35 @@ namespace Rpg.Runtime
 
             if (stageIcon != null)
                 SetRect(stageIcon.rectTransform,
-                    portrait ? -344f : -346f, shortPortrait ? 690f : portrait ? 770f : 69f,
-                    portrait ? 120f : 112f, portrait ? 120f : 112f);
+                    portrait ? -344f : -346f, shortPortrait ? 706f : portrait ? 770f : 69f,
+                    shortPortrait ? 112f : portrait ? 120f : 112f,
+                    shortPortrait ? 112f : portrait ? 120f : 112f);
 
             SetRect(heading.rectTransform,
-                portrait ? 72f : 0f, shortPortrait ? 690f : portrait ? 770f : 216f,
+                portrait ? 72f : 0f, shortPortrait ? 706f : portrait ? 770f : 216f,
                 portrait ? 680f : 845f, portrait ? 100f : 43f);
-            SetType(heading, portrait ? 32 : 24, !portrait);
+            SetType(heading, shortPortrait ? 30 : portrait ? 32 : 24, !portrait);
 
             LayoutCardDialogueAndProgress(portrait, shortPortrait);
             dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
-            SetType(dialogue, portrait ? 26 : 19, !portrait);
+            SetType(dialogue, portrait ? 26 : 19, shortPortrait || !portrait);
+            dialogue.resizeTextMinSize = shortPortrait ? 24 : 10;
 
             // The last wide choice must sit inside the paper, rather than hiding its bottom frame.
             for (int i = 0; i < choices.Length; i++)
             {
                 float y = shortPortrait
-                    ? -220f - 154f * i
+                    ? -252f - 148f * i
                     : portrait ? -270f - 124f * i : WideChoiceFirstY - WideChoiceRowStep * i;
                 float h = shortPortrait ? PhonePrimaryControlHeight : portrait ? 104f : WideChoiceHeight;
                 SetRect((RectTransform)choices[i].transform,
                     0f, y, portrait ? 840f : 830f, h);
-                SetType(choiceLabels[i], shortPortrait ? 27 : portrait ? 28 : 17, !portrait);
+                SetType(choiceLabels[i], shortPortrait ? 27 : portrait ? 28 : 17, shortPortrait || !portrait);
+                choiceLabels[i].resizeTextMinSize = shortPortrait ? 24 : 10;
             }
 
-            SetType(progressLabel, portrait ? 30 : 17, !portrait);
+            SetType(progressLabel, portrait ? 30 : 17, shortPortrait || !portrait);
+            progressLabel.resizeTextMinSize = shortPortrait ? 24 : 10;
         }
 
         private void LayoutCardDialogueAndProgress(bool portrait, bool shortPortrait)
@@ -305,12 +309,12 @@ namespace Rpg.Runtime
             float progressY = -199f;
             if (shortPortrait)
             {
-                bodyHeight = Stage == M01WestLaneStage.AtDoor ? 360f
-                    : Stage == M01WestLaneStage.AtIronBox ? 460f
-                    : Stage == M01WestLaneStage.ChoosingPension ? 720f : 860f;
-                bodyY = 606f - bodyHeight / 2f;
-                progressY = Stage == M01WestLaneStage.AtDoor ? 128f
-                    : Stage == M01WestLaneStage.AtIronBox ? 28f : -660f;
+                bodyHeight = Stage == M01WestLaneStage.AtDoor ? 380f
+                    : Stage == M01WestLaneStage.AtIronBox ? 520f
+                    : Stage == M01WestLaneStage.ChoosingPension ? 800f : 860f;
+                bodyY = 634f - bodyHeight / 2f;
+                progressY = Stage == M01WestLaneStage.AtDoor ? 148f
+                    : Stage == M01WestLaneStage.AtIronBox ? 16f : -660f;
             }
             else if (portrait)
             {
@@ -350,11 +354,13 @@ namespace Rpg.Runtime
                 {
                     SetRect((RectTransform)choices[i].transform, 0f, 296f - i * 150f,
                         840f, PhonePrimaryControlHeight);
-                    SetType(choiceLabels[i], 27, false);
+                    SetType(choiceLabels[i], 27, true);
+                    choiceLabels[i].resizeTextMinSize = 24;
                 }
                 SetRect((RectTransform)progressButton.transform, 0f, -736f,
                     840f, PhonePrimaryControlHeight);
-                SetType(progressLabel, 28, false);
+                SetType(progressLabel, 28, true);
+                progressLabel.resizeTextMinSize = 24;
                 return;
             }
 
@@ -390,11 +396,13 @@ namespace Rpg.Runtime
                 SetRect((RectTransform)choices[i].transform, pos.x, pos.y,
                     RpgUiTheme.ChoiceSize.x, RpgUiTheme.ChoiceSize.y);
                 SetType(choiceLabels[i], 16, true);
+                choiceLabels[i].resizeTextMinSize = 10;
             }
             SetRect((RectTransform)progressButton.transform, RpgUiTheme.DialogueAdvancePosition.x,
                 RpgUiTheme.DialogueAdvancePosition.y, RpgUiTheme.DialogueAdvanceSize.x,
                 RpgUiTheme.DialogueAdvanceSize.y);
             SetType(progressLabel, 16, true);
+            progressLabel.resizeTextMinSize = 10;
         }
 
         private static void SetBorderedPanelRect(Image border, float x, float y, float w, float h)
