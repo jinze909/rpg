@@ -13,6 +13,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class ST02RiverLanternsView : IDisposable
     {
+        private const float PhonePrimaryControlHeight = 136f;
+
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
         private readonly RectTransform panelBorder;
@@ -28,6 +30,7 @@ namespace Rpg.Runtime
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
         private bool? portraitLayout;
+        private bool shortPortraitLayout;
         private string lastPagerPassageKey;
         private bool restoringFinishedPager;
         // Presentation only: which boat the player just looked over, so the
@@ -126,22 +129,26 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool preserveFinishedPager = pager != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
                 !pager.IsReading;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
-            float height = portrait ? 760f : 256f;
+            float height = shortPortrait ? 840f : portrait ? 760f : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 390f : 138f);
+            panel.anchoredPosition = new Vector2(0f, shortPortrait ? 430f : portrait ? 390f : 138f);
 
-            SetRect(heading.rectTransform, 0f, portrait ? 332f : 102f, 842f, portrait ? 56f : 28f);
+            SetRect(heading.rectTransform, 0f,
+                shortPortrait ? 372f : portrait ? 332f : 102f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 144f : 38f, 842f, portrait ? 296f : 88f);
+            SetRect(body.rectTransform, 0f,
+                shortPortrait ? 184f : portrait ? 144f : 38f, 842f, portrait ? 296f : 88f);
             SetType(body, portrait ? 29 : 15);
             pager.ReserveNextControlFooter = portrait;
 
@@ -149,7 +156,8 @@ namespace Rpg.Runtime
             {
                 float x = portrait ? 0f : (-282f + 282f * i);
                 // Keep the first top edge and 14-unit gap. At 320 wide, 132 units are 44 px.
-                float y = portrait ? (-144f - 146f * i) : -72f;
+                float y = shortPortrait ? (-184f - 146f * i)
+                    : portrait ? (-144f - 146f * i) : -72f;
                 SetRect((RectTransform)choiceButtons[i].transform, x, y,
                     portrait ? 842f : 272f, portrait ? 132f : 38f);
                 SetType(choiceLabels[i], portrait ? 28 : 13);
@@ -157,8 +165,9 @@ namespace Rpg.Runtime
 
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait
-                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            nextRect.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
