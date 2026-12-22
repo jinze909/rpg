@@ -1,7 +1,10 @@
+using System.Collections;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Localization.Tables;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
@@ -209,6 +212,25 @@ namespace Rpg.Tests.Editor
             inner.xMin >= outer.xMin - 0.01f && inner.xMax <= outer.xMax + 0.01f &&
             inner.yMin >= outer.yMin - 0.01f && inner.yMax <= outer.yMax + 0.01f;
 
+        private static Rect LocalRect(RectTransform canvas, RectTransform target)
+        {
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            float minX = float.PositiveInfinity;
+            float maxX = float.NegativeInfinity;
+            float minY = float.PositiveInfinity;
+            float maxY = float.NegativeInfinity;
+            for (int i = 0; i < corners.Length; i++)
+            {
+                Vector3 local = canvas.InverseTransformPoint(corners[i]);
+                if (local.x < minX) minX = local.x;
+                if (local.x > maxX) maxX = local.x;
+                if (local.y < minY) minY = local.y;
+                if (local.y > maxY) maxY = local.y;
+            }
+            return Rect.MinMaxRect(minX, minY, maxX, maxY);
+        }
+
         [Test]
         public void WhitewaterPreludeTitleMatchesSelectedSceneLanguage()
         {
@@ -273,9 +295,12 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        [Test]
-        public void S00ShortPortraitNextControlReaches44PxInBothLanguages()
+        [UnityTest]
+        public IEnumerator S00ShortPortraitNextControlReaches44PxInBothLanguages()
         {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+
             string previous = RpgUiLocalization.Language;
             try
             {
@@ -283,13 +308,15 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(language);
                     string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
-                    var root = new GameObject("S00 short portrait next control " + suffix);
+                    WhitewaterPrelude stage = new GameObject("S00 short portrait next control " + suffix)
+                        .AddComponent<WhitewaterPrelude>();
                     try
                     {
-                        var stage = root.AddComponent<WhitewaterPrelude>();
-                        stage.Begin(() => { });
+                        stage.Begin(() => RpgInputAdapter.SetEntryContext());
+                        yield return null;
                         stage.LayoutForAspect(320f / 568f);
                         stage.Pager.RevealPage();
+                        yield return null;
                         Canvas.ForceUpdateCanvases();
 
                         Assert.That(stage.Pager.HasMorePages, Is.True, suffix);
@@ -306,19 +333,18 @@ namespace Rpg.Tests.Editor
                         Assert.That(canvas, Is.Not.Null, suffix);
                         var boxRect = (RectTransform)canvas.Find("S00 dialogue box");
                         Assert.That(boxRect, Is.Not.Null, suffix);
-                        Bounds nextBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas, nextRect);
-                        Bounds pageBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
-                            canvas, stage.Pager.PageText.rectTransform);
-                        Bounds boxBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas, boxRect);
+                        Rect nextBounds = LocalRect(canvas, nextRect);
+                        Rect pageBounds = LocalRect(canvas, stage.Pager.PageText.rectTransform);
+                        Rect boxBounds = LocalRect(canvas, boxRect);
                         WhitewaterPrelude.NarrowPortraitStage phone = WhitewaterPrelude.NarrowPortraitLayout(320f / 568f);
 
-                        Assert.That(nextBounds.max.y, Is.LessThan(pageBounds.min.y),
+                        Assert.That(nextBounds.yMax, Is.LessThan(pageBounds.yMin),
                             "Short-portrait NextButton must stay below revealed body text: " + suffix);
-                        Assert.That(nextBounds.min.y, Is.GreaterThan(phone.Instructions.yMax),
+                        Assert.That(nextBounds.yMin, Is.GreaterThan(phone.Instructions.yMax),
                             "Short-portrait NextButton must stay clear above the control hint: " + suffix);
-                        Assert.That(nextBounds.min.x, Is.GreaterThanOrEqualTo(boxBounds.min.x - 0.5f), suffix);
-                        Assert.That(nextBounds.max.x, Is.LessThanOrEqualTo(boxBounds.max.x + 0.5f), suffix);
-                        Assert.That(nextBounds.min.y, Is.GreaterThanOrEqualTo(boxBounds.min.y - 0.5f), suffix);
+                        Assert.That(nextBounds.xMin, Is.GreaterThanOrEqualTo(boxBounds.xMin - 0.5f), suffix);
+                        Assert.That(nextBounds.xMax, Is.LessThanOrEqualTo(boxBounds.xMax + 0.5f), suffix);
+                        Assert.That(nextBounds.yMin, Is.GreaterThanOrEqualTo(boxBounds.yMin - 0.5f), suffix);
 
                         RpgFrameCapture.CaptureWhitewaterAt(stage, "s00-short-portrait-next-" + suffix, 960, 1704);
 
@@ -333,17 +359,22 @@ namespace Rpg.Tests.Editor
                         stage.LayoutForAspect(16f / 9f);
                         Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)), suffix);
                         Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)), suffix);
+                        stage.LayoutForAspect(0f);
                     }
                     finally
                     {
-                        Object.DestroyImmediate(root);
+                        if (stage != null)
+                            stage.Close();
                     }
+                    yield return null;
                 }
             }
             finally
             {
                 RpgUiLocalization.SetLanguage(previous);
+                RpgInputAdapter.SetUiContext();
             }
+            yield return new ExitPlayMode();
         }
 
     }
