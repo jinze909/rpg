@@ -662,9 +662,14 @@ namespace Rpg.Runtime
             dockEveOfferArrival = arrival;
             try
             {
+                // First what the people at the bell-tower table did after the
+                // choice (the M12 panel closes as soon as it is saved), then
+                // the call to the boatyard.
                 dockEveCard = new RpgStoryChoiceCardView(parent, "m13.dock_eve.heading",
-                    "m13.dock_eve.body", true,
-                    ("m13.dock_eve.gather", () => GatherAtBoatyard(visit)));
+                    M12BridgeTruthAftermath.BodyKeys(getInt), true,
+                    ("m13.dock_eve.continue", () => ShowDockEveCall(visit)));
+                // Several lines after the willing-knowers ledger.
+                dockEveCard.Tall = dockEveCard.BodyKey.IndexOf(RpgStoryChoiceCardView.BodyKeySeparator) >= 0;
                 RpgInputAdapter.SetUiContext();
                 return true;
             }
@@ -674,6 +679,15 @@ namespace Rpg.Runtime
                 Debug.LogWarning("M13 boatyard briefing unavailable: " + error);
                 return false;
             }
+        }
+
+        private void ShowDockEveCall(M13DockEveArrival visit)
+        {
+            if (disposed || ActiveDockEveCard == null || !ReferenceEquals(dockEve, visit))
+                return;
+            ActiveDockEveCard.Tall = false;
+            ActiveDockEveCard.ShowOutcome("m13.dock_eve.body", "m13.dock_eve.gather",
+                () => GatherAtBoatyard(visit));
         }
 
         private void GatherAtBoatyard(M13DockEveArrival visit)

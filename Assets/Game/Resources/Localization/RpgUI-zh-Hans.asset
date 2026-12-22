@@ -13274,6 +13274,26 @@ MonoBehaviour:
     m_Localized: "那个把票收进袖子的人没有上船，他站在广场边上，看着海，等着天亮。"
     m_Metadata:
       m_Items: []
+  - m_Id: 7018508353237731
+    m_Localized: "伊蕾把那叠空白册页拉回自己面前，翻开第一页，在页眉写上日期。韩峤终于翻开了他的账册，从里面抽出一张纸，又从伊蕾手边借了一支笔。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7227056579651267
+    m_Localized: "韩峤终于翻开了他的账册，从里面抽出一张纸，又借了一支笔。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6731085643774931
+    m_Localized: "沈砾看了你一眼，没有说话。她走到门口，掀开帘子，又回去守船了。帘子落下来之前，你看见她在门外站了一会儿，望着关城的方向。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7644630490878628
+    m_Localized: "姜婶低着头，一直绞着围裙的那只手，慢慢松开了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8586421049371752
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
