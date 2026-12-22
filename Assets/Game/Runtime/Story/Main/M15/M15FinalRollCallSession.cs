@@ -23,6 +23,12 @@ namespace Rpg.Runtime
         /// </summary>
         public int TaoJiEarlierAnswers { get; }
         /// <summary>
+        /// SCENE_SCRIPT_ST06 六·M15 她未到场: rescued in M07, then ST-06 settled
+        /// her as the traveling mender, so she is away. Her name is read and the
+        /// roster notes where she is; she does not answer.
+        /// </summary>
+        public bool TaoJiAway { get; }
+        /// <summary>
         /// SCENE_SCRIPT_M15 五·小豆的问题: how M12 handled the bridge truth,
         /// which decides your answer when Xiaodou asks which line is true.
         /// With no M12 record this is SealTruth (NARRATIVE_FACTS default),
@@ -122,7 +128,8 @@ namespace Rpg.Runtime
             M07LiangChoice? liangChoice = null,
             RC04Resolution? dingYueResolution = null,
             RC01ChenYanOutcome? chenYanOutcome = null,
-            RC02Resolution? shiLengResolution = null)
+            RC02Resolution? shiLengResolution = null,
+            bool taoJiAway = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -152,6 +159,7 @@ namespace Rpg.Runtime
             DingYueResolution = dingYueResolution;
             ChenYanOutcome = chenYanOutcome;
             ShiLengResolution = shiLengResolution;
+            TaoJiAway = taoJiAway && taoJiEarlierAnswers == 0;
         }
 
         /// <summary>The settled RC-02 resolution, or null while the intake case is open.</summary>
@@ -199,6 +207,14 @@ namespace Rpg.Runtime
         /// read) when she was never brought out, or when ST-06 saved that she
         /// has gone travelling far.
         /// </summary>
+        /// <summary>Rescued in M07 and away as the traveling mender after ST-06.</summary>
+        public static bool ReadTaoJiAway(Func<string, int> getInt) =>
+            getInt != null &&
+            M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) &&
+            m07.HasValue && m07.Value.TaoJiRescued &&
+            ST06TaoJiHomecomingFacts.TryRead(getInt, out ST06HomecomingRecord? st06) &&
+            st06.HasValue && st06.Value.TaoJiTraveledFar;
+
         public static int CountTaoJiEarlierAnswers(Func<string, int> getInt)
         {
             if (getInt == null ||
