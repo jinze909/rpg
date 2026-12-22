@@ -35,6 +35,12 @@ namespace Rpg.Runtime
         public const string TicketKeyWelcome = "m15.banquet.guests.st01_ticket_welcome";
         /// <summary>…and "我欠你一句谢谢" when you helped stage the abduction.</summary>
         public const string TicketKeyThanks = "m15.banquet.guests.st01_ticket_thanks";
+        /// <summary>
+        /// ST-01 broken off by the public boycott: no ticket and no
+        /// reconciliation, only a public playbill showing she still performs
+        /// (SCENE_SCRIPT_ST01 三·M15).
+        /// </summary>
+        public const string PlaybillKey = "m15.banquet.guests.st01_playbill";
         /// <summary>ST-02 joint contract: one lantern boat, "谢枝·闻笙 合制".</summary>
         public const string LampsJointKey = "m15.banquet.guests.st02_joint";
         /// <summary>ST-02 independent bids: two lamps, one name each, side by side.</summary>
@@ -107,6 +113,7 @@ namespace Rpg.Runtime
         /// </summary>
         public static bool Seated(Func<string, int> read) =>
             ST05CoupleSeated(read) || TaoJiSeated(read) || LiuLingTicketArrived(read) ||
+            LiuLingOnlyOnThePlaybill(read) ||
             LampsKey(read) != null || BathhouseKey(read) != null;
 
         /// <summary>
@@ -153,6 +160,15 @@ namespace Rpg.Runtime
             read != null &&
             ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome st01) &&
             st01.ShowM15Ticket;
+
+        /// <summary>
+        /// The public boycott broke things off: she sends no ticket, but the
+        /// banquet can still see from a public playbill that she performs.
+        /// </summary>
+        public static bool LiuLingOnlyOnThePlaybill(Func<string, int> read) =>
+            read != null &&
+            ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome st01) &&
+            st01.Theater == ST01TheaterChoice.PublicBoycott;
 
         /// <summary>The ticket's line, worded by what Liu Ling wrote on it.</summary>
         public static string TicketKey(Func<string, int> read)
@@ -210,6 +226,8 @@ namespace Rpg.Runtime
             var keys = new System.Collections.Generic.List<string> { first };
             if (LiuLingTicketArrived(read))
                 keys.Add(TicketKey(read));
+            else if (LiuLingOnlyOnThePlaybill(read))
+                keys.Add(PlaybillKey);
             string lamps = LampsKey(read);
             if (lamps != null)
                 keys.Add(lamps);

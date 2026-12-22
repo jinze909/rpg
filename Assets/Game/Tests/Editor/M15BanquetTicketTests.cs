@@ -80,6 +80,13 @@ namespace Rpg.Tests.Editor
             Assert.That(M15BanquetGuests.TryArrive(Reader(boycott), (k, v) => boycott[k] = v), Is.False);
             Assert.That(boycott, Is.EquivalentTo(before));
             Assert.That(M15BanquetGuests.LiuLingTicketArrived(Reader(boycott)), Is.False);
+            Assert.That(M15BanquetGuests.LiuLingOnlyOnThePlaybill(Reader(boycott)), Is.True);
+            RecordRollCall(boycott);
+            Assert.That(M15BanquetGuests.Due(Reader(boycott)), Is.True,
+                "The playbill alone still brings the guests' card.");
+            Assert.That(M15BanquetGuests.BodyKey(Reader(boycott)), Is.EqualTo(RpgStoryChoiceCardView.JoinBodyKeys(
+                M15BanquetGuests.OpeningKey, M15BanquetGuests.PlaybillKey)),
+                "No ticket and no reconciliation, only the public playbill.");
 
             var late = Seed(ST01DepartureChoice.TalkTogether, ST01TheaterChoice.RewritePlayWithFundingRisk);
             RecordRollCall(late);
