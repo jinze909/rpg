@@ -245,8 +245,8 @@ namespace Rpg.Runtime
         private static void PlaceLogButton(Button button, Text label, float x, bool portrait)
         {
             var rect = (RectTransform)button.transform;
-            rect.anchoredPosition = new Vector2(x, portrait ? -342f : -190f);
-            rect.sizeDelta = new Vector2(220f, portrait ? 96f : 40f);
+            rect.anchoredPosition = new Vector2(x, portrait ? -328f : -190f);
+            rect.sizeDelta = new Vector2(220f, portrait ? PortraitTargetHeight : 40f);
             SetLogFont(label, portrait ? 36 : 18);
             label.resizeTextMinSize = portrait ? 30 : 10;
         }

@@ -533,13 +533,29 @@ namespace Rpg.Tests.Editor
                 {
                     var label = nav.GetComponentInChildren<Text>();
                     Assert.That(((RectTransform)nav.transform).rect.height * portraitScale,
-                        Is.GreaterThanOrEqualTo(32f), "Each control needs a usable hit target at 320px.");
+                        Is.GreaterThanOrEqualTo(44f), "Each log navigation control needs a 44px target at 320px.");
                     Assert.That(label.resizeTextMinSize, Is.EqualTo(30));
                     Assert.That(label.resizeTextMaxSize, Is.EqualTo(36));
                     Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width));
                 }
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(close.gameObject));
                 Capture("320x800-readable", 320, 800);
+                ApplyAspect(320f / 568f);
+                Assert.That(body.text, Is.EqualTo(shortRecord));
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(close.gameObject));
+                var shortTargets = new[] { older, newer, close }
+                    .Select(nav => (RectTransform)nav.transform).ToArray();
+                float previousRight = -logBox.rect.width / 2f;
+                foreach (var target in shortTargets)
+                {
+                    Assert.That(target.rect.height * portraitScale, Is.GreaterThanOrEqualTo(44f));
+                    float left = target.anchoredPosition.x - target.rect.width / 2f;
+                    float right = target.anchoredPosition.x + target.rect.width / 2f;
+                    Assert.That(left, Is.GreaterThan(previousRight));
+                    Assert.That(right, Is.LessThan(logBox.rect.width / 2f));
+                    previousRight = right;
+                }
+                Capture("320x568-readable", 320, 568);
                 ApplyAspect(16f / 9f);
                 Assert.That(body.text, Is.EqualTo(shortRecord));
                 Assert.That(body.fontSize, Is.EqualTo(16));
