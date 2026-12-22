@@ -18,6 +18,7 @@ namespace Rpg.Runtime
         public const string CanvasName = "M08 night town card canvas";
         /// <summary>Above the walk HUD (95), below the pause (182).</summary>
         public const int CanvasSortingOrder = 139;
+        private const float PhonePrimaryControlHeight = 136f;
 
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
@@ -32,6 +33,7 @@ namespace Rpg.Runtime
         private readonly bool largePortraitContinueTarget;
         private Action onContinue;
         private bool? portraitLayout;
+        private bool shortPortraitLayout;
         private bool disposed;
 
         public Canvas Canvas => canvasObject != null ? canvasObject.GetComponent<Canvas>() : null;
@@ -89,9 +91,11 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             bool titled = !string.IsNullOrEmpty(headingKey);
             // Landscape: the same bottom band as the M08 dock truth (its top
@@ -106,11 +110,13 @@ namespace Rpg.Runtime
             SetRect(heading.rectTransform, 0f, portrait ? 220f : 62f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
             float bodyTop = titled ? (portrait ? 184f : 44f) : (portrait ? 236f : 72f);
-            float bodyBottom = portrait ? -136f : -40f;
+            float bodyBottom = shortPortrait ? -128f : portrait ? -136f : -40f;
             SetRect(body.rectTransform, 0f, (bodyTop + bodyBottom) * 0.5f, 842f, bodyTop - bodyBottom);
             SetType(body, portrait ? 29 : 16);
-            // Enlarge only the quote confirmation target, without moving its label.
-            float buttonHeight = portrait ? (largePortraitContinueTarget ? 132f : 72f) : 34f;
+            // Short 16:9 phones (320x568) always keep Continue at the 44 px floor.
+            float buttonHeight = shortPortrait
+                ? PhonePrimaryControlHeight
+                : portrait ? (largePortraitContinueTarget ? 132f : 72f) : 34f;
             SetRect((RectTransform)continueButton.transform, portrait ? 0f : 300f, portrait ? -204f : -64f,
                 portrait ? 842f : 240f, buttonHeight);
             SetType(continueLabel, portrait ? 28 : 15);
