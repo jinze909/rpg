@@ -18,8 +18,12 @@ namespace Rpg.Runtime
         private readonly RectTransform panel;
         private readonly RectTransform panelBorder;
         private readonly RectTransform panelBacking;
+        private const float PhonePrimaryControlHeight = 136f;
+
         private bool narrowViewport;
+        private bool shortViewport;
         private bool portraitEntry;
+        private bool shortPortraitEntry;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[3];
@@ -155,6 +159,7 @@ namespace Rpg.Runtime
                 !pager.IsReading &&
                 string.Equals(completedPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             narrowViewport = aspect <= 0.60f;
+            shortViewport = narrowViewport && aspect >= 0.50f;
             if (ApplyEntryLayout())
             {
                 if (sameRenderedPassage)
@@ -173,25 +178,34 @@ namespace Rpg.Runtime
         private bool ApplyEntryLayout()
         {
             bool portrait = narrowViewport && session.Phase == M11Phase.ThreeBellsAndEntry;
-            if (portraitEntry == portrait) return false;
+            bool shortPortrait = portrait && shortViewport;
+            if (portraitEntry == portrait && shortPortraitEntry == shortPortrait) return false;
             portraitEntry = portrait;
+            shortPortraitEntry = shortPortrait;
 
             // Each portrait action grows by 48 units while the bottom margin stays fixed.
+            // Short 16:9 phones (320x568) expand the pager footer and entry choices to 44px+.
             float addedHalf = portrait ? 90f : 0f;
-            float height = portrait ? 690f + 2f * addedHalf : 256f;
+            float height = shortPortrait ? 946f : portrait ? 690f + 2f * addedHalf : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
-            ApplyPrint(heading, portrait ? 296f + addedHalf : 102f, portrait ? 62f : 28f, portrait ? 32 : 19);
+            ApplyPrint(heading, shortPortrait ? 424f : portrait ? 296f + addedHalf : 102f,
+                portrait ? 62f : 28f, portrait ? 32 : 19);
             // Short reading pages are preferable to shrinking the Three Bells
             // narrative under the adjacent ferry card's readable type size.
-            ApplyPrint(body, portrait ? 125f + addedHalf : 22f, portrait ? 268f : 120f, portrait ? 34 : 15);
+            ApplyPrint(body, shortPortrait ? 223f : portrait ? 125f + addedHalf : 22f,
+                shortPortrait ? 328f : portrait ? 268f : 120f, portrait ? 34 : 15);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 var rect = (RectTransform)choiceButtons[i].transform;
-                rect.anchoredPosition = portrait ? new Vector2(0f, -152f + addedHalf - 146f * i) : new Vector2(-282f + 282f * i, -72f);
-                rect.sizeDelta = portrait ? new Vector2(842f, 132f) : new Vector2(272f, 38f);
+                rect.anchoredPosition = shortPortrait
+                    ? new Vector2(0f, -62f - 150f * i)
+                    : portrait ? new Vector2(0f, -152f + addedHalf - 146f * i) : new Vector2(-282f + 282f * i, -72f);
+                rect.sizeDelta = shortPortrait
+                    ? new Vector2(842f, PhonePrimaryControlHeight)
+                    : portrait ? new Vector2(842f, 132f) : new Vector2(272f, 38f);
                 // At 320px wide, this is a 44px touch row with the same gap. Match the
                 // entry body's readable type scale instead of shrinking choices.
                 SetType(choiceLabels[i], portrait ? 36 : 13);
@@ -199,8 +213,10 @@ namespace Rpg.Runtime
 
             var next = pager.NextButton;
             var nextRect = (RectTransform)next.transform;
-            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            nextRect.pivot = shortPortrait ? new Vector2(1f, 1f) : portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             var nextLabel = next.GetComponentInChildren<Text>(true);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
