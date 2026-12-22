@@ -28,6 +28,14 @@ namespace Rpg.Runtime
         /// <summary>The copy as it is drawn: <see cref="Text.text"/> with any line breaks the rules added.</summary>
         public string DrawnText => Resolve(GetGenerationSettings(rectTransform.rect.size), out _);
 
+        /// <summary>
+        /// What <paramref name="label"/> draws: an <see cref="RpgCjkText"/>'s
+        /// <see cref="DrawnText"/>, any other Text's own text. Measure a
+        /// label's drawn lines against this, not against its text.
+        /// </summary>
+        public static string DrawnTextOf(Text label) =>
+            label is RpgCjkText cjk ? cjk.DrawnText : label != null ? label.text : null;
+
         protected override void OnPopulateMesh(VertexHelper toFill)
         {
             if (font == null)
