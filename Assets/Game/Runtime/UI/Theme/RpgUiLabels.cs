@@ -17,7 +17,8 @@ namespace Rpg.Runtime
         public static Text AddLabel(Transform parent, string content, int fontSize, Color color,
             Vector2 position, Vector2 size)
         {
-            var label = new GameObject(LabelObjectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+            // RpgCjkText draws Chinese copy without a closing mark at a line start.
+            var label = new GameObject(LabelObjectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(RpgCjkText))
                 .GetComponent<Text>();
             label.transform.SetParent(parent, false);
             label.rectTransform.anchoredPosition = position;

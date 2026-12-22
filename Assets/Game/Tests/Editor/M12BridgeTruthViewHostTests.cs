@@ -423,8 +423,8 @@ namespace Rpg.Tests.Editor
             using (var clipped = new TextGenerator())
             using (var whole = new TextGenerator())
             {
-                Assert.That(clipped.Populate(label.text, constrained), Is.True, label.text);
-                Assert.That(whole.Populate(label.text, unclipped), Is.True, label.text);
+                Assert.That(clipped.Populate(RpgCjkText.DrawnTextOf(label), constrained), Is.True, label.text);
+                Assert.That(whole.Populate(RpgCjkText.DrawnTextOf(label), unclipped), Is.True, label.text);
                 Assert.That(clipped.lineCount, Is.EqualTo(whole.lineCount), label.text);
                 Assert.That(clipped.characterCountVisible, Is.EqualTo(whole.characterCountVisible), label.text);
             }

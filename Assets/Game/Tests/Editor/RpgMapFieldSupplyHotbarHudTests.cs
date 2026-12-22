@@ -306,7 +306,7 @@ namespace Rpg.Tests.Editor
                     settings.verticalOverflow = VerticalWrapMode.Overflow;
                     using (var unclipped = new TextGenerator())
                     {
-                        Assert.That(unclipped.Populate(label.text, settings), Is.True, button.name);
+                        Assert.That(unclipped.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True, button.name);
                         Assert.That(actual.characterCountVisible, Is.GreaterThan(0), button.name);
                         Assert.That(actual.characterCountVisible, Is.EqualTo(unclipped.characterCountVisible), button.name);
                     }

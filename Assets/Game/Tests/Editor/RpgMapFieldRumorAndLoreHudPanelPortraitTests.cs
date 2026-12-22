@@ -271,7 +271,7 @@ namespace Rpg.Tests.Editor
                                 TextGenerationSettings unclippedSettings = FinalFontSettings(label);
                                 unclippedSettings.verticalOverflow = VerticalWrapMode.Overflow;
                                 var unclipped = new TextGenerator();
-                                Assert.That(unclipped.Populate(label.text, unclippedSettings), Is.True, context);
+                                Assert.That(unclipped.Populate(RpgCjkText.DrawnTextOf(label), unclippedSettings), Is.True, context);
                                 Assert.That(label.cachedTextGenerator.characterCountVisible,
                                     Is.EqualTo(unclipped.characterCountVisible), context + " " + labelPath);
                             }
@@ -393,7 +393,7 @@ namespace Rpg.Tests.Editor
             TextGenerationSettings settings = FinalFontSettings(label);
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             var unclipped = new TextGenerator();
-            Assert.IsTrue(unclipped.Populate(label.text, settings), context);
+            Assert.IsTrue(unclipped.Populate(RpgCjkText.DrawnTextOf(label), settings), context);
             TextGenerator actual = label.cachedTextGenerator;
             Assert.Greater(actual.characterCountVisible, 0, context);
             Assert.AreEqual(unclipped.characterCountVisible, actual.characterCountVisible,

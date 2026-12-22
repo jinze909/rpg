@@ -541,7 +541,7 @@ namespace Rpg.Tests.Editor
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
             Assert.That(settings.textAnchor, Is.EqualTo(TextAnchor.MiddleCenter));
             var rendered = new TextGenerator();
-            Assert.That(rendered.Populate(label.text, settings), Is.True);
+            Assert.That(rendered.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True);
             Assert.That(settings.scaleFactor, Is.GreaterThan(0f));
             Assert.That(rendered.characterCountVisible, Is.GreaterThan(0));
             Assert.That(rendered.lineCount, Is.EqualTo(1), "The page counter must stay on one row.");

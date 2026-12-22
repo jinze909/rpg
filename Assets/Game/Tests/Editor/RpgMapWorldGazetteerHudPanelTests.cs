@@ -295,7 +295,7 @@ namespace Rpg.Tests.Editor
             var generator = new TextGenerator();
             var config = label.GetGenerationSettings(label.rectTransform.rect.size);
             config.verticalOverflow = VerticalWrapMode.Overflow;
-            Assert.IsTrue(generator.Populate(label.text, config));
+            Assert.IsTrue(generator.Populate(RpgCjkText.DrawnTextOf(label), config));
             Assert.AreEqual(generator.characterCountVisible, label.cachedTextGenerator.characterCountVisible, expected);
         }
 
