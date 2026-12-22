@@ -11,7 +11,7 @@
   "ui.pause.cancel": {"en": "Cancel", "zh": "取消"},
   "ui.pause.continue": {"en": "Continue", "zh": "继续游戏"},
   "ui.pause.exit.confirm": {"en": "Confirm return", "zh": "确认返回"},
-  "ui.pause.exit": {"en": "Return to title…", "zh": "返回标题界面…"},
+  "ui.pause.exit": {"en": "Return to title...", "zh": "返回标题界面…"},
   "ui.pause.language": {"en": "Language: English", "zh": "语言：简体中文"},
   "ui.pause.sound_off": {"en": "Sound effects: off", "zh": "音效：关闭"},
   "ui.pause.sound_on": {"en": "Sound effects: on", "zh": "音效：开启"},

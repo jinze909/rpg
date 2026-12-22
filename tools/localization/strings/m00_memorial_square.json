@@ -37,7 +37,7 @@
   "m00.memorial.pause.cancel": {"en": "Cancel", "zh": "取消"},
   "m00.memorial.pause.continue": {"en": "Continue", "zh": "继续游戏"},
   "m00.memorial.pause.confirm_return": {"en": "Confirm return", "zh": "确认返回"},
-  "m00.memorial.pause.return": {"en": "Return to title…", "zh": "返回标题界面…"},
+  "m00.memorial.pause.return": {"en": "Return to title...", "zh": "返回标题界面…"},
   "m00.memorial.pause.sound_off": {"en": "Sound effects: off", "zh": "音效：关闭"},
   "m00.memorial.pause.sound_on": {"en": "Sound effects: on", "zh": "音效：开启"},
   "m00.memorial.controls": {"en": "Move {0} / left stick · Interact {1} / Pad {2}", "zh": "移动 {0}／左摇杆 · 互动 {1}／手柄 {2}"},
