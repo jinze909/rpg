@@ -26,6 +26,7 @@ namespace Rpg.Runtime
         private Action<ST04RoadResolution> onRoadChoice;
         private bool submitting;
         private bool? portraitLayout;
+        private bool shortPortraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
@@ -154,13 +155,15 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool wasFinishedBeforeLayout = lastPagerPassageKey != null &&
                 pager != null &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal) &&
                 !pager.IsReading;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             float height = portrait ? 960f : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
@@ -170,7 +173,9 @@ namespace Rpg.Runtime
             SetRect(heading.rectTransform, 0f, portrait ? 432f : 100f, 840f, portrait ? 56f : 30f);
             SetType(heading, portrait ? 32 : 19);
 
-            SetRect(body.rectTransform, 0f, portrait ? 226f : 30f, 840f, portrait ? 320f : 106f);
+            // Lift the portrait reading box enough to leave a full 44px pager target below it.
+            SetRect(body.rectTransform, 0f, shortPortrait ? 241f : portrait ? 226f : 30f,
+                840f, shortPortrait ? 312f : portrait ? 320f : 106f);
             SetType(body, portrait ? 29 : 14);
 
             var legacyPositions = new[]
@@ -190,7 +195,7 @@ namespace Rpg.Runtime
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
             nextRect.sizeDelta = portrait
-                ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+                ? new Vector2(180f, shortPortrait ? 132f : 72f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
