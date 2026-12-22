@@ -102,6 +102,7 @@ namespace Rpg.Tests.Editor
                 boat.LayoutForViewportAspect(16f / 9f);
                 RpgFrameCapture.CaptureOverlayCanvasAt(boat.Canvas, "rc04-reef-boat-card-zh-960x540", 960, 540);
                 AssertBodyFits(boat, "the boat card (zh)");
+                AssertShortPortraitChoices(voyage, boat, "rc04-reef-boat-card", 2);
 
                 // Not yet: back to the walk, the boat still there.
                 boat.Choice(1).onClick.Invoke();
@@ -126,6 +127,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(voyage.CardSea, Is.Not.Null, "The crossing is read on the sea.");
                 crossing.LayoutForViewportAspect(16f / 9f);
                 RpgFrameCapture.CaptureOverlayCanvasAt(crossing.Canvas, "rc04-reef-crossing-zh-960x540", 960, 540);
+                AssertShortPortraitChoices(voyage, crossing, "rc04-reef-crossing", 1);
                 Assert.That(written, Is.Empty, "The boat and the crossing write nothing.");
                 crossing.Choice(0).onClick.Invoke();
                 yield return Frames(host, 2);
@@ -280,6 +282,7 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(ending.Canvas, "rc04-reef-ending-en-960x540", 960, 540);
                 AssertBodyFits(ending, "the ending (en)");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                AssertShortPortraitChoices(voyage, ending, "rc04-reef-ending", 1);
 
                 Assert.That(RC04DingYueReefFacts.TryRead(read, out RC04ReefRecord? saved), Is.True);
                 Assert.That(saved.HasValue, Is.True);
@@ -317,6 +320,51 @@ namespace Rpg.Tests.Editor
             Assert.That(card.Body.preferredHeight,
                 Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
                 what + " shows its last line.");
+        }
+
+        private static void AssertShortPortraitChoices(RC04DingYueVoyage voyage,
+            RpgStoryChoiceCardView card, string stage, int choiceCount)
+        {
+            const float portraitAspect = 320f / 568f;
+            float pixelsPerUnit = 568f / RpgUiTheme.LogicalCanvasSize(portraitAspect).y;
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    voyage.LayoutForViewportAspect(portraitAspect);
+                    Canvas.ForceUpdateCanvases();
+                    AssertBodyFits(card, $"{stage} ({lang}) portrait");
+                    float previousBottom = float.PositiveInfinity;
+                    for (int i = 0; i < choiceCount; i++)
+                    {
+                        UnityEngine.UI.Button choice = card.Choice(i);
+                        Assert.That(choice.gameObject.activeInHierarchy && choice.IsInteractable(), Is.True,
+                            $"{stage} ({lang}) choice {i} must be active and interactable.");
+                        var rect = (RectTransform)choice.transform;
+                        Assert.That(rect.rect.height * pixelsPerUnit, Is.GreaterThanOrEqualTo(44f - 0.01f),
+                            $"{stage} ({lang}) choice {i} must meet the 44px portrait target floor.");
+                        float top = rect.anchoredPosition.y + rect.rect.height * 0.5f;
+                        Assert.That(top, Is.LessThan(previousBottom),
+                            $"{stage} ({lang}) choice targets must not overlap.");
+                        previousBottom = rect.anchoredPosition.y - rect.rect.height * 0.5f;
+                        UnityEngine.UI.Text label = choice.GetComponentInChildren<UnityEngine.UI.Text>();
+                        Assert.That(label, Is.Not.Null);
+                        Assert.That(label.text, Is.Not.Empty);
+                        Assert.That(label.preferredHeight,
+                            Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                            $"{stage} ({lang}) choice {i} label must fit inside its button.");
+                    }
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, $"{stage}-{suffix}-320x568", 320, 568);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                voyage.LayoutForViewportAspect(16f / 9f);
+            }
         }
 
         private static IEnumerator Frames(M06MineCampSceneHost host, int count)

@@ -149,7 +149,10 @@ namespace Rpg.Runtime
                 getInt(M05LandingFacts.ArrivalSequenceKey));
             created.card = new RpgStoryChoiceCardView(parent, BoatHeadingKey,
                 created.ayuanAboard ? BoatBodyWithAyuanKey : BoatBodyKey,
-                (BoardKey, created.Board), (NotYetKey, created.NotYet));
+                (BoardKey, created.Board), (NotYetKey, created.NotYet))
+            {
+                LargePortraitChoiceTargets = true
+            };
             RpgInputAdapter.SetUiContext();
             voyage = created;
             return true;
@@ -193,7 +196,10 @@ namespace Rpg.Runtime
                 EventSystem.current.SetSelectedGameObject(null);
             released?.Invoke();
             var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey,
-                (IntoFogKey, IntoFog));
+                (IntoFogKey, IntoFog))
+            {
+                LargePortraitChoiceTargets = true
+            };
             card = crossing;
             CardSea = new FogSeaCardBackdrop(crossing, CrossingFogDensity);
             RpgInputAdapter.SetUiContext();
@@ -281,7 +287,10 @@ namespace Rpg.Runtime
             CloseCard();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
-            var shown = new RpgStoryChoiceCardView(parent, heading, body, choices);
+            var shown = new RpgStoryChoiceCardView(parent, heading, body, choices)
+            {
+                LargePortraitChoiceTargets = true
+            };
             card = shown;
             CardSea = new FogSeaCardBackdrop(shown, ReefFogDensity);
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(shown.Panel);
@@ -388,7 +397,10 @@ namespace Rpg.Runtime
             atSea = false;
             ReleaseFogSea();
             CloseCard();
-            var ending = new RpgStoryChoiceCardView(parent, EndingHeadingKey, body, (EndingCloseKey, Finish));
+            var ending = new RpgStoryChoiceCardView(parent, EndingHeadingKey, body, (EndingCloseKey, Finish))
+            {
+                LargePortraitChoiceTargets = true
+            };
             card = ending;
             CardSea = new FogSeaCardBackdrop(ending, HomeFogDensity);
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(ending.Panel);
