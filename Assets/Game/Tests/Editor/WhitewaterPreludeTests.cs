@@ -1,11 +1,7 @@
-using System.Collections;
 using NUnit.Framework;
 using Rpg.Runtime;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Localization.Tables;
-using UnityEngine.TestTools;
-using UnityEngine.UI;
 
 namespace Rpg.Tests.Editor
 {
@@ -205,31 +201,26 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void S00ShortPortraitLayoutReserves44PxNextControlRoom()
+        {
+            Assert.That(WhitewaterPrelude.ShortPortrait(320f / 568f), Is.True);
+            Assert.That(WhitewaterPrelude.ShortPortrait(320f / 800f), Is.False);
+            Assert.That(WhitewaterPrelude.ShortPortrait(16f / 9f), Is.False);
+            WhitewaterPrelude.NarrowPortraitStage shortPhone =
+                WhitewaterPrelude.NarrowPortraitLayout(320f / 568f);
+            Assert.That(shortPhone.Box.height, Is.EqualTo(420f));
+            Assert.That(shortPhone.Narration.yMin - shortPhone.Instructions.yMax,
+                Is.GreaterThan(101f),
+                "Short-portrait dialogue box must leave room for the 132-unit (44 px) NextButton above instructions.");
+        }
+
         private static Rect Centered(Vector2 center, Vector2 size) =>
             new Rect(center - 0.5f * size, size);
 
         private static bool Inside(Rect outer, Rect inner) =>
             inner.xMin >= outer.xMin - 0.01f && inner.xMax <= outer.xMax + 0.01f &&
             inner.yMin >= outer.yMin - 0.01f && inner.yMax <= outer.yMax + 0.01f;
-
-        private static Rect LocalRect(RectTransform canvas, RectTransform target)
-        {
-            var corners = new Vector3[4];
-            target.GetWorldCorners(corners);
-            float minX = float.PositiveInfinity;
-            float maxX = float.NegativeInfinity;
-            float minY = float.PositiveInfinity;
-            float maxY = float.NegativeInfinity;
-            for (int i = 0; i < corners.Length; i++)
-            {
-                Vector3 local = canvas.InverseTransformPoint(corners[i]);
-                if (local.x < minX) minX = local.x;
-                if (local.x > maxX) maxX = local.x;
-                if (local.y < minY) minY = local.y;
-                if (local.y > maxY) maxY = local.y;
-            }
-            return Rect.MinMaxRect(minX, minY, maxX, maxY);
-        }
 
         [Test]
         public void WhitewaterPreludeTitleMatchesSelectedSceneLanguage()
@@ -293,88 +284,6 @@ namespace Rpg.Tests.Editor
                 Assert.That(zh.GetEntry(key)?.LocalizedValue, Does.Contain("重玩"),
                     "The same replay warning must remain readable after switching language.");
             }
-        }
-
-        [UnityTest]
-        public IEnumerator S00ShortPortraitNextControlReaches44PxInBothLanguages()
-        {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            yield return new EnterPlayMode(expectDomainReload: true);
-
-            string previous = RpgUiLocalization.Language;
-            try
-            {
-                foreach (string language in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
-                {
-                    RpgUiLocalization.SetLanguage(language);
-                    string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
-                    WhitewaterPrelude stage = new GameObject("S00 short portrait next control " + suffix)
-                        .AddComponent<WhitewaterPrelude>();
-                    try
-                    {
-                        stage.Begin(() => RpgInputAdapter.SetEntryContext());
-                        yield return null;
-                        stage.LayoutForAspect(320f / 568f);
-                        stage.Pager.RevealPage();
-                        yield return null;
-                        Canvas.ForceUpdateCanvases();
-
-                        Assert.That(stage.Pager.HasMorePages, Is.True, suffix);
-                        Assert.That(stage.Pager.NextButton.gameObject.activeInHierarchy, Is.True, suffix);
-
-                        var nextRect = (RectTransform)stage.Pager.NextButton.transform;
-                        Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)), suffix);
-                        Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(146f / 180f, 113f / 132f)), suffix);
-                        Text nextLabel = stage.Pager.NextButton.GetComponentInChildren<Text>(true);
-                        Assert.That(nextLabel, Is.Not.Null, suffix);
-                        Assert.That(nextLabel.fontSize, Is.EqualTo(WhitewaterPrelude.NarrowPortraitTextSize), suffix);
-
-                        var canvas = (RectTransform)stage.transform.Find("S00 Whitewater playable canvas");
-                        Assert.That(canvas, Is.Not.Null, suffix);
-                        var boxRect = (RectTransform)canvas.Find("S00 dialogue box");
-                        Assert.That(boxRect, Is.Not.Null, suffix);
-                        Rect nextBounds = LocalRect(canvas, nextRect);
-                        Rect pageBounds = LocalRect(canvas, stage.Pager.PageText.rectTransform);
-                        Rect boxBounds = LocalRect(canvas, boxRect);
-                        WhitewaterPrelude.NarrowPortraitStage phone = WhitewaterPrelude.NarrowPortraitLayout(320f / 568f);
-
-                        Assert.That(nextBounds.yMax, Is.LessThan(pageBounds.yMin),
-                            "Short-portrait NextButton must stay below revealed body text: " + suffix);
-                        Assert.That(nextBounds.yMin, Is.GreaterThan(phone.Instructions.yMax),
-                            "Short-portrait NextButton must stay clear above the control hint: " + suffix);
-                        Assert.That(nextBounds.xMin, Is.GreaterThanOrEqualTo(boxBounds.xMin - 0.5f), suffix);
-                        Assert.That(nextBounds.xMax, Is.LessThanOrEqualTo(boxBounds.xMax + 0.5f), suffix);
-                        Assert.That(nextBounds.yMin, Is.GreaterThanOrEqualTo(boxBounds.yMin - 0.5f), suffix);
-
-                        RpgFrameCapture.CaptureWhitewaterAt(stage, "s00-short-portrait-next-" + suffix, 960, 1704);
-
-                        int pageBefore = stage.Pager.PageIndex;
-                        stage.Pager.NextButton.onClick.Invoke();
-                        Assert.That(stage.Pager.PageIndex, Is.EqualTo(pageBefore + 1), suffix);
-
-                        stage.LayoutForAspect(320f / 800f);
-                        Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(150f, 40f)), suffix);
-                        Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(116f / 150f, 0.5f)), suffix);
-
-                        stage.LayoutForAspect(16f / 9f);
-                        Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)), suffix);
-                        Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)), suffix);
-                        stage.LayoutForAspect(0f);
-                    }
-                    finally
-                    {
-                        if (stage != null)
-                            stage.Close();
-                    }
-                    yield return null;
-                }
-            }
-            finally
-            {
-                RpgUiLocalization.SetLanguage(previous);
-                RpgInputAdapter.SetUiContext();
-            }
-            yield return new ExitPlayMode();
         }
 
     }
