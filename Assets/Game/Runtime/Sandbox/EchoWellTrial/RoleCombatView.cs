@@ -463,7 +463,7 @@ namespace Rpg.Runtime
             if (index == 0) return zh ? new[] { "盾击", "举盾援护" } : new[] { "Shield bash", "Cover party" };
             if (index == 1) return zh ? new[] { "破绽重击", "敲铃断扑" } : new[] { "Heavy strike", "Decoy bell" };
             if (index == 2) return zh ? new[] { "湿布消音", "包扎" } : new[] { "Muffle howl", "Bandage" };
-            return zh ? new[] { "等待交锋", "等待交锋" } : new[] { "Resolving…", "Resolving…" };
+            return zh ? new[] { "等待交锋", "等待交锋" } : new[] { "Resolving...", "Resolving..." };
         }
 
         public void Dispose()

@@ -298,6 +298,18 @@ class Localization(Repo):
         self.assertEqual(check.check_localization_code_keys(), ["loc: Assets/Game/Runtime/UI/Hud.cs asks for missing key a.c"])
 
 
+class InlineEnglish(Repo):
+    def test_english_literals_use_straight_punctuation(self):
+        self.write("Assets/Game/Runtime/A.cs",
+                   'class A { string a = "Lu Jun\u2019s ledger"; string b = "Resolving\u2026";\n'
+                   '  string c = "\u97e9\u5ce4\uff1a\u201c\u5728\u3002\u201d"; char d = \'\u201c\';\n'
+                   '  // "a comment\u2019s fine"\n'
+                   '  string e = "Lu Jun\'s \\"ledger\\"..."; }\n')
+        found = check.check_english_inline_punctuation()
+        self.assertEqual(len(found), 2, found)
+        self.assertTrue(all(f.startswith("loc: Assets/Game/Runtime/A.cs English literal") for f in found))
+
+
 class Untracked(Repo):
     def test_new_files_are_checked_before_git_add(self):
         path = check.ROOT / "Assets/Game/Runtime/UI/NewSetting.cs"
