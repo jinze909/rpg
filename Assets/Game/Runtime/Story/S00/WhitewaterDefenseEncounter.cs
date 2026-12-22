@@ -84,6 +84,8 @@ namespace Rpg.Runtime
         // False while a retry or victory offer replaces the command list.
         private bool commandsShown = true;
         private float layoutAspect = -1f;
+        private Vector2 commandTop;
+        private bool openingCommandsExpanded;
 
         private sealed class StatusCard
         {
@@ -873,6 +875,8 @@ namespace Rpg.Runtime
                 SetVisible(steadyButton, commandsShown && prepared && IsUnlocked(S00TutorialActionKind.Steady));
                 steadyButton.interactable = CanSteady;
             }
+            if (openingCommandsExpanded != ShouldExpandOpeningCommands())
+                RefreshPortraitCommandLayout();
         }
 
         private static void SetVisible(Button button, bool visible)
@@ -953,7 +957,7 @@ namespace Rpg.Runtime
             retryButton.gameObject.SetActive(canRetry);
             continueButton.gameObject.SetActive(false);
             retreatButton.gameObject.SetActive(true);
-            RefreshPortraitRetryLayout();
+            RefreshPortraitCommandLayout();
             EventSystem.current?.SetSelectedGameObject(
                 canRetry ? retryButton.gameObject : retreatButton.gameObject);
         }
@@ -975,7 +979,7 @@ namespace Rpg.Runtime
             continueButton.gameObject.SetActive(true);
             retreatButton.interactable = false;
             retreatButton.gameObject.SetActive(true);
-            RefreshPortraitRetryLayout();
+            RefreshPortraitCommandLayout();
             EventSystem eventSystem = EventSystem.current;
             if (eventSystem != null && ShouldClearRetiredHudFocus(
                     eventSystem.currentSelectedGameObject, hud.transform))
@@ -1009,7 +1013,7 @@ namespace Rpg.Runtime
                 steadyButton.interactable = false;
             retryButton.gameObject.SetActive(false);
             continueButton.gameObject.SetActive(false);
-            RefreshPortraitRetryLayout();
+            RefreshPortraitCommandLayout();
             // Retry is hidden now: keep a selectable escape while ORK restarts.
             EventSystem.current?.SetSelectedGameObject(retreatButton.gameObject);
             // Back to the start of the turn that was lost, not to T1.
@@ -1596,7 +1600,8 @@ namespace Rpg.Runtime
             }
 
             ApplyUiScale();
-            RefreshPortraitRetryLayout();
+            commandTop = new Vector2(buttonX, top) * uiScale;
+            RefreshPortraitCommandLayout();
             // The bands run edge to edge. The top one ends at the title
             // plate's lower edge (above the far railing); the bottom one starts
             // at the highest part below the deck: the command panel or hero
@@ -1613,26 +1618,36 @@ namespace Rpg.Runtime
             SyncNewBadges(now);
         }
 
-        // After a portrait defeat Shield and Steady are hidden. Give their
-        // space to Retry and Leave without moving the panel, HP row, or camera.
-        private void RefreshPortraitRetryLayout()
+        private bool ShouldExpandOpeningCommands() =>
+            layoutAspect >= 0.5f && layoutAspect <= 0.65f &&
+            tutorial != null && tutorial.IsAttached && tutorial.IsPrepared && tutorial.State.Turn == tutorial.Rules.Initial.Turn &&
+            attackButton != null && attackButton.gameObject.activeSelf &&
+            retreatButton != null && retreatButton.gameObject.activeSelf &&
+            guardButton != null && !guardButton.gameObject.activeSelf &&
+            steadyButton != null && !steadyButton.gameObject.activeSelf;
+
+        // Use empty command slots on a compact portrait opener and on defeat.
+        // Keep the same panel boundaries, clock, selection and camera.
+        private void RefreshPortraitCommandLayout()
         {
             if (attackButton == null || retryButton == null || retreatButton == null)
                 return;
-            Vector2 top = ((RectTransform)attackButton.transform).anchoredPosition;
             float step = (CommandRowHeight + CommandRowGap) * uiScale;
-            if (portraitLayout && retryButton.gameObject.activeSelf)
+            bool defeat = portraitLayout && retryButton.gameObject.activeSelf;
+            openingCommandsExpanded = !defeat && ShouldExpandOpeningCommands();
+            PositionButton(attackButton, commandTop, CommandButtonWidth, CommandRowHeight);
+            PositionButton(retryButton, commandTop, CommandButtonWidth, CommandRowHeight);
+            if (defeat || openingCommandsExpanded)
             {
                 float height = 2f * CommandRowHeight + 1.5f * CommandRowGap;
                 float space = 0.25f * CommandRowGap * uiScale;
-                PositionButton(retryButton, top + Vector2.down * (0.5f * step - space),
-                    CommandButtonWidth, height);
-                PositionButton(retreatButton, top + Vector2.down * (2.5f * step + space),
+                PositionButton(defeat ? retryButton : attackButton,
+                    commandTop + Vector2.down * (0.5f * step - space), CommandButtonWidth, height);
+                PositionButton(retreatButton, commandTop + Vector2.down * (2.5f * step + space),
                     CommandButtonWidth, height);
                 return;
             }
-            PositionButton(retryButton, top, CommandButtonWidth, CommandRowHeight);
-            PositionButton(retreatButton, top + Vector2.down * (3f * step),
+            PositionButton(retreatButton, commandTop + Vector2.down * (3f * step),
                 CommandButtonWidth, CommandRowHeight);
         }
 

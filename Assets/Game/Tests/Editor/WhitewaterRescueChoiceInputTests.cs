@@ -3016,6 +3016,39 @@ namespace Rpg.Tests.Editor
                                 Assert.That(bounds.Contains((Vector2)hud.transform.InverseTransformPoint(corner)), Is.True,
                                     "The whole focused Retry target must be inside the 320×568 HUD.");
                         }
+                        if (name.StartsWith("s00-tutorial-t1-intents", global::System.StringComparison.Ordinal) ||
+                            name.StartsWith("s00-tutorial-t4-steady-sway", global::System.StringComparison.Ordinal))
+                        {
+                            var attack = hud.transform.Find("S00 ORK attack").GetComponent<Button>();
+                            var leave = hud.transform.Find("S00 ORK retreat").GetComponent<Button>();
+                            var attackRect = (RectTransform)attack.transform;
+                            var leaveRect = (RectTransform)leave.transform;
+                            float pixelsPerCanvasUnit = width / canvasSize.x;
+                            float attackHeight = attackRect.rect.height * attackRect.localScale.y;
+                            float leaveHeight = leaveRect.rect.height * leaveRect.localScale.y;
+                            bool opening = name.StartsWith("s00-tutorial-t1", global::System.StringComparison.Ordinal);
+                            if (opening)
+                            {
+                                Assert.That(attack.gameObject.activeInHierarchy && leave.gameObject.activeInHierarchy, Is.True);
+                                Assert.That(attackHeight * pixelsPerCanvasUnit, Is.GreaterThanOrEqualTo(44f));
+                                Assert.That(leaveHeight * pixelsPerCanvasUnit, Is.GreaterThanOrEqualTo(44f));
+                                float gap = attackRect.anchoredPosition.y - leaveRect.anchoredPosition.y -
+                                    (attackHeight + leaveHeight) * 0.5f;
+                                Assert.That(gap * pixelsPerCanvasUnit, Is.GreaterThanOrEqualTo(2f));
+                                var corners = new Vector3[4];
+                                foreach (var rect in new[] { attackRect, leaveRect })
+                                {
+                                    rect.GetWorldCorners(corners);
+                                    foreach (var corner in corners)
+                                        Assert.That(bounds.Contains((Vector2)hud.transform.InverseTransformPoint(corner)), Is.True);
+                                }
+                            }
+                            else
+                            {
+                                Assert.That(attackRect.rect.height, Is.EqualTo(34f).Within(0.01f));
+                                Assert.That(leaveRect.rect.height, Is.EqualTo(34f).Within(0.01f));
+                            }
+                        }
                         AssertIntentPlatesInFrame(defence, hud, width, height);
                         for (int i = 0; i < defence.IntentMarkers.Count; i++)
                         {
