@@ -45,7 +45,9 @@ namespace Rpg.Runtime
         private readonly Action onBack;
         private int verifiedBerths;
         private int selectedIndex;
+        private const float PhonePrimaryControlHeight = 136f;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private bool delivered;
         private bool navigatingBack;
         private bool disposed;
@@ -165,70 +167,102 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             if (backdrop != null)
-                backdrop.sizeDelta = new Vector2(950f, portrait ? 1520f : 530f);
-            authored.sizeDelta = new Vector2(960f, portrait ? 1480f : 540f);
+                backdrop.sizeDelta = new Vector2(950f,
+                    shortPortrait ? 1680f : portrait ? 1520f : 530f);
+            authored.sizeDelta = new Vector2(960f,
+                shortPortrait ? 1640f : portrait ? 1480f : 540f);
             if (paper != null)
-                paper.sizeDelta = new Vector2(920f, portrait ? 1440f : 515f);
+                paper.sizeDelta = new Vector2(920f,
+                    shortPortrait ? 1600f : portrait ? 1440f : 515f);
 
             if (divider != null)
-                SetRect(divider.rectTransform, 0f, portrait ? 572f : 190f,
+                SetRect(divider.rectTransform, 0f,
+                    shortPortrait ? 674f : portrait ? 572f : 190f,
                     portrait ? 840f : 760f, 2f);
 
-            SetRect(heading.rectTransform, portrait ? 62f : 0f, portrait ? 636f : 215f,
+            SetRect(heading.rectTransform, portrait ? 62f : 0f,
+                shortPortrait ? 732f : portrait ? 636f : 215f,
                 portrait ? 716f : 840f, portrait ? 96f : 42f);
             SetType(heading, portrait ? 32 : 23);
 
             if (rosterIcon != null)
                 SetRect(rosterIcon.rectTransform, portrait ? -364f : -382f,
-                    portrait ? 636f : 108f, portrait ? 96f : 68f, portrait ? 96f : 68f);
+                    shortPortrait ? 732f : portrait ? 636f : 108f,
+                    portrait ? 96f : 68f, portrait ? 96f : 68f);
 
-            SetRect(summary.rectTransform, portrait ? 0f : 44f, portrait ? 452f : 150f,
-                portrait ? 840f : 752f, portrait ? 212f : 72f);
+            SetRect(summary.rectTransform, portrait ? 0f : 44f,
+                shortPortrait ? 556f : portrait ? 452f : 150f,
+                portrait ? 840f : 752f,
+                shortPortrait ? 216f : portrait ? 212f : 72f);
             SetType(summary, portrait ? 27 : 17);
 
-            SetRect(selectedDetails.rectTransform, portrait ? 0f : 44f, portrait ? 200f : 52f,
-                portrait ? 840f : 752f, portrait ? 256f : 108f);
+            SetRect(selectedDetails.rectTransform, portrait ? 0f : 44f,
+                shortPortrait ? 304f : portrait ? 200f : 52f,
+                portrait ? 840f : 752f,
+                shortPortrait ? 260f : portrait ? 256f : 108f);
             SetType(selectedDetails, portrait ? 27 : 18);
 
             SetRect((RectTransform)prevButton.transform, portrait ? -216f : -290f,
-                portrait ? 6f : -38f, portrait ? 408f : 240f, portrait ? 84f : 38f);
+                shortPortrait ? 88f : portrait ? 6f : -38f,
+                portrait ? 408f : 240f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 84f : 38f);
             SetType(prevLabel, portrait ? 27 : 16);
 
             SetRect((RectTransform)nextButton.transform, portrait ? 216f : 290f,
-                portrait ? 6f : -38f, portrait ? 408f : 240f, portrait ? 84f : 38f);
+                shortPortrait ? 88f : portrait ? 6f : -38f,
+                portrait ? 408f : 240f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 84f : 38f);
             SetType(nextLabel, portrait ? 27 : 16);
 
-            SetRect((RectTransform)confirmDockButton.transform, portrait ? 0f : -280f,
-                portrait ? -94f : -92f, portrait ? 840f : 260f, portrait ? 84f : 40f);
+            SetRect((RectTransform)confirmDockButton.transform,
+                shortPortrait ? -216f : portrait ? 0f : -280f,
+                shortPortrait ? -62f : portrait ? -94f : -92f,
+                shortPortrait ? 408f : portrait ? 840f : 260f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 84f : 40f);
             SetType(confirmDockLabel, portrait ? 27 : 16);
 
-            SetRect((RectTransform)resolveRollButton.transform, 0f,
-                portrait ? -194f : -92f, portrait ? 840f : 260f, portrait ? 84f : 40f);
+            SetRect((RectTransform)resolveRollButton.transform,
+                shortPortrait ? 216f : 0f,
+                shortPortrait ? -62f : portrait ? -194f : -92f,
+                shortPortrait ? 408f : portrait ? 840f : 260f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 84f : 40f);
             SetType(resolveRollLabel, portrait ? 27 : 16);
 
             SetRect((RectTransform)bookButton.transform, portrait ? -216f : -210f,
-                portrait ? -294f : -146f, portrait ? 408f : 340f, portrait ? 84f : 40f);
+                shortPortrait ? -212f : portrait ? -294f : -146f,
+                portrait ? 408f : 340f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 84f : 40f);
             SetType(bookLabel, portrait ? 27 : 16);
 
             SetRect((RectTransform)unbookButton.transform, portrait ? 216f : 210f,
-                portrait ? -294f : -146f, portrait ? 408f : 340f, portrait ? 84f : 40f);
+                shortPortrait ? -212f : portrait ? -294f : -146f,
+                portrait ? 408f : 340f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 84f : 40f);
             SetType(unbookLabel, portrait ? 27 : 16);
 
             SetRect((RectTransform)declineButton.transform, portrait ? 0f : 280f,
-                portrait ? -394f : -92f, portrait ? 840f : 260f, portrait ? 84f : 40f);
+                shortPortrait ? -362f : portrait ? -394f : -92f,
+                portrait ? 840f : 260f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 84f : 40f);
             SetType(declineLabel, portrait ? 27 : 16);
 
             SetRect((RectTransform)finishButton.transform, portrait ? 0f : -210f,
-                portrait ? -514f : -206f, portrait ? 840f : 340f, portrait ? 88f : 44f);
+                shortPortrait ? -516f : portrait ? -514f : -206f,
+                portrait ? 840f : 340f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 88f : 44f);
             SetType(finishLabel, portrait ? 28 : 16);
 
             SetRect((RectTransform)backButton.transform, portrait ? 0f : 210f,
-                portrait ? -618f : -206f, portrait ? 840f : 340f, portrait ? 88f : 44f);
+                shortPortrait ? -666f : portrait ? -618f : -206f,
+                portrait ? 840f : 340f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 88f : 44f);
             SetType(backLabel, portrait ? 28 : 16);
         }
 
