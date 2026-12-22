@@ -107,7 +107,10 @@ namespace Rpg.Runtime
             var created = new RC03BaijiVoyage(parent, getInt, setInt, released, finished,
                 getInt(M05LandingFacts.ArrivalSequenceKey));
             created.card = new RpgStoryChoiceCardView(parent, BoatHeadingKey, BoatBodyKey,
-                (BoardKey, created.Board), (NotYetKey, created.NotYet));
+                (BoardKey, created.Board), (NotYetKey, created.NotYet))
+            {
+                LargePortraitChoiceTargets = true
+            };
             RpgInputAdapter.SetUiContext();
             voyage = created;
             return true;
@@ -152,7 +155,10 @@ namespace Rpg.Runtime
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
             released?.Invoke();
-            var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land));
+            var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land))
+            {
+                LargePortraitChoiceTargets = true
+            };
             card = crossing;
             CrossingSea = new FogSeaCardBackdrop(crossing, CrossingFogDensity);
             RpgInputAdapter.SetUiContext();
@@ -211,7 +217,10 @@ namespace Rpg.Runtime
                     : "rc03.baiji.ending.amend";
             CloseCard();
             var ending = new RpgStoryChoiceCardView(parent, "rc03.baiji_mine.title.island_end", body,
-                (EndingCloseKey, CloseCard));
+                (EndingCloseKey, CloseCard))
+            {
+                LargePortraitChoiceTargets = true
+            };
             card = ending;
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(ending.Panel);
             RpgInputAdapter.SetUiContext();
