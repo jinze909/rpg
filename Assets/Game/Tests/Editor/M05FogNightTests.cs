@@ -119,6 +119,32 @@ namespace Rpg.Tests.Editor
                 bool slipsPast = epilogue.Pager.FullText.Contains("对面有人在打哈欠") ||
                     epilogue.Pager.FullText.Contains("someone on the other boat yawning");
                 Assert.That(slipsPast, Is.EqualTo(qiQue));
+                if (qiQue && capture != null)
+                {
+                    const int width = 320;
+                    const int height = 568;
+                    float originalAspect = (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+                    bool zh = language == RpgUiLocalization.Chinese;
+                    string expected = zh ? "对面有人在打哈欠" : "someone on the other boat yawning";
+
+                    epilogue.LayoutForViewportAspect((float)width / height);
+                    string Shown() => epilogue.Body.text.Replace("\r", "").Replace("\n", zh ? "" : " ");
+                    epilogue.Pager.RevealPage();
+                    int pageLimit = epilogue.Pager.PageCount;
+                    for (int i = 0; i < pageLimit && epilogue.Pager.HasMorePages && !Shown().Contains(expected); i++)
+                    {
+                        Assert.That(epilogue.Pager.NextButton.interactable, Is.True);
+                        epilogue.Pager.NextButton.onClick.Invoke();
+                        epilogue.Pager.RevealPage();
+                    }
+                    Assert.That(Shown(), Does.Contain(expected), "The captured page must show the actual crossing.");
+                    Assert.That(host.Stage, Is.EqualTo(M04ToM05SeaCrossingStage.FogEpilogue));
+                    Assert.That(host.OuterHarborHost, Is.Null, "Paging does not enter the harbor.");
+                    Canvas.ForceUpdateCanvases();
+                    RpgFrameCapture.CaptureOverlayCanvasAt(epilogue.Panel.GetComponentInParent<Canvas>(),
+                        capture + "-slip-past-320x568-" + (zh ? "zh" : "en"), width, height);
+                    epilogue.LayoutForViewportAspect(originalAspect);
+                }
                 epilogue.Pager.FinishAll();
                 if (capture != null)
                     RpgFrameCapture.CaptureStoryCanvas(epilogue.Panel.GetComponentInParent<Canvas>(),
