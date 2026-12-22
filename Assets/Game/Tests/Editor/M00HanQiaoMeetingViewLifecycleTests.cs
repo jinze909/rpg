@@ -293,6 +293,9 @@ namespace Rpg.Tests.Editor
 
             var canvas = view.AuthoredPanel.GetComponentInParent<Canvas>();
             Assert.That(canvas, Is.Not.Null);
+            string suffix = language == RpgUiLocalization.Chinese ? "zh" : "en";
+            void CaptureShort(string stage) => RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                "m00-hanqiao-short-" + stage + "-320x568-" + suffix, 320, 568);
             var choiceButtons = new[]
             {
                 view.GetChoiceButton(0),
@@ -325,6 +328,7 @@ namespace Rpg.Tests.Editor
                         (nextLabel, 8, "NextButton")
                     },
                     320, 568, 44f);
+                CaptureShort("reading");
             }
 
             while (view.Pager.IsReading)
@@ -341,6 +345,7 @@ namespace Rpg.Tests.Editor
                     (choiceLabels[2], 11, "Choice2")
                 },
                 320, 568, 44f);
+            CaptureShort("choices");
 
             // Switching between short (320x568) and tall (320x800) portrait must update geometry
             // without rewinding a finished pager back to reading mode.
@@ -366,6 +371,7 @@ namespace Rpg.Tests.Editor
                     (continueLabel, 8, "ContinueButton")
                 },
                 320, 568, 44f);
+            CaptureShort("continue");
 
             view.ContinueButton.onClick.Invoke();
             while (view.Pager.IsReading)
@@ -380,6 +386,7 @@ namespace Rpg.Tests.Editor
                     (choiceLabels[1], 11, "FollowupChoice1")
                 },
                 320, 568, 44f);
+            CaptureShort("followup-choices");
 
             choiceButtons[0].onClick.Invoke();
             while (view.Pager.IsReading)
