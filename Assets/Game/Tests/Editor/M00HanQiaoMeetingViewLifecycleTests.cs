@@ -134,6 +134,18 @@ namespace Rpg.Tests.Editor
             AssertPortraitLayout(RpgUiLocalization.English);
         }
 
+        [Test]
+        public void ShortPortraitLayoutReaches44PxTouchFloorAndPreservesPagerStateChinese()
+        {
+            AssertShortPortraitTouchTargets(RpgUiLocalization.Chinese);
+        }
+
+        [Test]
+        public void ShortPortraitLayoutReaches44PxTouchFloorAndPreservesPagerStateEnglish()
+        {
+            AssertShortPortraitTouchTargets(RpgUiLocalization.English);
+        }
+
         private void AssertPortraitLayout(string language)
         {
             RpgUiLocalization.SetLanguage(language);
@@ -272,10 +284,117 @@ namespace Rpg.Tests.Editor
             Assert.That(finishedCount, Is.EqualTo(1));
         }
 
+        private void AssertShortPortraitTouchTargets(string language)
+        {
+            RpgUiLocalization.SetLanguage(language);
+            M00HanQiaoMeetingSequence sequence = Begun();
+            int finishedCount = 0;
+            view = new M00HanQiaoMeetingView(root.transform, sequence, _ => finishedCount++);
+
+            var canvas = view.AuthoredPanel.GetComponentInParent<Canvas>();
+            Assert.That(canvas, Is.Not.Null);
+            var choiceButtons = new[]
+            {
+                view.GetChoiceButton(0),
+                view.GetChoiceButton(1),
+                view.GetChoiceButton(2)
+            };
+            var choiceLabels = new[]
+            {
+                choiceButtons[0].GetComponentInChildren<Text>(),
+                choiceButtons[1].GetComponentInChildren<Text>(),
+                choiceButtons[2].GetComponentInChildren<Text>()
+            };
+            var continueLabel = view.ContinueButton.GetComponentInChildren<Text>();
+            var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>();
+
+            view.LayoutForViewportAspect(320f / 568f);
+            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1600f)));
+            foreach (var button in choiceButtons)
+                Assert.That(((RectTransform)button.transform).sizeDelta, Is.EqualTo(new Vector2(840f, 136f)));
+            Assert.That(((RectTransform)view.ContinueButton.transform).sizeDelta, Is.EqualTo(new Vector2(840f, 136f)));
+
+            if (view.Pager.IsReading)
+            {
+                AssertNativePortraitRender(canvas,
+                    new[] { view.Pager.NextButton },
+                    new[]
+                    {
+                        (view.HeadingText, 8, "Heading"),
+                        (view.Pager.PageText, 8, "PageText"),
+                        (nextLabel, 8, "NextButton")
+                    },
+                    320, 568, 44f);
+            }
+
+            while (view.Pager.IsReading)
+                view.Pager.NextButton.onClick.Invoke();
+
+            AssertNativePortraitRender(canvas,
+                choiceButtons,
+                new[]
+                {
+                    (view.HeadingText, 8, "Heading"),
+                    (view.Pager.PageText, 8, "PageText"),
+                    (choiceLabels[0], 11, "Choice0"),
+                    (choiceLabels[1], 11, "Choice1"),
+                    (choiceLabels[2], 11, "Choice2")
+                },
+                320, 568, 44f);
+
+            // Switching between short (320x568) and tall (320x800) portrait must update geometry
+            // without rewinding a finished pager back to reading mode.
+            view.LayoutForViewportAspect(320f / 800f);
+            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1540f)));
+            Assert.That(((RectTransform)choiceButtons[0].transform).sizeDelta, Is.EqualTo(new Vector2(840f, 100f)));
+            Assert.That(view.Pager.IsReading, Is.False);
+
+            view.LayoutForViewportAspect(320f / 568f);
+            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1600f)));
+            Assert.That(((RectTransform)choiceButtons[0].transform).sizeDelta, Is.EqualTo(new Vector2(840f, 136f)));
+            Assert.That(view.Pager.IsReading, Is.False);
+
+            choiceButtons[2].onClick.Invoke();
+            while (view.Pager.IsReading)
+                view.Pager.NextButton.onClick.Invoke();
+            AssertNativePortraitRender(canvas,
+                new[] { view.ContinueButton },
+                new[]
+                {
+                    (view.HeadingText, 8, "Heading"),
+                    (view.Pager.PageText, 8, "PageText"),
+                    (continueLabel, 8, "ContinueButton")
+                },
+                320, 568, 44f);
+
+            view.ContinueButton.onClick.Invoke();
+            while (view.Pager.IsReading)
+                view.Pager.NextButton.onClick.Invoke();
+            AssertNativePortraitRender(canvas,
+                new[] { choiceButtons[0], choiceButtons[1] },
+                new[]
+                {
+                    (view.HeadingText, 8, "FollowupHeading"),
+                    (view.Pager.PageText, 8, "FollowupText"),
+                    (choiceLabels[0], 11, "FollowupChoice0"),
+                    (choiceLabels[1], 11, "FollowupChoice1")
+                },
+                320, 568, 44f);
+
+            choiceButtons[0].onClick.Invoke();
+            while (view.Pager.IsReading)
+                view.Pager.NextButton.onClick.Invoke();
+            view.ContinueButton.onClick.Invoke();
+            Assert.That(finishedCount, Is.EqualTo(1));
+        }
+
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels,
+            int viewportWidth = 320,
+            int viewportHeight = 800,
+            float minControlHeightPx = 23.5f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -287,12 +406,12 @@ namespace Rpg.Tests.Editor
             float oldDistance = canvas.planeDistance;
             float oldScale = canvas.scaleFactor;
             bool oldScaler = scaler.enabled;
-            var probeObject = new GameObject("M00 Han Qiao 320x800 canvas raycast", typeof(Camera));
+            var probeObject = new GameObject($"M00 Han Qiao {viewportWidth}x{viewportHeight} canvas raycast", typeof(Camera));
             var camera = probeObject.GetComponent<Camera>();
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 800, 24);
+                target = RenderTexture.GetTemporary(viewportWidth, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -303,8 +422,8 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    800f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min(viewportWidth / scaler.referenceResolution.x,
+                    viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -317,8 +436,8 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                    Assert.That(low.x >= 0f && high.x <= viewportWidth && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= minControlHeightPx, Is.True, button.name + " must fit the evidence viewport.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
