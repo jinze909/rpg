@@ -26,6 +26,10 @@ namespace Rpg.Runtime
         private readonly M09EastShoreNightCrossingSession session;
         private readonly int observedHouseholdSize;
         private readonly bool shenLiPresentAtJetty;
+        // SCENE_SCRIPT_M09 二: the berth table only shows Qi Que's debt line;
+        // the pastry, why she kept quiet and the afternoon on the quay with
+        // the crew open the night run when her cargo voyage was given up.
+        private readonly bool qiQueGaveUpCargoRun;
         private readonly Func<int, bool> confirmActuallyBoarded;
         private Action<M09EastShoreNightCrossingSession> onCompleted;
         private bool portraitLayout;
@@ -55,7 +59,8 @@ namespace Rpg.Runtime
             int observedHouseholdSize,
             Func<int, bool> confirmActuallyBoarded,
             Action<M09EastShoreNightCrossingSession> onCompleted,
-            bool shenLiPresentAtJetty = false)
+            bool shenLiPresentAtJetty = false,
+            bool qiQueGaveUpCargoRun = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -66,6 +71,7 @@ namespace Rpg.Runtime
             this.onCompleted = onCompleted ?? throw new ArgumentNullException(nameof(onCompleted));
             this.observedHouseholdSize = observedHouseholdSize;
             this.shenLiPresentAtJetty = shenLiPresentAtJetty;
+            this.qiQueGaveUpCargoRun = qiQueGaveUpCargoRun;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M09 east shore night ferry canvas", 139).gameObject;
 
@@ -271,7 +277,9 @@ namespace Rpg.Runtime
             switch (session.Stage)
             {
                 case M09NightCrossingStage.FogApproach:
-                    body.text = Copy("m09.east_shore.fog.body", zh);
+                    body.text = (qiQueGaveUpCargoRun
+                            ? Copy("m09.east_shore.before.qi_que", zh) : string.Empty) +
+                        Copy("m09.east_shore.fog.body", zh);
                     Show(0, Copy("m09.east_shore.fog.listen", zh));
                     Show(1, Copy("m09.east_shore.fog.row_blind", zh));
                     break;

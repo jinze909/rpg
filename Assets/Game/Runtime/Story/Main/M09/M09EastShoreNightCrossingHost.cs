@@ -132,6 +132,9 @@ namespace Rpg.Runtime
                 getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence)
                 return false;
 
+            bool qiQueGaveUpCargoRun =
+                M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? table) && table.HasValue &&
+                (table.Value.Exchanges & M09BerthExchangeFlags.QiQueCargoVoyage) != 0;
             openedArrivalSequence = arrivalSequence;
             openedAvailableBerths = berths;
             openedHouseholdSize = household;
@@ -142,7 +145,8 @@ namespace Rpg.Runtime
                 household,
                 TryVerifyActualBoarding,
                 HandleCompleted,
-                shenLiPresent);
+                shenLiPresent,
+                qiQueGaveUpCargoRun);
             return true;
         }
 
