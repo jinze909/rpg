@@ -94,7 +94,8 @@ namespace Rpg.Tests.Editor
 
                 if (hallView.Pager.IsReading)
                 {
-                    AssertNativeShortPortraitTarget(root, hallCanvas, hallView.Pager.NextButton);
+                    AssertNativeShortPortraitTargetsNonOverlapping(
+                        root, hallCanvas, hallView.Pager.NextButton, hallView.LeaveButton);
                     RpgFrameCapture.CaptureOverlayCanvasAt(
                         hallCanvas, "m02-missing-return-short-hall-reading" + suffix, 320, 568);
                     hallView.Pager.FinishAll();
@@ -133,6 +134,27 @@ namespace Rpg.Tests.Editor
                 hallView?.Dispose();
                 RpgUiLocalization.SetLanguage(savedLanguage);
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AssertNativeShortPortraitTargetsNonOverlapping(
+            GameObject root, Canvas canvas, params Button[] buttons)
+        {
+            foreach (Button button in buttons)
+                AssertNativeShortPortraitTarget(root, canvas, button);
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null ||
+                buttons.Length < 2)
+                return;
+            var corners = new Vector3[4];
+            var rects = new List<(string name, Rect rect)>(buttons.Length);
+            foreach (Button button in buttons)
+            {
+                ((RectTransform)button.transform).GetWorldCorners(corners);
+                var rect = Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+                foreach (var prev in rects)
+                    Assert.That(rect.Overlaps(prev.rect), Is.False,
+                        button.name + " must not overlap " + prev.name + " on 320x568.");
+                rects.Add((button.name, rect));
             }
         }
 

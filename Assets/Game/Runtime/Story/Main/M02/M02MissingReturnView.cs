@@ -45,7 +45,7 @@ namespace Rpg.Runtime
         private const float ShortPortraitChoiceWidth = 840f;
         private const float ShortPortraitChoiceSpacing = 16f;
         private const float ShortPortraitChoicePadding = 14f;
-        private const float ShortPortraitChoiceBottom = -58f;
+        private const float ShortPortraitChoiceBottom = -32f;
         private int onLocationBodySize = OnLocationTextSize;
         private bool disposed;
         private bool delivered;
@@ -309,8 +309,8 @@ namespace Rpg.Runtime
         {
             if (dialogueBox != null)
             {
-                Vector2 fillSize = shortPortrait ? new Vector2(900f, 326f) : RpgUiTheme.DialogueBoxSize;
-                Vector2 boxPos = shortPortrait ? new Vector2(0f, -233f) : RpgUiTheme.DialogueBoxPosition;
+                Vector2 fillSize = shortPortrait ? new Vector2(900f, 480f) : RpgUiTheme.DialogueBoxSize;
+                Vector2 boxPos = shortPortrait ? new Vector2(0f, -310f) : RpgUiTheme.DialogueBoxPosition;
                 Vector2 borderPad = new Vector2(2f * RpgUiTheme.DialogueBorderWidth,
                     2f * RpgUiTheme.DialogueBorderWidth);
                 SetRect(dialogueBox.rectTransform, boxPos.x, boxPos.y,
@@ -321,7 +321,7 @@ namespace Rpg.Runtime
             if (shortPortrait)
             {
                 SetRect((RectTransform)leaveButton.transform,
-                    0f, -296f, ShortPortraitChoiceWidth, PhonePrimaryControlHeight);
+                    0f, -450f, ShortPortraitChoiceWidth, PhonePrimaryControlHeight);
                 SetType(leaveText, 30, false);
             }
             else
@@ -339,7 +339,7 @@ namespace Rpg.Runtime
                 return;
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = shortPortrait
-                ? new Vector2(0.82f, 0.90f)
+                ? new Vector2(1f, 1f)
                 : portrait
                     ? new Vector2(0.75f, 0.65f)
                     : new Vector2(0.5f, 0.5f);
