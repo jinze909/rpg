@@ -155,6 +155,91 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void EnglishShortPortraitNextControlReaches44Px() =>
+            CheckShortPortraitNextControl(RpgUiLocalization.English, "en");
+
+        [Test]
+        public void ChineseShortPortraitNextControlReaches44Px() =>
+            CheckShortPortraitNextControl(RpgUiLocalization.Chinese, "zh");
+
+        private static void CheckShortPortraitNextControl(string language, string captureLanguage)
+        {
+            var root = new GameObject("M15 short portrait next control");
+            string oldLanguage = RpgUiLocalization.Language;
+            M15FinalRollCallView view = null;
+            try
+            {
+                RpgUiLocalization.SetLanguage(language);
+                var session = new M15FinalRollCallSession(
+                    bridgeTruthSealed: false, consentedVerifiedNamesCount: 4);
+                int submits = 0;
+                view = new M15FinalRollCallView(root.transform, session, (_, __, ___) => submits++);
+                view.Pager.FinishAll();
+                view.HanQiaoReaderButton.onClick.Invoke();
+                view.Pager.FinishAll();
+                view.PublicTrueNameButton.onClick.Invoke();
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+
+                view.LayoutForViewportAspect(320f / 568f);
+                view.Pager.RevealPage();
+                Canvas.ForceUpdateCanvases();
+
+                Assert.That(view.Pager.HasMorePages, Is.True);
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                Assert.That(view.Body.rectTransform.rect.height, Is.EqualTo(320f));
+
+                var next = (RectTransform)view.Pager.NextButton.transform;
+                Text nextLabel = next.GetComponentInChildren<Text>(true);
+                Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)));
+                Assert.That(next.pivot, Is.EqualTo(new Vector2(0.75f, 0.88f)));
+                Assert.That(nextLabel.fontSize, Is.EqualTo(30));
+
+                Bounds LocalBounds(RectTransform rect) =>
+                    RectTransformUtility.CalculateRelativeRectTransformBounds(view.Panel, rect);
+                Vector3 LocalCorner(RectTransform rect, int index)
+                {
+                    var corners = new Vector3[4];
+                    rect.GetWorldCorners(corners);
+                    return view.Panel.InverseTransformPoint(corners[index]);
+                }
+
+                Bounds nextBounds = LocalBounds(next);
+                Assert.That(LocalCorner(view.Pager.PageText.rectTransform, 0).y,
+                    Is.GreaterThan(LocalCorner(next, 1).y),
+                    "Short-portrait NextButton must stay below revealed body text.");
+                Assert.That(view.Panel.rect.Contains(nextBounds.min, true) &&
+                    view.Panel.rect.Contains(nextBounds.max, true), Is.True,
+                    "Short-portrait NextButton must stay inside the panel.");
+                AssertRevealedSteleBodyFits(view.Pager.PageText);
+
+                var canvas = view.Panel.GetComponentInParent<Canvas>();
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                    "m15-stele-320x568-next-" + captureLanguage, 320, 568);
+
+                int originalPage = view.Pager.PageIndex;
+                ClickNarrowSteleControl(canvas, new[] { view.Pager.NextButton },
+                    view.Pager.NextButton, 43.9f, 320, 568);
+                Assert.That(view.Pager.PageIndex, Is.EqualTo(originalPage + 1));
+                Assert.That(view.Step, Is.EqualTo(M15RollCallViewStep.SelectSteleInscription));
+                Assert.That(submits, Is.Zero);
+
+                view.LayoutForViewportAspect(320f / 800f);
+                Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
+                Assert.That(next.pivot, Is.EqualTo(new Vector2(0.75f, 0.78f)));
+
+                view.LayoutForViewportAspect(16f / 9f);
+                Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(64f, 26f)));
+                Assert.That(next.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+            }
+            finally
+            {
+                view?.Dispose();
+                RpgUiLocalization.SetLanguage(oldLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void EnglishNarrowSteleChoicesKeepTargetsAndNextSeparate() =>
             CheckNarrowSteleChoices(RpgUiLocalization.English, "en");
 
@@ -419,8 +504,8 @@ namespace Rpg.Tests.Editor
             Assert.That(view.Panel.rect.height, Is.EqualTo(850f));
             Assert.That(view.Panel.anchoredPosition.y + view.Panel.rect.yMin, Is.EqualTo(10f));
             Assert.That(view.Body.rectTransform.rect.height, Is.EqualTo(320f));
-            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(144f, 76f)));
-            Assert.That(next.pivot, Is.EqualTo(new Vector2(0.75f, 0.78f)));
+            Assert.That(next.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)));
+            Assert.That(next.pivot, Is.EqualTo(new Vector2(0.75f, 0.88f)));
 
             view.LayoutForViewportAspect(0.6001f);
             Assert.That(view.Panel.rect.height, Is.EqualTo(256f));
@@ -451,15 +536,13 @@ namespace Rpg.Tests.Editor
         }
 
         private static void ClickNarrowSteleControl(Canvas canvas, Button[] choices, Button activate,
-            float minHeight)
+            float minHeight, int width = 320, int height = 800)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
             {
                 activate.onClick.Invoke();
                 return;
             }
-            const int width = 320;
-            const int height = 800;
             var cameraObject = new GameObject("M15 stele raycast camera", typeof(Camera));
             var camera = cameraObject.GetComponent<Camera>();
             var target = RenderTexture.GetTemporary(width, height, 0);

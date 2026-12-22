@@ -28,6 +28,7 @@ namespace Rpg.Runtime
         private readonly RectTransform panelBacking;
         private float viewportAspect;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button previousButton;
@@ -196,8 +197,10 @@ namespace Rpg.Runtime
         private void ApplyPortraitLayout()
         {
             bool portrait = viewportAspect > 0f && viewportAspect <= 0.6f;
-            if (portrait == portraitLayout) return;
+            bool shortPortrait = portrait && viewportAspect >= 0.50f;
+            if (portrait == portraitLayout && shortPortrait == shortPortraitLayout) return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             // Keep the bottom margin and choice order across all M15 steps;
             // expand the panel vertically in portrait so heading, paged body,
@@ -222,9 +225,14 @@ namespace Rpg.Runtime
             if (pager != null && pager.NextButton != null)
             {
                 var nextRect = (RectTransform)pager.NextButton.transform;
-                // Enlarge into a dedicated portrait footer without covering the body or first choice.
-                nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
-                nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+                // Enlarge into a dedicated portrait footer without covering the body or first choice;
+                // on short portrait viewports (e.g. 320x568), reach 44 px rendered height (132 units).
+                nextRect.pivot = shortPortrait
+                    ? new Vector2(0.75f, 0.88f)
+                    : (portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f));
+                nextRect.sizeDelta = shortPortrait
+                    ? new Vector2(180f, 132f)
+                    : (portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f));
             }
             nextLabel.fontSize = nextLabel.resizeTextMaxSize = portrait ? 30 : 14;
             nextLabel.resizeTextForBestFit = !portrait;
