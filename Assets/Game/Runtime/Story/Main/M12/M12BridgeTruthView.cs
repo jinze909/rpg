@@ -19,6 +19,8 @@ namespace Rpg.Runtime
         private readonly RectTransform panelBacking;
         private bool narrowViewport;
         private bool portraitDisclosure;
+        private bool shortPortraitViewport;
+        private bool shortDisclosure;
         private readonly Text heading;
         private readonly Text body;
         private readonly Button[] choiceButtons = new Button[3];
@@ -170,6 +172,7 @@ namespace Rpg.Runtime
                 (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
                     pager.PageIndex > 0);
             narrowViewport = aspect <= 0.60f;
+            shortPortraitViewport = narrowViewport && aspect >= 0.50f;
             if (ApplyDisclosureLayout())
             {
                 if (sameRenderedPassage)
@@ -188,23 +191,26 @@ namespace Rpg.Runtime
         private bool ApplyDisclosureLayout()
         {
             bool portrait = narrowViewport;
-            if (portraitDisclosure == portrait) return false;
+            // 320x568 uses a larger disclosure sheet; preserve the tall portrait and desktop layouts.
+            bool shortSheet = shortPortraitViewport && session.Phase == M12Phase.TruthDisclosureChoice;
+            if (portraitDisclosure == portrait && shortDisclosure == shortSheet) return false;
             portraitDisclosure = portrait;
+            shortDisclosure = shortSheet;
 
             float addedHalf = portrait ? 6f : 0f;
-            float height = portrait ? 800f + 2f * addedHalf : 256f;
+            float height = shortSheet ? 1040f : portrait ? 800f + 2f * addedHalf : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
-            Place(heading.rectTransform, portrait ? new Vector2(0f, 355f + addedHalf) : new Vector2(-110f, 102f),
+            Place(heading.rectTransform, shortSheet ? new Vector2(0f, 479f) : portrait ? new Vector2(0f, 355f + addedHalf) : new Vector2(-110f, 102f),
                 portrait ? new Vector2(842f, 54f) : new Vector2(620f, 28f));
-            Place(body.rectTransform, portrait ? new Vector2(0f, 187f + addedHalf) : new Vector2(0f, 29f),
+            Place(body.rectTransform, shortSheet ? new Vector2(0f, 320f) : portrait ? new Vector2(0f, 187f + addedHalf) : new Vector2(0f, 29f),
                 portrait ? new Vector2(842f, 250f) : new Vector2(842f, 110f));
             SetType(heading, portrait ? 30 : 19);
             SetType(body, portrait ? 30 : 18);
             var nextRect = (RectTransform)pager.NextButton.transform;
-            nextRect.pivot = portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
+            nextRect.pivot = shortSheet ? new Vector2(0.94f, 0.98f) : portrait ? new Vector2(0.75f, 0.78f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = shortSheet ? new Vector2(144f, 132f) : portrait ? new Vector2(144f, 76f) : new Vector2(64f, 26f);
             var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
@@ -213,13 +219,13 @@ namespace Rpg.Runtime
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 Place((RectTransform)choiceButtons[i].transform,
-                    portrait ? new Vector2(0f, -24f - addedHalf - 90f * i) : new Vector2((i - 1) * 282f, -72f),
-                    portrait ? new Vector2(842f, 80f) : new Vector2(272f, 38f));
+                    shortSheet ? new Vector2(0f, -140f * i) : portrait ? new Vector2(0f, -24f - addedHalf - 90f * i) : new Vector2((i - 1) * 282f, -72f),
+                    shortSheet ? new Vector2(842f, 132f) : portrait ? new Vector2(842f, 80f) : new Vector2(272f, 38f));
                 SetType(choiceLabels[i], DisclosureActionSize(portrait, wide: 15, emphasized: 36));
             }
             Place((RectTransform)linSuEchoButton.transform,
-                portrait ? new Vector2(0f, -300f - addedHalf) : new Vector2(312f, 102f),
-                portrait ? new Vector2(842f, 74f) : new Vector2(218f, 28f));
+                shortSheet ? new Vector2(0f, -420f) : portrait ? new Vector2(0f, -300f - addedHalf) : new Vector2(312f, 102f),
+                shortSheet ? new Vector2(842f, 132f) : portrait ? new Vector2(842f, 74f) : new Vector2(218f, 28f));
             SetType(linSuEchoLabel, DisclosureActionSize(portrait, wide: 14, emphasized: 34));
             // Hearing Lin Su is an optional return to conversation, not a
             // disclosure choice. The narrow layout separates it by shape as
