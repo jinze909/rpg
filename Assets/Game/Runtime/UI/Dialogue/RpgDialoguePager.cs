@@ -996,10 +996,11 @@ namespace Rpg.Runtime
         /// <paramref name="settings"/>, but moves a run of Chinese closing
         /// punctuation that would open a line to the end of the line above.
         /// The result is meant to be drawn without wrapping. Returns null when
-        /// nothing would open a line with closing punctuation, when a run is
-        /// longer than <see cref="MaxHangingPunctuation"/>, or when opening
-        /// punctuation ends a line (that needs a character carried down,
-        /// which a hung line cannot give).
+        /// nothing would open a line with closing punctuation, or when a run
+        /// is longer than <see cref="MaxHangingPunctuation"/>. A line that
+        /// ends with opening punctuation keeps its break (moving the mark
+        /// down needs a character carried with it, which a full line cannot
+        /// take); closing marks elsewhere on the page still hang.
         /// </summary>
         public static string HangChineseClosingPunctuation(string text, TextGenerator generator,
             TextGenerationSettings settings)
@@ -1025,10 +1026,11 @@ namespace Rpg.Runtime
                     previous = start;
                     continue;
                 }
-                if (IsChineseNoEnd(text[start - 1]))
-                    return null;
+                // An opening mark at a line end needs a character carried
+                // down, which a full line cannot take: that break stays as
+                // UGUI made it, and the closing marks elsewhere still hang.
                 int next = start;
-                if (text[start - 1] != ' ')
+                if (text[start - 1] != ' ' && !IsChineseNoEnd(text[start - 1]))
                     while (next < text.Length && IsChineseNoStart(text[next]))
                         next++;
                 if (next - start > MaxHangingPunctuation)
