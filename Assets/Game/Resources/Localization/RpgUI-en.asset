@@ -3751,7 +3751,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268267
-    m_Localized: "\nShen Li: \"One at a time. Children first.\"\nShe grabs your wrist and hauls you aboard so hard you nearly hit the gunwale. Then she turns to check the hull for leaks.\nBefore dawn, in a sheltered cove outside the pass. Shen Li sits on a rock, wiping water off her wrench for a long time before she looks up at you.\nShen Li: \"I called three times. Three calls and no answer, and the name gets struck. You were too slow.\"\nYou say: \"I was thinking about what to answer.\"\nShen Li: \"Say 'here.' One word.\"\nThe sky lightens bit by bit. You lay out the next run at Huilan Pass piece by piece: who knows the outer water, who opens the locks inside, who goes under the bell tower. In the end it comes around to the harder question: who has the right to agree to danger on someone else's behalf."
+    m_Localized: "\nShen Li: \"One at a time. Children first.\"\nShe grabs your wrist and hauls you aboard so hard you nearly hit the gunwale. Then she turns to check the hull for leaks."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268268
@@ -13220,6 +13220,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5048147253689461
     m_Localized: "You call each bearing you hear to A Yuan. Qi Que has the crew strike the sail; everyone lies low, with a single oar left in the water, stirring it gently. You hug the outer edge of the reef and slip round where they cannot hear you. For a moment you can almost hear someone on the other boat yawning. Something nudges the hull again and the boat rocks; A Yuan says nothing and holds the helm steady.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8727416969256896
+    m_Localized: "\nYou sit on the wet boards and watch her back. She did not come to die in your place. She brought her craft, and the friends she made on the way. This time, they are the ones who got you out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7353349979588384
+    m_Localized: "\nBefore dawn, in a sheltered cove outside the pass. The boat touches shore. The rescued are wrapped in blankets; the child finally cries, loudly, and the woman pats him while she cries too. A few miners drag the boat up the sand and crouch to check the newly patched plank."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4769976184722060
+    m_Localized: " Oulin counts heads, finishes, and counts them again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5384130021597552
+    m_Localized: "\nShen Li sits on a rock, wrings out her soaked sleeves, then pulls the wrench from her belt and wipes the water off it. She wipes it for a long time before she looks up at you.\nShen Li: \"I called three times. Three calls and no answer, and the name gets struck. You were too slow.\"\nYou say: \"I was thinking about what to answer.\"\nShen Li: \"Say 'here.' One word.\"\nThe sky lightens bit by bit. You lay out the next run at Huilan Pass piece by piece: who knows the outer water, who opens the locks inside, who goes under the bell tower. In the end it comes around to the harder question: who has the right to agree to danger on someone else's behalf."
     m_Metadata:
       m_Items: []
   references:
