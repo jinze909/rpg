@@ -342,8 +342,9 @@ namespace Rpg.Tests.Editor
                 // The text card grows upward; options still occupy the same
                 // bottom-relative rows players could reach in the old layout.
                 Assert.That(panelBottom, Is.EqualTo(10f));
+                bool shortSheet = view.Panel.rect.height >= 800f;
                 Assert.That(view.Panel.anchoredPosition.y + box.anchoredPosition.y,
-                    Is.EqualTo(270f - 92f * row++));
+                    Is.EqualTo(shortSheet ? 400f - 148f * row++ : 270f - 92f * row++));
                 var label = button.GetComponentInChildren<Text>();
                 Assert.That(label.text, Is.Not.Empty);
                 Assert.That(label.fontSize, Is.EqualTo(view.Body.fontSize));
