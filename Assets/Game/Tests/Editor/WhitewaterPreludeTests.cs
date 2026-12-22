@@ -320,7 +320,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(nextBounds.max.x, Is.LessThanOrEqualTo(boxBounds.max.x + 0.5f), suffix);
                         Assert.That(nextBounds.min.y, Is.GreaterThanOrEqualTo(boxBounds.min.y - 0.5f), suffix);
 
-                        RpgFrameCapture.CaptureWhitewaterAt(stage, "s00-short-portrait-next-" + suffix, 320, 568);
+                        RpgFrameCapture.CaptureWhitewaterAt(stage, "s00-short-portrait-next-" + suffix, 960, 1704);
 
                         int pageBefore = stage.Pager.PageIndex;
                         stage.Pager.NextButton.onClick.Invoke();
