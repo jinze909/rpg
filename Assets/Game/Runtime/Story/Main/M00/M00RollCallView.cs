@@ -35,6 +35,7 @@ namespace Rpg.Runtime
         private bool delivered;
         private bool disposed;
         private bool? portraitLayout;
+        private bool? shortPortraitLayout;
         private float lastViewAspect = -1f;
 
         public M00RollCallBeat CurrentBeat { get; private set; }
@@ -236,47 +237,53 @@ namespace Rpg.Runtime
             lastViewAspect = aspect;
 
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             if (backdrop != null)
-                backdrop.sizeDelta = new Vector2(950f, portrait ? 1540f : 530f);
-            authoredView.sizeDelta = new Vector2(960f, portrait ? 1500f : 540f);
+                backdrop.sizeDelta = new Vector2(950f, shortPortrait ? 1600f : (portrait ? 1540f : 530f));
+            authoredView.sizeDelta = new Vector2(960f, shortPortrait ? 1580f : (portrait ? 1500f : 540f));
             if (paper != null)
-                paper.sizeDelta = new Vector2(920f, portrait ? 1460f : 515f);
+                paper.sizeDelta = new Vector2(920f, shortPortrait ? 1540f : (portrait ? 1460f : 515f));
 
             if (stageIcon != null)
                 SetRect(stageIcon.rectTransform,
-                    -346f, portrait ? 610f : 95f,
+                    -346f, shortPortrait ? 650f : (portrait ? 610f : 95f),
                     portrait ? 112f : 96f, portrait ? 112f : 96f);
 
             SetRect(title.rectTransform,
-                portrait ? 74f : 0f, portrait ? 610f : 184f,
+                portrait ? 74f : 0f, shortPortrait ? 650f : (portrait ? 610f : 184f),
                 portrait ? 692f : 820f, portrait ? 100f : 42f);
             SetType(title, portrait ? 34 : 25, !portrait);
 
             SetRect(speaker.rectTransform,
-                portrait ? 0f : 72f, portrait ? 340f : 91f,
+                portrait ? 0f : 72f, shortPortrait ? 400f : (portrait ? 340f : 91f),
                 portrait ? 840f : 676f, portrait ? 340f : 110f);
             SetType(speaker, portrait ? 32 : 23, !portrait);
 
             SetRect(guidance.rectTransform,
-                0f, portrait ? 40f : 14f,
+                0f, shortPortrait ? 110f : (portrait ? 40f : 14f),
                 portrait ? 840f : 820f, portrait ? 200f : 54f);
             SetType(guidance, portrait ? 28 : 16, !portrait);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {
+                float choiceY = shortPortrait
+                    ? -110f - i * 154f
+                    : (portrait ? -180f - i * 124f : -66f - i * 61f);
+                float choiceHeight = shortPortrait ? 134f : (portrait ? 104f : 46f);
                 SetRect((RectTransform)choiceButtons[i].transform,
-                    0f, portrait ? -180f - i * 124f : -66f - i * 61f,
-                    portrait ? 840f : 720f, portrait ? 104f : 46f);
+                    0f, choiceY,
+                    portrait ? 840f : 720f, choiceHeight);
                 SetType(choiceLabels[i], portrait ? 28 : 17, !portrait);
             }
 
             SetRect((RectTransform)continueButton.transform,
-                0f, portrait ? -560f : -188f,
-                portrait ? 840f : 340f, portrait ? 104f : 48f);
+                0f, shortPortrait ? -610f : (portrait ? -560f : -188f),
+                portrait ? 840f : 340f, shortPortrait ? 134f : (portrait ? 104f : 48f));
             SetType(continueLabel, portrait ? 30 : 17, !portrait);
         }
 
