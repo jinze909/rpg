@@ -180,11 +180,12 @@ namespace Rpg.Runtime
                 shiLengShown: () => shiLengKept, oldWomanAtWindow: () => exposed, m16: true);
         }
 
-        private IRpgCampaignStopView StopCard(string heading, string body)
+        private IRpgCampaignStopView StopCard(string heading, string body, bool tall = false)
         {
             var stop = new RpgStoryChoiceCardView(parent, heading, body, (CloseKey, CloseCard))
             {
-                LargePortraitChoiceTargets = true
+                LargePortraitChoiceTargets = true,
+                Tall = tall
             };
             card = stop;
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(stop.Panel);
@@ -196,7 +197,7 @@ namespace Rpg.Runtime
         {
             if (!Live) return null;
             countingHouseVisited = true;
-            return StopCard(CountingHouseHeadingKey, CountingHouseBodyKey);
+            return StopCard(CountingHouseHeadingKey, CountingHouseBodyKey, tall: true);
         }
 
         private IRpgCampaignStopView OpenNewStreet()
