@@ -188,10 +188,10 @@ namespace Rpg.Runtime
             portraitLayout = portrait;
             shortPortraitLayout = shortPortrait;
 
-            // Six 44px actions fit on short portrait without taking away
-            // a line from the chart or moving the reading footer into a choice.
-            float height = shortPortrait ? 1300f : portrait ? 940f : 256f;
-            float shortLift = shortPortrait ? 180f : 0f;
+            // Six 44px actions and a 44px Next control fit on short portrait
+            // without taking a line from the chart or overlapping any choice.
+            float height = shortPortrait ? 1360f : portrait ? 940f : 256f;
+            float shortLift = shortPortrait ? 210f : 0f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, height / 2f + 10f);
@@ -211,12 +211,21 @@ namespace Rpg.Runtime
 
             var nextRect = (RectTransform)pager.NextButton.transform;
             // Extend the portrait hit target downward: the printed page and
-            // non-raycast caption keep their former positions.
-            nextRect.pivot = portrait ? new Vector2(0.5f, 53f / 72f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(124f, 72f) : new Vector2(64f, 26f);
-            SetType(nextLabel, portrait ? 30 : 14);
-            nextLabel.rectTransform.offsetMin = portrait ? new Vector2(4f, 30f) : new Vector2(10f, 2f);
-            nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-4f, 0f) : new Vector2(-10f, -2f);
+            // non-raycast caption keep their former positions. Short portrait
+            // reaches 44px (132 logical units) flush with the summary right edge.
+            nextRect.pivot = shortPortrait ? new Vector2(110f / 144f, 113f / 132f)
+                : portrait ? new Vector2(0.5f, 53f / 72f)
+                : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = shortPortrait ? new Vector2(144f, 132f)
+                : portrait ? new Vector2(124f, 72f)
+                : new Vector2(64f, 26f);
+            SetType(nextLabel, shortPortrait ? 34 : portrait ? 30 : 14);
+            nextLabel.rectTransform.offsetMin = shortPortrait ? new Vector2(4f, 4f)
+                : portrait ? new Vector2(4f, 30f)
+                : new Vector2(10f, 2f);
+            nextLabel.rectTransform.offsetMax = shortPortrait ? new Vector2(-4f, -4f)
+                : portrait ? new Vector2(-4f, 0f)
+                : new Vector2(-10f, -2f);
             RefreshNightRouteLabels(RpgUiLocalization.Language == RpgUiLocalization.Chinese);
             if (sameRenderedPassage)
             {
@@ -234,7 +243,7 @@ namespace Rpg.Runtime
         {
             float x = portraitLayout ? 0f : -282f + 282f * column;
             // Lower only the preparation group to leave a clear gap under Next.
-            float y = shortPortraitLayout ? (departure ? -280f - 144f * column : 164f - 144f * column)
+            float y = shortPortraitLayout ? (departure ? -310f - 144f * column : 134f - 144f * column)
                 : portraitLayout ? (departure ? -244f - 84f * column : 28f - 88f * column)
                 : departure ? -99f : -55f;
             SetRect((RectTransform)button.transform, x, y, portraitLayout ? 842f : 272f,

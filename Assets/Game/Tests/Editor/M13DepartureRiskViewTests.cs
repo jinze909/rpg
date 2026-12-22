@@ -1302,9 +1302,27 @@ namespace Rpg.Tests.Editor
                             Assert.That(pager.NextButton.IsInteractable(), Is.True);
                             if (versePage == i)
                             {
+                                var nextRect = (RectTransform)pager.NextButton.transform;
+                                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(144f, 132f)));
+                                Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(110f / 144f, 113f / 132f)));
+                                var pageCorners = new Vector3[4];
+                                var nextCorners = new Vector3[4];
+                                var prepCorners = new Vector3[4];
+                                pager.PageText.rectTransform.GetWorldCorners(pageCorners);
+                                nextRect.GetWorldCorners(nextCorners);
+                                ((RectTransform)view.CompletePrepButton.transform).GetWorldCorners(prepCorners);
+                                Assert.That(pageCorners[0].y, Is.GreaterThan(nextCorners[1].y),
+                                    "Short-portrait Next must stay below the revealed page.");
+                                Assert.That(nextCorners[0].y, Is.GreaterThan(prepCorners[1].y),
+                                    "Short-portrait Next must stay clear above the preparation group.");
+                                if (explicitConsequences)
+                                {
+                                    RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                        "m13-warning-short-next-" + (zh ? "zh" : "en") + "-320x568", width, height);
+                                }
                                 // Exercise the actual lower edge of Next on the transition into the reply.
                                 TapPortraitButton(canvas, pager.NextButton, expectedInteractable: true,
-                                    expectedHeight: 24f, viewportHeight: height);
+                                    expectedHeight: 44f, viewportHeight: height);
                                 Assert.That(pager.PageIndex, Is.EqualTo(i + 1), "One edge tap advances once.");
                                 Assert.That(session.ExplicitHighRiskConsent, Is.False, "Next is not consent.");
                             }
