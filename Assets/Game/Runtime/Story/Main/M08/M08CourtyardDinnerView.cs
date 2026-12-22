@@ -18,6 +18,7 @@ namespace Rpg.Runtime
     {
         public const string CanvasName = "M08 courtyard dinner canvas";
         public const int CanvasSortingOrder = 139;
+        private const float PhonePrimaryControlHeight = 136f;
 
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
@@ -37,6 +38,7 @@ namespace Rpg.Runtime
         private string lastPagerPassageKey;
         private bool restoringFinishedPager;
         private bool? portraitLayout;
+        private bool? shortPortraitLayout;
         private bool disposed;
 
         public RectTransform Panel => panel;
@@ -107,22 +109,27 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool wasFinished = lastPagerPassageKey != null &&
                 string.Equals(lastPagerPassageKey, PassageKey(), StringComparison.Ordinal) &&
                 !pager.IsReading;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             // Leave the reading footer and bottom edge fixed relative to the action rows.
+            // Short 16:9 phones (320x568) lift the reading band so Next reaches 44px+.
             const float portraitGrowth = 90f;
-            float height = portrait ? 860f + 2f * portraitGrowth : 256f;
+            float shortLift = shortPortrait ? 80f : 0f;
+            float shortHalfLift = shortLift * 0.5f;
+            float height = portrait ? 860f + 2f * portraitGrowth + shortLift : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 440f + portraitGrowth : 138f);
-            SetRect(heading.rectTransform, 0f, portrait ? 382f + portraitGrowth : 102f, 842f, portrait ? 56f : 28f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 440f + portraitGrowth + shortHalfLift : 138f);
+            SetRect(heading.rectTransform, 0f, portrait ? 382f + portraitGrowth + shortHalfLift : 102f, 842f, portrait ? 56f : 28f);
             SetType(heading, portrait ? 32 : 19);
-            SetRect(body.rectTransform, 0f, portrait ? 178f + portraitGrowth : 40f, 842f, portrait ? 316f : 84f);
+            SetRect(body.rectTransform, 0f, portrait ? 178f + portraitGrowth + shortHalfLift : 40f, 842f, portrait ? 316f : 84f);
             SetType(body, portrait ? 29 : 15);
             var landscape = new[]
             {
@@ -140,7 +147,9 @@ namespace Rpg.Runtime
 
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            nextRect.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             if (nextLabel != null)
             {
                 SetType(nextLabel, portrait ? 30 : 14);
