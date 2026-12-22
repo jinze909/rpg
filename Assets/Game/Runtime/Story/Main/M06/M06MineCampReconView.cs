@@ -136,23 +136,23 @@ namespace Rpg.Runtime
             portraitLayout = portrait;
             shortPortraitLayout = shortPortrait;
 
-            float height = shortPortrait ? 740f : portrait ? 620f : 206f;
+            float height = shortPortrait ? 780f : portrait ? 620f : 206f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
             panelBacking.sizeDelta = new Vector2(900f, height - 4f);
             panel.anchoredPosition = new Vector2(0f, portrait ? height * 0.5f + 10f : 114f);
 
             SetRect(heading.rectTransform, 0f,
-                shortPortrait ? 314f : portrait ? 254f : 78f,
+                shortPortrait ? 334f : portrait ? 254f : 78f,
                 842f, portrait ? 72f : 30f);
             SetType(heading, portrait ? 30 : 19);
 
             SetRect(summary.rectTransform, 0f,
-                shortPortrait ? 74f : portrait ? 44f : 8f,
-                842f, shortPortrait ? 392f : portrait ? 320f : 112f);
+                shortPortrait ? 128f : portrait ? 44f : 8f,
+                842f, portrait ? 320f : 112f);
             SetType(summary, portrait ? 29 : 16);
 
             SetRect((RectTransform)confirmButton.transform,
-                portrait ? 0f : 302f, shortPortrait ? -270f : portrait ? -240f : -79f,
+                portrait ? 0f : 302f, shortPortrait ? -296f : portrait ? -240f : -79f,
                 portrait ? 842f : 222f,
                 shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 35f);
             SetType(confirmLabel, portrait ? 28 : 16);

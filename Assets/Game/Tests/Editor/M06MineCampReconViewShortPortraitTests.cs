@@ -42,24 +42,28 @@ namespace Rpg.Tests.Editor
                 string suffix = language == RpgUiLocalization.Chinese ? "-zh" : "-en";
 
                 view.LayoutForViewportAspect(320f / 568f);
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 740f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 780f)));
                 Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(200f, 136f)));
                 Assert.That(((RectTransform)view.ConfirmButton.transform).sizeDelta,
                     Is.EqualTo(new Vector2(842f, 136f)));
 
-                if (view.Pager.IsReading)
+                if (view.Pager.NextButton.gameObject.activeInHierarchy)
                 {
-                    AssertNativeShortPortraitControl(canvas, view.Pager.NextButton);
+                    AssertNativeShortPortraitControl(root, canvas, view.Pager.NextButton);
                     RpgFrameCapture.CaptureOverlayCanvasAt(
                         canvas, "m06-recon-short-reading" + suffix, 320, 568);
+                }
+
+                if (view.Pager.IsReading)
+                {
                     view.Pager.FinishAll();
                     view.Pager.RevealPage();
                 }
 
                 Assert.That(view.Pager.IsReading, Is.False);
                 Assert.That(view.ConfirmButton.gameObject.activeInHierarchy, Is.True);
-                AssertNativeShortPortraitControl(canvas, view.ConfirmButton);
+                AssertNativeShortPortraitControl(root, canvas, view.ConfirmButton);
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m06-recon-short-confirm" + suffix, 320, 568);
 
@@ -90,7 +94,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertNativeShortPortraitControl(Canvas canvas, Button button)
+        private static void AssertNativeShortPortraitControl(GameObject root, Canvas canvas, Button button)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -132,7 +136,7 @@ namespace Rpg.Tests.Editor
                     Is.True, button.name + " must fit 320x568 and reach 44 px touch target floor.");
 
                 var hits = new List<RaycastResult>();
-                var data = new PointerEventData(EventSystem.current)
+                var data = new PointerEventData(EventSystem.current ?? root.AddComponent<EventSystem>())
                     { button = PointerEventData.InputButton.Left };
                 foreach (float y in new[] { low.y + 1f, high.y - 1f })
                 {
