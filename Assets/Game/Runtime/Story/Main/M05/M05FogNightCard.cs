@@ -18,6 +18,7 @@ namespace Rpg.Runtime
         public const string CanvasName = "M05 fog night canvas";
         /// <summary>Above the fog crossing (131), below the pause (182).</summary>
         public const int CanvasSortingOrder = 136;
+        private const float PhonePrimaryControlHeight = 136f;
 
         private readonly GameObject canvasObject;
         private readonly RectTransform panel;
@@ -33,6 +34,7 @@ namespace Rpg.Runtime
         private readonly string continueKey;
         private Func<bool> onContinue;
         private bool? portraitLayout;
+        private bool? shortPortraitLayout;
         private bool disposed;
 
         public RectTransform Panel => panel;
@@ -93,10 +95,12 @@ namespace Rpg.Runtime
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool wasFinished = portraitLayout.HasValue && !pager.IsReading;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             float height = portrait ? 860f : 256f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(904f, height);
@@ -106,13 +110,17 @@ namespace Rpg.Runtime
             SetType(heading, portrait ? 32 : 19);
             SetRect(body.rectTransform, 0f, portrait ? 178f : 40f, 842f, portrait ? 316f : 84f);
             SetType(body, portrait ? 29 : 15);
+            // Short 16:9 phones (320x568) expand Next and Continue to 44px+.
             SetRect((RectTransform)continueButton.transform, portrait ? 0f : 300f, portrait ? -300f : -92f,
-                portrait ? 842f : 240f, portrait ? 72f : 36f);
+                portrait ? 842f : 240f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 36f);
             SetType(continueLabel, portrait ? 28 : 14);
 
             var nextRect = (RectTransform)pager.NextButton.transform;
             nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+            nextRect.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
             if (nextLabel != null)
             {
                 SetType(nextLabel, portrait ? 30 : 14);
