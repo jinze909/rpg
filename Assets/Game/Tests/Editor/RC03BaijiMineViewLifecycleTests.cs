@@ -599,6 +599,21 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1380f)));
                 Assert.That(view.Body.rectTransform.sizeDelta, Is.EqualTo(new Vector2(842f, 300f)));
 
+                var nextRect = (RectTransform)view.Pager.NextButton.transform;
+                var nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
+                Assert.That(view.Pager.IsReading, Is.True);
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)));
+                AssertNativePortraitRender(canvas,
+                    new[] { view.Pager.NextButton },
+                    new[]
+                    {
+                        (view.Heading, 8, "Heading"),
+                        (nextLabel, 9, "NextLabel")
+                    },
+                    viewportHeight: 568,
+                    minButtonHeightPx: 43.5f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "rc03-baiji-mine-short-reading" + suffix, 320, 568);
+
                 view.Pager.FinishAll();
                 Assert.That(view.Pager.IsReading, Is.False);
 
@@ -680,6 +695,7 @@ namespace Rpg.Tests.Editor
                 // Switching from short portrait to tall portrait restores the tall portrait layout.
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1020f)));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
                 Assert.That(((RectTransform)topChoices[0].transform).sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
                 Assert.That(((RectTransform)bottomChoices[0].transform).sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
             }
