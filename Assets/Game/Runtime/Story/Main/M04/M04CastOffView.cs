@@ -13,6 +13,8 @@ namespace Rpg.Runtime
     /// </summary>
     public sealed class M04CastOffView : IDisposable
     {
+        private const float PhonePrimaryControlHeight = 136f;
+
         private readonly Func<string, int> read;
         private readonly Action<string, int> write;
         private readonly GameObject canvasObject;
@@ -31,6 +33,7 @@ namespace Rpg.Runtime
         private bool completed;
         private bool disposed;
         private bool? portraitLayout;
+        private bool shortPortraitLayout;
         private RpgDialoguePager pager;
         private string lastPagerPassageKey;
         private bool restoringFinishedPager;
@@ -116,7 +119,8 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             bool preserveFinishedPager = false;
             if (lastPagerPassageKey != null && pager != null && !pager.IsReading)
@@ -128,34 +132,44 @@ namespace Rpg.Runtime
                     StringComparison.Ordinal);
             }
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
+            // Short 16:9 phones (320x568) grow upward so Next and Cast Off reach the 44 px floor.
+            float shortLift = shortPortrait ? 140f : 0f;
+            float shortHalfLift = shortLift * 0.5f;
             float width = portrait ? 904f : 912f;
-            float height = portrait ? 720f : 196f;
+            float height = portrait ? 720f + shortLift : 196f;
             panel.sizeDelta = panelBorder.sizeDelta = new Vector2(width, height);
             panelBacking.sizeDelta = new Vector2(width - 4f, height - 4f);
-            panel.anchoredPosition = new Vector2(0f, portrait ? 370f : 107f);
+            panel.anchoredPosition = new Vector2(0f, portrait ? 370f + shortHalfLift : 107f);
 
             if (statusIcon != null)
                 SetRect(statusIcon.rectTransform, portrait ? -356f : -376f,
-                    portrait ? 286f : 20f, 96f, 96f);
+                    portrait ? 286f + shortHalfLift : 20f, 96f, 96f);
 
-            SetRect(heading.rectTransform, portrait ? 74f : 64f, portrait ? 286f : 71f,
+            SetRect(heading.rectTransform, portrait ? 74f : 64f,
+                portrait ? 286f + shortHalfLift : 71f,
                 portrait ? 700f : 707f, portrait ? 64f : 35f);
             SetType(heading, portrait ? 34 : 21);
 
-            SetRect(details.rectTransform, portrait ? 0f : 64f, portrait ? 26f : 8f,
+            SetRect(details.rectTransform, portrait ? 0f : 64f,
+                portrait ? 26f + shortHalfLift : 8f,
                 portrait ? 840f : 710f, portrait ? 396f : 95f);
             SetType(details, portrait ? 30 : 17);
 
             SetRect((RectTransform)castOffButton.transform, portrait ? 0f : 310f,
-                portrait ? -280f : -74f, portrait ? 840f : 220f, portrait ? 84f : 36f);
+                shortPortrait ? -332f : portrait ? -280f : -74f,
+                portrait ? 840f : 220f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 84f : 36f);
             SetType(actionLabel, portrait ? 32 : 16);
 
             if (pager != null && pager.NextButton != null)
             {
                 var nextRect = (RectTransform)pager.NextButton.transform;
                 nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-                nextRect.sizeDelta = portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+                nextRect.sizeDelta = shortPortrait
+                    ? new Vector2(200f, PhonePrimaryControlHeight)
+                    : portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
                 if (nextLabel != null)
                 {
                     SetType(nextLabel, portrait ? 30 : 14);
