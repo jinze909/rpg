@@ -281,7 +281,10 @@ namespace Rpg.Runtime
             {
                 case ST06HomecomingViewStep.ResolveChair:
                     heading.text = Copy("st06.taoji_homecoming.title.chair", zh);
-                    body.text = Copy("st06.taoji_homecoming.chair.body", zh);
+                    // 二·旧铺: the walk over the two new bridges and Xiaoman
+                    // at the door come first, then the chair she fixed wrong.
+                    body.text = Copy("st06.taoji_homecoming.arrival.body", zh) +
+                        Copy("st06.taoji_homecoming.chair.body", zh);
                     ShowChoice(0, Copy("st06.taoji_homecoming.choice.refund", zh));
                     ShowChoice(1, Copy("st06.taoji_homecoming.choice.teach", zh));
                     ShowChoice(2, Copy("st06.taoji_homecoming.choice.tell_herself", zh));

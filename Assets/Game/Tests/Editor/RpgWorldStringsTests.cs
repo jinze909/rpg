@@ -2172,6 +2172,7 @@ namespace Rpg.Tests.Editor
             "st01.theater_choice.choice.boycott_cost",
             // tools/localization/strings/st06_taoji_homecoming.json
             "st06.taoji_homecoming.title.chair",
+            "st06.taoji_homecoming.arrival.body",
             "st06.taoji_homecoming.chair.body",
             "st06.taoji_homecoming.choice.refund",
             "st06.taoji_homecoming.choice.teach",
