@@ -330,6 +330,21 @@ namespace Rpg.Tests.Editor
                     choices[3].GetComponentInChildren<Text>(true)
                 };
 
+                view.LayoutForViewportAspect(320f / 568f);
+                Assert.That(view.Pager.IsReading, Is.True);
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 132f)));
+                foreach (var choice in choices)
+                {
+                    var group = choice.GetComponent<CanvasGroup>();
+                    Assert.That(group.blocksRaycasts, Is.False, choice.name);
+                }
+                AssertNativePortraitRender(canvas,
+                    new[] { view.Pager.NextButton },
+                    new[] { (view.Heading, 8, "Heading"), (nextLabel, 9, "NextLabel") },
+                    320, 568, 43.9f);
+                RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "st06-homecoming-short-reading" + suffix, 320, 568);
+                view.LayoutForViewportAspect(320f / 800f);
+
                 Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 860f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
