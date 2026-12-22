@@ -270,6 +270,16 @@ class Localization(Repo):
         self.assertEqual(check._loc_values("RpgUI-en.asset"), {"1": "It's {0}"})
         self.assertEqual(check._loc_values("RpgUI-zh-Hans.asset"), {"1": "第\n{0}"})
 
+    def test_english_copy_uses_straight_quotes(self):
+        self.real_tables('"Qi Que said, \u201cI see.\u201d"', '"祁雀说：\u201c知道了。\u201d"')
+        self.assertEqual(check.check_localization(),
+                         ["loc: RpgUI-en.asset a.b uses curly quotes; RpgCjk draws them full-width, "
+                          "so English copy uses straight ' and \""])
+        self.real_tables('"Qi Que said, \\"I see,\\" and didn\u2019t ask."', '"知道了。"')
+        self.assertEqual(len(check.check_localization()), 1)
+        self.real_tables('"Qi Que said, \\"I see,\\" and didn\'t ask."', '"祁雀说：\u201c知道了。\u201d"')
+        self.assertEqual(check.check_localization(), [])
+
     def test_source_json_matches_tables(self):
         self.real_tables("Inspect", "查看")
         self.write("tools/localization/strings/x.json", '{"a.b": {"en": "[Interact] Inspect", "zh": "查看"}, "c.d": {"en": "x"}}')

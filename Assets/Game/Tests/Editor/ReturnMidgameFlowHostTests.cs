@@ -295,11 +295,11 @@ namespace Rpg.Tests.Editor
                     bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
                     StringAssert.Contains(chinese
                         ? "沈砾：“蕊亚，这班船，你们走不走？”"
-                        : "Shen Li: “Ruiya, are you taking this boat?”",
+                        : "Shen Li: \"Ruiya, are you taking this boat?\"",
                         crossingView.Pager.FullText);
                     StringAssert.DoesNotContain(chinese
                         ? "你：“蕊亚，这班船，你们走不走？”"
-                        : "You: “Ruiya, are you taking this boat?”",
+                        : "You: \"Ruiya, are you taking this boat?\"",
                         crossingView.Pager.FullText);
                     Assert.That(presenceReads, Is.EqualTo(1),
                         "The flow forwards one scene snapshot; the view must not reread live party state.");
@@ -395,11 +395,11 @@ namespace Rpg.Tests.Editor
                     bool chinese = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
                     StringAssert.Contains(chinese
                         ? "你：“蕊亚，这班船，你们走不走？”"
-                        : "You: “Ruiya, are you taking this boat?”",
+                        : "You: \"Ruiya, are you taking this boat?\"",
                         crossingView.Pager.FullText);
                     StringAssert.DoesNotContain(chinese
                         ? "沈砾：“蕊亚，这班船，你们走不走？”"
-                        : "Shen Li: “Ruiya, are you taking this boat?”",
+                        : "Shen Li: \"Ruiya, are you taking this boat?\"",
                         crossingView.Pager.FullText);
                 }
             }
