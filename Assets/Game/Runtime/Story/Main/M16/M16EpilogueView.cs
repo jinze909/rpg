@@ -293,14 +293,14 @@ namespace Rpg.Runtime
                     nextLabel.rectTransform.offsetMin = portrait ? new Vector2(1f, 1f) : new Vector2(8f, 2f);
                     nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-1f, -1f) : new Vector2(-8f, -2f);
                 }
-                ConfigureDeskNextHitArea(next, desk);
+                ConfigureDeskNextHitArea(next, portrait);
             }
             return true;
         }
 
         // The 38-unit visual pager is about 13 px high at 320 px wide.
         // Keep the ink and counter exactly where they are, and use the
-        // otherwise empty footer below it for pointer hits while reading.
+        // otherwise empty footer below it across portrait phases for 44 px pointer hits while reading.
         private void ConfigureDeskNextHitArea(RectTransform next, bool enabled)
         {
             if (portraitDeskNextHitArea == null && enabled)
