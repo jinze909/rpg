@@ -405,7 +405,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.resizeTextMaxSize, Is.EqualTo(29));
                 Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(29));
                 Assert.That(nextRect.pivot, Is.EqualTo(new Vector2(1f, 1f)));
-                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, shortCase ? 132f : 72f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextMaxSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextForBestFit, Is.False);
@@ -417,7 +417,7 @@ namespace Rpg.Tests.Editor
                     {
                         (view.Heading, 8, "Heading"),
                         (nextLabel, 9, "NextLabel")
-                    }, viewportHeight: height);
+                    }, viewportHeight: height, minButtonHeight: targetPx - 0.5f);
                 RpgFrameCapture.CaptureOverlayCanvasAt(canvas, (shortCase ? "rc01-chenyan-short-reading" : "rc01-chenyan-portrait-reading") + suffix, 320, height);
 
                 Assert.That(view.Pager.PageIndex, Is.Zero);
