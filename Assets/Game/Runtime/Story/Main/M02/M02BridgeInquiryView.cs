@@ -40,9 +40,11 @@ namespace Rpg.Runtime
         private readonly Button[] clueButtons = new Button[3];
         private readonly Button continueButton;
         private readonly Text continueLabel;
-        // On location only: the dark frame behind the portrait (shown only
-        // while the portrait has a sprite) and the clue column.
+        // On location only: the dark frames for the dialogue box, portrait,
+        // nameplate, and clue column.
+        private readonly Image dialogueBox;
         private readonly Image portraitFrame;
+        private readonly Image nameplate;
         private readonly Image choicePanel;
         private readonly Image choicePanelFill;
         private Action<M02BridgeEvidence> onCompleted;
@@ -50,6 +52,8 @@ namespace Rpg.Runtime
         private const int OnLocationTextSize = 17;
         private const int OnLocationPortraitTextSize = 24;
         private const float NarrowPortraitAspect = 0.60f;
+        private const float ShortPortraitMinAspect = 0.50f;
+        private const float PhonePrimaryControlHeight = 136f;
         // Keep full fixed-size English copy at 320×800. The added room is below
         // the narrative's unchanged top edge; move the clue and Leave rows
         // together so no button covers it or falls outside the paper.
@@ -59,6 +63,8 @@ namespace Rpg.Runtime
         private bool completed;
         private bool walkingToArchive;
         private bool? portraitLayout;
+        private bool shortPortraitLayout;
+        private bool onLocationShortPortraitLayout;
         private string lastPagerPassageKey;
         private bool restoringFinishedPager;
 
@@ -148,13 +154,13 @@ namespace Rpg.Runtime
                 // dialogue box along the bottom, the clues in a column on the
                 // right, clear of the player and the old keeper above the box.
                 RpgUiTheme.ClearOverlayBackdrop(canvasObject, authoredView);
-                RpgUiTheme.CreateBorderedPanel(authoredView, "M02 bridge inquiry dialogue box",
+                dialogueBox = RpgUiTheme.CreateBorderedPanel(authoredView, "M02 bridge inquiry dialogue box",
                     RpgUiTheme.DialogueBoxPosition, RpgUiTheme.DialogueBoxSize);
                 portraitFrame = RpgUiTheme.CreateBorderedPanel(authoredView,
                     "M02 bridge inquiry portrait frame", RpgUiTheme.DialoguePortraitPosition,
                     RpgUiTheme.DialoguePortraitSize + new Vector2(6f, 6f),
                     RpgUiTheme.DialoguePortraitColor);
-                RpgUiTheme.CreateBorderedPanel(authoredView, "M02 bridge inquiry nameplate",
+                nameplate = RpgUiTheme.CreateBorderedPanel(authoredView, "M02 bridge inquiry nameplate",
                     RpgUiTheme.NameplatePosition, RpgUiTheme.NameplateSize);
                 choicePanel = RpgUiTheme.CreateBorderedPanel(authoredView,
                     "M02 bridge inquiry choice panel",
@@ -238,8 +244,10 @@ namespace Rpg.Runtime
                 // Each spoken line gets its own page, so the nameplate
                 // turns to the old keeper while he speaks.
                 pager.SpeakerPages = true;
-                pager.ReserveNextControlFooter = true;
-                ApplyOnLocationNextControlLayout(onLocationBodySize == OnLocationPortraitTextSize);
+                pager.ReserveNextControlFooter = !onLocationShortPortraitLayout;
+                ApplyOnLocationNextControlLayout(
+                    onLocationBodySize == OnLocationPortraitTextSize,
+                    onLocationShortPortraitLayout);
                 pager.HoldChoices(clueButtons);
                 pager.HoldChoices(continueButton);
             }
@@ -284,17 +292,20 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             bool portrait = aspect <= NarrowPortraitAspect;
+            bool shortPortrait = portrait && aspect >= ShortPortraitMinAspect;
             if (OnLocation)
             {
                 int bodySize = portrait ? OnLocationPortraitTextSize : OnLocationTextSize;
-                if (bodySize == onLocationBodySize)
+                if (bodySize == onLocationBodySize && shortPortrait == onLocationShortPortraitLayout)
                     return;
 
                 onLocationBodySize = bodySize;
-                narrative.fontSize = narrative.resizeTextMaxSize = bodySize;
-                ApplyOnLocationNextControlLayout(portrait);
+                onLocationShortPortraitLayout = shortPortrait;
+                ApplyOnLocationGeometry(shortPortrait, bodySize);
+                ApplyOnLocationNextControlLayout(portrait, shortPortrait);
                 if (pager != null)
                 {
+                    pager.ReserveNextControlFooter = !shortPortrait;
                     SyncPagerPreservingFinishedState();
                     LayoutClueColumn();
                     if (!completed && !WalkingToArchive)
@@ -303,52 +314,135 @@ namespace Rpg.Runtime
                 return;
             }
 
-            if (portraitLayout == portrait)
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             if (backdrop != null)
-                backdrop.sizeDelta = new Vector2(950f, portrait ? 1800f : 530f);
-            authoredView.sizeDelta = new Vector2(960f, portrait ? 1760f : 540f);
+                backdrop.sizeDelta = new Vector2(950f, shortPortrait ? 1692f : portrait ? 1800f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, shortPortrait ? 1660f : portrait ? 1760f : 540f);
             if (paper != null)
-                paper.sizeDelta = new Vector2(920f, portrait ? 1720f : 515f);
+                paper.sizeDelta = new Vector2(920f, shortPortrait ? 1620f : portrait ? 1720f : 515f);
 
             if (stageIcon != null)
                 SetRect(stageIcon.rectTransform,
-                    -346f, portrait ? 740f : 58f,
-                    112f, 112f);
+                    -346f, shortPortrait ? 742f : portrait ? 740f : 58f,
+                    shortPortrait ? 104f : 112f, shortPortrait ? 104f : 112f);
 
             SetRect(heading.rectTransform,
-                portrait ? 74f : 0f, portrait ? 740f : 215f,
-                portrait ? 692f : 840f, portrait ? 100f : 50f);
+                portrait ? 74f : 0f, shortPortrait ? 742f : portrait ? 740f : 215f,
+                portrait ? 692f : 840f, shortPortrait ? 88f : portrait ? 100f : 50f);
             SetType(heading, portrait ? 32 : 24, !portrait);
 
             SetRect(narrative.rectTransform,
-                portrait ? 0f : 72f, portrait ? 234f - PortraitNarrativeExtraHeight * 0.5f : 58f,
-                portrait ? 888f : 692f, portrait ? 868f + PortraitNarrativeExtraHeight : 205f);
+                portrait ? 0f : 72f,
+                shortPortrait ? 229f : portrait ? 234f - PortraitNarrativeExtraHeight * 0.5f : 58f,
+                portrait ? 888f : 692f,
+                shortPortrait ? 902f : portrait ? 868f + PortraitNarrativeExtraHeight : 205f);
             narrative.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
-            SetType(narrative, portrait ? 30 : 19, !portrait);
+            narrative.resizeTextMinSize = shortPortrait ? 24 : 10;
+            SetType(narrative, shortPortrait ? 27 : portrait ? 30 : 19, shortPortrait || !portrait);
 
+            float choiceHeight = shortPortrait ? PhonePrimaryControlHeight : portrait ? 104f : 46f;
             for (int i = 0; i < clueButtons.Length; i++)
             {
+                float y = shortPortrait
+                    ? -300f - 146f * i
+                    : portrait ? -270f - PortraitNarrativeExtraHeight - 124f * i : -69f - 53f * i;
                 SetRect((RectTransform)clueButtons[i].transform,
-                    0f, portrait ? -270f - PortraitNarrativeExtraHeight - 124f * i : -69f - 53f * i,
-                    portrait ? 840f : 820f, portrait ? 104f : 46f);
-                SetType(clueLabels[i], portrait ? 32 : 17, !portrait);
+                    0f, y, portrait ? 840f : 820f, choiceHeight);
+                SetType(clueLabels[i], shortPortrait ? 28 : portrait ? 32 : 17, !portrait);
             }
 
-            LayoutCardContinue(portrait, inquiry.Location);
-            SetType(continueLabel, portrait ? 32 : 17, !portrait);
+            LayoutCardContinue(portrait, shortPortrait, inquiry.Location);
+            SetType(continueLabel, shortPortrait ? 30 : portrait ? 32 : 17, !portrait);
         }
 
-        private void LayoutCardContinue(bool portrait, M02EvidenceLocation location)
+        private void LayoutCardContinue(bool portrait, bool shortPortrait, M02EvidenceLocation location)
         {
             // The archive only offers one clue. Place Leave in its next row
             // instead of leaving two empty warehouse clue rows above it.
             float y = !portrait ? -225f :
+                shortPortrait ? (location == M02EvidenceLocation.HarborArchive ? -446f : -738f) :
                 (location == M02EvidenceLocation.HarborArchive ? -394f : -660f) - PortraitNarrativeExtraHeight;
             SetRect((RectTransform)continueButton.transform,
-                0f, y, portrait ? 840f : 450f, portrait ? 104f : 46f);
+                0f, y, portrait ? 840f : 450f,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 104f : 46f);
+        }
+
+        private void ApplyOnLocationGeometry(bool shortPortrait, int bodySize)
+        {
+            if (shortPortrait)
+            {
+                // Short 16:9 phones (320x568) expand the on-location dialogue
+                // box and stacked clue column so every tap target clears 44 px
+                // while leaving the upper scene unobstructed.
+                SetBorderedPanelRect(dialogueBox, 0f, -550f, 900f, 560f);
+                SetBorderedPanelRect(portraitFrame, -382f, -370f, 102f, 102f);
+                if (stageIcon != null)
+                    SetRect(stageIcon.rectTransform, -382f, -370f, 96f, 96f);
+                SetBorderedPanelRect(nameplate, -140f, -268f, 600f, 48f);
+                SetRect(heading.rectTransform, -140f, -268f, 584f, 44f);
+                heading.fontSize = heading.resizeTextMaxSize = OnLocationPortraitTextSize;
+
+                SetRect(narrative.rectTransform, 56f, -460f, 740f, 320f);
+                narrative.fontSize = narrative.resizeTextMaxSize = bodySize;
+
+                for (int i = 0; i < clueButtons.Length; i++)
+                    clueLabels[i].fontSize = clueLabels[i].resizeTextMaxSize = 27;
+                SetRect((RectTransform)continueButton.transform, 0f, -736f,
+                    840f, PhonePrimaryControlHeight);
+                continueLabel.fontSize = continueLabel.resizeTextMaxSize = 28;
+                LayoutClueColumn();
+                return;
+            }
+
+            SetBorderedPanelRect(dialogueBox, RpgUiTheme.DialogueBoxPosition.x,
+                RpgUiTheme.DialogueBoxPosition.y, RpgUiTheme.DialogueBoxSize.x,
+                RpgUiTheme.DialogueBoxSize.y);
+            Vector2 portraitFrameSize = RpgUiTheme.DialoguePortraitSize + new Vector2(6f, 6f);
+            SetBorderedPanelRect(portraitFrame, RpgUiTheme.DialoguePortraitPosition.x,
+                RpgUiTheme.DialoguePortraitPosition.y, portraitFrameSize.x, portraitFrameSize.y);
+            if (stageIcon != null)
+                SetRect(stageIcon.rectTransform, RpgUiTheme.DialoguePortraitPosition.x,
+                    RpgUiTheme.DialoguePortraitPosition.y, RpgUiTheme.DialoguePortraitSize.x,
+                    RpgUiTheme.DialoguePortraitSize.y);
+            SetBorderedPanelRect(nameplate, RpgUiTheme.NameplatePosition.x,
+                RpgUiTheme.NameplatePosition.y, RpgUiTheme.NameplateSize.x,
+                RpgUiTheme.NameplateSize.y);
+            Vector2 headingSize = RpgUiTheme.NameplateSize - new Vector2(16f, 2f);
+            SetRect(heading.rectTransform, RpgUiTheme.NameplatePosition.x,
+                RpgUiTheme.NameplatePosition.y, headingSize.x, headingSize.y);
+            heading.fontSize = heading.resizeTextMaxSize = 17;
+
+            SetRect(narrative.rectTransform, RpgUiTheme.DialogueTextPosition.x,
+                RpgUiTheme.DialogueTextPosition.y, RpgUiTheme.DialogueTextSize.x,
+                RpgUiTheme.DialogueTextSize.y);
+            narrative.fontSize = narrative.resizeTextMaxSize = bodySize;
+
+            for (int i = 0; i < clueButtons.Length; i++)
+                clueLabels[i].fontSize = clueLabels[i].resizeTextMaxSize = 16;
+            SetRect((RectTransform)continueButton.transform, RpgUiTheme.DialogueAdvancePosition.x,
+                RpgUiTheme.DialogueAdvancePosition.y, RpgUiTheme.DialogueAdvanceSize.x,
+                RpgUiTheme.DialogueAdvanceSize.y);
+            continueLabel.fontSize = continueLabel.resizeTextMaxSize = 16;
+            LayoutClueColumn();
+        }
+
+        private static void SetBorderedPanelRect(Image border, float x, float y, float w, float h)
+        {
+            if (border == null)
+                return;
+            float pad = 2f * RpgUiTheme.DialogueBorderWidth;
+            border.rectTransform.anchoredPosition = new Vector2(x, y);
+            border.rectTransform.sizeDelta = new Vector2(w + pad, h + pad);
+            if (border.transform.childCount > 0 &&
+                border.transform.GetChild(0) is RectTransform fill)
+            {
+                fill.anchoredPosition = Vector2.zero;
+                fill.sizeDelta = new Vector2(w, h);
+            }
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -357,17 +451,21 @@ namespace Rpg.Runtime
             rect.sizeDelta = new Vector2(width, height);
         }
 
-        private void ApplyOnLocationNextControlLayout(bool portrait)
+        private void ApplyOnLocationNextControlLayout(bool portrait, bool shortPortrait)
         {
             if (pager == null || pager.NextButton == null)
                 return;
             var nextRect = (RectTransform)pager.NextButton.transform;
-            nextRect.pivot = portrait ? new Vector2(0.75f, 0.65f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(124f, 36f) : new Vector2(64f, 26f);
+            nextRect.pivot = shortPortrait
+                ? new Vector2(1f, 1f)
+                : portrait ? new Vector2(0.75f, 0.65f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = shortPortrait
+                ? new Vector2(200f, PhonePrimaryControlHeight)
+                : portrait ? new Vector2(124f, 36f) : new Vector2(64f, 26f);
             var nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             if (nextLabel != null)
             {
-                SetType(nextLabel, portrait ? OnLocationPortraitTextSize : 14, !portrait);
+                SetType(nextLabel, shortPortrait ? 28 : portrait ? OnLocationPortraitTextSize : 14, !portrait);
                 nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(8f, 2f);
                 nextLabel.rectTransform.offsetMax = portrait ? new Vector2(-6f, -1f) : new Vector2(-8f, -2f);
             }
@@ -472,7 +570,7 @@ namespace Rpg.Runtime
             }
             else if (portraitLayout == true)
             {
-                LayoutCardContinue(portrait: true, location: location);
+                LayoutCardContinue(portrait: true, shortPortrait: shortPortraitLayout, location: location);
             }
             // While the player walks to the archive the canvas is hidden;
             // a language change then must not select inside it.
@@ -495,19 +593,43 @@ namespace Rpg.Runtime
                 choicePanel.gameObject.SetActive(rows > 0 && (pager == null || !pager.HasMorePages));
                 if (rows > 0)
                 {
-                    Vector2 size = RpgUiTheme.ChoiceColumnSize(rows);
-                    choicePanel.rectTransform.sizeDelta = size + new Vector2(
-                        2f * RpgUiTheme.DialogueBorderWidth, 2f * RpgUiTheme.DialogueBorderWidth);
-                    choicePanel.rectTransform.anchoredPosition = RpgUiTheme.ChoiceColumnPosition(rows);
-                    if (choicePanelFill != null)
-                        choicePanelFill.rectTransform.sizeDelta = size;
+                    if (onLocationShortPortraitLayout)
+                    {
+                        float panelHeight = rows * 152f + 16f;
+                        float panelCenterY = -219f + panelHeight * 0.5f;
+                        SetBorderedPanelRect(choicePanel, 0f, panelCenterY, 872f, panelHeight);
+                    }
+                    else
+                    {
+                        Vector2 size = RpgUiTheme.ChoiceColumnSize(rows);
+                        choicePanel.rectTransform.sizeDelta = size + new Vector2(
+                            2f * RpgUiTheme.DialogueBorderWidth, 2f * RpgUiTheme.DialogueBorderWidth);
+                        choicePanel.rectTransform.anchoredPosition = RpgUiTheme.ChoiceColumnPosition(rows);
+                        if (choicePanelFill != null)
+                            choicePanelFill.rectTransform.sizeDelta = size;
+                    }
                 }
             }
             int row = 0;
             foreach (Button button in clueButtons)
-                if (button.gameObject.activeSelf)
-                    ((RectTransform)button.transform).anchoredPosition =
-                        RpgUiTheme.ChoicePosition(row++, rows);
+            {
+                if (!button.gameObject.activeSelf)
+                    continue;
+                if (onLocationShortPortraitLayout)
+                {
+                    float panelHeight = rows * 152f + 16f;
+                    float firstButtonY = -219f + panelHeight - 16f - PhonePrimaryControlHeight * 0.5f;
+                    SetRect((RectTransform)button.transform, 0f, firstButtonY - row * 152f,
+                        840f, PhonePrimaryControlHeight);
+                }
+                else
+                {
+                    Vector2 pos = RpgUiTheme.ChoicePosition(row, rows);
+                    SetRect((RectTransform)button.transform, pos.x, pos.y,
+                        RpgUiTheme.ChoiceSize.x, RpgUiTheme.ChoiceSize.y);
+                }
+                row++;
+            }
         }
 
         private Sprite ResolveStageSprite()
