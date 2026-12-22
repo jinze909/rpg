@@ -9,6 +9,7 @@ namespace Rpg.Runtime
     public sealed class M04XiaodouFarewellView : IDisposable
     {
         private const float PortraitAnswerHeight = 132f;
+        private const float PhonePrimaryControlHeight = 136f;
         private const float PortraitAnswerTopRowY = -174f;
         private const float PortraitAnswerRowStride = 142f;
         private const string CanvasName = "M04 Xiaodou farewell canvas";
@@ -18,6 +19,7 @@ namespace Rpg.Runtime
         private readonly RectTransform paper;
         private readonly RectTransform backdrop;
         private bool portraitLayout;
+        private bool shortPortraitLayout;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -117,7 +119,8 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             bool portrait = aspect <= 0.60f;
-            if (portraitLayout == portrait)
+            bool shortPortrait = portrait && aspect >= 0.50f;
+            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
                 return;
             string passageKey = CurrentPassageKey();
             bool preserveFinishedPager = lastPagerPassageKey != null &&
@@ -128,6 +131,7 @@ namespace Rpg.Runtime
             if (preserveFinishedPager)
                 completedPassageKey = passageKey;
             portraitLayout = portrait;
+            shortPortraitLayout = shortPortrait;
 
             SetRect(stageIcon.rectTransform, -346f, portrait ? 66f : 53f, 112f, 112f);
 
@@ -141,17 +145,19 @@ namespace Rpg.Runtime
             {
                 // Keep the final choices below the taller, separate reading footer.
                 float y = portrait ? PortraitAnswerTopRowY - i * PortraitAnswerRowStride : -124f - i * 49f;
-                LayoutAction(choices[i], choiceLabels[i], portrait ? 820f : 760f, y, portrait);
-                if (portrait)
-                    ((RectTransform)choices[i].transform).SetSizeWithCurrentAnchors(
-                        RectTransform.Axis.Vertical, PortraitAnswerHeight);
+                LayoutAction(choices[i], choiceLabels[i], portrait ? 820f : 760f, y, portrait,
+                    portrait ? PortraitAnswerHeight : 43f);
             }
-            LayoutAction(advance, advanceLabel, portrait ? 820f : 460f, portrait ? -207f : -216f, portrait);
+            LayoutAction(advance, advanceLabel, portrait ? 820f : 460f,
+                shortPortrait ? -168f : portrait ? -207f : -216f, portrait,
+                shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 43f);
 
             var next = pager.NextButton;
             var nextRect = (RectTransform)next.transform;
-            nextRect.pivot = portrait ? new Vector2(0.75f, 0.75f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = portrait ? new Vector2(144f, 74f) : new Vector2(64f, 26f);
+            nextRect.pivot = shortPortrait ? new Vector2(1f, 1f) :
+                portrait ? new Vector2(0.75f, 0.75f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = shortPortrait ? new Vector2(200f, PhonePrimaryControlHeight) :
+                portrait ? new Vector2(144f, 74f) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
@@ -191,9 +197,9 @@ namespace Rpg.Runtime
             label.resizeTextMaxSize = size;
         }
 
-        private static void LayoutAction(Button button, Text label, float width, float y, bool portrait)
+        private static void LayoutAction(Button button, Text label, float width, float y, bool portrait, float height)
         {
-            SetRect((RectTransform)button.transform, 0f, y, width, portrait ? 72f : 43f);
+            SetRect((RectTransform)button.transform, 0f, y, width, height);
             label.fontSize = portrait ? 30 : 18;
             label.resizeTextMinSize = portrait ? 24 : 10;
             label.resizeTextMaxSize = portrait ? 30 : 18;
