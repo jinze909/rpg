@@ -35,7 +35,7 @@ namespace Rpg.Runtime
         private string bodyKey;
         private bool? portraitLayout;
         private bool tall;
-        private bool largePortraitChoiceTargets;
+        private bool largePortraitChoiceTargets = true;
         private float layoutAspect;
         // The scale and box the body was last wrapped for.
         private float wrappedPixelsPerUnit = -1f;
