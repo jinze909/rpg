@@ -172,14 +172,24 @@ namespace Rpg.Tests.Editor
                 Assert.That(view.Body.text, Does.Contain("舱位另核"));
                 Canvas.ForceUpdateCanvases();
                 Assert.That(amendLabel.preferredHeight, Is.LessThanOrEqualTo(amendLabel.rectTransform.rect.height + 1f));
-                Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
+                // The training week reads over pages; the last one (the
+                // berth line) fits its box.
+                view.Pager.FinishAll();
+                Canvas.ForceUpdateCanvases();
+                Assert.That(view.Pager.PageText.preferredHeight,
+                    Is.LessThanOrEqualTo(view.Pager.PageText.rectTransform.rect.height + 1f));
                 RpgFrameCapture.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-zh");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(amendLabel.text, Does.Contain("join queue").And.Not.Contain("boards"));
                 Assert.That(view.Body.text, Does.Contain("a berth is confirmed separately"));
                 Canvas.ForceUpdateCanvases();
                 Assert.That(amendLabel.preferredHeight, Is.LessThanOrEqualTo(amendLabel.rectTransform.rect.height + 1f));
-                Assert.That(view.Body.preferredHeight, Is.LessThanOrEqualTo(view.Body.rectTransform.rect.height + 1f));
+                // The training week reads over pages; the last one (the
+                // berth line) fits its box.
+                view.Pager.FinishAll();
+                Canvas.ForceUpdateCanvases();
+                Assert.That(view.Pager.PageText.preferredHeight,
+                    Is.LessThanOrEqualTo(view.Pager.PageText.rectTransform.rect.height + 1f));
                 RpgFrameCapture.CaptureStoryCanvas(canvas, "rc03-amend-charter-berth-en");
 
                 view.AmendCharterButton.onClick.Invoke();
