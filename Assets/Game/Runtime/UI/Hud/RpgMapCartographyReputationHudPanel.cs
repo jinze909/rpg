@@ -23,8 +23,12 @@ namespace Rpg.Runtime
         private const float NarrowPortraitMinModalHeight = 1440f;
         private const float NarrowPortraitMaxModalHeight = 2240f;
         private const float NarrowPortraitModalHeightFraction = 0.90f;
-        private const float NarrowPortraitRowsAnchorMinY = 0.015f;
-        private const float NarrowPortraitRowsAnchorMaxY = 0.508f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.014f;
+        private const float NarrowPortraitDefaultRowsAnchorMaxY = 0.489f;
+        // At 320px wide, the 960x540 Expand canvas scales by 1/3. With two tab rows
+        // each taking 0.47 of RegionTabs height, 290 units gives ~136 units (~45px >= 44px) per tab.
+        private const float NarrowPortraitMinTabsHeight = 290f;
+        private const float ShortPortraitHeightThreshold = 1850f;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -90,6 +94,7 @@ namespace Rpg.Runtime
         private int _remainingMilestoneSaltSilver;
         private bool _portraitLayout;
         private float _lastModalHeight = LegacyModalSize.y;
+        private float _portraitRowsAnchorMaxY = NarrowPortraitDefaultRowsAnchorMaxY;
         private bool _visible;
         private bool _disposed;
 
@@ -231,19 +236,26 @@ namespace Rpg.Runtime
             if (portrait)
             {
                 _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, nextModalHeight);
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.945f), new Vector2(0.96f, 0.988f));
+                float tabsHeightFrac = Mathf.Max(0.136f, NarrowPortraitMinTabsHeight / nextModalHeight);
+                const float tabsMaxY = 0.886f;
+                float tabsMinY = tabsMaxY - tabsHeightFrac;
+                float summaryMaxY = tabsMinY - 0.006f;
+                float summaryMinY = Mathf.Min(0.495f, summaryMaxY - 0.220f);
+                _portraitRowsAnchorMaxY = summaryMinY - 0.006f;
+
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.952f), new Vector2(0.96f, 0.990f));
                 _headerText.fontSize = 36;
 
-                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.878f), new Vector2(0.96f, 0.940f));
+                SetAnchors(_reputationText.rectTransform, new Vector2(0.04f, 0.892f), new Vector2(0.96f, 0.948f));
                 _reputationText.fontSize = 30;
 
-                SetAnchors(_tabsRect, new Vector2(0.04f, 0.768f), new Vector2(0.96f, 0.872f));
+                SetAnchors(_tabsRect, new Vector2(0.04f, tabsMinY), new Vector2(0.96f, tabsMaxY));
                 LayoutTabButtons(true);
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.515f), new Vector2(0.96f, 0.762f));
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, summaryMinY), new Vector2(0.96f, summaryMaxY));
                 _summaryText.fontSize = 30;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
+                SetAnchors(_rowsRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, _portraitRowsAnchorMaxY));
             }
             else
             {
@@ -298,16 +310,16 @@ namespace Rpg.Runtime
                 {
                     float w = 1f / topCount;
                     SetAnchors(_tabRects[i],
-                        new Vector2(i * w + 0.006f, 0.53f),
-                        new Vector2((i + 1) * w - 0.006f, 0.98f));
+                        new Vector2(i * w + 0.006f, 0.525f),
+                        new Vector2((i + 1) * w - 0.006f, 0.995f));
                 }
                 else
                 {
                     int col = i - topCount;
                     float w = 1f / bottomCount;
                     SetAnchors(_tabRects[i],
-                        new Vector2(col * w + 0.006f, 0.02f),
-                        new Vector2((col + 1) * w - 0.006f, 0.47f));
+                        new Vector2(col * w + 0.006f, 0.005f),
+                        new Vector2((col + 1) * w - 0.006f, 0.475f));
                 }
                 _tabLabels[i].fontSize = 30;
             }
@@ -440,9 +452,9 @@ namespace Rpg.Runtime
             string activeDistrictId = isCurrentMap ? facade.DistrictTracker.CurrentDistrictId : string.Empty;
 
             int totalRows = Math.Max(1, districts.Count + milestones.Length);
-            float spacing = _portraitLayout ? 8f : 1.5f;
+            float spacing = _portraitLayout ? (_lastModalHeight < ShortPortraitHeightThreshold ? 6f : 8f) : 1.5f;
             float rowHeight = _portraitLayout
-                ? Mathf.Floor((_lastModalHeight * (NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY) - spacing * (totalRows - 1)) / totalRows)
+                ? Mathf.Floor((_lastModalHeight * (_portraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY) - spacing * (totalRows - 1)) / totalRows)
                 : 29.5f;
             int rowFontSize = _portraitLayout ? 30 : 16;
             int rowIndex = 0;

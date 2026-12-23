@@ -15,19 +15,22 @@ namespace Rpg.Tests.Editor
         public void ChineseNightRunOpensOnTheAfternoonWithQiQue() =>
             AssertOpening(RpgUiLocalization.Chinese, true,
                 "点心塞到你手里", "你先吃。吃完了我跟你说一件事。", "怕你知道了，就不来找我了",
-                "难得没有笑", "这一航不装货，装人", "东岸渔村的小码头外，浓雾");
+                "难得没有笑", "这一航不装货，装人", "东岸渔村的小码头外，浓雾",
+                "所有人都趴低了", "全船静音。现在谁的肚子叫，下一顿谁洗碗。");
 
         [Test]
         public void EnglishNightRunOpensOnTheAfternoonWithQiQue() =>
             AssertOpening(RpgUiLocalization.English, true,
                 "pressed it into your hand", "Eat first.", "you'd stop coming to me",
-                "for once she didn't smile", "only people");
+                "for once she didn't smile", "only people", "Everyone gets down low",
+                "Silence on deck.");
 
         [Test]
         public void WithoutHerCargoRunTheNightStartsInTheFog()
         {
             string text = Opening(RpgUiLocalization.Chinese, false);
             StringAssert.DoesNotContain("点心", text);
+            StringAssert.DoesNotContain("全船静音", text);
             StringAssert.StartsWith("夜。", text);
         }
 

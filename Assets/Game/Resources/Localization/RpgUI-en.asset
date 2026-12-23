@@ -13302,6 +13302,10 @@ MonoBehaviour:
     m_Localized: "When you went to ask Qi Que to give up that cargo run, she didn't answer at once. She took a pastry from the cupboard and pressed it into your hand.\nQi Que: \"Eat first. When you're done, I'll tell you something.\"\nShe waited until you had eaten before she pushed the ledger of her boat loan across to you.\nQi Que: \"I never told you. I was afraid that once you knew, you'd stop coming to me.\"\nYou looked at the ledger. She looked at you, and for once she didn't smile.\nThat afternoon you bargained with the crew on the quay over their shares. In the end they agreed to carry no cargo this run, only people.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 6740675007267451
+    m_Localized: "\nQi Que, under her breath: \"Silence on deck. Whoever's stomach growls now washes up after the next meal.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

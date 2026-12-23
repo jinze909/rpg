@@ -25,9 +25,17 @@ namespace Rpg.Runtime
         private const float NarrowPortraitModalMinHeight = 1600f;
         private const float NarrowPortraitModalViewportHeightRatio = 0.90f;
         private const float NarrowPortraitReferenceWidth = 1280f;
-        private const float NarrowPortraitRowsHeightFraction = 0.690f;
+        private const float NarrowPortraitHeaderAnchorMinY = 0.940f;
+        private const float NarrowPortraitHeaderAnchorMaxY = 0.985f;
+        private const float NarrowPortraitButtonsAnchorMaxY = 0.934f;
+        private const float NarrowPortraitDefaultButtonsHeightFraction = 0.050f;
+        private const float NarrowPortraitSummaryHeightFraction = 0.108f;
+        private const float NarrowPortraitStatusHeightFraction = 0.040f;
+        private const float NarrowPortraitRowsAnchorMinY = 0.014f;
+        // 180 logical units at 1280x720 Expand = 45.0 px on 320x568 / 320x800 (>= 44 px touch target).
+        private const float NarrowPortraitMinTouchTargetHeight = 180f;
         private const float NarrowPortraitPreferredRowHeight = 200f;
-        private const float NarrowPortraitRowSpacing = 10f;
+        private const float NarrowPortraitRowSpacing = 8f;
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly Dictionary<string, int> _localClaimOverlay =
@@ -261,26 +269,48 @@ namespace Rpg.Runtime
 
             if (narrow)
             {
-                _modalRect.sizeDelta = ComputeNarrowPortraitModalSize(viewportAspect);
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
+                Vector2 modalSize = ComputeNarrowPortraitModalSize(viewportAspect);
+                _modalRect.sizeDelta = modalSize;
+                ResolveNarrowPortraitVerticalAnchors(
+                    modalSize.y,
+                    out float btnMinY,
+                    out float summaryMinY,
+                    out float summaryMaxY,
+                    out float statusMinY,
+                    out float statusMaxY,
+                    out float rowsMaxY);
 
-                SetAnchors((RectTransform)_claimAllButton.transform, new Vector2(0.04f, 0.875f), new Vector2(0.64f, 0.925f));
+                SetAnchors(_headerText.rectTransform,
+                    new Vector2(0.04f, NarrowPortraitHeaderAnchorMinY),
+                    new Vector2(0.96f, NarrowPortraitHeaderAnchorMaxY));
+
+                SetAnchors((RectTransform)_claimAllButton.transform,
+                    new Vector2(0.04f, btnMinY),
+                    new Vector2(0.64f, NarrowPortraitButtonsAnchorMaxY));
                 if (_claimAllButtonText != null)
                 {
                     SetTextFontSize(_claimAllButtonText, 40);
                 }
 
-                SetAnchors((RectTransform)_filterButton.transform, new Vector2(0.66f, 0.875f), new Vector2(0.96f, 0.925f));
+                SetAnchors((RectTransform)_filterButton.transform,
+                    new Vector2(0.66f, btnMinY),
+                    new Vector2(0.96f, NarrowPortraitButtonsAnchorMaxY));
                 if (_filterButtonText != null)
                 {
                     SetTextFontSize(_filterButtonText, 40);
                 }
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.760f), new Vector2(0.96f, 0.868f));
+                SetAnchors(_summaryText.rectTransform,
+                    new Vector2(0.04f, summaryMinY),
+                    new Vector2(0.96f, summaryMaxY));
 
-                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.715f), new Vector2(0.96f, 0.755f));
+                SetAnchors(_statusText.rectTransform,
+                    new Vector2(0.04f, statusMinY),
+                    new Vector2(0.96f, statusMaxY));
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, 0.020f), new Vector2(0.96f, 0.710f));
+                SetAnchors(_rowsRect,
+                    new Vector2(0.04f, NarrowPortraitRowsAnchorMinY),
+                    new Vector2(0.96f, rowsMaxY));
             }
             else
             {
@@ -779,6 +809,26 @@ namespace Rpg.Runtime
             return new Vector2(NarrowPortraitModalWidth, targetHeight);
         }
 
+        private static void ResolveNarrowPortraitVerticalAnchors(
+            float modalHeight,
+            out float btnMinY,
+            out float summaryMinY,
+            out float summaryMaxY,
+            out float statusMinY,
+            out float statusMaxY,
+            out float rowsMaxY)
+        {
+            float btnFraction = modalHeight > 0f
+                ? Mathf.Max(NarrowPortraitDefaultButtonsHeightFraction, NarrowPortraitMinTouchTargetHeight / modalHeight)
+                : NarrowPortraitDefaultButtonsHeightFraction;
+            btnMinY = NarrowPortraitButtonsAnchorMaxY - btnFraction;
+            summaryMaxY = btnMinY - 0.006f;
+            summaryMinY = summaryMaxY - NarrowPortraitSummaryHeightFraction;
+            statusMaxY = summaryMinY - 0.004f;
+            statusMinY = statusMaxY - NarrowPortraitStatusHeightFraction;
+            rowsMaxY = statusMinY - 0.004f;
+        }
+
         private void ResolveRowMetrics(int rowCount, out float rowHeight, out float spacing)
         {
             if (!_isNarrowPortraitLayout)
@@ -789,9 +839,9 @@ namespace Rpg.Runtime
             }
 
             spacing = NarrowPortraitRowSpacing;
-            float availableHeight = _modalRect != null
-                ? _modalRect.sizeDelta.y * NarrowPortraitRowsHeightFraction
-                : NarrowPortraitModalMinHeight * NarrowPortraitRowsHeightFraction;
+            float modalHeight = _modalRect != null ? _modalRect.sizeDelta.y : NarrowPortraitModalMinHeight;
+            ResolveNarrowPortraitVerticalAnchors(modalHeight, out _, out _, out _, out _, out _, out float rowsMaxY);
+            float availableHeight = modalHeight * (rowsMaxY - NarrowPortraitRowsAnchorMinY);
             if (rowCount <= 0)
             {
                 rowHeight = NarrowPortraitPreferredRowHeight;

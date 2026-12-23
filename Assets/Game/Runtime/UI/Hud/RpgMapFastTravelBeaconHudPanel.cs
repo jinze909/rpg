@@ -27,6 +27,12 @@ namespace Rpg.Runtime
         private const float NarrowPortraitModalHeightFraction = 0.90f;
         private const float NarrowPortraitRowsAnchorMinY = 0.115f;
         private const float NarrowPortraitRowsAnchorMaxY = 0.820f;
+        private const float NarrowPortraitDefaultCloseAnchorMinY = 0.030f;
+        private const float NarrowPortraitDefaultCloseAnchorMaxY = 0.100f;
+        private const float NarrowPortraitShortCloseAnchorMinY = 0.022f;
+        private const float NarrowPortraitRowsBottomGap = 0.012f;
+        // 180 logical units at 1280x720 Expand = 45.0 px on 320x568 / 320x800 (>= 44 px touch target).
+        private const float NarrowPortraitMinTouchTargetHeight = 180f;
         private const float NarrowPortraitPreferredRowHeight = 290f;
         private const float NarrowPortraitRowSpacing = 22f;
 
@@ -255,16 +261,20 @@ namespace Rpg.Runtime
 
             if (narrow)
             {
-                _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
+                Vector2 modalSize = ResolveNarrowPortraitModalSize(viewportAspect);
+                _modalRect.sizeDelta = modalSize;
+                ResolveNarrowPortraitBottomAnchors(
+                    modalSize.y, out float closeMinY, out float closeMaxY, out float rowsMinY);
+
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.970f));
                 _headerText.fontSize = 50;
 
                 SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.830f), new Vector2(0.96f, 0.895f));
                 _statusText.fontSize = 38;
 
-                SetAnchors(_rowsRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
+                SetAnchors(_rowsRect, new Vector2(0.04f, rowsMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
 
-                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.54f, 0.030f), new Vector2(0.96f, 0.100f));
+                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.54f, closeMinY), new Vector2(0.96f, closeMaxY));
                 if (_closeButtonText != null)
                 {
                     _closeButtonText.fontSize = 44;
@@ -636,8 +646,9 @@ namespace Rpg.Runtime
             detailText.verticalOverflow = VerticalWrapMode.Overflow;
             detailText.text = details;
 
-            Vector2 btnMin = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.14f) : new Vector2(0.78f, 0.14f);
-            Vector2 btnMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.86f) : new Vector2(0.98f, 0.86f);
+            ResolveWarpButtonVerticalAnchors(height, out float btnMinY, out float btnMaxY);
+            Vector2 btnMin = _isNarrowPortraitLayout ? new Vector2(0.73f, btnMinY) : new Vector2(0.78f, 0.14f);
+            Vector2 btnMax = _isNarrowPortraitLayout ? new Vector2(0.975f, btnMaxY) : new Vector2(0.98f, 0.86f);
             int btnFontSize = _isNarrowPortraitLayout ? 40 : 18;
 
             Button btn = CreateActionButton(
@@ -677,6 +688,54 @@ namespace Rpg.Runtime
             rowHeight = FitPortraitRowHeight(NarrowPortraitPreferredRowHeight, spacing, rowCount, modalHeight);
         }
 
+        private static void ResolveNarrowPortraitBottomAnchors(
+            float modalHeight,
+            out float closeMinY,
+            out float closeMaxY,
+            out float rowsMinY)
+        {
+            float defaultCloseHeight =
+                (NarrowPortraitDefaultCloseAnchorMaxY - NarrowPortraitDefaultCloseAnchorMinY) * modalHeight;
+            if (modalHeight <= 0f || defaultCloseHeight >= NarrowPortraitMinTouchTargetHeight)
+            {
+                closeMinY = NarrowPortraitDefaultCloseAnchorMinY;
+                closeMaxY = NarrowPortraitDefaultCloseAnchorMaxY;
+                rowsMinY = NarrowPortraitRowsAnchorMinY;
+                return;
+            }
+
+            float closeFraction = NarrowPortraitMinTouchTargetHeight / modalHeight;
+            closeMinY = NarrowPortraitShortCloseAnchorMinY;
+            closeMaxY = closeMinY + closeFraction;
+            rowsMinY = Mathf.Max(NarrowPortraitRowsAnchorMinY, closeMaxY + NarrowPortraitRowsBottomGap);
+        }
+
+        private void ResolveWarpButtonVerticalAnchors(
+            float rowHeight, out float anchorMinY, out float anchorMaxY)
+        {
+            const float defaultPad = 0.14f;
+            if (!_isNarrowPortraitLayout || rowHeight <= 0f)
+            {
+                anchorMinY = defaultPad;
+                anchorMaxY = 1f - defaultPad;
+                return;
+            }
+
+            float defaultFraction = 1f - (2f * defaultPad);
+            if ((rowHeight * defaultFraction) >= NarrowPortraitMinTouchTargetHeight)
+            {
+                anchorMinY = defaultPad;
+                anchorMaxY = 1f - defaultPad;
+                return;
+            }
+
+            float neededFraction = Mathf.Clamp(
+                NarrowPortraitMinTouchTargetHeight / rowHeight, defaultFraction, 0.92f);
+            float pad = (1f - neededFraction) * 0.5f;
+            anchorMinY = pad;
+            anchorMaxY = 1f - pad;
+        }
+
         private static float FitPortraitRowHeight(
             float preferredHeight, float spacing, int rowCount, float modalHeight)
         {
@@ -685,7 +744,8 @@ namespace Rpg.Runtime
                 return preferredHeight;
             }
 
-            float maxHeight = (NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY) * modalHeight;
+            ResolveNarrowPortraitBottomAnchors(modalHeight, out _, out _, out float rowsMinY);
+            float maxHeight = (NarrowPortraitRowsAnchorMaxY - rowsMinY) * modalHeight;
             float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
             if (totalHeight <= maxHeight)
             {
@@ -705,8 +765,9 @@ namespace Rpg.Runtime
             Vector2 detailMin = _isNarrowPortraitLayout ? new Vector2(0.025f, 0.08f) : new Vector2(0.02f, 0.05f);
             Vector2 detailMax = _isNarrowPortraitLayout ? new Vector2(0.71f, 0.48f) : new Vector2(0.76f, 0.47f);
             int detailFontSize = _isNarrowPortraitLayout ? 36 : 16;
-            Vector2 btnMin = _isNarrowPortraitLayout ? new Vector2(0.73f, 0.14f) : new Vector2(0.78f, 0.14f);
-            Vector2 btnMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.86f) : new Vector2(0.98f, 0.86f);
+            ResolveWarpButtonVerticalAnchors(rowHeight, out float btnMinY, out float btnMaxY);
+            Vector2 btnMin = _isNarrowPortraitLayout ? new Vector2(0.73f, btnMinY) : new Vector2(0.78f, 0.14f);
+            Vector2 btnMax = _isNarrowPortraitLayout ? new Vector2(0.975f, btnMaxY) : new Vector2(0.98f, 0.86f);
             int btnFontSize = _isNarrowPortraitLayout ? 40 : 18;
 
             for (int i = 0; i < _spawnedRows.Count; i++)
