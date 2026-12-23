@@ -21,9 +21,10 @@ namespace Rpg.Runtime
         private const float NarrowPortraitMinModalHeight = 1440f;
         private const float NarrowPortraitMaxModalHeight = 2240f;
         private const float NarrowPortraitModalHeightFraction = 0.90f;
-        private const float NarrowPortraitRowsAnchorMinY = 0.025f;
-        private const float NarrowPortraitRowsAnchorMaxY = 0.772f;
-        private const float NarrowPortraitRowsHeightFraction = NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY;
+        private const float NarrowPortraitRowsAnchorMinY = 0.015f;
+        private const float NarrowPortraitDefaultRowsAnchorMaxY = 0.772f;
+        // CanvasScaler uses 960x540 Expand (scale = 1/3 at 320px width), so 134u >= 44.67px.
+        private const float NarrowPortraitMinTouchTargetHeight = 134f;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
         // Authored map names and custom notes stay in their saved text; the heading, status banners, slot summaries, and action controls follow the active UI language.
 
@@ -81,6 +82,7 @@ namespace Rpg.Runtime
         private bool _disposed;
         private bool _isNarrowPortraitLayout;
         private float _appliedNarrowPortraitModalHeight;
+        private float _narrowPortraitRowsAnchorMaxY = NarrowPortraitDefaultRowsAnchorMaxY;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
@@ -369,19 +371,26 @@ namespace Rpg.Runtime
 
             if (narrowPortrait)
             {
+                float safeModalHeight = Mathf.Max(1f, nextModalHeight);
+                float confirmMaxY = 0.850f;
+                float confirmHeight = Mathf.Max(0.056f, NarrowPortraitMinTouchTargetHeight / safeModalHeight);
+                float confirmMinY = confirmMaxY - confirmHeight;
+                float rowsMaxY = confirmMinY - 0.008f;
+                _narrowPortraitRowsAnchorMaxY = rowsMaxY;
+
                 _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, nextModalHeight);
-                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.920f), new Vector2(0.96f, 0.980f));
+                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.932f), new Vector2(0.96f, 0.985f));
                 _headerText.fontSize = 34;
 
-                SetRectAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.845f), new Vector2(0.96f, 0.915f));
+                SetRectAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.858f), new Vector2(0.96f, 0.928f));
                 _statusText.fontSize = 28;
 
-                SetButtonLayout(_confirmDeleteButton, new Vector2(0.04f, 0.782f), new Vector2(0.48f, 0.838f), 30);
-                SetButtonLayout(_cancelDeleteButton, new Vector2(0.52f, 0.782f), new Vector2(0.96f, 0.838f), 30);
-                SetButtonLayout(_confirmOverwriteButton, new Vector2(0.04f, 0.782f), new Vector2(0.48f, 0.838f), 30);
-                SetButtonLayout(_cancelOverwriteButton, new Vector2(0.52f, 0.782f), new Vector2(0.96f, 0.838f), 30);
+                SetButtonLayout(_confirmDeleteButton, new Vector2(0.04f, confirmMinY), new Vector2(0.48f, confirmMaxY), 30);
+                SetButtonLayout(_cancelDeleteButton, new Vector2(0.52f, confirmMinY), new Vector2(0.96f, confirmMaxY), 30);
+                SetButtonLayout(_confirmOverwriteButton, new Vector2(0.04f, confirmMinY), new Vector2(0.48f, confirmMaxY), 30);
+                SetButtonLayout(_cancelOverwriteButton, new Vector2(0.52f, confirmMinY), new Vector2(0.96f, confirmMaxY), 30);
 
-                SetRectAnchors(_rowsRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
+                SetRectAnchors(_rowsRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, rowsMaxY));
             }
             else
             {
@@ -412,7 +421,7 @@ namespace Rpg.Runtime
         {
             bool hasPending = _pendingDeleteSlot.HasValue || _pendingOverwriteSlot.HasValue;
             float maxX = (!_isNarrowPortraitLayout && hasPending) ? 0.72f : 0.96f;
-            float maxY = _isNarrowPortraitLayout ? 0.915f : 0.87f;
+            float maxY = _isNarrowPortraitLayout ? 0.928f : 0.87f;
             _statusText.rectTransform.anchorMax = new Vector2(maxX, maxY);
         }
 
@@ -427,8 +436,9 @@ namespace Rpg.Runtime
 
         private float ComputeNarrowPortraitRowHeight(int rowCount, float spacing, float maxRowHeight)
         {
+            float rowsHeightFraction = Mathf.Max(0.1f, _narrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY);
             float containerHeight = _appliedNarrowPortraitModalHeight > 0f
-                ? _appliedNarrowPortraitModalHeight * NarrowPortraitRowsHeightFraction
+                ? _appliedNarrowPortraitModalHeight * rowsHeightFraction
                 : _rowsRect.rect.height;
             if (rowCount <= 0 || containerHeight <= 0f)
             {
@@ -539,7 +549,7 @@ namespace Rpg.Runtime
             _displayedTotalSlotCount = slots.Count;
             RefreshHeadingCopy();
 
-            float spacing = _isNarrowPortraitLayout ? 18f : 8f;
+            float spacing = _isNarrowPortraitLayout ? 12f : 8f;
             float rowHeight = _isNarrowPortraitLayout
                 ? ComputeNarrowPortraitRowHeight(slots.Count, spacing, 380f)
                 : 80f;
@@ -813,8 +823,13 @@ namespace Rpg.Runtime
                 ? new Color(0.26f, 0.12f, 0.13f, 0.90f)
                 : new Color(0.13f, 0.15f, 0.20f, 0.90f);
 
-            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.03f, 0.36f) : new Vector2(0.02f, 0.06f);
-            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.97f, 0.94f) : new Vector2(0.65f, 0.94f);
+            float rowBtnMinY = 0.025f;
+            float rowBtnHeight = Mathf.Max(0.23f, NarrowPortraitMinTouchTargetHeight / Mathf.Max(1f, height));
+            float rowBtnMaxY = rowBtnMinY + rowBtnHeight;
+            float rowLabelMinY = rowBtnMaxY + 0.020f;
+
+            Vector2 labelMin = _isNarrowPortraitLayout ? new Vector2(0.03f, rowLabelMinY) : new Vector2(0.02f, 0.06f);
+            Vector2 labelMax = _isNarrowPortraitLayout ? new Vector2(0.97f, 0.980f) : new Vector2(0.65f, 0.94f);
             int rowFontSize = _isNarrowPortraitLayout ? 28 : 16;
 
             Text text = CreateText(
@@ -825,12 +840,12 @@ namespace Rpg.Runtime
                 Color.white);
             text.text = label;
 
-            Vector2 saveMin = _isNarrowPortraitLayout ? new Vector2(0.03f, 0.08f) : new Vector2(0.67f, 0.16f);
-            Vector2 saveMax = _isNarrowPortraitLayout ? new Vector2(0.33f, 0.31f) : new Vector2(0.77f, 0.84f);
-            Vector2 loadMin = _isNarrowPortraitLayout ? new Vector2(0.35f, 0.08f) : new Vector2(0.78f, 0.16f);
-            Vector2 loadMax = _isNarrowPortraitLayout ? new Vector2(0.65f, 0.31f) : new Vector2(0.88f, 0.84f);
-            Vector2 deleteMin = _isNarrowPortraitLayout ? new Vector2(0.67f, 0.08f) : new Vector2(0.89f, 0.16f);
-            Vector2 deleteMax = _isNarrowPortraitLayout ? new Vector2(0.97f, 0.31f) : new Vector2(0.98f, 0.84f);
+            Vector2 saveMin = _isNarrowPortraitLayout ? new Vector2(0.03f, rowBtnMinY) : new Vector2(0.67f, 0.16f);
+            Vector2 saveMax = _isNarrowPortraitLayout ? new Vector2(0.33f, rowBtnMaxY) : new Vector2(0.77f, 0.84f);
+            Vector2 loadMin = _isNarrowPortraitLayout ? new Vector2(0.35f, rowBtnMinY) : new Vector2(0.78f, 0.16f);
+            Vector2 loadMax = _isNarrowPortraitLayout ? new Vector2(0.65f, rowBtnMaxY) : new Vector2(0.88f, 0.84f);
+            Vector2 deleteMin = _isNarrowPortraitLayout ? new Vector2(0.67f, rowBtnMinY) : new Vector2(0.89f, 0.16f);
+            Vector2 deleteMax = _isNarrowPortraitLayout ? new Vector2(0.97f, rowBtnMaxY) : new Vector2(0.98f, 0.84f);
 
             _slotRevisions.TryGetValue(slotId, out string revision);
             _saveButtons[slotId] = CreateActionButton(
