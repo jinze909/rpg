@@ -160,9 +160,18 @@ namespace Rpg.Runtime
                 fogRelayCompleted,
                 fogMasteryBonusAvailable,
                 readCivilianCounts,
-                HandleAyuanSubmitted);
+                HandleAyuanSubmitted,
+                M13CompanionPresence.Read(getInt),
+                HanQiaoInOffice(getInt));
             return true;
         }
+
+        // A·港务: Han Qiao walks in with his box of credentials only while
+        // the confirmed M12 record does not have him out of office.
+        internal static bool HanQiaoInOffice(Func<string, int> getInt) =>
+            getInt != null &&
+            M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? m12) &&
+            m12.HasValue && !m12.Value.HanQiaoAlreadyOutOfOffice;
 
         private bool HasAnyPersistedFacts()
         {

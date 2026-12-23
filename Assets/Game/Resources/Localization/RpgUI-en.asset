@@ -13374,6 +13374,74 @@ MonoBehaviour:
     m_Localized: " in a neat row."
     m_Metadata:
       m_Items: []
+  - m_Id: 7804821658604553
+    m_Localized: "You walk at the front with three things inside your coat: a list that can be checked, the papers from the place that will take people in, and a guarantee."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8688974506712707
+    m_Localized: "Yi Lei walks on your left, holding the supervision copy wrapped twice in oilcloth."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6956583982881630
+    m_Localized: "Han Qiao walks on your right. The office's credentials are in a wooden box sealed with the harbor office stamp. He walks slowly, his eyes on the bell tower ahead."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5143987783512090
+    m_Localized: "{0} stay by the pier, each holding a stretch of it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8109797047716187
+    m_Localized: "{0} stays by the pier."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585262570620507
+    m_Localized: " and "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6513851267306411
+    m_Localized: ", "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5289264982078663
+    m_Localized: "Shen Li crouches by a bollard, checking the winch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5645328609334922
+    m_Localized: "Oulin leans on a post with his hands in his sleeves."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5143414953627833
+    m_Localized: "Xiaoqi stands between them, up on his toes to see into the square."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5490406529584196
+    m_Localized: "Xiaoqi stands beside her, up on his toes to see into the square."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7085693137891043
+    m_Localized: "Tao Ji and a few deckhands hold both ends of the gangplank, mallets in hand, as if ready to fix something at any moment."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7482359039985614
+    m_Localized: "Shen Li stands by the bollard and listens to the sound for a while, then nods, as if grading it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8501792330535328
+    m_Localized: "Han Qiao puts the credentials back in the wooden box, closes the lid and presses a hand on it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7143780514043121
+    m_Localized: "Shen Li"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7792945011691098
+    m_Localized: "Oulin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6822134643300692
+    m_Localized: "Xiaoqi"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

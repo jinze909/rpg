@@ -13370,6 +13370,74 @@ MonoBehaviour:
     m_Localized: "码成一排。"
     m_Metadata:
       m_Items: []
+  - m_Id: 7804821658604553
+    m_Localized: "你走在最前面，怀里揣着三样东西：一份可以核验的名单，一份接纳地的文书，一份担保。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8688974506712707
+    m_Localized: "伊蕾跟在你左边，手里抱着监察副本，用油布包了两层。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6956583982881630
+    m_Localized: "韩峤跟在你右边，官署的凭证装在一只木匣里，木匣上盖着港务署的印。他走得很慢，眼睛一直看着前面的钟楼。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5143987783512090
+    m_Localized: "{0}留在栈桥边，各守一段。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8109797047716187
+    m_Localized: "{0}留在栈桥边。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5585262570620507
+    m_Localized: "和"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6513851267306411
+    m_Localized: "、"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5289264982078663
+    m_Localized: "沈砾蹲在缆桩旁边检查绞盘。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5645328609334922
+    m_Localized: "欧林靠着一根木桩，手插在袖子里。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5143414953627833
+    m_Localized: "小七站在他们中间，踮着脚往广场里看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5490406529584196
+    m_Localized: "小七站在她旁边，踮着脚往广场里看。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7085693137891043
+    m_Localized: "陶霁带着几个船工守在跳板两头，手里都拿着木槌，像是随时要修点什么。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7482359039985614
+    m_Localized: "沈砾站在缆桩边，听了一会儿那个声音，点了点头，像是在给它打分。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8501792330535328
+    m_Localized: "韩峤把凭证收回木匣，盖上盖子，在匣子上按了一下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7143780514043121
+    m_Localized: "沈砾"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7792945011691098
+    m_Localized: "欧林"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6822134643300692
+    m_Localized: "小七"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
