@@ -13342,6 +13342,18 @@ MonoBehaviour:
     m_Localized: "LINCHAO · THE COURTYARD"
     m_Metadata:
       m_Items: []
+  - m_Id: 8587003845161120
+    m_Localized: "You move the names into the boxes one at a time. The badly wounded can't take a top bunk. Children have to be next to their mothers. Two people have written \"not in his cabin\" in small letters, so you put them apart."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8585315973510198
+    m_Localized: " By the end you are still {0} beds short."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502312874793960
+    m_Localized: "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

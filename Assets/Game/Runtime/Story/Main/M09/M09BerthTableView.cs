@@ -50,9 +50,10 @@ namespace Rpg.Runtime
         private Action onOpeningExchangeRead;
         private bool openingExchangePending;
         // SCENE_SCRIPT_M09 一: the Olin/Shen exchange, then the two lists
-        // argued over, then Qi Que taking the pencil. Read a page at a time.
+        // argued over, then Qi Que taking the pencil, then (二) sorting the
+        // names into the beds. Read a page at a time.
         private int openingPage;
-        public const int OpeningPageCount = 3;
+        public const int OpeningPageCount = 4;
         private bool portraitLayout;
         private bool compactPortraitLayout;
         private bool settling;
@@ -396,7 +397,7 @@ namespace Rpg.Runtime
             {
                 // The host records this notice on successful open. Show it
                 // even if the player closes the panel without pressing Continue.
-                summary.text = OpeningPageText(openingPage, session.BaseBerths, zh) +
+                summary.text = OpeningPageText(openingPage, session.BaseBerths, session.CurrentShortfall, zh) +
                     (openingPage == 0 && showSecondWorldNotice ? "\n\n" + secondWorldNotice : string.Empty);
                 openingContinueLabel.text = Copy(openingPage < OpeningPageCount - 1
                     ? "m09.berth_table.opening_next"
@@ -570,7 +571,10 @@ namespace Rpg.Runtime
         /// boat really has eighteen before any exchange (SCENE_SCRIPT_M09
         /// 分支: 本班实际可用正好十八床).
         /// </summary>
-        internal static string OpeningPageText(int page, int baseBerths, bool zh)
+        internal static string OpeningPageText(int page, int baseBerths, bool zh) =>
+            OpeningPageText(page, baseBerths, 0, zh);
+
+        internal static string OpeningPageText(int page, int baseBerths, int shortfall, bool zh)
         {
             switch (page)
             {
@@ -578,13 +582,27 @@ namespace Rpg.Runtime
                     return Copy("m09.berth_table.opening_exchange", zh);
                 case 1:
                     return Copy("m09.berth_table.opening_argument", zh);
-                default:
+                case 2:
                     return Copy("m09.berth_table.opening_pencil", zh) +
                         (baseBerths == M09BerthTableFacts.DefaultBaseBerths
                             ? Copy("m09.berth_table.opening_eighteen", zh)
                             : string.Empty) +
                         "\n" + Copy("m09.berth_table.opening_eight_decks", zh);
+                default:
+                    return Copy("m09.berth_table.opening_sorting", zh) +
+                        (shortfall > 0
+                            ? string.Format(Copy("m09.berth_table.opening_still_short", zh),
+                                CountWord(shortfall, zh))
+                            : string.Empty);
             }
+        }
+
+        // Small counts read as words in Chinese prose ("差五张床"); the
+        // words live in the table, digits past its end.
+        private static string CountWord(int count, bool zh)
+        {
+            string[] words = Copy("m09.berth_table.count_words", zh).Split('|');
+            return count >= 0 && count < words.Length ? words[count] : count.ToString();
         }
 
         private void HandleOpeningContinue()

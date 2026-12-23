@@ -14,7 +14,7 @@ namespace Rpg.Tests.Editor
     public sealed class M09TwoListsArgumentTests
     {
         [Test]
-        public void TheOpeningReadsThreePagesThenTheTable()
+        public void TheOpeningReadsFourPagesThenTheTable()
         {
             string previous = RpgUiLocalization.Language;
             try
@@ -54,8 +54,17 @@ namespace Rpg.Tests.Editor
                             Assert.That(view.Summary.text, Does.Contain(zh ? "我的船只有十八张床。" : "My ship has eighteen beds."));
                             Assert.That(view.Summary.text, Does.Contain(zh ? "升降机的钱" : "charging you for the lift"));
                             Assert.That(view.OpeningContinueButton.GetComponentInChildren<UnityEngine.UI.Text>(true).text,
-                                Is.EqualTo(RpgUiLocalization.Get("m09.berth_table.opening_continue")), context);
+                                Is.EqualTo(RpgUiLocalization.Get("m09.berth_table.opening_next")), context);
                             AssertFits(view, context + " page 2");
+
+                            // 二: the names sorted into the beds, five short of 23.
+                            view.OpeningContinueButton.onClick.Invoke();
+                            Assert.That(view.OpeningPage, Is.EqualTo(3), context);
+                            Assert.That(view.Summary.text, Does.Contain(zh ? "伤重的不能睡上铺" : "can't take a top bunk"));
+                            Assert.That(view.Summary.text, Does.Contain(zh ? "排到最后，还是差五张床。" : "still 5 beds short"));
+                            Assert.That(view.OpeningContinueButton.GetComponentInChildren<UnityEngine.UI.Text>(true).text,
+                                Is.EqualTo(RpgUiLocalization.Get("m09.berth_table.opening_continue")), context);
+                            AssertFits(view, context + " page 3");
 
                             view.OpeningContinueButton.onClick.Invoke();
                             Assert.That(view.OpeningExchangePending, Is.False, context);
@@ -84,6 +93,15 @@ namespace Rpg.Tests.Editor
             string other = M09BerthTableView.OpeningPageText(2, 16, true);
             Assert.That(other, Does.Contain("祁雀：吵完了？船上就这些床。\n").And.Not.Contain("十八张床"));
             Assert.That(M09BerthTableView.OpeningPageText(2, 16, false), Does.Not.Contain("eighteen"));
+        }
+
+        [Test]
+        public void TheSortingPageCountsTheBedsStillShort()
+        {
+            Assert.That(M09BerthTableView.OpeningPageText(3, 18, 6, true), Does.EndWith("排到最后，还是差六张床。"));
+            Assert.That(M09BerthTableView.OpeningPageText(3, 18, 12, true), Does.EndWith("还是差十二张床。"));
+            Assert.That(M09BerthTableView.OpeningPageText(3, 18, 6, false), Does.EndWith("still 6 beds short."));
+            Assert.That(M09BerthTableView.OpeningPageText(3, 30, 0, true), Does.Not.Contain("还是差"));
         }
 
         private static void AssertFits(M09BerthTableView view, string context)

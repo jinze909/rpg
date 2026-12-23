@@ -13338,6 +13338,18 @@ MonoBehaviour:
     m_Localized: "临潮 · 小院"
     m_Metadata:
       m_Items: []
+  - m_Id: 8587003845161120
+    m_Localized: "你把名字一个一个挪进格子里。伤重的不能睡上铺。带孩子的要挨着母亲。有两个人在小字里写着“不跟他同舱”，你只好把他们隔开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8585315973510198
+    m_Localized: "排到最后，还是差{0}张床。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502312874793960
+    m_Localized: "零|一|二|三|四|五|六|七|八|九|十|十一|十二|十三|十四|十五|十六|十七|十八|十九|二十"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

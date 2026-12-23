@@ -13339,6 +13339,18 @@ MonoBehaviour:
     m_Key: m08.world_notice.evening_heading
     m_Metadata:
       m_Items: []
+  - m_Id: 8587003845161120
+    m_Key: m09.berth_table.opening_sorting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8585315973510198
+    m_Key: m09.berth_table.opening_still_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502312874793960
+    m_Key: m09.berth_table.count_words
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
