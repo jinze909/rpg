@@ -22,6 +22,8 @@ namespace Rpg.Runtime
         private const float NarrowPortraitMaxModalHeight = 2240f;
         private const float NarrowPortraitViewportHeightShare = 0.90f;
         private const float ShortPortraitHeightThreshold = 1850f;
+        // At 320px wide, the 960x540 Expand canvas scales by 1/3, so 136 units >= 45px (>= 44px touch target).
+        private const float NarrowPortraitMinButtonHeight = 136f;
 
         // Authored digest records (district, weather, faction, body) stay Chinese;
         // the heading and action buttons follow the active UI language.
@@ -230,23 +232,58 @@ namespace Rpg.Runtime
             {
                 bool shortPortrait = modalHeight < ShortPortraitHeightThreshold;
                 _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, modalHeight);
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
-                SetTextFontSize(_headerText, shortPortrait ? 28 : 32);
+                if (shortPortrait)
+                {
+                    float buttonAnchorHeight = Mathf.Max(0.066f, NarrowPortraitMinButtonHeight / modalHeight);
+                    const float bottomMargin = 0.014f;
+                    const float buttonGap = 0.008f;
+                    float closeMaxY = bottomMargin + buttonAnchorHeight;
+                    float refreshMinY = closeMaxY + buttonGap;
+                    float refreshMaxY = refreshMinY + buttonAnchorHeight;
+                    float bodyMinY = refreshMaxY + buttonGap;
 
-                SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.848f), new Vector2(0.96f, 0.930f));
-                SetTextFontSize(_statusRibbonText, shortPortrait ? 28 : 32);
+                    SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.950f), new Vector2(0.96f, 0.988f));
+                    SetTextFontSize(_headerText, 28);
 
-                SetAnchors(_riskRect, new Vector2(0.04f, 0.752f), new Vector2(0.96f, 0.840f));
-                UpdateRiskBannerFit();
+                    SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.868f), new Vector2(0.96f, 0.946f));
+                    SetTextFontSize(_statusRibbonText, 28);
 
-                SetAnchors(_bodyRect, new Vector2(0.04f, 0.168f), new Vector2(0.96f, 0.742f));
-                UpdateDigestBodyFit();
+                    SetAnchors(_riskRect, new Vector2(0.04f, 0.776f), new Vector2(0.96f, 0.862f));
+                    SetAnchors(_riskBannerText.rectTransform, new Vector2(0.03f, 0.06f), new Vector2(0.97f, 0.94f));
+                    UpdateRiskBannerFit();
 
-                SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.092f), new Vector2(0.96f, 0.158f));
-                SetTextFontSize(_refreshLabel, shortPortrait ? 32 : 38);
+                    SetAnchors(_bodyRect, new Vector2(0.04f, bodyMinY), new Vector2(0.96f, 0.768f));
+                    SetAnchors(_digestBodyText.rectTransform, new Vector2(0.025f, 0.020f), new Vector2(0.975f, 0.980f));
+                    UpdateDigestBodyFit();
 
-                SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.04f, 0.018f), new Vector2(0.96f, 0.084f));
-                SetTextFontSize(_closeLabel, shortPortrait ? 32 : 38);
+                    SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, refreshMinY), new Vector2(0.96f, refreshMaxY));
+                    SetTextFontSize(_refreshLabel, 32);
+
+                    SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.04f, bottomMargin), new Vector2(0.96f, closeMaxY));
+                    SetTextFontSize(_closeLabel, 32);
+                }
+                else
+                {
+                    SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
+                    SetTextFontSize(_headerText, 32);
+
+                    SetAnchors(_statusRibbonText.rectTransform, new Vector2(0.04f, 0.848f), new Vector2(0.96f, 0.930f));
+                    SetTextFontSize(_statusRibbonText, 32);
+
+                    SetAnchors(_riskRect, new Vector2(0.04f, 0.752f), new Vector2(0.96f, 0.840f));
+                    SetAnchors(_riskBannerText.rectTransform, new Vector2(0.03f, 0.08f), new Vector2(0.97f, 0.92f));
+                    UpdateRiskBannerFit();
+
+                    SetAnchors(_bodyRect, new Vector2(0.04f, 0.168f), new Vector2(0.96f, 0.742f));
+                    SetAnchors(_digestBodyText.rectTransform, new Vector2(0.025f, 0.035f), new Vector2(0.975f, 0.965f));
+                    UpdateDigestBodyFit();
+
+                    SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.092f), new Vector2(0.96f, 0.158f));
+                    SetTextFontSize(_refreshLabel, 38);
+
+                    SetAnchors((RectTransform)_closeButton.transform, new Vector2(0.04f, 0.018f), new Vector2(0.96f, 0.084f));
+                    SetTextFontSize(_closeLabel, 38);
+                }
 
                 ConfigureActionNavigation(true);
                 return;
@@ -260,9 +297,11 @@ namespace Rpg.Runtime
             SetTextFontSize(_statusRibbonText, 16);
 
             SetAnchors(_riskRect, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.81f));
+            SetAnchors(_riskBannerText.rectTransform, new Vector2(0.03f, 0.08f), new Vector2(0.97f, 0.92f));
             UpdateRiskBannerFit();
 
             SetAnchors(_bodyRect, new Vector2(0.04f, 0.145f), new Vector2(0.96f, 0.71f));
+            SetAnchors(_digestBodyText.rectTransform, new Vector2(0.025f, 0.035f), new Vector2(0.975f, 0.965f));
             UpdateDigestBodyFit();
 
             SetAnchors((RectTransform)_refreshButton.transform, new Vector2(0.04f, 0.025f), new Vector2(0.48f, 0.125f));

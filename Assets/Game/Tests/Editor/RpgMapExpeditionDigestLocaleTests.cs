@@ -119,6 +119,15 @@ namespace Rpg.Tests.Editor
                                     Assert.LessOrEqual(banner.preferredHeight, banner.rectTransform.rect.height + 1f,
                                         banner.name + " clips vertically in " + transition.Language + " at aspect " + check.Aspect);
                                 }
+
+                                if (check.Aspect <= 0.60f)
+                                {
+                                    float scaleAt320 = 320f / 960f;
+                                    Assert.GreaterOrEqual(((RectTransform)refreshLabel.transform.parent).rect.height * scaleAt320, 44f,
+                                        "RefreshDigestButton must meet 44px touch target in " + transition.Language + " at aspect " + check.Aspect);
+                                    Assert.GreaterOrEqual(((RectTransform)closeLabel.transform.parent).rect.height * scaleAt320, 44f,
+                                        "CloseDigestButton must meet 44px touch target in " + transition.Language + " at aspect " + check.Aspect);
+                                }
                             }
 
                             RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
