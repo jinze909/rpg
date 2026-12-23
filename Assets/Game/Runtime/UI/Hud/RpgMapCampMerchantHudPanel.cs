@@ -25,8 +25,12 @@ namespace Rpg.Runtime
         private const float NarrowPortraitMaxModalHeight = 2240f;
         private const float NarrowPortraitModalHeightFraction = 0.90f;
         private const float NarrowPortraitRowsAnchorMinY = 0.025f;
-        private const float NarrowPortraitRowsAnchorMaxY = 0.764f;
-        private const float NarrowPortraitRowsHeightFraction = NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY;
+        private const float NarrowPortraitTabAnchorMaxY = 0.902f;
+        private const float NarrowPortraitDefaultTabHeightFraction = 0.060f;
+        private const float NarrowPortraitFeedbackHeightFraction = 0.062f;
+        private const float NarrowPortraitSectionGapFraction = 0.008f;
+        // 136 logical units at 960x540 Expand = 45.3 px on 320x568 / 320x800 (>= 44 px touch target).
+        private const float NarrowPortraitMinTouchTargetHeight = 136f;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 510f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -259,18 +263,25 @@ namespace Rpg.Runtime
             if (_isNarrowPortraitLayout)
             {
                 _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, nextModalHeight);
+                ResolveNarrowPortraitVerticalAnchors(
+                    nextModalHeight,
+                    out float tabMinY,
+                    out float feedbackMinY,
+                    out float feedbackMaxY,
+                    out float rowsMaxY);
+
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.910f), new Vector2(0.96f, 0.980f));
                 _headerText.fontSize = 34;
 
-                SetAnchors(_suppliesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.842f), new Vector2(0.49f, 0.902f));
-                SetAnchors(_bountiesTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.842f), new Vector2(0.96f, 0.902f));
+                SetAnchors(_suppliesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, tabMinY), new Vector2(0.49f, NarrowPortraitTabAnchorMaxY));
+                SetAnchors(_bountiesTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, tabMinY), new Vector2(0.96f, NarrowPortraitTabAnchorMaxY));
                 SetButtonFontSize(_suppliesTabButton, 30);
                 SetButtonFontSize(_bountiesTabButton, 30);
 
-                SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.772f), new Vector2(0.96f, 0.834f));
+                SetAnchors(_feedbackText.rectTransform, new Vector2(0.04f, feedbackMinY), new Vector2(0.96f, feedbackMaxY));
                 _feedbackText.fontSize = 28;
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, rowsMaxY));
             }
             else
             {
@@ -653,8 +664,9 @@ namespace Rpg.Runtime
                 Color.white);
             text.text = label;
 
-            Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, 0.14f) : new Vector2(0.77f, 0.14f);
-            Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.86f) : new Vector2(0.98f, 0.86f);
+            ResolveActionButtonVerticalAnchors(height, out float btnMinY, out float btnMaxY);
+            Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(0.75f, btnMinY) : new Vector2(0.77f, 0.14f);
+            Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, btnMaxY) : new Vector2(0.98f, 0.86f);
             int btnFontSize = _isNarrowPortraitLayout ? 30 : 16;
 
             Button btn = CreateActionButton(
@@ -737,11 +749,61 @@ namespace Rpg.Runtime
                 NarrowPortraitMaxModalHeight));
         }
 
+        private static void ResolveNarrowPortraitVerticalAnchors(
+            float modalHeight,
+            out float tabMinY,
+            out float feedbackMinY,
+            out float feedbackMaxY,
+            out float rowsMaxY)
+        {
+            float tabFraction = modalHeight > 0f
+                ? Mathf.Max(NarrowPortraitDefaultTabHeightFraction, NarrowPortraitMinTouchTargetHeight / modalHeight)
+                : NarrowPortraitDefaultTabHeightFraction;
+            tabMinY = NarrowPortraitTabAnchorMaxY - tabFraction;
+            feedbackMaxY = tabMinY - NarrowPortraitSectionGapFraction;
+            feedbackMinY = feedbackMaxY - NarrowPortraitFeedbackHeightFraction;
+            rowsMaxY = feedbackMinY - NarrowPortraitSectionGapFraction;
+        }
+
+        private void ResolveActionButtonVerticalAnchors(
+            float rowHeight, out float anchorMinY, out float anchorMaxY)
+        {
+            const float defaultPad = 0.14f;
+            if (!_isNarrowPortraitLayout || rowHeight <= 0f)
+            {
+                anchorMinY = defaultPad;
+                anchorMaxY = 1f - defaultPad;
+                return;
+            }
+
+            float defaultFraction = 1f - (2f * defaultPad);
+            if ((rowHeight * defaultFraction) >= NarrowPortraitMinTouchTargetHeight)
+            {
+                anchorMinY = defaultPad;
+                anchorMaxY = 1f - defaultPad;
+                return;
+            }
+
+            float neededFraction = Mathf.Clamp(
+                NarrowPortraitMinTouchTargetHeight / rowHeight, defaultFraction, 0.92f);
+            float pad = (1f - neededFraction) * 0.5f;
+            anchorMinY = pad;
+            anchorMaxY = 1f - pad;
+        }
+
         private float ComputeNarrowPortraitRowHeight(int rowCount, float spacing, float maxRowHeight)
         {
-            float containerHeight = _appliedNarrowPortraitModalHeight > 0f
-                ? _appliedNarrowPortraitModalHeight * NarrowPortraitRowsHeightFraction
-                : _rowContainerRect.rect.height;
+            float containerHeight;
+            if (_appliedNarrowPortraitModalHeight > 0f)
+            {
+                ResolveNarrowPortraitVerticalAnchors(
+                    _appliedNarrowPortraitModalHeight, out _, out _, out _, out float rowsMaxY);
+                containerHeight = _appliedNarrowPortraitModalHeight * (rowsMaxY - NarrowPortraitRowsAnchorMinY);
+            }
+            else
+            {
+                containerHeight = _rowContainerRect.rect.height;
+            }
             if (rowCount <= 0 || containerHeight <= 0f)
             {
                 return maxRowHeight;

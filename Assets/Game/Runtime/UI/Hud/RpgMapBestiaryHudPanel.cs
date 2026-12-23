@@ -22,8 +22,13 @@ namespace Rpg.Runtime
         private const float NarrowPortraitMinModalHeight = 1440f;
         private const float NarrowPortraitMaxModalHeight = 2240f;
         private const float NarrowPortraitModalHeightFraction = 0.90f;
-        private const float NarrowPortraitRowsAnchorMinY = 0.165f;
         private const float NarrowPortraitRowsAnchorMaxY = 0.785f;
+        private const float NarrowPortraitCloseAnchorMinY = 0.022f;
+        private const float NarrowPortraitDefaultButtonHeightFraction = 0.058f;
+        private const float NarrowPortraitButtonGapFraction = 0.010f;
+        private const float NarrowPortraitRowsGapFraction = 0.012f;
+        // 136 logical units at 960x540 Expand = 45.3 px on 320x568 / 320x800 (>= 44 px touch target).
+        private const float NarrowPortraitMinTouchTargetHeight = 136f;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 530f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -211,6 +216,22 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed += RefreshLocalizedControls;
         }
 
+        private static void ResolveNarrowPortraitVerticalAnchors(
+            float modalHeight,
+            out float closeMaxY,
+            out float filterMinY,
+            out float filterMaxY,
+            out float rowsMinY)
+        {
+            float buttonFraction = modalHeight > 0f
+                ? Mathf.Max(NarrowPortraitDefaultButtonHeightFraction, NarrowPortraitMinTouchTargetHeight / modalHeight)
+                : NarrowPortraitDefaultButtonHeightFraction;
+            closeMaxY = NarrowPortraitCloseAnchorMinY + buttonFraction;
+            filterMinY = closeMaxY + NarrowPortraitButtonGapFraction;
+            filterMaxY = filterMinY + buttonFraction;
+            rowsMinY = filterMaxY + NarrowPortraitRowsGapFraction;
+        }
+
         private static float ResolveNarrowPortraitModalHeight(float viewportAspect)
         {
             float clampedAspect = Mathf.Max(0.25f, viewportAspect);
@@ -245,14 +266,21 @@ namespace Rpg.Runtime
                 SetAnchors(_detailText.rectTransform, new Vector2(0.04f, 0.795f), new Vector2(0.96f, 0.910f));
                 SetTextFontSize(_detailText, 30);
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
+                ResolveNarrowPortraitVerticalAnchors(
+                    nextModalHeight,
+                    out float closeMaxY,
+                    out float filterMinY,
+                    out float filterMaxY,
+                    out float rowsMinY);
+
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, rowsMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
 
                 SetAnchors(_emptyText.rectTransform, new Vector2(0.06f, 0.42f), new Vector2(0.94f, 0.56f));
                 SetTextFontSize(_emptyText, 32);
 
-                SetAnchors(_filterButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.090f), new Vector2(0.49f, 0.148f));
-                SetAnchors(_tierButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.090f), new Vector2(0.96f, 0.148f));
-                SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.022f), new Vector2(0.96f, 0.080f));
+                SetAnchors(_filterButton.GetComponent<RectTransform>(), new Vector2(0.04f, filterMinY), new Vector2(0.49f, filterMaxY));
+                SetAnchors(_tierButton.GetComponent<RectTransform>(), new Vector2(0.51f, filterMinY), new Vector2(0.96f, filterMaxY));
+                SetAnchors(_closeButton.GetComponent<RectTransform>(), new Vector2(0.04f, NarrowPortraitCloseAnchorMinY), new Vector2(0.96f, closeMaxY));
                 SetButtonFontSize(_filterButton, 32);
                 SetButtonFontSize(_tierButton, 32);
                 SetButtonFontSize(_closeButton, 32);
@@ -432,7 +460,8 @@ namespace Rpg.Runtime
             if (_isNarrowPortraitLayout)
             {
                 int rowCount = Math.Max(1, visibleDossiers.Count);
-                float availableHeight = _lastModalHeight * (NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY);
+                ResolveNarrowPortraitVerticalAnchors(_lastModalHeight, out _, out _, out _, out float rowsMinY);
+                float availableHeight = _lastModalHeight * (NarrowPortraitRowsAnchorMaxY - rowsMinY);
                 float maxFitHeight = Mathf.Floor((availableHeight - spacing * (rowCount - 1)) / rowCount);
                 rowHeight = Mathf.Min(260f, maxFitHeight);
             }
