@@ -100,7 +100,7 @@ namespace Rpg.Tests.Editor
                         view.LayoutForViewportAspect(320f / 800f);
                         Canvas.ForceUpdateCanvases();
 
-                        Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 520f)));
+                        Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 580f)));
                         Assert.That(view.Heading.fontSize, Is.EqualTo(30));
                         Assert.That(view.Summary.fontSize, Is.EqualTo(29));
                         var iconRect = view.StatusIcon.rectTransform;
@@ -117,7 +117,7 @@ namespace Rpg.Tests.Editor
                             Is.LessThan(summaryRect.anchoredPosition.y - summaryRect.rect.height / 2f));
                         Assert.That(confirmRect.anchoredPosition.y - confirmRect.rect.height / 2f,
                             Is.GreaterThan(panelBottom));
-                        Assert.That(confirmRect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                        Assert.That(confirmRect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
                         Assert.That(view.ConfirmButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(28));
                         AssertPortraitOverlayEdges(canvas, new[] { view.ConfirmButton });
                         RpgFrameCapture.CaptureOverlayCanvasAt(
@@ -236,11 +236,12 @@ namespace Rpg.Tests.Editor
                     RpgFrameCapture.CaptureOverlayCanvasAt(
                         canvas, "m05-landing-check-short" + suffix, 320, 568);
 
-                    // Switching from short portrait to tall portrait restores the tall portrait layout.
+                    // Switching from short portrait to tall portrait keeps the >= 44 px portrait target.
                     view.LayoutForViewportAspect(320f / 800f);
                     Canvas.ForceUpdateCanvases();
-                    Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 520f)));
-                    Assert.That(confirmRect.sizeDelta, Is.EqualTo(new Vector2(842f, 72f)));
+                    Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 580f)));
+                    Assert.That(confirmRect.sizeDelta, Is.EqualTo(new Vector2(842f, 132f)));
+                    Assert.That(confirmRect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
 
                     // Switching back to short portrait keeps confirm working once.
                     view.LayoutForViewportAspect(320f / 568f);
@@ -406,7 +407,8 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(points);
                     Vector2 lt = RectTransformUtility.WorldToScreenPoint(camera, points[1]);
                     Vector2 rb = RectTransformUtility.WorldToScreenPoint(camera, points[3]);
-                    Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= 800f,
+                    Assert.That(lt.x >= 0f && rb.x <= 320f && rb.y >= 0f && lt.y <= 800f &&
+                        lt.y - rb.y >= 43.5f,
                         Is.True, button.name);
                     float mid = (lt.x + rb.x) / 2f;
                     Assert.That(Receiver(new Vector2(mid, lt.y - 1f)), Is.SameAs(button.gameObject));
