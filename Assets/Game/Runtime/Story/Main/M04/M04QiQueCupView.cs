@@ -31,7 +31,6 @@ namespace Rpg.Runtime
         private bool delivered;
         private bool disposed;
         private bool? portraitLayout;
-        private bool shortPortraitLayout;
         private RpgDialoguePager pager;
         private string lastPagerPassageKey;
         private bool restoringFinishedPager;
@@ -121,39 +120,37 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
             bool portrait = aspect <= 0.60f;
-            bool shortPortrait = portrait && aspect >= 0.50f;
-            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
+            if (portraitLayout == portrait)
                 return;
             bool preserveFinishedPager = lastPagerPassageKey != null &&
                 pager != null && !pager.IsReading &&
                 string.Equals(lastPagerPassageKey, CurrentPassageKey(), StringComparison.Ordinal);
             portraitLayout = portrait;
-            shortPortraitLayout = shortPortrait;
 
             if (backdrop != null)
-                backdrop.sizeDelta = new Vector2(950f, shortPortrait ? 1680f : portrait ? 1520f : 530f);
-            authored.sizeDelta = new Vector2(960f, shortPortrait ? 1640f : portrait ? 1480f : 540f);
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1680f : 530f);
+            authored.sizeDelta = new Vector2(960f, portrait ? 1640f : 540f);
             if (paper != null)
-                paper.sizeDelta = new Vector2(920f, shortPortrait ? 1600f : portrait ? 1440f : 515f);
+                paper.sizeDelta = new Vector2(920f, portrait ? 1600f : 515f);
 
             if (giftIcon != null)
                 SetRect(giftIcon.rectTransform, portrait ? -352f : -346f,
-                    shortPortrait ? 712f : portrait ? 620f : 75f, 112f, 112f);
+                    portrait ? 712f : 75f, 112f, 112f);
 
             SetRect(heading.rectTransform, portrait ? 74f : 0f,
-                shortPortrait ? 712f : portrait ? 620f : 210f,
+                portrait ? 712f : 210f,
                 portrait ? 692f : 840f, portrait ? 84f : 48f);
             SetType(heading, portrait ? 34 : 24);
 
             SetRect(dialogue.rectTransform, portrait ? 0f : 72f,
-                shortPortrait ? 326f : portrait ? 276f : 75f,
-                portrait ? 840f : 678f, shortPortrait ? 616f : portrait ? 512f : 175f);
+                portrait ? 326f : 75f,
+                portrait ? 840f : 678f, portrait ? 616f : 175f);
             SetType(dialogue, portrait ? 30 : 20);
 
-            // Short 16:9 phones (320x568) expand Next, choices, and Continue to the 44 px floor.
-            float choiceHeight = shortPortrait ? PhonePrimaryControlHeight : portrait ? 86f : 40f;
-            float step = choiceHeight + (shortPortrait ? 12f : portrait ? 16f : 5f);
-            float firstChoice = shortPortrait ? -256f : portrait ? -80f :
+            // Narrow portrait phones expand Next, choices, and Continue to the 44 px floor.
+            float choiceHeight = portrait ? PhonePrimaryControlHeight : 40f;
+            float step = choiceHeight + (portrait ? 12f : 5f);
+            float firstChoice = portrait ? -256f :
                 RpgUiTheme.CardFooterY(paper, choiceHeight) + (choices.Length - 1) * step;
             for (int i = 0; i < choices.Length; i++)
             {
@@ -164,18 +161,18 @@ namespace Rpg.Runtime
             }
 
             SetRect((RectTransform)advance.transform, 0f,
-                shortPortrait ? -700f : portrait ? -560f : RpgUiTheme.CardFooterY(paper, 38f),
+                portrait ? -700f : RpgUiTheme.CardFooterY(paper, 38f),
                 portrait ? 840f : 460f,
-                shortPortrait ? PhonePrimaryControlHeight : portrait ? 88f : 38f);
+                portrait ? PhonePrimaryControlHeight : 38f);
             SetType(advanceLabel, portrait ? 32 : 17);
 
             if (pager != null && pager.NextButton != null)
             {
                 var nextRect = (RectTransform)pager.NextButton.transform;
                 nextRect.pivot = portrait ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-                nextRect.sizeDelta = shortPortrait
+                nextRect.sizeDelta = portrait
                     ? new Vector2(200f, PhonePrimaryControlHeight)
-                    : portrait ? new Vector2(180f, 72f) : new Vector2(64f, 26f);
+                    : new Vector2(64f, 26f);
                 if (nextLabel != null)
                 {
                     SetType(nextLabel, portrait ? 30 : 14);
