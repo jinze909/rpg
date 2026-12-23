@@ -195,11 +195,27 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m05-seran-letters-short-portrait-choices-" + localeTag, 320, 568);
 
-                // Switching between short portrait and tall portrait must not rewind finished reading state.
+                // Switching between short portrait and tall portrait must keep the >= 44px
+                // touch floor without rewinding finished reading state.
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.Pager.IsReading, Is.False);
                 AssertControlVisible(view.TakeButton);
                 AssertControlVisible(view.LeaveButton);
+                Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta, Is.EqualTo(new Vector2(200f, 136f)));
+                Assert.That(((RectTransform)view.TakeButton.transform).sizeDelta, Is.EqualTo(new Vector2(840f, 136f)));
+                Assert.That(((RectTransform)view.LeaveButton.transform).sizeDelta, Is.EqualTo(new Vector2(840f, 136f)));
+                AssertNativeShortPortraitRender(
+                    canvas,
+                    new[] { view.TakeButton, view.LeaveButton },
+                    new[]
+                    {
+                        (view.Heading, 8, "heading"),
+                        (view.Pager.PageText, 8, "dialogue"),
+                        (takeLabel, 8, "take"),
+                        (leaveLabel, 8, "leave")
+                    },
+                    320,
+                    800);
 
                 view.LayoutForViewportAspect(320f / 568f);
                 Assert.That(view.Pager.IsReading, Is.False);
@@ -239,7 +255,9 @@ namespace Rpg.Tests.Editor
         private static void AssertNativeShortPortraitRender(
             Canvas canvas,
             Button[] controls,
-            (Text label, int minRenderedPx, string fieldName)[] labels)
+            (Text label, int minRenderedPx, string fieldName)[] labels,
+            int viewportWidth = 320,
+            int viewportHeight = 568)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
@@ -256,7 +274,7 @@ namespace Rpg.Tests.Editor
             RenderTexture target = null;
             try
             {
-                target = RenderTexture.GetTemporary(320, 568, 24);
+                target = RenderTexture.GetTemporary(viewportWidth, viewportHeight, 24);
                 camera.enabled = false;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.cullingMask = 1 << canvas.gameObject.layer;
@@ -267,8 +285,8 @@ namespace Rpg.Tests.Editor
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 scaler.enabled = false;
-                canvas.scaleFactor = Mathf.Min(320f / scaler.referenceResolution.x,
-                    568f / scaler.referenceResolution.y);
+                canvas.scaleFactor = Mathf.Min(viewportWidth / scaler.referenceResolution.x,
+                    viewportHeight / scaler.referenceResolution.y);
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 
@@ -281,8 +299,8 @@ namespace Rpg.Tests.Editor
                     ((RectTransform)button.transform).GetWorldCorners(corners);
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                    Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 568f &&
-                        high.y - low.y >= 43.5f, Is.True, button.name + " must reach 44px inside 320x568.");
+                    Assert.That(low.x >= 0f && high.x <= viewportWidth && low.y >= 0f && high.y <= viewportHeight &&
+                        high.y - low.y >= 43.5f, Is.True, $"{button.name} must reach 44px inside {viewportWidth}x{viewportHeight}.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
