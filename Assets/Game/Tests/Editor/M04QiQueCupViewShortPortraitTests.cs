@@ -71,14 +71,14 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m04-qi-que-cup-short-choices" + suffix, 320, 568);
 
-                // Switching 320x568 <-> 320x800 restores tall portrait and preserves finished pager.
+                // Switching 320x568 <-> 320x800 keeps the >= 44px touch floor and preserves finished pager.
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.Pager.IsReading, Is.False);
-                Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1480f)));
-                Assert.That(((RectTransform)view.GetChoiceButton(0).transform).sizeDelta.y, Is.EqualTo(86f));
-                Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta.y, Is.EqualTo(88f));
+                Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1640f)));
+                Assert.That(((RectTransform)view.GetChoiceButton(0).transform).sizeDelta.y, Is.EqualTo(136f));
+                Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta.y, Is.EqualTo(136f));
                 Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta,
-                    Is.EqualTo(new Vector2(180f, 72f)));
+                    Is.EqualTo(new Vector2(200f, 136f)));
 
                 view.LayoutForViewportAspect(320f / 568f);
                 Assert.That(view.Pager.IsReading, Is.False);

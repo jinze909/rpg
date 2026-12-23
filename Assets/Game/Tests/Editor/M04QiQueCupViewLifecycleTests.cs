@@ -157,14 +157,14 @@ namespace Rpg.Tests.Editor
                 // Portrait OfferingCup state.
                 view.LayoutForViewportAspect(320f / 800f);
                 view.Pager.FinishAll();
-                Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1480f)));
+                Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1640f)));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(34));
                 Assert.That(view.Dialogue.fontSize, Is.EqualTo(30));
-                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(180f, 72f)));
+                Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(200f, 136f)));
                 Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                 Assert.That(nextLabel.resizeTextForBestFit, Is.False);
                 Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta,
-                    Is.EqualTo(new Vector2(840f, 88f)));
+                    Is.EqualTo(new Vector2(840f, 136f)));
                 AssertNativePortraitRender(canvas,
                     new[] { view.AdvanceButton },
                     new[]
@@ -295,7 +295,7 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y >= 23.5f, Is.True, button.name + " must fit the evidence viewport.");
+                        high.y - low.y >= 43.5f, Is.True, button.name + " must reach 44px inside the evidence viewport.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);
