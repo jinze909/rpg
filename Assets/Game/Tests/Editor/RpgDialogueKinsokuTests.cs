@@ -386,8 +386,10 @@ namespace Rpg.Tests.Editor
                     return false;
                 }
 
+                // Wide enough that the line after the quote ("戊己”。") is short;
+                // narrower boxes split it again and leave the quote no room.
                 float width = 0f;
-                for (float w = 48f; w <= 300f && width == 0f; w++)
+                for (float w = 170f; w <= 400f && width == 0f; w++)
                     if (EndsALineWithOpening(scene, Settings(w, HorizontalWrapMode.Wrap)))
                         width = w;
                 Assert.That(width, Is.GreaterThan(0f), "Find a width where raw UGUI ends a line with an opening quote.");
