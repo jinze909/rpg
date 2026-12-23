@@ -786,7 +786,7 @@ namespace Rpg.Editor
             // tools/localization/strings/st01_playbill.json
             ("st01.playbill.heading", "Next Day, Dusk · A Playbill", "第二天傍晚 · 一张戏单"),
             ("st01.playbill.body", "A new playbill hangs by the warehouse door: the touring troupe opens tonight on White Reed Plain, Liu Ling in the lead.\nDown at the dock, a man is asking for someone quick and quiet to lend a hand at the troupe's back door before the show.\nThey play this one night and leave before dawn.", "货栈门外新贴了一张戏单：巡演戏班今晚在白苇平原开锣，柳翎主演。\n码头上有人在打听，谁手脚利落、嘴又紧，肯在开演前去戏班后门帮个忙。\n戏班只演这一晚，天亮前就走。"),
-            ("st01.playbill.go", "Walk West to White Reed", "往西去白苇平原"),
+            ("st01.playbill.go", "Walk west to White Reed", "往西去白苇平原"),
             ("st01.playbill.skip", "Go to Lu Jun (Miss Tonight's Show)", "去海边找陆钧（错过今晚的戏）"),
             // tools/localization/strings/m10_jingwan.json
             ("walk.m10.board.goal", "Check the ferry notice board.", "去渡口看告示。"),
@@ -834,7 +834,7 @@ namespace Rpg.Editor
             ("m10.jingwan.hall.theater_open", "The Tide Road business at the west-end theater isn't settled. Once the assembly opens, the quay breaks up and that won't be seen to on this visit. Push the door again to go in, or Go On to see to it first.", "西头剧院《潮路》的事还没了结。会盟一开，码头就散了，那边这一趟就顾不上了。再推一次门就进大厅；先去剧院就按“继续”。"),
             ("m10.jingwan.hall.both_open", "The intake window is still lit, and the Tide Road business at the west-end theater isn't settled either. Once the assembly opens, the quay breaks up and neither will be seen to on this visit. Push the door again to go in, or Go On to see to them first.", "接纳处的窗口还亮着，西头剧院《潮路》的事也还没了结。会盟一开，码头就散了，这两件这一趟都办不成了。再推一次门就进大厅；先去办就按“继续”。"),
             ("m10.jingwan.pastry.body", "Qi Que: \"Pastries here cost three times what they do at home. I'm buying.\"", "祁雀：“这里的甜点贵三倍，我买。”"),
-            ("m10.jingwan.close", "Go On", "继续"),
+            ("m10.jingwan.close", "Go on", "继续"),
             // tools/localization/strings/st01_jingwan_theater.json
             ("st01.jingwan.stop.steps", "Theater Steps", "剧院台阶"),
             ("st01.jingwan.stop.backstage", "Stage Door", "后台门"),
@@ -1572,7 +1572,7 @@ namespace Rpg.Editor
             // Source of truth: tools/localization/strings/campaign_ledger.json.
             ("campaign.ledger.action.rest", "Rest until dawn", "休息到天亮"),
             ("campaign.ledger.action.set_out", "Set out · Map", "出发 · 地图"),
-            ("campaign.ledger.action.close", "Close Ledger", "合上名册"),
+            ("campaign.ledger.action.close", "Close ledger", "合上名册"),
             ("campaign.ledger.tab.main", "Main Story", "主线进度"),
             ("campaign.ledger.tab.roster", "Roster Cases ({0}/5)", "名册五案 ({0}/5)"),
             ("campaign.ledger.tab.regional", "Regional Tales ({0}/6)", "地方故事 ({0}/6)"),

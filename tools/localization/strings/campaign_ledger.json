@@ -1,7 +1,7 @@
 {
   "campaign.ledger.action.rest": {"en": "Rest until dawn", "zh": "休息到天亮"},
   "campaign.ledger.action.set_out": {"en": "Set out · Map", "zh": "出发 · 地图"},
-  "campaign.ledger.action.close": {"en": "Close Ledger", "zh": "合上名册"},
+  "campaign.ledger.action.close": {"en": "Close ledger", "zh": "合上名册"},
   "campaign.ledger.tab.main": {"en": "Main Story", "zh": "主线进度"},
   "campaign.ledger.tab.roster": {"en": "Roster Cases ({0}/5)", "zh": "名册五案 ({0}/5)"},
   "campaign.ledger.tab.regional": {"en": "Regional Tales ({0}/6)", "zh": "地方故事 ({0}/6)"},
