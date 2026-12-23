@@ -100,7 +100,10 @@ namespace Rpg.Runtime
             if (lutingOpen && zhonglingOpen)
             {
                 card = new RpgStoryChoiceCardView(parent, HeadingKey, BodyKey,
-                    (LutingKey, GoToLuting), (ZhonglingKey, GoToZhongling), (GoOnKey, GoOn));
+                    (LutingKey, GoToLuting), (ZhonglingKey, GoToZhongling), (GoOnKey, GoOn))
+                {
+                    LargePortraitChoiceTargets = true
+                };
                 RpgInputAdapter.SetUiContext();
                 return true;
             }

@@ -175,7 +175,7 @@ namespace Rpg.Tests.Editor
                 Canvas.ForceUpdateCanvases();
                 Assert.That(card.Choice(ReturnM02SideTripWindow.ZhonglingChoice).GetComponentInChildren<Text>()
                     .rectTransform.anchoredPosition.y, Is.EqualTo(0f).Within(0.01f),
-                    "The taller portrait layout restores the centered label even without an orientation change.");
+                    "The taller portrait layout keeps the centered label.");
                 RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, "m02-side-trips-card-en-320x800", 320, 800);
                 card.LayoutForViewportAspect(320f / 568f);
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
@@ -262,21 +262,28 @@ namespace Rpg.Tests.Editor
         private static void AssertShortPortraitChoices(RpgStoryChoiceCardView card, string locale)
         {
             AssertBodyFits(card, "the short portrait side-trip card (" + locale + ")");
+            const float aspect = 320f / 568f;
+            float pixelsPerUnit = 320f / RpgUiTheme.LogicalCanvasSize(aspect).x;
+            float previousBottom = float.PositiveInfinity;
             var choices = new[] { ReturnM02SideTripWindow.LutingChoice,
                 ReturnM02SideTripWindow.ZhonglingChoice, ReturnM02SideTripWindow.GoOnChoice };
             foreach (int choice in choices)
             {
                 Button button = card.Choice(choice);
                 Assert.That(button.gameObject.activeInHierarchy && button.IsInteractable(), Is.True);
+                RectTransform hitBox = (RectTransform)button.transform;
+                Assert.That(hitBox.rect.height * pixelsPerUnit, Is.GreaterThanOrEqualTo(44f - 0.01f),
+                    locale + " short choice " + choice + " must meet the 44px portrait target floor.");
+                float top = hitBox.anchoredPosition.y + hitBox.rect.height * 0.5f;
+                Assert.That(top, Is.LessThan(previousBottom), locale + " short choices must not overlap.");
+                previousBottom = hitBox.anchoredPosition.y - hitBox.rect.height * 0.5f;
                 Text label = button.GetComponentInChildren<Text>();
                 Assert.That(label.text, Is.Not.Empty);
-                float expectedCenterY = choice == ReturnM02SideTripWindow.ZhonglingChoice ? 12f : 0f;
                 Assert.That(label.rectTransform.anchoredPosition.y,
-                    Is.EqualTo(expectedCenterY).Within(0.01f), locale + " short choice " + choice);
-                RectTransform hitBox = (RectTransform)button.transform;
-                Assert.That(label.preferredHeight + Mathf.Abs(expectedCenterY) * 2f,
+                    Is.EqualTo(0f).Within(0.01f), locale + " short choice " + choice);
+                Assert.That(label.preferredHeight,
                     Is.LessThanOrEqualTo(hitBox.rect.height),
-                    "The centered single line must keep breathing room inside its unchanged button.");
+                    "The centered single line must keep breathing room inside its button.");
                 Assert.That(label.preferredHeight,
                     Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
                     locale + " choice " + choice + " shows its last line.");
