@@ -142,6 +142,8 @@ namespace Rpg.Tests.Editor
                         RectTransform back = root.GetComponentsInChildren<RectTransform>(true)
                             .Single(rect => rect.gameObject.name == "M05 return to quay");
                         Text backLabel = back.GetComponentInChildren<Text>(true);
+                        Canvas hudCanvas = journal.GetComponentInParent<Canvas>();
+                        Assert.That(hudCanvas, Is.Not.Null);
                         RectTransform promptPlate = root.GetComponentsInChildren<RectTransform>(true)
                             .Single(rect => rect.gameObject.name == "M05 survey hint");
                         Text promptLabel = promptPlate.GetComponentInChildren<Text>(true);
@@ -155,15 +157,17 @@ namespace Rpg.Tests.Editor
                             .GetComponent<CanvasScaler>();
                         Assert.That(minimapScaler, Is.Not.Null);
 
-                        foreach (float aspect in new[] { 320f / 800f, 9f / 16f })
+                        foreach (float aspect in new[] { 320f / 800f, 320f / 568f, 9f / 16f })
                         {
                             Assert.That(M05HarborSurvey.IsNarrowPortrait(aspect), Is.True);
                             survey.LayoutForViewportAspect(aspect);
                             survey.Session.MinimapHud.LayoutCompassForViewportAspect(aspect);
                             Canvas.ForceUpdateCanvases();
 
-                            Assert.That(journal.sizeDelta, Is.EqualTo(new Vector2(560f, 108f)));
-                            Assert.That(back.sizeDelta, Is.EqualTo(new Vector2(560f, 108f)));
+                            Assert.That(journal.sizeDelta, Is.EqualTo(new Vector2(560f, 132f)));
+                            Assert.That(back.sizeDelta, Is.EqualTo(new Vector2(560f, 132f)));
+                            Assert.That(journal.sizeDelta.y * 320f / 960f, Is.GreaterThanOrEqualTo(44f - 0.1f));
+                            Assert.That(back.sizeDelta.y * 320f / 960f, Is.GreaterThanOrEqualTo(44f - 0.1f));
                             Assert.That(journalLabel.fontSize, Is.EqualTo(M05HarborSurvey.NarrowPortraitButtonFontSize));
                             Assert.That(backLabel.fontSize, Is.EqualTo(M05HarborSurvey.NarrowPortraitButtonFontSize));
                             Assert.That(promptPlate.sizeDelta, Is.EqualTo(new Vector2(880f, 168f)));
@@ -202,6 +206,13 @@ namespace Rpg.Tests.Editor
                             AssertLabelNotClipped(journalLabel, $"journal ({lang}, {aspect:F2})");
                             AssertLabelNotClipped(backLabel, $"back ({lang}, {aspect:F2})");
                             AssertLabelNotClipped(promptLabel, $"prompt ({lang}, {aspect:F2})");
+
+                            if (Mathf.Approximately(aspect, 320f / 568f))
+                            {
+                                string locale = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                                RpgFrameCapture.CaptureOverlayCanvasAt(
+                                    hudCanvas, "m05-harbor-survey-hud-" + locale + "-320x568", 320, 568);
+                            }
                         }
 
                         foreach (float aspect in new[] { 16f / 9f, 21f / 9f, 4f / 3f })

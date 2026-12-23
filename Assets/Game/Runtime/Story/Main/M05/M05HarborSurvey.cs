@@ -103,10 +103,10 @@ namespace Rpg.Runtime
                 return;
             narrowPortraitHud = portrait;
 
-            Vector2 buttonSize = portrait ? new Vector2(560f, 108f) : new Vector2(234f, 44f);
+            Vector2 buttonSize = portrait ? new Vector2(560f, 132f) : new Vector2(234f, 44f);
             float buttonX = portrait ? 298f : 133f;
-            float firstY = portrait ? -72f : -38f;
-            float stepY = portrait ? 124f : 50f;
+            float firstY = portrait ? -84f : -38f;
+            float stepY = portrait ? 148f : 50f;
             int buttonFont = portrait ? NarrowPortraitButtonFontSize : LandscapeButtonFontSize;
             int buttonMinFont = portrait ? 26 : 10;
             ApplyControlLayout(journalButton, journalLabel, buttonSize,
