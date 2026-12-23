@@ -68,7 +68,8 @@ namespace Rpg.Tests.Editor
 
                 var reopenedBench = (RpgStoryChoiceCardView)trip.OpenBench();
                 Assert.That(reopenedBench, Is.Not.Null);
-                Assert.That(reopenedBench.BodyKey, Is.EqualTo(M10JingwanArrival.MatchedKey));
+                Assert.That(reopenedBench.BodyKey,
+                    Is.EqualTo(M10JingwanArrival.MatchedFor(trip.RuiyaOutcome == M09RuiyaOutcome.Rescued)));
                 AssertShortPortraitChoice(trip, reopenedBench, "m10-bench-reopen");
                 reopenedBench.Choice(0).onClick.Invoke();
                 Assert.That(trip.ActiveCard, Is.Null);
