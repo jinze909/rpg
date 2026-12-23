@@ -268,7 +268,7 @@ namespace Rpg.Runtime
             string body = road == ST04RoadResolution.KillAdultsAndCloseWell ? EndingCloseWellKey
                 : road == ST04RoadResolution.PreserveRainWallAndCloseRoad ? EndingKeepWallKey
                 : EndingLongRoadKey;
-            holder.Current = Card(EndingHeadingKey, body, (EndingLeaveKey, LeaveZhongling));
+            holder.Current = Card(EndingHeadingKey, body, true, (EndingLeaveKey, LeaveZhongling));
             present?.Invoke(holder);
         }
 
@@ -282,10 +282,17 @@ namespace Rpg.Runtime
 
         // ------------------------------------------------------------ cards
 
-        private RpgStoryChoiceCardView Card(string heading, string body, params (string, Action)[] choices)
+        private RpgStoryChoiceCardView Card(string heading, string body, params (string, Action)[] choices) =>
+            Card(heading, body, false, choices);
+
+        private RpgStoryChoiceCardView Card(string heading, string body, bool tall, params (string, Action)[] choices)
         {
             CloseCard();
-            card = new RpgStoryChoiceCardView(parent, heading, body, choices);
+            card = new RpgStoryChoiceCardView(parent, heading, body, choices)
+            {
+                Tall = tall,
+                LargePortraitChoiceTargets = true
+            };
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(card.Panel);
             RpgInputAdapter.SetUiContext();
             return card;
