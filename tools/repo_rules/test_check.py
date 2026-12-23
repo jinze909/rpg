@@ -282,6 +282,16 @@ class Localization(Repo):
         self.real_tables('"Qi Que said, \\"I see,\\" and didn\'t ask."', '"祁雀说：\u201c知道了。\u201d"')
         self.assertEqual(check.check_localization(), [])
 
+    def test_english_heading_separator_follows_chinese(self):
+        self.real_tables('"ZHONGLING \u2014 THE OLD BELL"', '"\u949f\u5cad \u00b7 \u5e9f\u949f"')
+        self.assertEqual(check.check_localization(),
+                         ["loc: a.b heading separates with \u2014 where Chinese uses \u00b7; "
+                          "English story headings use ' \u00b7 ' like the Chinese"])
+        self.real_tables('"ZHONGLING \u00b7 THE OLD BELL"', '"\u949f\u5cad \u00b7 \u5e9f\u949f"')
+        self.assertEqual(check.check_localization(), [])
+        self.real_tables('"He paused \u2014 then left."', '"\u4ed6\u505c\u4e86\u505c\u3002"')
+        self.assertEqual(check.check_localization(), [])
+
     def test_source_json_matches_tables(self):
         self.real_tables("Inspect", "查看")
         self.write("tools/localization/strings/x.json", '{"a.b": {"en": "[Interact] Inspect", "zh": "查看"}, "c.d": {"en": "x"}}')
