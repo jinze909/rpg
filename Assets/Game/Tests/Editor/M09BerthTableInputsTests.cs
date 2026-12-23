@@ -319,11 +319,15 @@ namespace Rpg.Tests.Editor
                 together = new M08FirstWorldNoticeView(root.transform, () => true, shenContinuesTogether: true);
                 without = new M08FirstWorldNoticeView(root.transform, () => true);
                 Assert.That(together.ShowsShenLine, Is.True);
-                Assert.That(together.Notice.text, Does.StartWith(M08FirstWorldNoticeView.ShenLineEnglish));
+                // Her line closes the evening page read before the notice.
+                Assert.That(together.EveningPending, Is.True);
+                Assert.That(without.EveningPending, Is.False);
+                Assert.That(together.Evening.text, Does.EndWith(M08FirstWorldNoticeView.ShenLineEnglish));
                 Assert.That(without.Notice.text, Does.Not.Contain("still going with you"));
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(together.Notice.text, Does.StartWith("沈砾：这一趟，我还跟你走。"));
+                Assert.That(together.Evening.text, Does.EndWith("沈砾：这一趟，我还跟你走。"));
                 Assert.That(together.Notice.text, Does.Contain("回澜关加收通行税"));
+                Assert.That(together.Notice.text, Does.Not.Contain("这一趟，我还跟你走"));
                 Assert.That(without.Notice.text, Does.Not.Contain("这一趟，我还跟你走"));
             }
             finally

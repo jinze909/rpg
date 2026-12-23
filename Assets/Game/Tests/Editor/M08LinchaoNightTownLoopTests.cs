@@ -346,6 +346,8 @@ namespace Rpg.Tests.Editor
                     notice.LayoutForViewportAspect);
 
                 Assert.That(notice.ShowsShenLine, Is.True);
+                yield return ClickWhenReady(host, null, () => notice.ReadOnButton);
+                Assert.That(notice.EveningPending, Is.False);
                 yield return ClickWhenReady(host, null, () => notice.AcknowledgeButton);
                 Assert.That(M08FirstWorldNoticeFacts.TryRead(read, out bool noticeRead) && noticeRead, Is.True);
                 yield return Frames(host, 2);

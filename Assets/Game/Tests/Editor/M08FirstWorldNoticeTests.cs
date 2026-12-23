@@ -13,7 +13,7 @@ namespace Rpg.Tests.Editor
             return key => values.TryGetValue(key, out int v) ? v : 0;
         }
 
-        private static void SeedVerifiedM08Winch(Dictionary<string, int> values)
+        internal static void SeedVerifiedM08Winch(Dictionary<string, int> values)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -297,7 +297,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void LandscapeNoticeBoxFitsShenLiDivisionLineAtFullFontSize()
+        public void LandscapeEveningPageFitsShenLiDivisionLineAtFullFontSize()
         {
             var root = new GameObject("M08 landscape notice height");
             string language = RpgUiLocalization.Language;
@@ -311,16 +311,16 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(lang);
                     AssertNoticeLayout(view, 16f / 9f);
-                    Rect rect = view.Notice.rectTransform.rect;
-                    TextGenerationSettings settings = view.Notice.GetGenerationSettings(rect.size);
+                    Rect rect = view.Evening.rectTransform.rect;
+                    TextGenerationSettings settings = view.Evening.GetGenerationSettings(rect.size);
                     settings.resizeTextForBestFit = false;
                     settings.fontSize = 16;
                     settings.verticalOverflow = VerticalWrapMode.Overflow;
                     settings.scaleFactor = 1f;
                     var generator = new TextGenerator();
-                    float preferredHeight = generator.GetPreferredHeight(view.Notice.text, settings);
+                    float preferredHeight = generator.GetPreferredHeight(view.Evening.text, settings);
                     Assert.That(preferredHeight, Is.LessThanOrEqualTo(rect.height),
-                        "Landscape notice box should hold Shen Li's division line and the toll notice at 16pt (" + lang + ").");
+                        "The landscape evening page should hold the next boat's plan and Shen Li's division line at 16pt (" + lang + ").");
                 }
             }
             finally
@@ -377,6 +377,9 @@ namespace Rpg.Tests.Editor
                 var view = host.ActiveView;
                 Assert.That(view.Notice.text, Does.Contain("Huilan Pass"));
                 Assert.That(view.CaseList.text, Does.Contain("Ding Yue"));
+                // Turn from the evening before to the dawn notice itself.
+                view.ReadOnButton.onClick.Invoke();
+                Assert.That(view.EveningPending, Is.False);
                 foreach (float aspect in new[] { 9f / 16f, 16f / 9f, 32f / 9f })
                 {
                     Assert.DoesNotThrow(() => view.LayoutForViewportAspect(aspect));

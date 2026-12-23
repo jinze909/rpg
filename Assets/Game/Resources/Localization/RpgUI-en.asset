@@ -13330,6 +13330,18 @@ MonoBehaviour:
     m_Localized: "Keep listening"
     m_Metadata:
       m_Items: []
+  - m_Id: 6652145385500518
+    m_Localized: "The first round of homecomings ends here.\nBefore you head out, Shen Li spreads the plan for the next boat on the table for you: which boat, which day, who it picks up. She points out the line for Olin's family and says she promised him back in Chiyan. Then she turns the book around and pushes it across to you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4613048679506545
+    m_Localized: "The next morning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4982650232378663
+    m_Localized: "LINCHAO · THE COURTYARD"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

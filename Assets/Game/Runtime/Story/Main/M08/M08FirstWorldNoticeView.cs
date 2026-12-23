@@ -20,6 +20,13 @@ namespace Rpg.Runtime
         private readonly Text caseList;
         private readonly Button acknowledgeButton;
         private readonly Text acknowledgeLabel;
+        // SCENE_SCRIPT_M08 四: the evening before the notice, over the next
+        // boat's plan, with Shen Li's "这一趟，我还跟你走". Read first, then
+        // "第二天一早" turns to the notice.
+        private readonly Text evening;
+        private readonly Button readOnButton;
+        private readonly Text readOnLabel;
+        private bool eveningPending;
         private Func<bool> acknowledge;
         private readonly bool shenContinuesTogether;
         private bool acknowledging;
@@ -36,8 +43,12 @@ namespace Rpg.Runtime
         public Text Notice => notice;
         public Text CaseList => caseList;
         public Button AcknowledgeButton => acknowledgeButton;
+        public Text Evening => evening;
+        public Button ReadOnButton => readOnButton;
+        /// <summary>The evening page is showing; the notice comes after it.</summary>
+        public bool EveningPending => eveningPending;
         public bool IsDelivered => delivered;
-        /// <summary>Shen Li's "这一趟，我还跟你走" opens the notice text (SCENE_SCRIPT_M08.md section four).</summary>
+        /// <summary>Shen Li's "这一趟，我还跟你走" closes the evening page before the notice (SCENE_SCRIPT_M08.md section four).</summary>
         public bool ShowsShenLine => shenContinuesTogether;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
@@ -47,6 +58,7 @@ namespace Rpg.Runtime
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.acknowledge = acknowledge ?? throw new ArgumentNullException(nameof(acknowledge));
             this.shenContinuesTogether = shenContinuesTogether;
+            eveningPending = shenContinuesTogether;
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M08 first world notice canvas", 140).gameObject;
 
             var holder = new GameObject("M08 chapter notice bottom panel", typeof(RectTransform));
@@ -79,6 +91,14 @@ namespace Rpg.Runtime
                 "M08 read toll notice", new Vector2(0f, -127f),
                 new Vector2(474f, 38f), 14, out acknowledgeLabel);
             acknowledgeButton.onClick.AddListener(TryAcknowledge);
+            evening = RpgUiTheme.CreateLabel(panel, 16,
+                new Vector2(0f, 7.5f), new Vector2(838f, 205f), ink);
+            evening.alignment = TextAnchor.UpperLeft;
+            evening.horizontalOverflow = HorizontalWrapMode.Wrap;
+            readOnButton = RpgUiTheme.CreateButton(panel,
+                "M08 evening read on", new Vector2(0f, -127f),
+                new Vector2(474f, 38f), 14, out readOnLabel);
+            readOnButton.onClick.AddListener(ReadOn);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             RpgUiLocalization.Changed += Refresh;
@@ -119,6 +139,14 @@ namespace Rpg.Runtime
             SetRect((RectTransform)acknowledgeButton.transform, 0f, portrait ? -468f : -127f,
                 portrait ? 838f : 474f, portrait ? (shortPortrait ? 132f : 72f) : 38f);
             SetType(acknowledgeLabel, portrait ? 28 : 14);
+
+            // The evening page reads in the notice and roster area together.
+            SetRect(evening.rectTransform, 0f, portrait ? 35f + shortHalfLift : 7.5f, 838f, portrait ? 834f : 205f);
+            evening.resizeTextForBestFit = !portrait;
+            SetType(evening, portrait ? 30 : 16);
+            SetRect((RectTransform)readOnButton.transform, 0f, portrait ? -468f : -127f,
+                portrait ? 838f : 474f, portrait ? (shortPortrait ? 132f : 72f) : 38f);
+            SetType(readOnLabel, portrait ? 28 : 14);
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -140,22 +168,39 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = notice.font = caseList.font =
-                acknowledgeLabel.font = font;
+                acknowledgeLabel.font = evening.font = readOnLabel.font = font;
 
-            heading.text = Copy("m08.world_notice.heading", zh);
+            bool showEvening = eveningPending && !delivered;
+            heading.text = Copy(showEvening ? "m08.world_notice.evening_heading" : "m08.world_notice.heading", zh);
             // The evening before the notice, over the next boat's plan
             // (SCENE_SCRIPT_M08.md section four, standard path only).
-            string shenLine = !shenContinuesTogether ? string.Empty
-                : zh ? ShenLineChinese + "\n" : ShenLineEnglish + "\n";
-            notice.text = shenLine + Copy("m08.world_notice.notice", zh);
+            evening.text = Copy("m08.world_notice.evening", zh) + "\n" +
+                (zh ? ShenLineChinese : ShenLineEnglish);
+            readOnLabel.text = Copy("m08.world_notice.read_on", zh);
+            notice.text = Copy("m08.world_notice.notice", zh);
             caseList.text = Copy("m08.world_notice.case_list", zh);
             acknowledgeLabel.text = Copy("m08.world_notice.acknowledge", zh);
+            evening.gameObject.SetActive(showEvening);
+            readOnButton.gameObject.SetActive(showEvening);
+            notice.gameObject.SetActive(!showEvening);
+            caseList.gameObject.SetActive(!showEvening);
             bool canAcknowledge = !delivered && !acknowledging;
-            acknowledgeButton.gameObject.SetActive(!delivered);
+            acknowledgeButton.gameObject.SetActive(!delivered && !showEvening);
             acknowledgeButton.interactable = canAcknowledge;
-            if (canAcknowledge)
+            if (showEvening)
+                RpgInputAdapter.KeepDialogFocus(
+                    canvasObject.transform, readOnButton);
+            else if (canAcknowledge)
                 RpgInputAdapter.KeepDialogFocus(
                     canvasObject.transform, acknowledgeButton);
+        }
+
+        private void ReadOn()
+        {
+            if (disposed || !eveningPending || IsDestroyedExternally())
+                return;
+            eveningPending = false;
+            Refresh();
         }
 
         private static string Copy(string key, bool chinese) =>
@@ -200,7 +245,8 @@ namespace Rpg.Runtime
             return canvasObject == null || panel == null ||
                 panelBorder == null || panelBacking == null ||
                 heading == null || notice == null || caseList == null ||
-                acknowledgeButton == null || acknowledgeLabel == null;
+                acknowledgeButton == null || acknowledgeLabel == null ||
+                evening == null || readOnButton == null || readOnLabel == null;
         }
 
         public void Dispose()
@@ -211,6 +257,8 @@ namespace Rpg.Runtime
             RpgUiLocalization.Changed -= Refresh;
             if (acknowledgeButton != null)
                 acknowledgeButton.onClick.RemoveAllListeners();
+            if (readOnButton != null)
+                readOnButton.onClick.RemoveAllListeners();
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
         }
     }
