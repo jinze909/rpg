@@ -103,7 +103,10 @@ namespace Rpg.Runtime
                 return null;
             }
             detour.card = new RpgStoryChoiceCardView(parent, HeadingKey, BodyKey,
-                (GoKey, detour.GoToLuting), (SkipKey, detour.GoOn));
+                (GoKey, detour.GoToLuting), (SkipKey, detour.GoOn))
+            {
+                LargePortraitChoiceTargets = true
+            };
             detour.Tick(0f);
             return detour;
         }
@@ -171,7 +174,11 @@ namespace Rpg.Runtime
                 saved.HasValue && saved.Value.LockRescue == ST02LockRescueMethod.DismantleLanternFrame
                 ? EndingDismantledKey
                 : EndingBracedKey;
-            card = new RpgStoryChoiceCardView(parent, EndingHeadingKey, body, (EndingCloseKey, GoOn));
+            card = new RpgStoryChoiceCardView(parent, EndingHeadingKey, body, (EndingCloseKey, GoOn))
+            {
+                Tall = true,
+                LargePortraitChoiceTargets = true
+            };
             RpgInputAdapter.SetUiContext();
         }
 
