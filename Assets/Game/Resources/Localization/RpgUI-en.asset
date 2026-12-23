@@ -6051,7 +6051,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268842
-    m_Localized: "Close Ledger"
+    m_Localized: "Close ledger"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268843
@@ -10691,7 +10691,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270006
-    m_Localized: "Walk West to White Reed"
+    m_Localized: "Walk west to White Reed"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270007
@@ -10843,7 +10843,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270044
-    m_Localized: "Go On"
+    m_Localized: "Go on"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270045
@@ -11811,7 +11811,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270287
-    m_Localized: "Go On"
+    m_Localized: "Go on"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270288
@@ -11931,7 +11931,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270317
-    m_Localized: "Not This Year"
+    m_Localized: "Not this year"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270318
@@ -11959,7 +11959,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270324
-    m_Localized: "Not Now"
+    m_Localized: "Not now"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270325
