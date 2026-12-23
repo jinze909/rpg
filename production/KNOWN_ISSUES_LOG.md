@@ -249,6 +249,7 @@
 - 同行闲聊“夜航｜祁雀”（2026-12-23，分支 `codex/pending/m09-qi-que-hush`）。BANTER_LINES 航行与雾里祁雀那句“全船静音。现在谁的肚子叫，下一顿谁洗碗。”原先没有进游戏。现在 M09 东岸夜航第一页在“所有人都趴低了”之后播出，只在床位表用了祁雀的载货航次（她这一趟就在自己船上）时出现；没有别的存档能说明她在不在这班船上，所以不在其他夜航里播。顺带核对了 BANTER_LINES 其余各条：除“小七与欧林（锁）”外都已在游戏里（M06–M16 各处），锁那一段还没找到小七和欧林都在、又在看锁的场面。`M09QiQuePastryTests` 加了这一句的顺序和缺席断言。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准。
 - M06 泵房里的锁（2026-12-23，分支 `codex/pending/m06-oulin-lock-scores`）。上一条说同行闲聊表只差“小七与欧林（锁）”，其实这段就在 SCENE_SCRIPT_M06 二·泵房里，游戏里压成了一问一答（“那把几分？”“那把不评。”）。现在 `m06.pump_reunion.pump_crew.body` 照原稿补回“这把锁几分？”“三分。”“你上回说它五分。”“上回我心情好。”、那把暗锁是欧林被人拿家里人要挟逼着修的、以及沈砾用扳手柄轻敲小七后脑勺（`RpgLocalizationSetup` 同步）。同行闲聊表至此全部在游戏里。新增 `M06OulinLockScoresTests`。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准。
 - M12 陆钧“回家的路”（2026-12-23，分支 `codex/pending/m12-lu-road-home`）。SCENE_SCRIPT_M12 一·钟楼下对质里，陆钧摆出名单、船票、借据之后把手按在名单上说“这里面的名字，原先都等着一条回家的路。这是我给他们找的。”，原先 `m12.bridge_truth.tower.body_3` 直接跳到你放下自己那页纸。现在照原稿补上（`RpgLocalizationSetup` 同步），新增 `M12LuRoadHomeTests`。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准。
+- RC-05 郑沅“替我尽孝的人”（2026-12-23，分支 `codex/pending/rc05-zheng-yuan-roof`）。SCENE_SCRIPT_RC05 三·与 RC-02 的交叉写明：已知 RC-02 里石棱照顾郑母，郑沅才说“我听说镜湾家里有人在照顾我娘，连屋顶都修了三次……也不知道怎么面对那个替我尽孝的人”，回应是“等你自己愿意了，再去镜湾”；RC-02 尚未调查时只谈母亲、回应“再下山”。游戏原先只有后一种。现在 RC-02 已结案（结案要求听过石棱的屋顶自白）时播前一种，新键 `rc05.third_squad.answer.scout_verified_after_rc02`，`RC05ThirdSquadHost.HeardShiLengRoof` 读 RC-02 记录传给面板。“你在镜湾听过那个故事”这一句的追问方式没有改。新增 `RC05ZhengYuanRoofTests`。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准。
 
 ## M07-VOYAGE-001 · M07 回航一节已实现，续玩与 M08 入口已接上，几处剧本出入待办（2026-12-13 更新）
 

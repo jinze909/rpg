@@ -108,11 +108,18 @@ namespace Rpg.Runtime
                 zhengYuanTestimonyConfirmed,
                 SkirmishEvidence,
                 HandleResolutionSubmitted,
-                StartSkirmish);
+                StartSkirmish,
+                HeardShiLengRoof);
             return true;
         }
 
         private bool SkirmishEvidence() => skirmishWon || skirmishTriggered();
+
+        // RC-05 三: Zheng Yuan names the roof and the man who stood in for
+        // him only when RC-02 was settled, which needs Shi Leng's confession.
+        internal bool HeardShiLengRoof() =>
+            RC02ZhengYuanFacts.TryRead(getInt, out RC02ZhengYuanRecord? rc02) &&
+            rc02.HasValue && rc02.Value.RoofConfessionHeard;
 
         private IDisposable StartSkirmish(Action<bool> finished)
         {

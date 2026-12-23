@@ -13303,6 +13303,10 @@ MonoBehaviour:
     m_Key: m09.east_shore.fog.qi_que_hush
     m_Metadata:
       m_Items: []
+  - m_Id: 4851264242670795
+    m_Key: rc05.third_squad.answer.scout_verified_after_rc02
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1204,6 +1204,7 @@ namespace Rpg.Tests.Editor
             "st02.river_lanterns.workshops.one_left",
             "st02.river_lanterns.title.workshops",
             "rc05.third_squad.answer.scout_verified",
+            "rc05.third_squad.answer.scout_verified_after_rc02",
             "rc05.third_squad.answer.scout_silent",
             "rc05.third_squad.answer.old_woman",
             "rc05.third_squad.mill.stay_in_hills",

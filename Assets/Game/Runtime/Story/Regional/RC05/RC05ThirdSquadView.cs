@@ -28,6 +28,9 @@ namespace Rpg.Runtime
         // Starts the mountain-trail skirmish; reports true once it was won,
         // false when the player backed off. Null offers no fight.
         private readonly Func<Action<bool>, IDisposable> startSkirmish;
+        // RC-02 was settled, so Shi Leng's roof confession was heard: Zheng
+        // Yuan has heard of the man looking after his mother (RC-05 三).
+        private readonly Func<bool> heardShiLengRoof;
         private IDisposable activeSkirmish;
         // The morning both parties reach the mill and hands go to blades.
         private bool standoff;
@@ -97,9 +100,11 @@ namespace Rpg.Runtime
             Func<bool> zhengYuanTestimonyConfirmed,
             Func<bool> skirmishTriggered,
             Action<RC05Resolution> onResolutionSubmitted,
-            Func<Action<bool>, IDisposable> startSkirmish)
+            Func<Action<bool>, IDisposable> startSkirmish,
+            Func<bool> heardShiLengRoof = null)
         {
             this.startSkirmish = startSkirmish;
+            this.heardShiLengRoof = heardShiLengRoof;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.boatmanCountMatched = boatmanCountMatched ??
@@ -327,7 +332,7 @@ namespace Rpg.Runtime
                 case RC05Stage.MillMeeting:
                     heading.text = Copy("rc05.third_squad.title.mill", zh);
                     body.text = lastMillQuestion.HasValue
-                        ? MillAnswer(lastMillQuestion.Value, lastMillAnswered, zh)
+                        ? MillAnswer(lastMillQuestion.Value, lastMillAnswered, heardShiLengRoof?.Invoke() == true, zh)
                         : MillMeetingScene(zh);
 
                     if (session.OldWomanStoneTriggered)
@@ -392,13 +397,15 @@ namespace Rpg.Runtime
             return Copy("rc05.third_squad.mill.stay_in_hills", zh);
         }
 
-        private static string MillAnswer(int question, bool answered, bool zh)
+        internal static string MillAnswer(int question, bool answered, bool heardShiLengRoof, bool zh)
         {
             if (question == 0)
                 return Copy("rc05.third_squad.answer.old_woman", zh) + StayInHillsLine(zh);
             if (!answered)
                 return Copy("rc05.third_squad.answer.scout_silent", zh);
-            return Copy("rc05.third_squad.answer.scout_verified", zh);
+            return Copy(heardShiLengRoof
+                ? "rc05.third_squad.answer.scout_verified_after_rc02"
+                : "rc05.third_squad.answer.scout_verified", zh);
         }
 
         // M9: copy lives in tools/localization/strings/rc05_third_squad.json and the saved
