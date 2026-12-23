@@ -23,6 +23,10 @@ namespace Rpg.Runtime
         private const float NarrowPortraitModalWidth = 1220f;
         private const float NarrowPortraitMaxModalHeight = 2800f;
         private const float NarrowPortraitModalHeightFraction = 0.90f;
+        // CanvasScaler uses 1280x720 Expand (scale = 0.25 at 320px width), so 180u >= 45.0px.
+        private const float NarrowPortraitMinTouchTargetHeight = 180f;
+        private const float NarrowPortraitDefaultRowsAnchorMinY = 0.190f;
+        private const float NarrowPortraitDefaultRowsAnchorMaxY = 0.615f;
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
         private readonly RpgMapFieldSupplyUseService _supplyUseService;
@@ -71,6 +75,8 @@ namespace Rpg.Runtime
         private bool _visible;
         private bool _disposed;
         private bool _isNarrowPortraitLayout;
+        private float _narrowPortraitRowsAnchorMinY = NarrowPortraitDefaultRowsAnchorMinY;
+        private float _narrowPortraitRowsAnchorMaxY = NarrowPortraitDefaultRowsAnchorMaxY;
 
         public bool IsVisible => !IsDisposed && _visible;
         public bool IsNarrowPortraitLayout => _isNarrowPortraitLayout;
@@ -477,8 +483,30 @@ namespace Rpg.Runtime
             IReadOnlyList<RpgExpandedMapSpec> specs = RpgExpandedWorldScale.AllSpecs;
             if (narrowPortrait)
             {
-                _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
-                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.935f), new Vector2(0.96f, 0.980f));
+                Vector2 modalSize = ResolveNarrowPortraitModalSize(viewportAspect);
+                _modalRect.sizeDelta = modalSize;
+                float safeModalHeight = Mathf.Max(1f, modalSize.y);
+                float destBtnHeight = Mathf.Max(0.060f, NarrowPortraitMinTouchTargetHeight / safeModalHeight);
+                float destRow0MaxY = 0.934f;
+                float destRow0MinY = destRow0MaxY - destBtnHeight;
+                float destRow1MaxY = destRow0MinY - 0.008f;
+                float destRow1MinY = destRow1MaxY - destBtnHeight;
+                float summaryMaxY = destRow1MinY - 0.008f;
+                float summaryMinY = summaryMaxY - 0.092f;
+                float feedbackMaxY = summaryMinY - 0.006f;
+                float feedbackMinY = feedbackMaxY - 0.052f;
+
+                float actionBtnHeight = Mathf.Max(0.070f, NarrowPortraitMinTouchTargetHeight / safeModalHeight);
+                float bottomActionMinY = 0.018f;
+                float bottomActionMaxY = bottomActionMinY + actionBtnHeight;
+                float provisionMinY = bottomActionMaxY + 0.008f;
+                float provisionMaxY = provisionMinY + actionBtnHeight;
+                float rowsMinY = provisionMaxY + 0.010f;
+                float rowsMaxY = feedbackMinY - 0.008f;
+                _narrowPortraitRowsAnchorMinY = rowsMinY;
+                _narrowPortraitRowsAnchorMaxY = rowsMaxY;
+
+                SetRectAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.942f), new Vector2(0.96f, 0.986f));
                 UpdateHeaderFit();
 
                 for (int i = 0; i < specs.Count; i++)
@@ -492,23 +520,23 @@ namespace Rpg.Runtime
                     int col = i % 2;
                     float xMin = col == 0 ? 0.04f : 0.51f;
                     float xMax = col == 0 ? 0.49f : 0.96f;
-                    float yMax = row == 0 ? 0.925f : 0.858f;
-                    float yMin = row == 0 ? 0.865f : 0.798f;
+                    float yMax = row == 0 ? destRow0MaxY : destRow1MaxY;
+                    float yMin = row == 0 ? destRow0MinY : destRow1MinY;
                     SetButtonLayout(btn, new Vector2(xMin, yMin), new Vector2(xMax, yMax), 44);
                 }
 
-                SetRectAnchors(_summaryBannerRect, new Vector2(0.04f, 0.690f), new Vector2(0.96f, 0.788f));
+                SetRectAnchors(_summaryBannerRect, new Vector2(0.04f, summaryMinY), new Vector2(0.96f, summaryMaxY));
                 UpdateSummaryBannerFit();
 
-                SetRectAnchors(_feedbackText.rectTransform, new Vector2(0.04f, 0.625f), new Vector2(0.96f, 0.682f));
+                SetRectAnchors(_feedbackText.rectTransform, new Vector2(0.04f, feedbackMinY), new Vector2(0.96f, feedbackMaxY));
                 _feedbackText.fontSize = 40;
 
-                SetRectAnchors(_rowsRect, new Vector2(0.04f, 0.190f), new Vector2(0.96f, 0.615f));
+                SetRectAnchors(_rowsRect, new Vector2(0.04f, rowsMinY), new Vector2(0.96f, rowsMaxY));
 
-                SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, 0.105f), new Vector2(0.96f, 0.175f), 44);
+                SetButtonLayout(_autoProvisionButton, new Vector2(0.04f, provisionMinY), new Vector2(0.96f, provisionMaxY), 44);
                 UpdateAutoProvisionButtonFit();
-                SetButtonLayout(_departFirstLegButton, new Vector2(0.04f, 0.025f), new Vector2(0.49f, 0.095f), 44);
-                SetButtonLayout(_closeButton, new Vector2(0.51f, 0.025f), new Vector2(0.96f, 0.095f), 44);
+                SetButtonLayout(_departFirstLegButton, new Vector2(0.04f, bottomActionMinY), new Vector2(0.49f, bottomActionMaxY), 44);
+                SetButtonLayout(_closeButton, new Vector2(0.51f, bottomActionMinY), new Vector2(0.96f, bottomActionMaxY), 44);
             }
             else
             {
@@ -564,14 +592,14 @@ namespace Rpg.Runtime
         }
 
         private static float FitPortraitRowHeight(
-            float preferredHeight, float spacing, int rowCount, float modalHeight)
+            float preferredHeight, float spacing, int rowCount, float modalHeight, float rowsHeightFraction)
         {
             if (rowCount <= 0)
             {
                 return preferredHeight;
             }
 
-            float maxHeight = (0.615f - 0.190f) * modalHeight;
+            float maxHeight = Mathf.Max(0.1f, rowsHeightFraction) * modalHeight;
             float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
             if (totalHeight <= maxHeight)
             {
@@ -702,7 +730,12 @@ namespace Rpg.Runtime
 
             float spacing = _isNarrowPortraitLayout ? 24f : 8f;
             float rowHeight = _isNarrowPortraitLayout
-                ? FitPortraitRowHeight(320f, spacing, _lastItinerary.Legs.Count, _modalRect.sizeDelta.y)
+                ? FitPortraitRowHeight(
+                    320f,
+                    spacing,
+                    _lastItinerary.Legs.Count,
+                    _modalRect.sizeDelta.y,
+                    _narrowPortraitRowsAnchorMaxY - _narrowPortraitRowsAnchorMinY)
                 : 70f;
             for (int i = 0; i < _lastItinerary.Legs.Count; i++)
             {
