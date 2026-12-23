@@ -30,7 +30,12 @@ namespace Rpg.Runtime
         private const float MinStackedTabModalHeight = 2400f;
         private const float NarrowPortraitModalHeightFraction = 0.90f;
         private const float NarrowPortraitRowsAnchorMinY = 0.025f;
-        private const float NarrowPortraitRowsAnchorMaxY = 0.695f;
+        private const float NarrowPortraitTabAnchorMaxY = 0.900f;
+        private const float NarrowPortraitDefaultButtonHeightFraction = 0.055f;
+        private const float NarrowPortraitSummaryHeightFraction = 0.063f;
+        private const float NarrowPortraitSectionGapFraction = 0.008f;
+        // 180 logical units at 1280x720 Expand = 45.0 px on 320x568 / 320x800 (>= 44 px touch target).
+        private const float NarrowPortraitMinTouchTargetHeight = 180f;
         private static readonly Vector2 LegacyModalSize = new Vector2(740f, 490f);
 
         private readonly RpgMapSceneBootstrapper _bootstrapper;
@@ -255,12 +260,21 @@ namespace Rpg.Runtime
             if (_isNarrowPortraitLayout)
             {
                 _modalRect.sizeDelta = ResolveNarrowPortraitModalSize(viewportAspect);
+                ResolveNarrowPortraitVerticalAnchors(
+                    _modalRect.sizeDelta.y,
+                    out float tabMinY,
+                    out float filterMinY,
+                    out float filterMaxY,
+                    out float summaryMinY,
+                    out float summaryMaxY,
+                    out float rowsMaxY);
+
                 SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.905f), new Vector2(0.96f, 0.975f));
                 _headerText.fontSize = 44;
 
-                SetAnchors(_cachesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.840f), new Vector2(0.49f, 0.895f));
-                SetAnchors(_shortcutsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.840f), new Vector2(0.96f, 0.895f));
-                SetAnchors(_incompleteFilterButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.775f), new Vector2(0.96f, 0.830f));
+                SetAnchors(_cachesTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, tabMinY), new Vector2(0.49f, NarrowPortraitTabAnchorMaxY));
+                SetAnchors(_shortcutsTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, tabMinY), new Vector2(0.96f, NarrowPortraitTabAnchorMaxY));
+                SetAnchors(_incompleteFilterButton.GetComponent<RectTransform>(), new Vector2(0.04f, filterMinY), new Vector2(0.96f, filterMaxY));
                 bool inlineTabCounts = _modalRect.sizeDelta.y < MinStackedTabModalHeight;
                 ApplyTabCaptionLayout(_cachesTabText, _cachesTabCount, true, inlineTabCounts);
                 ApplyTabCaptionLayout(_shortcutsTabText, _shortcutsTabCount, true, inlineTabCounts);
@@ -269,10 +283,10 @@ namespace Rpg.Runtime
                     _incompleteFilterText.fontSize = 40;
                 }
 
-                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, 0.705f), new Vector2(0.96f, 0.768f));
+                SetAnchors(_summaryText.rectTransform, new Vector2(0.04f, summaryMinY), new Vector2(0.96f, summaryMaxY));
                 _summaryText.fontSize = 38;
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, rowsMaxY));
 
                 SetAnchors(_emptyStateText.rectTransform, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.46f));
                 _emptyStateText.fontSize = 40;
@@ -787,6 +801,26 @@ namespace Rpg.Runtime
             return new Vector2(NarrowPortraitModalWidth, modalHeight);
         }
 
+        private static void ResolveNarrowPortraitVerticalAnchors(
+            float modalHeight,
+            out float tabMinY,
+            out float filterMinY,
+            out float filterMaxY,
+            out float summaryMinY,
+            out float summaryMaxY,
+            out float rowsMaxY)
+        {
+            float buttonFraction = modalHeight > 0f
+                ? Mathf.Max(NarrowPortraitDefaultButtonHeightFraction, NarrowPortraitMinTouchTargetHeight / modalHeight)
+                : NarrowPortraitDefaultButtonHeightFraction;
+            tabMinY = NarrowPortraitTabAnchorMaxY - buttonFraction;
+            filterMaxY = tabMinY - NarrowPortraitSectionGapFraction;
+            filterMinY = filterMaxY - buttonFraction;
+            summaryMaxY = filterMinY - NarrowPortraitSectionGapFraction;
+            summaryMinY = summaryMaxY - NarrowPortraitSummaryHeightFraction;
+            rowsMaxY = summaryMinY - NarrowPortraitSectionGapFraction;
+        }
+
         private static float FitPortraitRowHeight(
             float preferredHeight, float spacing, int rowCount, float modalHeight)
         {
@@ -795,7 +829,9 @@ namespace Rpg.Runtime
                 return preferredHeight;
             }
 
-            float maxHeight = (NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY) * modalHeight;
+            ResolveNarrowPortraitVerticalAnchors(
+                modalHeight, out _, out _, out _, out _, out _, out float rowsMaxY);
+            float maxHeight = (rowsMaxY - NarrowPortraitRowsAnchorMinY) * modalHeight;
             float totalHeight = (rowCount * preferredHeight) + ((rowCount - 1) * spacing);
             if (totalHeight <= maxHeight)
             {
