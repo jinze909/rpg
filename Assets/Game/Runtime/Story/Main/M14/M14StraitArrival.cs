@@ -48,6 +48,29 @@ namespace Rpg.Runtime
             this.arrival = arrival;
         }
 
+        public const string AyuanHumsKey = "m14.landing.ayuan_hums";
+        public const string XiaoqiPumpKey = "m14.landing.xiaoqi_pump";
+
+        /// <summary>
+        /// SCENE_SCRIPT_M13 三·推进确认, as the boats leave the yard: A Yuan
+        /// goes back to the helm humming, only when no high-risk post took
+        /// him (M13 record); Xiaoqi tightens the hand pump's last screw and
+        /// Shen Li swaps his wrench, only when M13 seated Xiaoqi. Empty when
+        /// neither holds or nothing is saved. Read-only.
+        /// </summary>
+        public static string CastOffBodyKeys(Func<string, int> read)
+        {
+            if (read == null)
+                return string.Empty;
+            var keys = new System.Collections.Generic.List<string>();
+            if (M13DepartureRiskFacts.TryReadDeparture(read, out M13DepartureRecord? departure) &&
+                departure.HasValue && !departure.Value.CanAyuanSufferHighRiskOutcome)
+                keys.Add(AyuanHumsKey);
+            if (M13CompanionPresence.Read(read).XiaoqiPresent)
+                keys.Add(XiaoqiPumpKey);
+            return RpgStoryChoiceCardView.JoinBodyKeys(keys.ToArray());
+        }
+
         public static bool TryBegin(Func<string, int> read, out M14StraitArrival visit)
         {
             visit = null;

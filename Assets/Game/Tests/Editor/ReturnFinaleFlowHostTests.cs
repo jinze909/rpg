@@ -637,6 +637,21 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // SCENE_SCRIPT_M13 三: when A Yuan or Xiaoqi has a line as the boats
+        // leave the yard, the weigh-anchor card shows it first; Go On turns
+        // the same card to the approach.
+        internal static void SailOutOfTheYard(RpgStoryChoiceCardView card)
+        {
+            if (card.BodyKey.IndexOf(M14StraitArrival.AyuanHumsKey, StringComparison.Ordinal) < 0 &&
+                card.BodyKey.IndexOf(M14StraitArrival.XiaoqiPumpKey, StringComparison.Ordinal) < 0)
+                return;
+            Assert.That(card.Choice(0).IsInteractable(), Is.True);
+            card.Choice(0).onClick.Invoke();
+            Assert.That(card.IsDisposed, Is.False, "The same card turns to the approach.");
+            Assert.That(card.BodyKey, Does.StartWith("m14.landing."));
+            Assert.That(card.BodyKey, Does.Not.Contain(M14StraitArrival.AyuanHumsKey));
+        }
+
         private static void RecordM13RouteA(Func<string, int> read, Action<string, int> write)
         {
             Assert.That(M13DepartureRiskFacts.TryRecordDeparture(new M13DepartureRecord(
@@ -705,6 +720,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(resumed.ActiveDockEveCard, Is.Null, "M13 is already saved.");
                 var card = resumed.ActiveStraitCard;
                 Assert.That(card, Is.Not.Null, "After the departure the story goes on to Huilan.");
+                SailOutOfTheYard(card);
                 Assert.That(card.Heading.text, Does.Contain("拔锚"));
                 Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("回澜关"));
                 Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
@@ -854,6 +870,7 @@ namespace Rpg.Tests.Editor
                     ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
                 var card = resumed.ActiveStraitCard;
                 Assert.That(card, Is.Not.Null, "After a night departure the story goes on to Huilan.");
+                SailOutOfTheYard(card);
                 Assert.That(card.Heading.text, Does.Contain("拔锚"));
                 Assert.That(card.Body.text.Replace("\n", ""), Does.Contain(tower ? "钟楼" : "旧运渠"));
                 Assert.That(card.Body.text, Does.Not.Contain("码头"),
@@ -1006,6 +1023,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(office.IsDisposed, Is.True);
                 var landing = resumed.ActiveStraitCard;
                 Assert.That(landing, Is.Not.Null, "With the guarantee in hand the anchor comes up.");
+                SailOutOfTheYard(landing);
                 Assert.That(landing.Heading.text, Does.Contain("拔锚"));
                 Assert.That(resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM14Host, Is.Null);
                 resumed.Tick(0.016f);

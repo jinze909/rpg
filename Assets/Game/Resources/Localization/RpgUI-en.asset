@@ -13510,6 +13510,18 @@ MonoBehaviour:
     m_Localized: "The agent has no lower price left to offer.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 8937865670888722
+    m_Localized: "A Yuan goes back to the helm and sets his hand on the tiller. Tonight he has no post to hold; he only has to keep the boat steady. He starts humming that song, stops halfway, changes a word, and goes on. Qi Que hears it and does not turn around."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4507000398655910
+    m_Localized: "As the boat leaves the yard, Xiaoqi is still crouched on deck, tightening the last screw on the hand pump. Shen Li walks past behind him, takes one look, says nothing, and reaches down to swap his wrench for another."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8920914692741414
+    m_Localized: "Go on"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

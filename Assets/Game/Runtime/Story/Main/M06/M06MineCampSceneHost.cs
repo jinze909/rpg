@@ -772,8 +772,22 @@ namespace Rpg.Runtime
                     go = "m14.landing.go";
                     break;
             }
-            return new RpgStoryChoiceCardView(parent, "m14.landing.heading", body, true,
-                (go, () => LandAtSquare(visit)));
+            // The yard first (A Yuan at the helm, Xiaoqi's last screw) when
+            // either is true of this crossing, then the approach on Go On.
+            string castOff = M14StraitArrival.CastOffBodyKeys(getInt);
+            if (string.IsNullOrEmpty(castOff))
+                return new RpgStoryChoiceCardView(parent, "m14.landing.heading", body, true,
+                    (go, () => LandAtSquare(visit)));
+            return new RpgStoryChoiceCardView(parent, "m14.landing.heading", castOff, true,
+                ("m14.landing.cast_off_go", () => ShowApproach(visit, body, go)));
+        }
+
+        private void ShowApproach(M14StraitArrival visit, string body, string go)
+        {
+            if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
+                ActiveStraitCard == null || !ReferenceEquals(strait, visit))
+                return;
+            straitCard.ShowOutcome(body, go, () => LandAtSquare(visit));
         }
 
         private void SecureActingPortGuarantee(M14StraitArrival visit)

@@ -13506,6 +13506,18 @@ MonoBehaviour:
     m_Localized: "代理人的价开不下去了。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 8937865670888722
+    m_Localized: "阿鸢回到舵边，把手放在舵把上。他今晚哪里也不用去守，他只要把船开稳。他哼起那首歌，哼到一半停下来，换了一个词，又接着哼。祁雀听见了，没有回头。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4507000398655910
+    m_Localized: "船离开船坞的时候，小七还蹲在甲板上，把那台手摇泵最后一颗螺丝拧紧。沈砾从他身后走过，看了一眼，没说话，伸手替他把扳手换了一把。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8920914692741414
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
