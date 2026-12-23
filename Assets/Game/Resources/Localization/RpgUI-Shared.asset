@@ -13307,6 +13307,26 @@ MonoBehaviour:
     m_Key: rc05.third_squad.answer.scout_verified_after_rc02
     m_Metadata:
       m_Items: []
+  - m_Id: 8434682863940428
+    m_Key: m09.berth_table.opening_argument
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5288817653740658
+    m_Key: m09.berth_table.opening_pencil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8690941977215170
+    m_Key: m09.berth_table.opening_eighteen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5445011011063751
+    m_Key: m09.berth_table.opening_eight_decks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8113044567069524
+    m_Key: m09.berth_table.opening_next
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

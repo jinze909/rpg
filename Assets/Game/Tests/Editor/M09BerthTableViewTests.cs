@@ -262,7 +262,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(openingLabel.fontSize, Is.EqualTo(15));
                         view.LayoutForViewportAspect(320f / 800f);
 
-                        view.OpeningContinueButton.onClick.Invoke();
+                        ReadOpening(view);
                         Assert.That(view.Summary.fontSize, Is.EqualTo(26),
                             "Continuing on the same phone restores the table's existing portrait body size.");
                         Assert.That(view.OpeningExchangePending, Is.False);
@@ -787,7 +787,7 @@ namespace Rpg.Tests.Editor
                             _ => { }, showOpeningExchange: true);
                         Assert.That(opening.OpeningExchangePending, Is.True);
                         Assert.That(opening.Summary.text, Does.Not.Contain(prefix));
-                        opening.OpeningContinueButton.onClick.Invoke();
+                        ReadOpening(opening);
                         Assert.That(opening.Summary.text, Does.Contain(prefix),
                             "The bill is on the table once the player reaches it.");
                     }
@@ -864,6 +864,13 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(previousLanguage);
             }
+        }
+
+        /// <summary>Reads every opening page, the way a player presses Continue.</summary>
+        internal static void ReadOpening(M09BerthTableView view)
+        {
+            for (int page = 0; page < M09BerthTableView.OpeningPageCount && view.OpeningExchangePending; page++)
+                view.OpeningContinueButton.onClick.Invoke();
         }
 
         private static void AssertSummaryFits(M09BerthTableView view, string context)
@@ -1146,7 +1153,8 @@ namespace Rpg.Tests.Editor
                     AssertSummaryFits(view, "M09 short opening " + language);
                     // This fixture uses a camera for the synthetic pointer; the
                     // live host opening tests capture its unchanged overlay canvas.
-                    ClickShortPortraitButton(canvas, camera, events, view.OpeningContinueButton, 55f);
+                    for (int page = 0; page < M09BerthTableView.OpeningPageCount && view.OpeningExchangePending; page++)
+                        ClickShortPortraitButton(canvas, camera, events, view.OpeningContinueButton, 55f);
                     Assert.That(readCount, Is.EqualTo(1));
                     Assert.That(view.OpeningExchangePending, Is.False);
                     Assert.That(view.OpeningContinueButton.gameObject.activeSelf, Is.False);
@@ -1300,7 +1308,7 @@ namespace Rpg.Tests.Editor
                             officialRegistrationEffective: true, m07RouteCosts: EveryRouteCost);
                         presentView = new M09BerthTableView(presentRoot.transform, session, _ => { },
                             showSecondWorldNotice: true, showOpeningExchange: true);
-                        presentView.OpeningContinueButton.onClick.Invoke();
+                        ReadOpening(presentView);
                         presentView.QiQueButton.onClick.Invoke();
                         presentView.ReconcileButton.onClick.Invoke();
                         Assert.That(session.QiDebtDisclosedHere && session.ShenReconciled, Is.True);
@@ -1340,7 +1348,7 @@ namespace Rpg.Tests.Editor
                             showSecondWorldNotice: true, showOpeningExchange: true);
                         Assert.That(view.OpeningExchangePending, Is.True);
                         Assert.That(view.Summary.text, Does.Contain(notice));
-                        view.OpeningContinueButton.onClick.Invoke();
+                        ReadOpening(view);
                         Assert.That(view.Summary.text, Does.Not.Contain(notice),
                             "Read once on the opening page, not again in the table.");
                         RpgUiLocalization.SetLanguage(language == RpgUiLocalization.Chinese
