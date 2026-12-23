@@ -340,7 +340,7 @@ namespace Rpg.Runtime
                     else if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
                     {
                         heading.text = Copy("m14.final_passage.title.tower_night", zh);
-                        body.text = Copy("m14.final_passage.tower.body", zh);
+                        body.text = TowerNight(zh);
                         ShowChoice(0, Copy("m14.final_passage.choice.escort_stop", zh));
                         ShowChoice(1, Copy("m14.final_passage.choice.pursue", zh));
                     }
@@ -352,10 +352,7 @@ namespace Rpg.Runtime
                         string bonusNote = bonusAvailable
                             ? Copy("m14.final_passage.canal.fog_mastery", zh)
                             : string.Empty;
-                        body.text = Copy(session.LeadLampShadedByQiCup
-                                ? "m14.final_passage.canal.body_qi_cup"
-                                : "m14.final_passage.canal.body", zh) +
-                            bonusNote + Copy("m14.final_passage.canal.relay", zh);
+                        body.text = CanalNight(zh, bonusNote);
                         ShowChoice(0, Copy("m14.final_passage.choice.relay_land", zh));
                     }
                     // After a refused attempt, show only what just happened
@@ -673,6 +670,53 @@ namespace Rpg.Runtime
             if (companions.TaoJiPresent)
                 walk.Append(Copy("m14.final_passage.pier.tao_ji", zh)).Append('\n');
             return walk.Append(rest).ToString();
+        }
+
+        // SCENE_SCRIPT_M14 实现注记 B·潜入: Shen Li, Oulin and Xiaoqi slip in
+        // by the outer channel only when M13 seated them; whoever is missing
+        // is a deckhand the boatyard picked, so the lock still gets opened.
+        internal string TowerNight(bool zh)
+        {
+            string tower = Copy("m14.final_passage.tower.body", zh);
+            int firstLine = tower.IndexOf('\n');
+            var crew = new System.Collections.Generic.List<string>();
+            if (companions.ShenLiPresent) crew.Add(Copy("m14.final_passage.pier.name.shen_li", zh));
+            if (companions.OulinPresent) crew.Add(Copy("m14.final_passage.pier.name.oulin", zh));
+            if (companions.XiaoqiPresent) crew.Add(Copy("m14.final_passage.pier.name.xiaoqi", zh));
+            string inlet = CrewLine(crew, "m14.final_passage.tower.inlet", zh);
+            return firstLine < 0
+                ? tower + "\n" + inlet
+                : tower.Substring(0, firstLine + 1) + inlet + tower.Substring(firstLine + 1);
+        }
+
+        // C·开闸: Shen Li, Oulin and Tao Ji take the rusted sluice apart only
+        // when M13 seated them; a hired shipwright fills each missing place.
+        internal string CanalNight(bool zh, string bonusNote)
+        {
+            var crew = new System.Collections.Generic.List<string>();
+            if (companions.ShenLiPresent) crew.Add(Copy("m14.final_passage.pier.name.shen_li", zh));
+            if (companions.OulinPresent) crew.Add(Copy("m14.final_passage.pier.name.oulin", zh));
+            if (companions.TaoJiPresent) crew.Add(Copy("m14.final_passage.pier.name.tao_ji", zh));
+            return Copy(session.LeadLampShadedByQiCup
+                    ? "m14.final_passage.canal.body_qi_cup"
+                    : "m14.final_passage.canal.body", zh) +
+                CrewLine(crew, "m14.final_passage.canal.sluice", zh) +
+                (bonusNote ?? string.Empty) + Copy("m14.final_passage.canal.relay", zh);
+        }
+
+        // "{prefix}.hands" when nobody is here; "{prefix}.one" / ".many" with
+        // the names, then "{prefix}.rest" when the boatyard filled a place.
+        private string CrewLine(System.Collections.Generic.List<string> names, string prefix, bool zh)
+        {
+            if (names.Count == 0)
+                return Copy(prefix + ".hands", zh);
+            string joined = names.Count == 1 ? names[0]
+                : string.Join(Copy("m14.final_passage.pier.comma", zh), names.GetRange(0, names.Count - 1)) +
+                    Copy("m14.final_passage.pier.and", zh) + names[names.Count - 1];
+            string text = string.Format(Copy(prefix + (names.Count == 1 ? ".one" : ".many"), zh), joined);
+            if (names.Count < 3)
+                text += Copy(prefix + ".rest", zh);
+            return text;
         }
 
         private string PierLine(bool zh)
