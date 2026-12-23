@@ -370,6 +370,10 @@ ZH_ENGLISH_ONLY = frozenset({"diagnostic.fallback"})
 CJK_PUNCTUATION_IN_ENGLISH = re.compile("[\u2018\u2019\u201c\u201d\u2026]")
 
 
+# Story card headings read "PLACE \u00b7 MOMENT" in both languages.
+HEADING_SEPARATOR = " \u00b7 "
+
+
 LOC_KEY = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z0-9_-]+)+")
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")
 
@@ -441,6 +445,9 @@ def check_localization() -> list[str]:
         a, b = set(re.findall(r"\{\d+\}", en[i])), set(re.findall(r"\{\d+\}", zh[i]))
         if a != b:
             out.append(f"loc: {keys.get(i, i)} placeholders differ: en {sorted(a)} zh {sorted(b)}")
+        if HEADING_SEPARATOR in zh[i] and " \u2014 " in en[i] and HEADING_SEPARATOR not in en[i]:
+            out.append(f"loc: {keys.get(i, i)} heading separates with \u2014 where Chinese uses \u00b7; "
+                       "English story headings use ' \u00b7 ' like the Chinese")
     return out
 
 
