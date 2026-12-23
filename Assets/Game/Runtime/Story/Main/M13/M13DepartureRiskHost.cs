@@ -11,19 +11,34 @@ namespace Rpg.Runtime
     /// so an interrupted save leaves it at 0) and the value is in range;
     /// anything missing, torn or unknown counts as absent, so this scene
     /// never calls back someone the player's choices did not keep.
-    /// Qi Que is always at the table. Xiaoqi and Tao Ji have no fact that
-    /// they are willing and actually here (a rescue earlier is not
-    /// presence, per the M13 script notes), so neither is written in.
+    /// Qi Que is always at the table. A rescue earlier is not presence
+    /// (M13 script notes: "M07 获救不等于 M13 必然在场"), so Xiaoqi and
+    /// Tao Ji are read from what the save already says about where they
+    /// went after it, with no new field: there is no moment that asks them.
+    /// - Xiaoqi: his only stated willingness is to follow his master
+    ///   ("师傅去哪儿修水闸，我就去哪儿递扳手"), so he is here exactly when the
+    ///   M07 record is confirmed (he always sails home on the player's
+    ///   vessel) and Shen Li is.
+    /// - Tao Ji: here when M07 brought her home aboard a boat (player or
+    ///   receiver vessel) and she has not left on the road as a traveling
+    ///   mender in ST-06 (M15FinalRollCallSession.ReadTaoJiAway).
     /// </summary>
     public readonly struct M13CompanionPresence
     {
         public M13CompanionPresence(bool shenLiPresent, bool oulinPresent,
-            M09RuiyaOutcome? ruiyaOutcome)
+            M09RuiyaOutcome? ruiyaOutcome, bool xiaoqiPresent = false, bool taoJiPresent = false)
         {
             ShenLiPresent = shenLiPresent;
             OulinPresent = oulinPresent;
             RuiyaOutcome = ruiyaOutcome;
+            XiaoqiPresent = xiaoqiPresent && shenLiPresent;
+            TaoJiPresent = taoJiPresent;
         }
+
+        /// <summary>Xiaoqi is at the shed: he follows Shen Li, who is here.</summary>
+        public bool XiaoqiPresent { get; }
+        /// <summary>Tao Ji came home aboard a boat and has not left on the road.</summary>
+        public bool TaoJiPresent { get; }
 
         /// <summary>Shen Li still sails with you (confirmed M12 record).</summary>
         public bool ShenLiPresent { get; }
@@ -44,13 +59,23 @@ namespace Rpg.Runtime
         {
             if (getInt == null)
                 return QiQueOnly;
+            bool m07 = M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? extraction) &&
+                extraction.HasValue;
             return new M13CompanionPresence(
                 ConfirmedFlag(getInt, M12BridgeTruthFacts.ConfirmedKey,
                     M12BridgeTruthFacts.ShenLiParticipatingKey),
                 ConfirmedFlag(getInt, M11ReverseRescueFacts.ConfirmedKey,
                     M11ReverseRescueFacts.OulinJoinedKey),
-                ConfirmedRuiya(getInt));
+                ConfirmedRuiya(getInt),
+                xiaoqiPresent: m07,
+                taoJiPresent: m07 && TaoJiCameHomeAboard(extraction.Value) &&
+                    !M15FinalRollCallSession.ReadTaoJiAway(getInt));
         }
+
+        private static bool TaoJiCameHomeAboard(M07ExtractionRecord extraction) =>
+            extraction.TaoJiRescued &&
+            (extraction.TaoJiVesselAssignment == M07TaoJiVesselAssignment.PlayerVessel ||
+             extraction.TaoJiVesselAssignment == M07TaoJiVesselAssignment.ReceiverVessel);
 
         private static bool ConfirmedFlag(Func<string, int> getInt,
             string confirmedKey, string flagKey)

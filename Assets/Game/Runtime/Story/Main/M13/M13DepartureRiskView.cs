@@ -154,7 +154,7 @@ namespace Rpg.Runtime
                     Refresh();
                 }
             }, "Qi Que", "祁雀", "Shen Li", "沈砾", "Oulin", "欧林",
-                "A Yuan", "阿鸢");
+                "A Yuan", "阿鸢", "Xiaoqi", "小七");
             nextLabel = pager.NextButton.GetComponentInChildren<Text>(true);
             pager.SpeakerPages = true;
             // Preserve the original 78px reading area and reserve 32px
@@ -395,7 +395,7 @@ namespace Rpg.Runtime
         // choices kept speak. Without Shen Li no one takes the sluices and
         // machinery in her name; without Oulin he says nothing; he speaks
         // of taking Ruiya home only if she was brought out. Xiaoqi and
-        // Tao Ji have no fact that they are here, so neither is written in.
+        // Tao Ji speak only when M13CompanionPresence finds them here.
         private string CompanionScene(bool zh)
         {
             var lines = new List<string>();
@@ -429,6 +429,16 @@ namespace Rpg.Runtime
                         lines.Add(Copy("m13.departure_risk.scene.oulin.rescue_pending", zh));
                 }
             }
+            if (companions.XiaoqiPresent)
+            {
+                lines.Add(Copy("m13.departure_risk.scene.xiaoqi.pump", zh));
+                lines.Add(Copy("m13.departure_risk.scene.xiaoqi.wrench", zh));
+            }
+            if (companions.TaoJiPresent)
+                lines.Add(Copy("m13.departure_risk.scene.tao_ji.tenon", zh) +
+                    (companions.XiaoqiPresent
+                        ? Copy("m13.departure_risk.scene.tao_ji.neater", zh)
+                        : Copy("m13.departure_risk.scene.tao_ji.row", zh)));
             lines.Add(Copy("m13.departure_risk.scene.a_yuan", zh));
             lines.Add(Copy("m13.departure_risk.scene.all_eyes", zh));
             return string.Join("\n", lines);

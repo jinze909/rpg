@@ -13354,6 +13354,26 @@ MonoBehaviour:
     m_Localized: "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
     m_Metadata:
       m_Items: []
+  - m_Id: 6758105061470367
+    m_Localized: "Xiaoqi squats outside the shed with the spare hand pump half taken apart, its pieces laid out in a row on the ground. He hears what Shen Li said and calls out without looking up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6656745157242898
+    m_Localized: "Xiaoqi: \"Wherever Master goes to fix a sluice, I go to hand her the wrench!\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7645446068887391
+    m_Localized: "Tao Ji says nothing. With a mallet she knocks the rudder tenon tight at the stern of the next boat, blow by blow, then lines up the spare wedges by size,"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4828202497636976
+    m_Localized: " in a row neater than Xiaoqi's parts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8188021123869493
+    m_Localized: " in a neat row."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

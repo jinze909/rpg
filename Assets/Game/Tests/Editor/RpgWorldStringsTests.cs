@@ -1480,6 +1480,11 @@ namespace Rpg.Tests.Editor
             "m13.departure_risk.scene.oulin.ruiya_home",
             "m13.departure_risk.scene.oulin.case",
             "m13.departure_risk.scene.oulin.rescue_pending",
+            "m13.departure_risk.scene.xiaoqi.pump",
+            "m13.departure_risk.scene.xiaoqi.wrench",
+            "m13.departure_risk.scene.tao_ji.tenon",
+            "m13.departure_risk.scene.tao_ji.neater",
+            "m13.departure_risk.scene.tao_ji.row",
             "m13.departure_risk.scene.a_yuan",
             "m13.departure_risk.scene.all_eyes",
             // tools/localization/strings/map_atlas.json

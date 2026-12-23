@@ -13350,6 +13350,26 @@ MonoBehaviour:
     m_Localized: "零|一|二|三|四|五|六|七|八|九|十|十一|十二|十三|十四|十五|十六|十七|十八|十九|二十"
     m_Metadata:
       m_Items: []
+  - m_Id: 6758105061470367
+    m_Localized: "小七蹲在棚子外面，把备用的手摇泵拆开了一半，零件在地上摆成一排。他听见沈砾的话，头也不抬地喊了一声。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6656745157242898
+    m_Localized: "小七：“师傅去哪儿修水闸，我就去哪儿递扳手！”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7645446068887391
+    m_Localized: "陶霁没有说话。她拿着一把木槌，在旁边那条船的船尾把舵榫一下一下敲紧，又把备用的木楔按大小码齐，"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4828202497636976
+    m_Localized: "码成一排，比小七的零件还整齐。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8188021123869493
+    m_Localized: "码成一排。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

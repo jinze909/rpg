@@ -13351,6 +13351,26 @@ MonoBehaviour:
     m_Key: m09.berth_table.count_words
     m_Metadata:
       m_Items: []
+  - m_Id: 6758105061470367
+    m_Key: m13.departure_risk.scene.xiaoqi.pump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6656745157242898
+    m_Key: m13.departure_risk.scene.xiaoqi.wrench
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7645446068887391
+    m_Key: m13.departure_risk.scene.tao_ji.tenon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4828202497636976
+    m_Key: m13.departure_risk.scene.tao_ji.neater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8188021123869493
+    m_Key: m13.departure_risk.scene.tao_ji.row
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
