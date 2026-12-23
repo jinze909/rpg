@@ -30,6 +30,8 @@ namespace Rpg.Tests.Editor
             var facts = ReturnFinaleFlowHostTests.SeedThroughM14();
             Func<string, int> read = ReturnFinaleFlowHostTests.Reader(facts);
             Action<string, int> write = (key, value) => facts[key] = value;
+            Assert.That(ST03BathhouseFacts.TryRecord(new ST03BathhouseRecord(
+                ST03BathhouseChoice.SellAndRelocateToCareHome, true, true, true, true), read, write), Is.True);
             ReturnFinaleFlowHostTests.RecordM15KeptStele(read, write);
 
             M06MineCampSceneHost host = null;
@@ -86,6 +88,8 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(lang);
                     card.LayoutForViewportAspect(portraitAspect);
                     Canvas.ForceUpdateCanvases();
+                    Assert.That(card.ChoiceCount, Is.EqualTo(choiceCount),
+                        $"{stage} ({lang}) choice count.");
                     Assert.That(card.Body.preferredHeight,
                         Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
                         $"{stage} ({lang}) portrait body must fit.");
