@@ -42,6 +42,9 @@ namespace Rpg.Runtime
         private ReconStatus _status;
         private string _scannerBannerZh = string.Empty;
 
+        private const float PortraitHeaderMinTouchTargetHeight = 180f;
+        private const float PortraitMinPanelHeight = 344f;
+
         private enum ReconStatus { Prompt, Results, Failed, Rescan }
 
         public bool IsDisposed => _disposed || _rootObject == null;
@@ -461,7 +464,7 @@ namespace Rpg.Runtime
             // Keep the scan controls a fixed height, and reserve the measured
             // wrapped text height rather than clipping long ambient captions.
             float width = _portraitBottomHud ? 1120f : 460f;
-            float headerHeight = _portraitBottomHud ? 88f : 32f;
+            float headerHeight = _portraitBottomHud ? PortraitHeaderMinTouchTargetHeight : 32f;
             float headerTop = _portraitBottomHud ? 20f : 9f;
             if (_renderedLanguage == RpgUiLocalization.English)
             {
@@ -472,7 +475,7 @@ namespace Rpg.Runtime
             }
             float gap = _portraitBottomHud ? 12f : 5f;
             float bottom = _portraitBottomHud ? 18f : 7f;
-            float minHeight = _portraitBottomHud ? 252f : 118f;
+            float minHeight = _portraitBottomHud ? PortraitMinPanelHeight : 118f;
             var pingsRect = _pingsText.rectTransform;
             float textWidth = width * 0.94f;
             float preferred = PreferredHeight(_pingsText, textWidth);
