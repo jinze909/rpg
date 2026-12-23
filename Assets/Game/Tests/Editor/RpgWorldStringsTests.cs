@@ -1371,6 +1371,9 @@ namespace Rpg.Tests.Editor
             "m08.world_notice.notice",
             "m08.world_notice.case_list",
             "m08.world_notice.acknowledge",
+            "m08.world_notice.evening_heading",
+            "m08.world_notice.evening",
+            "m08.world_notice.read_on",
             // tools/localization/strings/m09_berth_table.json
             "m09.berth_table.heading",
             "m09.berth_table.note.debt",

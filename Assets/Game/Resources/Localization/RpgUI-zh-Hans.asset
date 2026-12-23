@@ -13326,6 +13326,18 @@ MonoBehaviour:
     m_Localized: "接着听"
     m_Metadata:
       m_Items: []
+  - m_Id: 6652145385500518
+    m_Localized: "第一轮归来，在这里完成了。\n出门前，沈砾把下一班船的安排摊开在桌上给你看。哪条船，哪天走，接谁。她把欧林家人那一行指给你看，说她在赤盐答应过他。然后她把册子转过来，推到你面前。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4613048679506545
+    m_Localized: "第二天一早"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4982650232378663
+    m_Localized: "临潮 · 小院"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

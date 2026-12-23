@@ -13327,6 +13327,18 @@ MonoBehaviour:
     m_Key: m09.berth_table.opening_next
     m_Metadata:
       m_Items: []
+  - m_Id: 6652145385500518
+    m_Key: m08.world_notice.evening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4613048679506545
+    m_Key: m08.world_notice.read_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4982650232378663
+    m_Key: m08.world_notice.evening_heading
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
