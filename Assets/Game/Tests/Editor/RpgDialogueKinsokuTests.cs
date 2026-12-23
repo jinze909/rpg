@@ -279,6 +279,69 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void AnOpeningMarkAtALineEndDoesNotStopTheCommasHanging()
+        {
+            var root = new GameObject("Hanging beside an opening mark", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                var generator = new TextGenerator();
+                const string closing = "，。！？、；：）】》〉」』〕］｝”’…—";
+                const string opening = "（【《〈「『〔［｛“‘";
+                const string scene = "甲乙丙丁，戊己庚“辛壬癸”，甲乙丙丁，戊己“庚辛”。甲乙丙“丁戊”，己庚辛，壬癸。甲乙“丙丁”，戊己。";
+
+                TextGenerationSettings Settings(float width, HorizontalWrapMode wrap)
+                {
+                    var settings = text.GetGenerationSettings(new Vector2(width, 240f));
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = 17;
+                    settings.scaleFactor = 1f;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    settings.horizontalOverflow = wrap;
+                    return settings;
+                }
+
+                (bool closingStart, bool openingEnd) Violations(string value, TextGenerationSettings settings)
+                {
+                    generator.Populate(value, settings);
+                    bool c = false, o = false;
+                    for (int i = 1; i < generator.lineCount; i++)
+                    {
+                        int start = generator.lines[i].startCharIdx;
+                        if (start <= 0 || start >= value.Length || value[start - 1] == '\n')
+                            continue;
+                        c |= closing.IndexOf(value[start]) >= 0;
+                        o |= opening.IndexOf(value[start - 1]) >= 0;
+                    }
+                    return (c, o);
+                }
+
+                float width = 0f;
+                for (float w = 48f; w <= 300f && width == 0f; w++)
+                {
+                    var found = Violations(scene, Settings(w, HorizontalWrapMode.Wrap));
+                    if (found.closingStart && found.openingEnd)
+                        width = w;
+                }
+                Assert.That(width, Is.GreaterThan(0f), "Find a width with a comma opening one line and a quote ending another.");
+
+                string hung = RpgDialoguePager.HangChineseClosingPunctuation(scene, generator,
+                    Settings(width, HorizontalWrapMode.Wrap));
+                Assert.That(hung, Is.Not.Null, "The commas still hang.");
+                Assert.That(hung.Replace("\n", string.Empty), Is.EqualTo(scene));
+                Assert.That(Violations(hung, Settings(width, HorizontalWrapMode.Overflow)).closingStart, Is.False, hung);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
         // A page cut to the reference layout has no spare line, so at another
         // canvas scale the comma cannot take a character down with it. The
         // page hangs it at the end of the line above instead, and wraps
