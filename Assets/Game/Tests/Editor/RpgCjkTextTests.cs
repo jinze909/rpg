@@ -117,6 +117,58 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // Most shared labels best-fit their type. Carrying a character down
+        // must never cost the copy a smaller size: a label either keeps the
+        // size UGUI picked for the raw copy, or hangs the mark at that size.
+        [Test]
+        public void ABestFitLabelKeepsItsSizeAndStillKeepsCommasOffLineStarts()
+        {
+            var root = new GameObject("Best-fit CJK label fixture", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                Canvas canvas = root.GetComponent<Canvas>();
+                Text label = RpgUiTheme.CreateLabel(root.transform, 20, Vector2.zero, new Vector2(200f, 120f));
+                Assert.That(label.resizeTextForBestFit, Is.True, "CreateLabel best-fits by default.");
+                label.alignment = TextAnchor.UpperLeft;
+                var generator = new TextGenerator();
+                bool exercised = false;
+                foreach (float scale in new[] { 1f, 0.75f, 1.5f })
+                {
+                    canvas.scaleFactor = scale;
+                    for (float width = 90f; width <= 260f; width += 3f)
+                    {
+                        for (float height = 40f; height <= 140f; height += 20f)
+                        {
+                            label.rectTransform.sizeDelta = new Vector2(width, height);
+                            label.text = Scene;
+                            Canvas.ForceUpdateCanvases();
+                            var raw = label.GetGenerationSettings(label.rectTransform.rect.size);
+                            generator.Populate(Scene, raw);
+                            if (!OpensALineWithClosing(Scene, generator))
+                                continue;
+                            int rawSize = generator.fontSizeUsedForBestFit;
+
+                            exercised = true;
+                            string drawn = ((RpgCjkText)label).DrawnText;
+                            string where = $"scale {scale}, box {width}x{height}: {drawn}";
+                            Assert.That(drawn.Replace("\n", string.Empty), Is.EqualTo(Scene), where);
+                            Assert.That(OpensALineWithClosing(drawn, label.cachedTextGenerator), Is.False, where);
+                            // A hung page is drawn at a fixed size taken from
+                            // rawSize, so only a best-fit draw reports a size.
+                            int drawnSize = label.cachedTextGenerator.fontSizeUsedForBestFit;
+                            if (drawnSize > 0)
+                                Assert.That(drawnSize, Is.GreaterThanOrEqualTo(rawSize), where);
+                        }
+                    }
+                }
+                Assert.That(exercised, Is.True, "Exercise a best-fit label that plain UGUI opens a line with a comma.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void EnglishAndPlainCopyDrawUnchanged()
         {
