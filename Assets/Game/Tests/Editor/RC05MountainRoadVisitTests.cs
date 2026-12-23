@@ -28,7 +28,8 @@ namespace Rpg.Tests.Editor
         public void SaltLandingAndCountCardsKeep44PxTargetsInShortPortrait()
         {
             var values = new Dictionary<string, int>();
-            string stop = RC05MountainRoadVisit.HillPathStop;
+            RC05ThirdSquadViewHostTests.SeedM08RosterCasesAvailable(values);
+            string stop = RC05MountainRoadVisit.SaltLandingStop;
             float previousTyping = RpgDialoguePager.CharactersPerSecond;
             try
             {
@@ -41,6 +42,15 @@ namespace Rpg.Tests.Editor
                     () => stop,
                     () => true))
                 {
+                    visit.Open(RC05MountainRoadVisit.SaltLandingStop);
+                    RpgStoryChoiceCardView idleCard = visit.ActiveCard;
+                    Assert.That(idleCard, Is.Not.Null);
+                    Assert.That(idleCard.BodyKey, Is.EqualTo(RC05MountainRoadVisit.LandingIdleKey));
+                    AssertShortPortraitChoices(idleCard, "rc05-salt-idle", 1);
+                    idleCard.Choice(0).onClick.Invoke();
+                    Assert.That(visit.ActiveCard, Is.Null);
+
+                    stop = RC05MountainRoadVisit.HillPathStop;
                     visit.Open(RC05MountainRoadVisit.HillPathStop);
                     RC05ThirdSquadView view = visit.ActiveView;
                     Assert.That(view, Is.Not.Null);
@@ -58,7 +68,21 @@ namespace Rpg.Tests.Editor
                     card.Choice(0).onClick.Invoke();
                     Assert.That(visit.SaltDelivered, Is.True);
                     Assert.That(card.BodyKey, Is.EqualTo(RC05MountainRoadVisit.LandingCountKey));
-                    AssertShortPortraitChoices(card, "rc05-salt-count", 1);
+                    card.LayoutForViewportAspect(320f / 568f);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(((RectTransform)card.Choice(0).transform).rect.height,
+                        Is.EqualTo(72f).Within(0.01f),
+                        "Settling the two-choice landing card keeps its prior one-choice layout.");
+                    card.Choice(0).onClick.Invoke();
+                    Assert.That(visit.ActiveCard, Is.Null);
+
+                    visit.Open(RC05MountainRoadVisit.SaltLandingStop);
+                    RpgStoryChoiceCardView goneCard = visit.ActiveCard;
+                    Assert.That(goneCard, Is.Not.Null);
+                    Assert.That(goneCard.BodyKey, Is.EqualTo(RC05MountainRoadVisit.LandingGoneKey));
+                    AssertShortPortraitChoices(goneCard, "rc05-salt-gone", 1);
+                    goneCard.Choice(0).onClick.Invoke();
+                    Assert.That(visit.ActiveCard, Is.Null);
                 }
             }
             finally
