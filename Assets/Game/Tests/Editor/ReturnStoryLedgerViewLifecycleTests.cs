@@ -188,7 +188,8 @@ namespace Rpg.Tests.Editor
                     view.CloseButton
                 };
 
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 760f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1024f)));
+                Assert.That(((RectTransform)view.MainTabButton.transform).sizeDelta.y, Is.EqualTo(136f));
                 Assert.That(view.Heading.fontSize, Is.EqualTo(32));
                 Assert.That(view.Heading.resizeTextMaxSize, Is.EqualTo(32));
                 Assert.That(view.Body.fontSize, Is.EqualTo(27));
@@ -204,7 +205,7 @@ namespace Rpg.Tests.Editor
                 {
                     var rect = (RectTransform)button.transform;
                     var label = button.GetComponentInChildren<Text>();
-                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(24f), button.name);
+                    Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f), button.name);
                     Assert.That(rect.anchoredPosition.x, Is.Zero, button.name);
                     Assert.That(label.fontSize, Is.EqualTo(28), button.name);
                     Assert.That(label.resizeTextMaxSize, Is.EqualTo(28), button.name);
@@ -311,7 +312,7 @@ namespace Rpg.Tests.Editor
                     Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                     Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
                     Assert.That(low.x >= 0f && high.x <= 320f && low.y >= 0f && high.y <= 800f &&
-                        high.y - low.y > 2f, Is.True, button.name + " must fit the evidence viewport.");
+                        high.y - low.y >= 43.5f, Is.True, button.name + " must fit the evidence viewport at >= 44px.");
                     foreach (float y in new[] { low.y + 1f, high.y - 1f })
                     {
                         data.position = new Vector2((low.x + high.x) * 0.5f, y);

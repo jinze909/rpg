@@ -39,6 +39,7 @@ namespace Rpg.Runtime
         private readonly Dictionary<string, Button> questTrackButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly Dictionary<string, Button> fastTravelButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly bool useEnglish;
+        private const float NarrowPortraitCloseButtonSize = 46f;
         private Button closeButton;
         private RpgMapBeaconNetworkSummary lastBeaconNetworkSummary;
 
@@ -239,6 +240,7 @@ namespace Rpg.Runtime
             close.onClick.AddListener(() => { if (CanInvoke(close)) Hide(); });
             RpgLiveUiArtSkinOverhaul.SkinButton(close);
             closeButton = close;
+            ApplyCloseButtonLayout(compactSummary);
         }
 
         internal void FocusCurrentTab()
@@ -304,7 +306,19 @@ namespace Rpg.Runtime
             if (IsDisposed || bodySummaryText == null)
                 return;
             compactSummary = compact;
+            ApplyCloseButtonLayout(compact);
             UpdateSummaryText();
+        }
+
+        private void ApplyCloseButtonLayout(bool narrow)
+        {
+            if (closeButton == null || headerText == null)
+                return;
+            var rect = (RectTransform)closeButton.transform;
+            float size = narrow ? NarrowPortraitCloseButtonSize : 38f;
+            rect.sizeDelta = new Vector2(size, size);
+            rect.anchoredPosition = narrow ? new Vector2(-28f, -28f) : new Vector2(-30f, -30f);
+            headerText.rectTransform.offsetMax = new Vector2(narrow ? -56f : -44f, 0f);
         }
 
         private void UpdateSummaryText()
@@ -692,14 +706,14 @@ namespace Rpg.Runtime
             if (rows != null)
             {
                 bool narrow = size.x < 480f;
-                SetY(summary, narrow ? 0.71f : 0.76f, 0.85f);
+                SetY(summary, narrow ? 0.715f : 0.76f, 0.85f);
                 if (narrow != previousCompactSummary)
                 {
                     previousCompactSummary = narrow;
                     onCompactSummaryChanged?.Invoke(narrow);
                 }
-                SetY(tabs, narrow ? 0.60f : 0.67f, narrow ? 0.70f : 0.75f);
-                SetY(rows, 0.06f, narrow ? 0.58f : 0.65f);
+                SetY(tabs, narrow ? 0.595f : 0.67f, narrow ? 0.705f : 0.75f);
+                SetY(rows, 0.06f, narrow ? 0.580f : 0.65f);
                 RefreshScrollCue();
             }
         }
