@@ -4875,7 +4875,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268548
-    m_Localized: "ECHO VALLEY — THE QUIET BELL"
+    m_Localized: "ECHO VALLEY · THE QUIET BELL"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268549
@@ -4895,7 +4895,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268553
-    m_Localized: "ECHO VALLEY — AT THE SLUICE"
+    m_Localized: "ECHO VALLEY · AT THE SLUICE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268554
@@ -4915,7 +4915,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268558
-    m_Localized: "ECHO VALLEY — THE ECHO TURNS"
+    m_Localized: "ECHO VALLEY · THE ECHO TURNS"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268559
@@ -4927,7 +4927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268561
-    m_Localized: "ECHO VALLEY — THE BELLY OF THE SOUND"
+    m_Localized: "ECHO VALLEY · THE BELLY OF THE SOUND"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268562
@@ -4947,7 +4947,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268566
-    m_Localized: "ECHO VALLEY — WHAT THE ECHO WANTS"
+    m_Localized: "ECHO VALLEY · WHAT THE ECHO WANTS"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268567
@@ -4959,7 +4959,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268569
-    m_Localized: "ECHO VALLEY — THE SIDE CAVE"
+    m_Localized: "ECHO VALLEY · THE SIDE CAVE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268570
@@ -4971,7 +4971,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268572
-    m_Localized: "ECHO VALLEY — THE SIDE CAVE"
+    m_Localized: "ECHO VALLEY · THE SIDE CAVE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268573
@@ -4991,7 +4991,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268577
-    m_Localized: "ECHO VALLEY — THE VALLEY MOUTH"
+    m_Localized: "ECHO VALLEY · THE VALLEY MOUTH"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268578
@@ -5011,7 +5011,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268582
-    m_Localized: "ECHO VALLEY — THE EMPTIED MULE CART"
+    m_Localized: "ECHO VALLEY · THE EMPTIED MULE CART"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268583
@@ -5035,7 +5035,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268588
-    m_Localized: "JINGWAN — TWO DOORS"
+    m_Localized: "JINGWAN · TWO DOORS"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268589
@@ -5059,7 +5059,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268594
-    m_Localized: "JINGWAN — CHENG WU'S LETTER"
+    m_Localized: "JINGWAN · CHENG WU'S LETTER"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268595
@@ -5075,7 +5075,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268598
-    m_Localized: "JINGWAN — THE LONG TABLE"
+    m_Localized: "JINGWAN · THE LONG TABLE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268599
@@ -5087,7 +5087,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268601
-    m_Localized: "JINGWAN — SUPPER IN THE YARD"
+    m_Localized: "JINGWAN · SUPPER IN THE YARD"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268602
@@ -5099,7 +5099,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268604
-    m_Localized: "JINGWAN — SUPPER IN THE YARD"
+    m_Localized: "JINGWAN · SUPPER IN THE YARD"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268605
@@ -5111,7 +5111,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268607
-    m_Localized: "JINGWAN — THE FLEA MARKET"
+    m_Localized: "JINGWAN · THE FLEA MARKET"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268608
@@ -5131,7 +5131,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268612
-    m_Localized: "JINGWAN — THE BED STUCK ON THE STAIRS"
+    m_Localized: "JINGWAN · THE BED STUCK ON THE STAIRS"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268613
@@ -5163,7 +5163,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268620
-    m_Localized: "ZHONGLING — THE THIRD BELL"
+    m_Localized: "ZHONGLING · THE THIRD BELL"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268621
@@ -5183,7 +5183,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268625
-    m_Localized: "THE BATHHOUSE — ACCOUNTS BY LAMPLIGHT"
+    m_Localized: "THE BATHHOUSE · ACCOUNTS BY LAMPLIGHT"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268626
@@ -5195,7 +5195,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268628
-    m_Localized: "THE BATHHOUSE — TRIAL NIGHT"
+    m_Localized: "THE BATHHOUSE · TRIAL NIGHT"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268629
@@ -5207,7 +5207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268631
-    m_Localized: "THE PATH DOWN — THE THIRD BELL"
+    m_Localized: "THE PATH DOWN · THE THIRD BELL"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268632
@@ -5219,7 +5219,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268634
-    m_Localized: "ZHONGLING — THE CARE HOME"
+    m_Localized: "ZHONGLING · THE CARE HOME"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268635
@@ -5231,7 +5231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268637
-    m_Localized: "ZHONGLING — A NAME IN THE OLD LEDGER"
+    m_Localized: "ZHONGLING · A NAME IN THE OLD LEDGER"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268638
@@ -5251,7 +5251,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268642
-    m_Localized: "ZHONGLING — THE CLOSED BATHHOUSE"
+    m_Localized: "ZHONGLING · THE CLOSED BATHHOUSE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268643
@@ -5275,7 +5275,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268648
-    m_Localized: "LANTERN NIGHT — TWO LEAD LANTERNS"
+    m_Localized: "LANTERN NIGHT · TWO LEAD LANTERNS"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268649
@@ -5303,7 +5303,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268655
-    m_Localized: "LANTERN NIGHT — THE OLD LOCK"
+    m_Localized: "LANTERN NIGHT · THE OLD LOCK"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268656
@@ -5327,7 +5327,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268661
-    m_Localized: "TOWN OFFICE — ONE MAIN CONTRACT"
+    m_Localized: "TOWN OFFICE · ONE MAIN CONTRACT"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268662
@@ -5343,7 +5343,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268665
-    m_Localized: "LUTING FERRY — AFTER THE TRIAL"
+    m_Localized: "LUTING FERRY · AFTER THE TRIAL"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268666
@@ -5363,7 +5363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268670
-    m_Localized: "LUTING FERRY — THE TRIAL RUN"
+    m_Localized: "LUTING FERRY · THE TRIAL RUN"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268671
@@ -5383,7 +5383,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268675
-    m_Localized: "LUTING — TWO WORKSHOPS, ONE BATCH OF FRAMES"
+    m_Localized: "LUTING · TWO WORKSHOPS, ONE BATCH OF FRAMES"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268676
@@ -9319,7 +9319,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269659
-    m_Localized: "JINGWAN — THE TIDE ROAD, PREMIERE EVE"
+    m_Localized: "JINGWAN · THE TIDE ROAD, PREMIERE EVE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269660
@@ -9359,7 +9359,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269669
-    m_Localized: "QIAOXI — THE BROKEN CHAIR JOINT"
+    m_Localized: "QIAOXI · THE BROKEN CHAIR JOINT"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269670
@@ -9383,7 +9383,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269675
-    m_Localized: "QIAOXI — THE TAO FAMILY SHOP"
+    m_Localized: "QIAOXI · THE TAO FAMILY SHOP"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269676
@@ -9403,7 +9403,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269680
-    m_Localized: "QIAOXI — BY THE STAGE"
+    m_Localized: "QIAOXI · BY THE STAGE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955269681
@@ -11583,7 +11583,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270230
-    m_Localized: "JINGWAN — DOORS 17 AND 18"
+    m_Localized: "JINGWAN · DOORS 17 AND 18"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270231
@@ -11627,7 +11627,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270241
-    m_Localized: "QIAOXI — THE FILLED-IN WELL"
+    m_Localized: "QIAOXI · THE FILLED-IN WELL"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270242
@@ -11835,7 +11835,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270293
-    m_Localized: "QIAOXI — THE PLANE IN THE CABINET"
+    m_Localized: "QIAOXI · THE PLANE IN THE CABINET"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270294
@@ -11919,7 +11919,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270314
-    m_Localized: "LUTING — LANTERN FESTIVAL EVE"
+    m_Localized: "LUTING · LANTERN FESTIVAL EVE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270315
@@ -11947,7 +11947,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270321
-    m_Localized: "ZHONGLING — THE CLOSED BATHHOUSE"
+    m_Localized: "ZHONGLING · THE CLOSED BATHHOUSE"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270322
@@ -11971,7 +11971,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270327
-    m_Localized: "QIAOXI — THE OLD FERRY PAVILION"
+    m_Localized: "QIAOXI · THE OLD FERRY PAVILION"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270328
@@ -12283,7 +12283,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270405
-    m_Localized: "ZHONGLING — THE OLD BELL ON THE ROAD"
+    m_Localized: "ZHONGLING · THE OLD BELL ON THE ROAD"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270406
@@ -12359,7 +12359,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270424
-    m_Localized: "ZHONGLING — THE OLD BELL"
+    m_Localized: "ZHONGLING · THE OLD BELL"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270425
@@ -12375,7 +12375,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270428
-    m_Localized: "ZHONGLING — THE HIGH GROUND"
+    m_Localized: "ZHONGLING · THE HIGH GROUND"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270429
@@ -12411,7 +12411,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270437
-    m_Localized: "ZHONGLING — LATER"
+    m_Localized: "ZHONGLING · LATER"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270438
@@ -12719,7 +12719,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270514
-    m_Localized: "LINCHAO — WORD FROM TWO PLACES"
+    m_Localized: "LINCHAO · WORD FROM TWO PLACES"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270515
@@ -12795,7 +12795,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4825213370530528
-    m_Localized: "QIAOXI — SOME DAYS LATER"
+    m_Localized: "QIAOXI · SOME DAYS LATER"
     m_Metadata:
       m_Items: []
   - m_Id: 6077576854829081
@@ -12851,7 +12851,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5727850317242222
-    m_Localized: "LINCHAO — THE COURTYARD SUPPER"
+    m_Localized: "LINCHAO · THE COURTYARD SUPPER"
     m_Metadata:
       m_Items: []
   - m_Id: 8556861621450053
@@ -12927,7 +12927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6513034077696500
-    m_Localized: "AT SEA — THE FIRST NIGHT"
+    m_Localized: "AT SEA · THE FIRST NIGHT"
     m_Metadata:
       m_Items: []
   - m_Id: 5316851044776797
