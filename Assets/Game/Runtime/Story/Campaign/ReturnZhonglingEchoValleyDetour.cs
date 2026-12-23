@@ -76,7 +76,10 @@ namespace Rpg.Runtime
                 return null;
             var detour = new ReturnZhonglingEchoValleyDetour(parent, read, write, finished);
             detour.card = new RpgStoryChoiceCardView(parent, HeadingKey, BodyKey,
-                (GoKey, detour.SetOff), (SkipKey, detour.GoOn));
+                (GoKey, detour.SetOff), (SkipKey, detour.GoOn))
+            {
+                LargePortraitChoiceTargets = true
+            };
             RpgInputAdapter.SetUiContext();
             return detour;
         }

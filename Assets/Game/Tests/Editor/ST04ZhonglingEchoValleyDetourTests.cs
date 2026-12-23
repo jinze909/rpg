@@ -280,6 +280,75 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void DetourAndBellCardsKeep44PxTargetsInShortPortrait()
+        {
+            using (ReturnZhonglingEchoValleyDetour detour =
+                   ReturnZhonglingEchoValleyDetour.TryOffer(root.transform, Read, Write, () => { }))
+            {
+                Assert.That(detour, Is.Not.Null);
+                Assert.That(detour.Card, Is.Not.Null);
+                AssertShortPortraitChoices(detour.Card, detour.LayoutForViewportAspect, "st04-zhongling-detour", 2);
+            }
+
+            using (ST04ZhonglingRoadVisit visit = NewVisit())
+            {
+                stop = ST04ZhonglingRoadVisit.BellStop;
+                Assert.That(visit.Open(stop), Is.Not.Null);
+                Assert.That(visit.ActiveCard, Is.Not.Null);
+                Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(ST04ZhonglingRoadVisit.BellBodyKey));
+                AssertShortPortraitChoices(visit.ActiveCard, visit.LayoutForViewportAspect, "st04-zhongling-bell", 3);
+                Press(visit.ActiveCard, 2);
+            }
+        }
+
+        private static void AssertShortPortraitChoices(RpgStoryChoiceCardView card,
+            Action<float> relayout, string stage, int choiceCount)
+        {
+            const float portraitAspect = 320f / 568f;
+            float pixelsPerUnit = 568f / RpgUiTheme.LogicalCanvasSize(portraitAspect).y;
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    relayout(portraitAspect);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(card.Body.preferredHeight,
+                        Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
+                        $"{stage} ({lang}) portrait body must fit.");
+                    float previousBottom = float.PositiveInfinity;
+                    for (int i = 0; i < choiceCount; i++)
+                    {
+                        Button choice = card.Choice(i);
+                        Assert.That(choice.gameObject.activeInHierarchy && choice.IsInteractable(), Is.True,
+                            $"{stage} ({lang}) choice {i} must be active and interactable.");
+                        var rect = (RectTransform)choice.transform;
+                        Assert.That(rect.rect.height * pixelsPerUnit, Is.GreaterThanOrEqualTo(44f - 0.01f),
+                            $"{stage} ({lang}) choice {i} must meet the 44px portrait target floor.");
+                        float top = rect.anchoredPosition.y + rect.rect.height * 0.5f;
+                        Assert.That(top, Is.LessThan(previousBottom),
+                            $"{stage} ({lang}) choice targets must not overlap.");
+                        previousBottom = rect.anchoredPosition.y - rect.rect.height * 0.5f;
+                        Text label = choice.GetComponentInChildren<Text>();
+                        Assert.That(label, Is.Not.Null);
+                        Assert.That(label.text, Is.Not.Empty);
+                        Assert.That(label.preferredHeight,
+                            Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                            $"{stage} ({lang}) choice {i} label must fit inside its button.");
+                    }
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, $"{stage}-{suffix}-320x568", 320, 568);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                relayout(16f / 9f);
+            }
+        }
+
         private static void CaptureShortBeastFight(RpgSkirmishView view, string stage)
         {
             Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
