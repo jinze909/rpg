@@ -135,7 +135,7 @@ namespace Rpg.Runtime
             if (!sentHome || IsSettled)
                 return Card(ShackHeadingKey, ShackShutKey, (CloseKey, CloseCard));
             if (!confessionHeard)
-                return Card(ShackHeadingKey, ShackNightKey,
+                return Card(ShackHeadingKey, ShackNightKey, true,
                     (WhoKey, Confess), (RoofKey, Confess), (KnowsKey, Confess));
             if (!willing)
                 return Card(ShackHeadingKey, AfterKey, (WhyKey, AskWhy), (GoKey, CloseCard));
@@ -159,10 +159,17 @@ namespace Rpg.Runtime
 
         // ------------------------------------------------------------ cards
 
-        private RpgStoryChoiceCardView Card(string heading, string body, params (string, Action)[] choices)
+        private RpgStoryChoiceCardView Card(string heading, string body, params (string, Action)[] choices) =>
+            Card(heading, body, false, choices);
+
+        private RpgStoryChoiceCardView Card(string heading, string body, bool tall, params (string, Action)[] choices)
         {
             CloseCard();
-            card = new RpgStoryChoiceCardView(parent, heading, body, choices);
+            card = new RpgStoryChoiceCardView(parent, heading, body, choices)
+            {
+                Tall = tall,
+                LargePortraitChoiceTargets = true
+            };
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(card.Panel);
             RpgInputAdapter.SetUiContext();
             return card;
