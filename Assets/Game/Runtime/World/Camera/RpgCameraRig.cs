@@ -188,6 +188,24 @@ namespace Rpg.Runtime
                 Mathf.Max(ReferenceHeight, height / zoom));
         }
 
+        /// <summary>
+        /// The same view, never wider or taller than the map it frames
+        /// (in world pixels). A near-square desktop window (about 1251 to
+        /// 1279 pixels a side, still the 3x zoom) would otherwise see past
+        /// the top and bottom of the 26-tile M04 wharf. A map no larger than
+        /// the 320x180 reference keeps the reference view. Capped reports
+        /// whether the map trimmed the view, so the camera windowboxes it.
+        /// </summary>
+        public static Vector2Int LandscapeWorldView(int width, int height,
+            int mapPixelWidth, int mapPixelHeight, out bool capped)
+        {
+            Vector2Int view = LandscapeWorldView(width, height);
+            int cappedX = mapPixelWidth > 0 ? Mathf.Max(ReferenceWidth, Mathf.Min(view.x, mapPixelWidth)) : view.x;
+            int cappedY = mapPixelHeight > 0 ? Mathf.Max(ReferenceHeight, Mathf.Min(view.y, mapPixelHeight)) : view.y;
+            capped = cappedX != view.x || cappedY != view.y;
+            return new Vector2Int(cappedX, cappedY);
+        }
+
         /// <summary>The orthographic half height that view gives (world units).</summary>
         public static float LandscapeWorldHalfHeight(int width, int height) =>
             LandscapeWorldView(width, height).y / (2f * PixelsPerUnit);
@@ -231,9 +249,17 @@ namespace Rpg.Runtime
                     // Ultrawide, 4:3 and 16:10 screens see more world at the
                     // same whole zoom instead of a 320x180 window in black bars
                     // (DISPLAY-003). Exact 16:9 multiples are unchanged.
-                    Vector2Int view = LandscapeWorldView(width, height);
+                    // Never past the map's own edges (near-square windows).
+                    Vector3 mapX = trialRoot.TransformVector(new Vector3(
+                        Mathf.Max(0.01f, FiniteOrDefault(trialHalfExtents.x, 8.1f)), 0f, 0f));
+                    Vector3 mapY = trialRoot.TransformVector(new Vector3(
+                        0f, Mathf.Max(0.01f, FiniteOrDefault(trialHalfExtents.y, 3.2f)), 0f));
+                    int mapPixelWidth = Mathf.FloorToInt(2f * (Mathf.Abs(mapX.x) + Mathf.Abs(mapY.x)) * PixelsPerUnit);
+                    int mapPixelHeight = Mathf.FloorToInt(2f * (Mathf.Abs(mapX.y) + Mathf.Abs(mapY.y)) * PixelsPerUnit);
+                    Vector2Int view = LandscapeWorldView(width, height,
+                        mapPixelWidth, mapPixelHeight, out bool cappedByMap);
                     bool reference = view.x == ReferenceWidth && view.y == ReferenceHeight;
-                    SetPixelView(view.x, view.y, reference
+                    SetPixelView(view.x, view.y, reference || cappedByMap
                         ? PixelPerfectCamera.CropFrame.Windowbox : PixelPerfectCamera.CropFrame.None);
                     aspect = (float)view.x / view.y;
                     landscapeClampSize = view.y / (2f * PixelsPerUnit);

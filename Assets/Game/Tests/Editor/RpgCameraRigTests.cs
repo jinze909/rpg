@@ -348,6 +348,40 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void NearSquareWindowsNeverSeePastTheWharfEdges()
+        {
+            // About 1251 to 1279 pixels a side still takes the 3x zoom, whose
+            // view (up to 426 px) is taller than the 26-tile M04 wharf
+            // (416 px). The map caps the view and the camera windowboxes it.
+            int mapWidth = M04DockVerification.Width * RpgCameraRig.PixelsPerUnit;
+            int mapHeight = M04DockVerification.Height * RpgCameraRig.PixelsPerUnit;
+            foreach (int side in new[] { 1251, 1260, 1270, 1279 })
+            {
+                Vector2Int plain = RpgCameraRig.LandscapeWorldView(side, side);
+                Assert.That(plain.y, Is.GreaterThan(mapHeight), side + ": the uncapped view overshoots.");
+                Vector2Int view = RpgCameraRig.LandscapeWorldView(side, side, mapWidth, mapHeight, out bool capped);
+                Assert.That(capped, Is.True, side.ToString());
+                Assert.That(view.y, Is.EqualTo(mapHeight), side.ToString());
+                Assert.That(view.x, Is.EqualTo(plain.x), side.ToString());
+            }
+
+            // Screens the map already covers keep the whole extra view.
+            foreach (var screen in new[] { (1920, 1080), (3440, 1440), (1024, 768), (1280, 1024), (1250, 1250) })
+            {
+                Vector2Int plain = RpgCameraRig.LandscapeWorldView(screen.Item1, screen.Item2);
+                Vector2Int view = RpgCameraRig.LandscapeWorldView(screen.Item1, screen.Item2,
+                    mapWidth, mapHeight, out bool capped);
+                Assert.That(capped, Is.False, screen.ToString());
+                Assert.That(view, Is.EqualTo(plain), screen.ToString());
+            }
+
+            // A map smaller than the reference view keeps the reference.
+            Vector2Int tiny = RpgCameraRig.LandscapeWorldView(1920, 1080, 100, 100, out bool tinyCapped);
+            Assert.That(tiny, Is.EqualTo(new Vector2Int(RpgCameraRig.ReferenceWidth, RpgCameraRig.ReferenceHeight)));
+            Assert.That(tinyCapped, Is.False);
+        }
+
+        [Test]
         public void EveryWalkableWorldIsLargerThanTheWidestAndTallestLandscapeView()
         {
             // DISPLAY-003: wide and tall landscape screens see more world at
