@@ -390,8 +390,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(table.Session.PendingNames, Is.EqualTo(M09WaitingList.AuthoredBaseRows));
                 Assert.That(table.Session.ShenLiPresent, Is.True);
                 Assert.That(table.OpeningExchangePending, Is.True);
-                yield return PressAndWait(host, gamepad, GamepadButton.South,
-                    () => !table.OpeningExchangePending);
+                for (int page = 0; page < M09BerthTableView.OpeningPageCount && table.OpeningExchangePending; page++)
+                {
+                    int shown = table.OpeningPage;
+                    yield return PressAndWait(host, gamepad, GamepadButton.South,
+                        () => !table.OpeningExchangePending || table.OpeningPage != shown);
+                }
                 Assert.That(table.OpeningExchangePending, Is.False);
                 AssertBerthOffersKeepContrastBeforeTheirFirstTint(table);
                 // Deterministic guard for the shared factory: a button built

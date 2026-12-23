@@ -49,6 +49,10 @@ namespace Rpg.Runtime
         private Action<M09BerthTableSession> onSettleRequested;
         private Action onOpeningExchangeRead;
         private bool openingExchangePending;
+        // SCENE_SCRIPT_M09 一: the Olin/Shen exchange, then the two lists
+        // argued over, then Qi Que taking the pencil. Read a page at a time.
+        private int openingPage;
+        public const int OpeningPageCount = 3;
         private bool portraitLayout;
         private bool compactPortraitLayout;
         private bool settling;
@@ -66,6 +70,7 @@ namespace Rpg.Runtime
         public Button SettleButton => settleButton;
         public Button OpeningContinueButton => openingContinueButton;
         public bool OpeningExchangePending => openingExchangePending;
+        public int OpeningPage => openingPage;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M09BerthTableView(
@@ -228,7 +233,10 @@ namespace Rpg.Runtime
                 heading.rectTransform.sizeDelta = new Vector2(842f, 56f);
                 SetType(heading, openingExchangePending ? 39 : 32);
 
-                bool openingWithNotice = openingExchangePending && showSecondWorldNotice;
+                // The runner's notice, and the later opening pages, take the
+                // tall box; the first exchange alone keeps its own.
+                bool openingWithNotice = openingExchangePending &&
+                    (showSecondWorldNotice || openingPage > 0);
                 bool expandOpening = compactPortraitLayout && openingExchangePending;
                 // Keep the top of the notice fixed; reserve room below it for
                 // the larger single opening action, not for the later offer rows.
@@ -262,7 +270,8 @@ namespace Rpg.Runtime
             heading.rectTransform.sizeDelta = new Vector2(842f, 28f);
             SetType(heading, 19);
 
-            bool openingNoticeOnDesktop = openingExchangePending && showSecondWorldNotice;
+            bool openingNoticeOnDesktop = openingExchangePending &&
+                (showSecondWorldNotice || openingPage > 0);
             summary.rectTransform.anchoredPosition = new Vector2(0f, openingNoticeOnDesktop ? 0f : 40.5f);
             summary.rectTransform.sizeDelta = new Vector2(842f, openingNoticeOnDesktop ? 244f : 165f);
             SetType(summary, 15);
@@ -387,9 +396,11 @@ namespace Rpg.Runtime
             {
                 // The host records this notice on successful open. Show it
                 // even if the player closes the panel without pressing Continue.
-                summary.text = Copy("m09.berth_table.opening_exchange", zh) +
-                    (showSecondWorldNotice ? "\n\n" + secondWorldNotice : string.Empty);
-                openingContinueLabel.text = Copy("m09.berth_table.opening_continue", zh);
+                summary.text = OpeningPageText(openingPage, session.BaseBerths, zh) +
+                    (openingPage == 0 && showSecondWorldNotice ? "\n\n" + secondWorldNotice : string.Empty);
+                openingContinueLabel.text = Copy(openingPage < OpeningPageCount - 1
+                    ? "m09.berth_table.opening_next"
+                    : "m09.berth_table.opening_continue", zh);
                 openingContinueButton.gameObject.SetActive(true);
                 openingContinueButton.interactable = !settling && !session.IsSettled;
                 hanQiaoButton.gameObject.SetActive(false);
@@ -554,6 +565,28 @@ namespace Rpg.Runtime
             finally { checkingFeeEvidence = false; }
         }
 
+        /// <summary>
+        /// The opening's pages. Qi Que names her eighteen beds only when the
+        /// boat really has eighteen before any exchange (SCENE_SCRIPT_M09
+        /// 分支: 本班实际可用正好十八床).
+        /// </summary>
+        internal static string OpeningPageText(int page, int baseBerths, bool zh)
+        {
+            switch (page)
+            {
+                case 0:
+                    return Copy("m09.berth_table.opening_exchange", zh);
+                case 1:
+                    return Copy("m09.berth_table.opening_argument", zh);
+                default:
+                    return Copy("m09.berth_table.opening_pencil", zh) +
+                        (baseBerths == M09BerthTableFacts.DefaultBaseBerths
+                            ? Copy("m09.berth_table.opening_eighteen", zh)
+                            : string.Empty) +
+                        "\n" + Copy("m09.berth_table.opening_eight_decks", zh);
+            }
+        }
+
         private void HandleOpeningContinue()
         {
             if (disposed || settling || checkingFeeEvidence || !openingExchangePending)
@@ -565,6 +598,14 @@ namespace Rpg.Runtime
             }
             if (!CanInvoke(openingContinueButton))
                 return;
+
+            if (openingPage < OpeningPageCount - 1)
+            {
+                openingPage++;
+                ApplyLayoutGeometry();
+                Refresh();
+                return;
+            }
 
             openingExchangePending = false;
             // Restore the original typography and geometry once choices appear.

@@ -841,7 +841,7 @@ namespace Rpg.Tests.Editor
                 Capture(320, 568, "opening");
                 Capture(320, 800, "opening");
 
-                view.OpeningContinueButton.onClick.Invoke();
+                M09BerthTableViewTests.ReadOpening(view);
                 Assert.That(view.OpeningExchangePending, Is.False);
                 Assert.That(view.Summary.text, Does.Not.Contain(notice));
                 Assert.That(view.SettleButton.gameObject.activeSelf, Is.True);

@@ -13310,6 +13310,26 @@ MonoBehaviour:
     m_Localized: "You ask the scout his name, which squad he served in, which side he went in on in that battle. He answers each in turn.\nHao Lie pulls out the old squad book and runs his finger down the lines, stops on a name, and looks up at you with a nod. A few of the old hands nod too.\nHe is Zheng Yuan.\nZheng Yuan: \"I heard someone in Jingwan is looking after my mother. Mended her roof three times, even. I don't dare go down... I don't know how I'd face my mother once I did, or the man who's been a son to her in my place.\"\nThe wood in his hands is half carved, into the shape of a bowl.\nYou tell him, \"Go to Jingwan when you're ready. Not before.\"\nHe closes his left hand around the unfinished bowl. He doesn't say yes, and he doesn't say no."
     m_Metadata:
       m_Items: []
+  - m_Id: 8434682863940428
+    m_Localized: "Shen Li takes a pencil and circles Ruiya's family on the list. She looks at it, rubs it out. Circles it again. Rubs it out again.\nYou point to the top few lines of the list.\nYou: The old company have waited longest.\nShen Li: Ruiya's family. I promised Olin back in Chiyan.\nYou: And you didn't think to tell me when you promised?\nShen Li: Aren't I telling you now?\nThe words are barely out before you both stop. You kept places for the old company; she kept places for Olin's family. Each of you was arranging things for someone else, and neither asked about the other's list."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5288817653740658
+    m_Localized: "The cabin goes quiet. Qi Que walks over, plucks the pencil out of Shen Li's hand and jabs it at the berth table.\nQi Que: Done arguing? These are all the beds on board."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8690941977215170
+    m_Localized: " My ship has eighteen beds."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5445011011063751
+    m_Localized: "Shen Li stares at the table, then at the cabin's beams, and her eyes start taking measurements.\nShen Li: One more bed and I could make this boat eight decks high.\nQi Que: Make it eight decks and I'm charging you for the lift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8113044567069524
+    m_Localized: "Keep listening"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

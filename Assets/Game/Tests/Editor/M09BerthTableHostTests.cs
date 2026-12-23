@@ -73,7 +73,7 @@ namespace Rpg.Tests.Editor
                 return;
             Assert.That(view.OpeningContinueButton.gameObject.activeInHierarchy, Is.True);
             Assert.That(view.OpeningContinueButton.IsInteractable(), Is.True);
-            view.OpeningContinueButton.onClick.Invoke();
+            M09BerthTableViewTests.ReadOpening(view);
             Assert.That(view.OpeningExchangePending, Is.False, "The live Continue must finish the exchange.");
         }
 
@@ -146,7 +146,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(host.ActiveView.OpeningExchangePending, Is.True);
                 Assert.That(host.ActiveView.Summary.text, Does.Contain("Olin:"));
 
-                host.ActiveView.OpeningContinueButton.onClick.Invoke();
+                M09BerthTableViewTests.ReadOpening(host.ActiveView);
                 Assert.That(host.ActiveView.OpeningExchangePending, Is.False);
                 Assert.That(Reader(values)(M09BerthTableFacts.ConfirmedKey), Is.Zero,
                     "Reading the exchange is presentation only; the berth table is not settled.");
@@ -1101,7 +1101,7 @@ namespace Rpg.Tests.Editor
                 view = host.ActiveView;
                 Assert.That(view.OpeningExchangePending, Is.True);
                 Assert.That(view.Summary.text, Does.Contain(exchange).And.Not.Contain(notice));
-                view.OpeningContinueButton.onClick.Invoke();
+                M09BerthTableViewTests.ReadOpening(view);
                 Assert.That(view.OpeningExchangePending, Is.False);
                 Assert.That(view.SettleButton.gameObject.activeSelf, Is.True);
                 Assert.That(view.Summary.text, Does.Not.Contain(notice));
