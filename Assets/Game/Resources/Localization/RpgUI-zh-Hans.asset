@@ -13438,6 +13438,42 @@ MonoBehaviour:
     m_Localized: "小七"
     m_Metadata:
       m_Items: []
+  - m_Id: 6113819037856851
+    m_Localized: "陶霁"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7939856382176364
+    m_Localized: "同一时刻，{0}从外侧水道摸到关门底下，撬开了暗锁，又把木楔塞进绞盘的齿缝里。门一开，铁栅就再落不下来。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7067436625537195
+    m_Localized: "同一时刻，{0}从外侧水道摸到关门底下，撬开了暗锁，又把木楔塞进绞盘的齿缝里。门一开，铁栅就再落不下来。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5637116090660406
+    m_Localized: "其余的位置，由船坞挑出来的船工补上。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7009555049269235
+    m_Localized: "同一时刻，船坞挑出来的几个船工从外侧水道摸到关门底下，撬开了暗锁，又把木楔塞进绞盘的齿缝里。门一开，铁栅就再落不下来。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7071574132898009
+    m_Localized: "运渠口那道闸锈死了。{0}下到齐腰深的水里，一颗螺栓一颗螺栓地卸，闸板才吱呀着抬了起来。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6381414758244796
+    m_Localized: "运渠口那道闸锈死了。{0}下到齐腰深的水里，一颗螺栓一颗螺栓地卸，闸板才吱呀着抬了起来。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6572355112007149
+    m_Localized: "另一头，是船坞请来的修船匠。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6479825568206778
+    m_Localized: "运渠口那道闸锈死了。船坞请来的修船匠下到齐腰深的水里，一颗螺栓一颗螺栓地卸，闸板才吱呀着抬了起来。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
