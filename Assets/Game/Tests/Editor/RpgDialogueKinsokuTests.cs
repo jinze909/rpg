@@ -342,6 +342,75 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void AnOpeningMarkAtALineEndMovesDownWhenTheNextLineHasRoom()
+        {
+            var root = new GameObject("Opening mark fixture", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var text = new GameObject("dialogue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text))
+                    .GetComponent<Text>();
+                text.transform.SetParent(root.transform, false);
+                text.font = RpgUiLocalization.UiFontOr(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                text.fontSize = 17;
+                var generator = new TextGenerator();
+                const string opening = "（【《〈「『〔［｛“‘";
+                // The quoted words make a short last line, so it has room.
+                const string scene = "甲乙丙丁戊己庚辛壬癸甲乙丙丁“戊己”。";
+
+                TextGenerationSettings Settings(float width, HorizontalWrapMode wrap)
+                {
+                    var settings = text.GetGenerationSettings(new Vector2(width, 240f));
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = 17;
+                    settings.scaleFactor = 1f;
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    settings.horizontalOverflow = wrap;
+                    return settings;
+                }
+
+                bool EndsALineWithOpening(string value, TextGenerationSettings settings)
+                {
+                    generator.Populate(value, settings);
+                    for (int i = 1; i < generator.lineCount; i++)
+                    {
+                        int start = generator.lines[i].startCharIdx;
+                        if (start <= 0 || start >= value.Length || value[start - 1] == '\n')
+                            continue;
+                        if (opening.IndexOf(value[start - 1]) >= 0)
+                            return true;
+                    }
+                    for (int i = 0; i < value.Length - 1; i++)
+                        if (value[i + 1] == '\n' && opening.IndexOf(value[i]) >= 0)
+                            return true;
+                    return false;
+                }
+
+                float width = 0f;
+                for (float w = 48f; w <= 300f && width == 0f; w++)
+                    if (EndsALineWithOpening(scene, Settings(w, HorizontalWrapMode.Wrap)))
+                        width = w;
+                Assert.That(width, Is.GreaterThan(0f), "Find a width where raw UGUI ends a line with an opening quote.");
+                generator.Populate(scene, Settings(width, HorizontalWrapMode.Wrap));
+                int wrappedLines = generator.lineCount;
+
+                string moved = RpgDialoguePager.HangChineseClosingPunctuation(scene, generator,
+                    Settings(width, HorizontalWrapMode.Wrap));
+                Assert.That(moved, Is.Not.Null, "The quote moves down to the short line.");
+                Assert.That(moved.Replace("\n", string.Empty), Is.EqualTo(scene));
+                var flat = Settings(width, HorizontalWrapMode.Overflow);
+                Assert.That(EndsALineWithOpening(moved, flat), Is.False, moved);
+                generator.Populate(moved, flat);
+                Assert.That(generator.lineCount, Is.LessThanOrEqualTo(wrappedLines));
+                Assert.That(generator.GetPreferredWidth(moved, flat),
+                    Is.LessThanOrEqualTo(width + RpgDialoguePager.MaxHangingPunctuation * 17f + 0.5f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
         // A page cut to the reference layout has no spare line, so at another
         // canvas scale the comma cannot take a character down with it. The
         // page hangs it at the end of the line above instead, and wraps

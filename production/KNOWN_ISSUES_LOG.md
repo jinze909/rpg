@@ -409,6 +409,7 @@
 - 悬挂标点（#3401，2026-12-22 合入 39c9194d，同 SHA Unity ORK P0 通过）：挤满的页在实际缩放下会把“，”“。”等排到行首时，`RpgDialoguePager.HangChineseClosingPunctuation` 按实际缩放的断行位置加显式换行，并把行首的一到两个收尾标点留在上一行末尾，这一页改为不自动换行绘制；分页、页数和行数都不变，回到参考缩放即恢复自动换行。不处理：行末是开引号或开括号（需要带一个字下去，挤满的页放不下）、连续三个以上收尾标点，这两种仍按原排法。悬出的标点最多两个字宽，各场景文本框右侧留白够不够，只有真机或截图能确认。测试：`RpgDialogueKinsokuTests.HangingMovesOnlyClosingMarksAndKeepsEveryLine`、`AFullPageHangsTheCommaInsteadOfOpeningALineWithIt`。
 - 普通文本框（#3406，2026-12-22 合入 e3fde912，候选 fa4ef73d 的 Unity ORK P0 通过）：剧情面板以外，`RpgUiTheme.CreateLabel`／`RpgUiLabels.AddLabel` 建的所有标签（告示、床位表、码头卡、HUD 等）原先只靠 UGUI 换行，按 RpgCjk 字宽估算约七分之一的中文换行以收尾标点开头。现在这些标签是 `RpgCjkText`：绘制时按实际缩放做同样的断行（不缩字、不超高时带一个字下去，否则悬挂，都不行就照旧），`Text.text` 不变。测试里按可见字数核“没有被截”的检查改为量 `RpgCjkText.DrawnTextOf(label)`。截图核对：`m01-dock-briefing-portrait-routes-zh` 原先单独一行的“””已消失。直接 `new GameObject(..., typeof(Text))` 建的四十来处文本不在此列。
 - 开引号在行末不再让整页放弃悬挂（#3411，2026-12-23 合入 f6111316，同 SHA 候选 da837224 Unity ORK P0 通过）：原先挤满的页里只要有一行以开引号或开括号结尾，`HangChineseClosingPunctuation` 就整页不处理，逗号也照样落到行首；现在那一处断行保持原样，其余收尾标点照常悬挂。测试 `RpgDialogueKinsokuTests.AnOpeningMarkAtALineEndDoesNotStopTheCommasHanging`。
+- 行末开引号挪到下一行（2026-12-23，分支 `codex/pending/pull-opening-mark-down`）：挤满的页里一行以开引号或开括号结尾时，若下一行放得下这个标点（如段末短行），就把它挪下去；下一行也满时仍保持原样。测试 `RpgDialogueKinsokuTests.AnOpeningMarkAtALineEndMovesDownWhenTheNextLineHasRoom`。
 
 ## M07-PIERBATTLE-001 · M07 强行突围栈桥之战，未验证项与占位（2026-12-19）
 
