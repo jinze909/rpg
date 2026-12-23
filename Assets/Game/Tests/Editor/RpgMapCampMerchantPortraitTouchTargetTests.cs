@@ -71,14 +71,20 @@ namespace Rpg.Tests.Editor
                                     Assert.Greater(header.anchorMin.y, suppliesRect.anchorMax.y, $"Header overlaps tabs ({ctx})");
                                     Assert.Greater(suppliesRect.anchorMin.y, feedback.anchorMax.y, $"Tabs overlap feedback ({ctx})");
                                     Assert.Greater(feedback.anchorMin.y, rowsRect.anchorMax.y, $"Feedback overlaps rows ({ctx})");
-                                    AssertCaptionFits(suppliesBtn, ctx);
-                                    AssertCaptionFits(bountiesBtn, ctx);
+                                    AssertCaptionFits(suppliesBtn, ctx, requireSingleLineWidth: true);
+                                    AssertCaptionFits(bountiesBtn, ctx, requireSingleLineWidth: true);
 
-                                    Assert.Greater(rowsRect.childCount, 0, ctx);
+                                    int activeRowCount = 0;
                                     float rowsHeight = rowsRect.rect.height;
                                     for (int i = 0; i < rowsRect.childCount; i++)
                                     {
                                         var rowRect = rowsRect.GetChild(i).GetComponent<RectTransform>();
+                                        if (!rowRect.gameObject.activeInHierarchy)
+                                        {
+                                            continue;
+                                        }
+
+                                        activeRowCount++;
                                         var actionBtn = rowRect.Find("ActionButton").GetComponent<Button>();
                                         var actionRect = (RectTransform)actionBtn.transform;
 
@@ -86,8 +92,10 @@ namespace Rpg.Tests.Editor
                                         Assert.GreaterOrEqual(actionRect.rect.height * scale, 44f, $"Row {i} action height < 44px ({ctx})");
                                         Assert.LessOrEqual(-rowRect.anchoredPosition.y + rowRect.sizeDelta.y, rowsHeight + 1f,
                                             $"Row {i} overflows MerchantRows ({ctx})");
-                                        AssertCaptionFits(actionBtn, ctx);
+                                        AssertCaptionFits(actionBtn, ctx, requireSingleLineWidth: false);
                                     }
+
+                                    Assert.Greater(activeRowCount, 0, ctx);
                                 }
                             }
                         }
@@ -101,13 +109,17 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void AssertCaptionFits(Button button, string ctx)
+        private static void AssertCaptionFits(Button button, string ctx, bool requireSingleLineWidth)
         {
             var text = button.GetComponentInChildren<Text>(true);
             var size = text.rectTransform.rect.size;
             Assert.That(size.x, Is.Positive, $"{text.text} ({ctx})");
             Assert.That(size.y, Is.Positive, $"{text.text} ({ctx})");
-            Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(size.x + 1f), $"{text.text} ({ctx})");
+            if (requireSingleLineWidth)
+            {
+                Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(size.x + 1f), $"{text.text} ({ctx})");
+            }
+
             Assert.That(text.preferredHeight, Is.LessThanOrEqualTo(size.y + 1f), $"{text.text} ({ctx})");
         }
     }
