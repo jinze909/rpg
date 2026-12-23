@@ -112,7 +112,10 @@ namespace Rpg.Runtime
                 return null;
             }
             detour.card = new RpgStoryChoiceCardView(parent, HeadingKey, BodyKey,
-                (GoKey, detour.GoToZhongling), (SkipKey, detour.GoOn));
+                (GoKey, detour.GoToZhongling), (SkipKey, detour.GoOn))
+            {
+                LargePortraitChoiceTargets = true
+            };
             detour.Tick(0f);
             return detour;
         }
@@ -181,7 +184,10 @@ namespace Rpg.Runtime
                 else if (saved.Value.Choice == ST03BathhouseChoice.SellAndRelocateToCareHome)
                     body = EndingSellKey;
             }
-            card = new RpgStoryChoiceCardView(parent, EndingHeadingKey, body, (EndingCloseKey, GoOn));
+            card = new RpgStoryChoiceCardView(parent, EndingHeadingKey, body, (EndingCloseKey, GoOn))
+            {
+                LargePortraitChoiceTargets = true
+            };
             RpgInputAdapter.SetUiContext();
         }
 
