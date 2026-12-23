@@ -28,9 +28,10 @@ namespace Rpg.Runtime
         private const float NarrowPortraitMinModalHeight = 1440f;
         private const float NarrowPortraitMaxModalHeight = 2250f;
         private const float NarrowPortraitModalHeightFraction = 0.90f;
-        private const float NarrowPortraitRowsAnchorMinY = 0.03f;
-        private const float NarrowPortraitRowsAnchorMaxY = 0.70f;
-        private const float NarrowPortraitRowsHeightFraction = NarrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY;
+        private const float NarrowPortraitRowsAnchorMinY = 0.025f;
+        private const float NarrowPortraitDefaultRowsAnchorMaxY = 0.70f;
+        // CanvasScaler uses 960x540 Expand (scale = 1/3 at 320px width), so 134u >= 44.67px.
+        private const float NarrowPortraitMinTouchTargetHeight = 134f;
         private static readonly Vector2 LegacyModalSize = new Vector2(900f, 500f);
         // Portrait row columns: text, a gap, then the status button wide enough
         // for "追踪地标" on one line at 42.
@@ -116,6 +117,7 @@ namespace Rpg.Runtime
         private string _nearestUndiscoveredLabelZh = string.Empty;
         private bool _isNarrowPortraitLayout;
         private float _appliedNarrowPortraitModalHeight;
+        private float _narrowPortraitRowsAnchorMaxY = NarrowPortraitDefaultRowsAnchorMaxY;
         private bool _visible;
         private bool _disposed;
 
@@ -238,21 +240,32 @@ namespace Rpg.Runtime
 
             if (_isNarrowPortraitLayout)
             {
+                float safeModalHeight = Mathf.Max(1f, nextModalHeight);
+                float tabMaxY = 0.918f;
+                float tabHeight = Mathf.Max(0.070f, NarrowPortraitMinTouchTargetHeight / safeModalHeight);
+                float tabMinY = tabMaxY - tabHeight;
+                float progressMaxY = tabMinY - 0.008f;
+                float progressMinY = progressMaxY - 0.060f;
+                float statusMaxY = progressMinY - 0.008f;
+                float statusMinY = statusMaxY - 0.040f;
+                float rowsMaxY = statusMinY - 0.014f;
+                _narrowPortraitRowsAnchorMaxY = rowsMaxY;
+
                 _modalRect.sizeDelta = new Vector2(NarrowPortraitModalWidth, nextModalHeight);
-                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.92f), new Vector2(0.96f, 0.98f));
+                SetAnchors(_headerText.rectTransform, new Vector2(0.04f, 0.925f), new Vector2(0.96f, 0.985f));
                 SetTextFontSize(_headerText, 66);
 
-                SetAnchors(_rumorsTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, 0.84f), new Vector2(0.49f, 0.91f));
-                SetAnchors(_loreTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, 0.84f), new Vector2(0.96f, 0.91f));
+                SetAnchors(_rumorsTabButton.GetComponent<RectTransform>(), new Vector2(0.04f, tabMinY), new Vector2(0.49f, tabMaxY));
+                SetAnchors(_loreTabButton.GetComponent<RectTransform>(), new Vector2(0.51f, tabMinY), new Vector2(0.96f, tabMaxY));
                 SetButtonFontSize(_rumorsTabButton, 54);
                 SetButtonFontSize(_loreTabButton, 54);
 
-                SetAnchors(_progressText.rectTransform, new Vector2(0.04f, 0.77f), new Vector2(0.96f, 0.83f));
+                SetAnchors(_progressText.rectTransform, new Vector2(0.04f, progressMinY), new Vector2(0.96f, progressMaxY));
                 SetTextFontSize(_progressText, 48);
-                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.76f));
+                SetAnchors(_statusText.rectTransform, new Vector2(0.04f, statusMinY), new Vector2(0.96f, statusMaxY));
                 SetTextFontSize(_statusText, ResolveNarrowPortraitStatusFontSize());
 
-                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, NarrowPortraitRowsAnchorMaxY));
+                SetAnchors(_rowContainerRect, new Vector2(0.04f, NarrowPortraitRowsAnchorMinY), new Vector2(0.96f, rowsMaxY));
             }
             else
             {
@@ -828,8 +841,17 @@ namespace Rpg.Runtime
                 detailColor);
             detailText.text = detail;
 
-            Vector2 btnAnchorMin = _isNarrowPortraitLayout ? new Vector2(PortraitRowButtonLeft, 0.18f) : new Vector2(0.80f, 0.14f);
-            Vector2 btnAnchorMax = _isNarrowPortraitLayout ? new Vector2(0.975f, 0.82f) : new Vector2(0.98f, 0.86f);
+            float portraitBtnHeight = Mathf.Clamp(
+                NarrowPortraitMinTouchTargetHeight / Mathf.Max(1f, height),
+                0.64f,
+                0.94f);
+            float portraitBtnPadY = (1f - portraitBtnHeight) * 0.5f;
+            Vector2 btnAnchorMin = _isNarrowPortraitLayout
+                ? new Vector2(PortraitRowButtonLeft, portraitBtnPadY)
+                : new Vector2(0.80f, 0.14f);
+            Vector2 btnAnchorMax = _isNarrowPortraitLayout
+                ? new Vector2(0.975f, 1f - portraitBtnPadY)
+                : new Vector2(0.98f, 0.86f);
             int btnFontSize = _isNarrowPortraitLayout ? 42 : 16;
 
             Button btn = CreateActionButton(
@@ -934,8 +956,9 @@ namespace Rpg.Runtime
 
         private float ComputeNarrowPortraitRowHeight(int rowCount, float spacing, float maxRowHeight)
         {
+            float rowsHeightFraction = Mathf.Max(0.1f, _narrowPortraitRowsAnchorMaxY - NarrowPortraitRowsAnchorMinY);
             float containerHeight = _appliedNarrowPortraitModalHeight > 0f
-                ? _appliedNarrowPortraitModalHeight * NarrowPortraitRowsHeightFraction
+                ? _appliedNarrowPortraitModalHeight * rowsHeightFraction
                 : _rowContainerRect.rect.height;
             if (rowCount <= 0 || containerHeight <= 0f)
             {
