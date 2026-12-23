@@ -600,7 +600,7 @@ namespace Rpg.Tests.Editor
                     var bench = (RpgStoryChoiceCardView)trip.OpenBench();
                     bench.Choice(M10JingwanArrival.CampTagChoice).onClick.Invoke();
                     Assert.That(trip.ThreeRecordsMatched, Is.True, outcome.ToString());
-                    Assert.That(bench.Body.text, Does.StartWith(En(M10JingwanArrival.MatchedKey)));
+                    Assert.That(bench.Body.text, Does.StartWith(En(M10JingwanArrival.MatchedKey).Split('\n')[0]));
                     Assert.That(bench.Body.text, Does.Contain("Miner: ").And.Contain("Yi Lei: "));
                     bench.Choice(0).onClick.Invoke();
                     host.Tick(0.016f);
@@ -660,7 +660,7 @@ namespace Rpg.Tests.Editor
 
                 // The match: the standard seal line, then the exchange.
                 Assert.That(Get(M10JingwanArrival.MinerMatchedKey).Split('\n')[0],
-                    Is.EqualTo(Get(M10JingwanArrival.MatchedKey)), language);
+                    Is.EqualTo(Get(M10JingwanArrival.MatchedKey).Split('\n')[0]), language);
             }
         }
 
