@@ -295,7 +295,7 @@ namespace Rpg.Tests.Editor
 
         // Ruiya is read beside a verified M09 berth table: seed a real one,
         // then apply this case's confirmation marker and crossing outcome.
-        private static Dictionary<string, int> CompanionFacts(int confirmed, int shenLi,
+        internal static Dictionary<string, int> CompanionFacts(int confirmed, int shenLi,
             int oulin, int ruiya, bool taoJiRescued = false)
         {
             var values = new Dictionary<string, int>();
@@ -312,7 +312,7 @@ namespace Rpg.Tests.Editor
         // Opens the M13 host over these facts in Chinese and returns who it
         // seated and the summary it wrote, proving the open wrote nothing
         // and left every companion fact as it was.
-        private static M13CompanionPresence OpenWithCompanionFacts(
+        internal static M13CompanionPresence OpenWithCompanionFacts(
             Dictionary<string, int> values, out string summary)
         {
             var root = new GameObject("M13 host companions");
@@ -364,8 +364,8 @@ namespace Rpg.Tests.Editor
         [Test]
         public void ConfirmedCompanionFactsSeatEachCompanionWithoutWriting()
         {
-            // Tao Ji's M07 rescue is not presence at M13 (script notes):
-            // a confirmed rescue still does not seat her.
+            // With M07 confirmed and Shen Li here, Xiaoqi follows his master;
+            // Tao Ji, brought home aboard and not away on the road, is here.
             Dictionary<string, int> facts = CompanionFacts(1, 1, 1, (int)M09RuiyaOutcome.Rescued,
                 taoJiRescued: true);
             Assert.That(facts[M07ExtractionFacts.ConfirmedKey], Is.EqualTo(1));
@@ -377,8 +377,10 @@ namespace Rpg.Tests.Editor
             Assert.That(everyone.RuiyaRescued, Is.True);
             StringAssert.Contains("不接受拿工匠和伤员去填路的命令", summary);
             StringAssert.Contains("我要带蕊亚回家吃饭", summary);
-            foreach (string absent in new[] { "陶霁", "舵榫", "木楔", "小七" })
-                StringAssert.DoesNotContain(absent, summary, absent);
+            Assert.That(everyone.XiaoqiPresent, Is.True);
+            Assert.That(everyone.TaoJiPresent, Is.True);
+            StringAssert.Contains("师傅去哪儿修水闸，我就去哪儿递扳手！", summary);
+            StringAssert.Contains("比小七的零件还整齐", summary);
 
             foreach (M09RuiyaOutcome outcome in new[] { M09RuiyaOutcome.Deferred, M09RuiyaOutcome.NotRescued })
             {

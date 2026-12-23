@@ -911,8 +911,8 @@ namespace Rpg.Tests.Editor
                 StringAssert.DoesNotContain(lines.OulinFollowup, read);
                 foreach (string token in lines.OpeningTokens)
                     StringAssert.Contains(token, read);
-                AssertNone(read, lines.XiaoqiTokens, "Xiaoqi has no presence fact");
-                AssertNone(read, lines.TaoJiTokens, "Tao Ji has no presence fact");
+                AssertNone(read, lines.XiaoqiTokens, "Xiaoqi is not seated in this presence");
+                AssertNone(read, lines.TaoJiTokens, "Tao Ji is not seated in this presence");
                 Assert.That(speakers, Is.EqualTo(new[] { lines.ShenLi, lines.QiQue, lines.Oulin }),
                     "The heading turns to each speaker in turn.");
                 // Before any choice, the chart table's current state still

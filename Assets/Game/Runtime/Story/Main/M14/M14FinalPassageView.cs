@@ -43,6 +43,11 @@ namespace Rpg.Runtime
         private readonly Func<bool> fogMasteryBonusAvailable;
         private readonly Func<M14CivilianCounts> readCivilianCounts;
         private Action<M14AyuanOutcome> onAyuanSubmitted;
+        // Who is actually at the pass on route A (SCENE_SCRIPT_M14 A·栈桥 /
+        // A·跳板 / A·港务): the companions M13 seated, and Han Qiao while
+        // still in office with his box of credentials.
+        private readonly M13CompanionPresence companions;
+        private readonly bool hanQiaoInOffice;
         private enum RouteBlock { None, Supervision, PortGuarantee, BothAuthorizations, Bells, FogRelay }
         private RouteBlock routeBlock;
         private bool submitting;
@@ -93,9 +98,13 @@ namespace Rpg.Runtime
             Func<bool> fogRelayCompleted,
             Func<bool> fogMasteryBonusAvailable,
             Func<M14CivilianCounts> readCivilianCounts,
-            Action<M14AyuanOutcome> onAyuanSubmitted)
+            Action<M14AyuanOutcome> onAyuanSubmitted,
+            M13CompanionPresence companions = default,
+            bool hanQiaoInOffice = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
+            this.companions = companions;
+            this.hanQiaoInOffice = hanQiaoInOffice;
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.validSupervisionCredentials = validSupervisionCredentials ??
                 throw new ArgumentNullException(nameof(validSupervisionCredentials));
@@ -323,7 +332,7 @@ namespace Rpg.Runtime
                     if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
                     {
                         heading.text = Copy("m14.final_passage.title.square_day", zh);
-                        body.text = Copy("m14.final_passage.square.body", zh);
+                        body.text = SquareArrival(zh);
                         ShowChoice(0, Copy("m14.final_passage.choice.relieve_lu", zh));
                         ShowChoice(1, Copy("m14.final_passage.choice.detain_lu", zh));
                         ShowChoice(2, Copy("m14.final_passage.choice.lu_leaves", zh));
@@ -643,14 +652,68 @@ namespace Rpg.Runtime
             }
         }
 
+        // 一·近岸码头, route A: you walk in at the front; Yi Lei and Han Qiao
+        // beside you only when they are there with their papers; the
+        // companions M13 seated hold the pier and the gangplank.
+        internal string SquareArrival(bool zh)
+        {
+            string square = Copy("m14.final_passage.square.body", zh);
+            int split = square.IndexOf('\n');
+            string landing = split >= 0 ? square.Substring(0, split + 1) : square + "\n";
+            string rest = split >= 0 ? square.Substring(split + 1) : string.Empty;
+            var walk = new System.Text.StringBuilder(landing);
+            walk.Append(Copy("m14.final_passage.square.walk_in", zh)).Append('\n');
+            if (session.YiLeiPresentWithAuthority)
+                walk.Append(Copy("m14.final_passage.square.yi_lei", zh)).Append('\n');
+            if (hanQiaoInOffice)
+                walk.Append(Copy("m14.final_passage.square.han_qiao", zh)).Append('\n');
+            string pier = PierLine(zh);
+            if (pier.Length > 0)
+                walk.Append(pier).Append('\n');
+            if (companions.TaoJiPresent)
+                walk.Append(Copy("m14.final_passage.pier.tao_ji", zh)).Append('\n');
+            return walk.Append(rest).ToString();
+        }
+
+        private string PierLine(bool zh)
+        {
+            var names = new System.Collections.Generic.List<string>();
+            if (companions.ShenLiPresent) names.Add(Copy("m14.final_passage.pier.name.shen_li", zh));
+            if (companions.OulinPresent) names.Add(Copy("m14.final_passage.pier.name.oulin", zh));
+            if (companions.XiaoqiPresent) names.Add(Copy("m14.final_passage.pier.name.xiaoqi", zh));
+            if (names.Count == 0)
+                return string.Empty;
+            string joined = names.Count == 1 ? names[0]
+                : string.Join(Copy("m14.final_passage.pier.comma", zh), names.GetRange(0, names.Count - 1)) +
+                    Copy("m14.final_passage.pier.and", zh) + names[names.Count - 1];
+            string text = string.Format(Copy(names.Count == 1
+                ? "m14.final_passage.pier.stay_one" : "m14.final_passage.pier.stay_many", zh), joined);
+            if (companions.ShenLiPresent)
+                text += Copy("m14.final_passage.pier.shen_li", zh);
+            if (companions.OulinPresent)
+                text += Copy("m14.final_passage.pier.oulin", zh);
+            if (companions.XiaoqiPresent)
+                text += Copy(companions.OulinPresent
+                    ? "m14.final_passage.pier.xiaoqi_between" : "m14.final_passage.pier.xiaoqi_beside", zh);
+            return text;
+        }
+
         // What getting through cost on this route.
         private string RouteCost(bool zh)
         {
             if (session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian)
+            {
+                // Shen Li listens to the winch she checked that morning.
+                string cost = Copy("m14.final_passage.cost.route_a", zh);
+                int grate = cost.IndexOf('\n');
+                if (companions.ShenLiPresent && grate >= 0)
+                    cost = cost.Substring(0, grate + 1) +
+                        Copy("m14.final_passage.cost.shen_li_winch", zh) + "\n" +
+                        cost.Substring(grate + 1);
                 return (session.VerifiedDepartingCount > 0
                         ? Copy("m14.final_passage.cost.route_a_boarded", zh)
-                        : Copy("m14.final_passage.cost.route_a_none_boarded", zh)) +
-                    Copy("m14.final_passage.cost.route_a", zh);
+                        : Copy("m14.final_passage.cost.route_a_none_boarded", zh)) + cost;
+            }
             if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
                 return Copy("m14.final_passage.cost.route_b", zh) +
                     (session.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses
@@ -659,7 +722,7 @@ namespace Rpg.Runtime
         }
 
         // What getting through cost, and A Yuan at the helm.
-        private string CastOffScene(bool zh)
+        internal string CastOffScene(bool zh)
         {
             bool routeA = session.Departure.Route == M13ApproachRoute.RouteASupervisedCivilian;
             string helm = routeA
@@ -678,6 +741,8 @@ namespace Rpg.Runtime
         {
             string text = (session.YiLeiPresentWithAuthority
                     ? Copy("m14.final_passage.away.book_closed", zh) : string.Empty) +
+                (hanQiaoInOffice
+                    ? Copy("m14.final_passage.away.han_qiao_box", zh) + "\n" : string.Empty) +
                 (session.VerifiedDepartingCount == 0
                     ? Copy("m14.final_passage.away.one_boat", zh)
                     : Copy("m14.final_passage.away.boats", zh));
