@@ -10,8 +10,7 @@ namespace Rpg.Runtime
     {
         private const float PortraitAnswerHeight = 132f;
         private const float PhonePrimaryControlHeight = 136f;
-        private const float PortraitAnswerTopRowY = -174f;
-        private const float ShortPortraitAnswerTopRowY = -248f;
+        private const float PortraitAnswerTopRowY = -248f;
         private const float PortraitAnswerRowStride = 142f;
         private const string CanvasName = "M04 Xiaodou farewell canvas";
         private readonly M04XiaodouFarewell encounter;
@@ -20,7 +19,6 @@ namespace Rpg.Runtime
         private readonly RectTransform paper;
         private readonly RectTransform backdrop;
         private bool portraitLayout;
-        private bool shortPortraitLayout;
         private readonly RpgPixelArtManifest artManifest;
         private readonly Image stageIcon;
         private readonly Text heading;
@@ -120,8 +118,7 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
             bool portrait = aspect <= 0.60f;
-            bool shortPortrait = portrait && aspect >= 0.50f;
-            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
+            if (portraitLayout == portrait)
                 return;
             string passageKey = CurrentPassageKey();
             bool preserveFinishedPager = lastPagerPassageKey != null &&
@@ -132,7 +129,6 @@ namespace Rpg.Runtime
             if (preserveFinishedPager)
                 completedPassageKey = passageKey;
             portraitLayout = portrait;
-            shortPortraitLayout = shortPortrait;
 
             SetRect(stageIcon.rectTransform, -346f, portrait ? 66f : 53f, 112f, 112f);
 
@@ -142,24 +138,21 @@ namespace Rpg.Runtime
             SetRect(dialogue.rectTransform, 72f, portrait ? 58f : 53f, 686f, portrait ? 234f : 237f);
             SetType(dialogue, portrait ? 30 : 20);
 
-            float portraitTopRowY = shortPortrait ? ShortPortraitAnswerTopRowY : PortraitAnswerTopRowY;
             for (int i = 0; i < choices.Length; i++)
             {
                 // Keep the final choices below the taller, separate reading footer.
-                float y = portrait ? portraitTopRowY - i * PortraitAnswerRowStride : -124f - i * 49f;
+                float y = portrait ? PortraitAnswerTopRowY - i * PortraitAnswerRowStride : -124f - i * 49f;
                 LayoutAction(choices[i], choiceLabels[i], portrait ? 820f : 760f, y, portrait,
                     portrait ? PortraitAnswerHeight : 43f);
             }
             LayoutAction(advance, advanceLabel, portrait ? 820f : 460f,
-                shortPortrait ? -172f : portrait ? -207f : -216f, portrait,
-                shortPortrait ? PhonePrimaryControlHeight : portrait ? 72f : 43f);
+                portrait ? -172f : -216f, portrait,
+                portrait ? PhonePrimaryControlHeight : 43f);
 
             var next = pager.NextButton;
             var nextRect = (RectTransform)next.transform;
-            nextRect.pivot = shortPortrait ? new Vector2(0.85f, 0.90f) :
-                portrait ? new Vector2(0.75f, 0.75f) : new Vector2(0.5f, 0.5f);
-            nextRect.sizeDelta = shortPortrait ? new Vector2(200f, PhonePrimaryControlHeight) :
-                portrait ? new Vector2(144f, 74f) : new Vector2(64f, 26f);
+            nextRect.pivot = portrait ? new Vector2(0.85f, 0.90f) : new Vector2(0.5f, 0.5f);
+            nextRect.sizeDelta = portrait ? new Vector2(200f, PhonePrimaryControlHeight) : new Vector2(64f, 26f);
             SetType(nextLabel, portrait ? 30 : 14);
             nextLabel.resizeTextForBestFit = !portrait;
             nextLabel.rectTransform.offsetMin = portrait ? new Vector2(6f, 1f) : new Vector2(10f, 2f);
@@ -181,7 +174,7 @@ namespace Rpg.Runtime
             // The two portrait answer rows need extra paper below them, not a
             // smaller hit area. Preserve the top edge and body; extend only downward.
             float extra = portraitLayout && encounter.Stage == M04FarewellStage.ChoosingTrueLine
-                ? (shortPortraitLayout ? 224f : 146f)
+                ? 224f
                 : 0f;
             SetRect(paper, 0f, -extra * 0.5f, RpgUiTheme.ReferenceWidth - 40f,
                 RpgUiTheme.ReferenceHeight - 25f + extra);

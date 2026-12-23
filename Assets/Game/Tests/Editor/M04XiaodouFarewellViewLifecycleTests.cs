@@ -106,7 +106,7 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Pager.PageText.fontSize, Is.EqualTo(30));
                         var printed = view.Pager.PageText.rectTransform;
                         var next = (RectTransform)view.Pager.NextButton.transform;
-                        Assert.That(next.rect.height / 3f, Is.GreaterThanOrEqualTo(24f));
+                        Assert.That(next.rect.height / 3f, Is.GreaterThanOrEqualTo(44f - 0.01f));
                         Assert.That(next.anchoredPosition.y + next.rect.yMax,
                             Is.LessThan(printed.anchoredPosition.y + printed.rect.yMin));
                         var advanceGroup = view.AdvanceButton.GetComponent<CanvasGroup>();
@@ -129,7 +129,7 @@ namespace Rpg.Tests.Editor
                         else
                             AssertPortraitOverlayEdges(canvas, new[] { view.Pager.NextButton },
                                 new[] { view.AdvanceButton, view.GetChoiceButton(0), view.GetChoiceButton(1) },
-                                click: view.Pager.NextButton, viewportHeight: viewportHeight);
+                                click: view.Pager.NextButton, viewportHeight: viewportHeight, minimumHitHeight: 44f);
                         Assert.That(view.Pager.PageIndex, Is.EqualTo(page + 1));
                         Assert.That(view.Pager.FullText, Is.EqualTo(fullText));
                         Assert.That(view.Encounter.Stage, Is.EqualTo(M04FarewellStage.Greeting));
@@ -142,13 +142,10 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         var advanceRect = (RectTransform)view.AdvanceButton.transform;
                         Assert.That(view.AdvanceButton.IsInteractable(), Is.True);
-                        if (viewportHeight == 568)
-                            Assert.That(advanceRect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f - 0.01f));
-                        else
-                            Assert.That(advanceRect.rect.height / 3f, Is.EqualTo(24f).Within(0.1f));
+                        Assert.That(advanceRect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f - 0.01f));
                         Assert.That(view.AdvanceButton.GetComponentInChildren<Text>().fontSize, Is.EqualTo(30));
                         AssertPortraitOverlayEdges(canvas, new[] { view.AdvanceButton },
-                            new[] { view.Pager.NextButton }, viewportHeight: viewportHeight);
+                            new[] { view.Pager.NextButton }, viewportHeight: viewportHeight, minimumHitHeight: 44f);
 
                         // Advance to ChoosingTrueLine and inspect both stacked portrait choices.
                         view.AdvanceButton.onClick.Invoke();
