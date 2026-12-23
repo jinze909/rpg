@@ -150,7 +150,10 @@ namespace Rpg.Runtime
                 // Han Qiao counted the three calls at the memorial (M00).
                 waitedForThirdCall: () =>
                     M00RollCallFacts.TryRead(getInt, out M00RollCallOutcome reveal) &&
-                    reveal == M00RollCallOutcome.AnsweredThird);
+                    reveal == M00RollCallOutcome.AnsweredThird,
+                // Read-only: Rus's fate, the ledger and Yi Da from the M07 night.
+                extractionNight: () =>
+                    M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? night) ? night : null);
             return true;
         }
 

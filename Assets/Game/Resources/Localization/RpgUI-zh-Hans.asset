@@ -13474,6 +13474,38 @@ MonoBehaviour:
     m_Localized: "运渠口那道闸锈死了。船坞请来的修船匠下到齐腰深的水里，一颗螺栓一颗螺栓地卸，闸板才吱呀着抬了起来。\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 6617767153281358
+    m_Localized: "桌子对面坐着鲁斯的代理人。鲁斯跑了，可他的人还在，也来竞这份合同，开的价比谁都低。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4913530526090599
+    m_Localized: "鲁斯在监察手里。他的账房先生被传了来，站在桌边，把赤盐那几年的粮价一笔一笔报了出来。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8310430614818002
+    m_Localized: "你把从账房里抢出来的那本焦了边的账册放在桌上，交给监察，请他们照着去追。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7621550205263300
+    m_Localized: "账房那本账册烧掉了大半。你把抢出来的几页残页放在桌上，交给了监察。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8896581220580411
+    m_Localized: "易达坐在证人席上。他是随你们的船离开赤盐的。他低着头，声音很小，可一句一句说得清楚：口粮怎么定价，扣粮的命令是谁下的，那一个月少了多少。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6211602449784013
+    m_Localized: "易达坐在证人席上。他是监察从赤盐带出来的。他低着头，声音很小，可一句一句说得清楚：口粮怎么定价，扣粮的命令是谁下的，那一个月少了多少。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8623471111931437
+    m_Localized: "证人席空着。易达留在了岛上。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7949354460305118
+    m_Localized: "代理人的价开不下去了。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

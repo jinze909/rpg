@@ -31,6 +31,9 @@ namespace Rpg.Runtime
         // SCENE_SCRIPT_M10 三·开口: Han Qiao speaks first only when the M00
         // roll call was answered on the third call (identity_reveal).
         private readonly Func<bool> waitedForThirdCall;
+        // SCENE_SCRIPT_M10 四·鲁斯 / 四·账册 / 四·易达: who sits across the
+        // supply table and what lies on it come from the saved M07 night.
+        private readonly Func<M07ExtractionRecord?> extractionNight;
         private Action onCommitRequested;
         private bool submitting;
         private bool commitNotConfirmed;
@@ -73,7 +76,8 @@ namespace Rpg.Runtime
             Action onCommitRequested,
             Func<bool> matchedAtBench = null,
             Func<M10RosterEvidence> rosterEvidence = null,
-            Func<bool> waitedForThirdCall = null)
+            Func<bool> waitedForThirdCall = null,
+            Func<M07ExtractionRecord?> extractionNight = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -90,6 +94,7 @@ namespace Rpg.Runtime
             this.matchedAtBench = matchedAtBench;
             this.rosterEvidence = rosterEvidence;
             this.waitedForThirdCall = waitedForThirdCall;
+            this.extractionNight = extractionNight;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M10 assembly canvas", 150).gameObject;
 
@@ -305,7 +310,8 @@ namespace Rpg.Runtime
                     string rc05Note = rc05NeedsSupplyContract()
                         ? Copy("m10.assembly.supply.rc05_note", zh)
                         : string.Empty;
-                    body.text = Copy("m10.assembly.supply.body", zh) + rc05Note;
+                    body.text = SupplyTable(Copy("m10.assembly.supply.body", zh),
+                        extractionNight?.Invoke(), zh) + rc05Note;
                     ShowChoice(0, Copy("m10.assembly.choice.sign_contract", zh));
                     ShowChoice(1, Copy("m10.assembly.choice.sign_covered", zh));
                     shouldFocus = true;
@@ -363,6 +369,42 @@ namespace Rpg.Runtime
             {
                 restoringFinishedPager = false;
             }
+        }
+
+        /// <summary>
+        /// SCENE_SCRIPT_M10 四: after the debts are laid out and before the
+        /// terms are written, the table shows what M07 left. Rus fled: his
+        /// agent bids lowest. Rus arrested: his clerk is summoned. The saved
+        /// ledger goes to the inspectors (whole, or the burned pages). Yi Da
+        /// testifies only if he left Red Salt with you or the inspectors;
+        /// left behind, his seat is empty. With no M07 record, nothing is added.
+        /// </summary>
+        internal static string SupplyTable(string body, M07ExtractionRecord? night, bool zh)
+        {
+            if (!night.HasValue)
+                return body;
+            M07ExtractionRecord record = night.Value;
+            var lines = new System.Text.StringBuilder();
+            bool agent = record.RusFate == M07RusFate.Fled;
+            if (agent)
+                lines.Append(Copy("m10.assembly.supply.rus_agent", zh));
+            else if (record.RusFate == M07RusFate.Arrested)
+                lines.Append(Copy("m10.assembly.supply.rus_clerk", zh));
+            lines.Append(Copy(record.LedgerState == M07LedgerState.Preserved
+                ? "m10.assembly.supply.ledger_whole"
+                : "m10.assembly.supply.ledger_burned", zh));
+            bool testified = record.YidaChoice != M07YidaChoice.LeaveBehind;
+            lines.Append(Copy(record.YidaChoice == M07YidaChoice.TakeAlong
+                ? "m10.assembly.supply.yida_took"
+                : record.YidaChoice == M07YidaChoice.HandToInspector
+                    ? "m10.assembly.supply.yida_inspector"
+                    : "m10.assembly.supply.yida_absent", zh));
+            if (agent && testified)
+                lines.Append(Copy("m10.assembly.supply.agent_folds", zh));
+            int terms = body.LastIndexOf('\n');
+            return terms < 0
+                ? body + "\n" + lines.ToString().TrimEnd('\n')
+                : body.Substring(0, terms + 1) + lines + body.Substring(terms + 1);
         }
 
         private string CurrentPassageKey() =>

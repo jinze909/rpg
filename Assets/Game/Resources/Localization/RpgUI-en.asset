@@ -13478,6 +13478,38 @@ MonoBehaviour:
     m_Localized: "The sluice at the canal mouth has rusted shut. The shipwrights hired at the boatyard wade in waist-deep and take it apart bolt by bolt, until the gate creaks up.\n"
     m_Metadata:
       m_Items: []
+  - m_Id: 6617767153281358
+    m_Localized: "Across the table sits Rus's agent. Rus ran, but his people are still here, bidding for the contract too, lower than anyone.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4913530526090599
+    m_Localized: "Rus is in the inspectors' hands. His clerk has been summoned; he stands by the table and reads out Red Salt's grain prices for those years, one entry at a time.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8310430614818002
+    m_Localized: "You lay the scorch-edged ledger you snatched from the counting house on the table and hand it to the inspectors, asking them to follow it.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7621550205263300
+    m_Localized: "Most of the counting-house ledger burned. You lay the few pages you saved on the table and hand them to the inspectors.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8896581220580411
+    m_Localized: "Yi Da sits in the witness seat. He left Red Salt on your boat. Head down, voice low, he says it clearly, one point at a time: how the rations were priced, who gave the order to cut them, how much was short that month.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6211602449784013
+    m_Localized: "Yi Da sits in the witness seat. The inspectors brought him out of Red Salt. Head down, voice low, he says it clearly, one point at a time: how the rations were priced, who gave the order to cut them, how much was short that month.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8623471111931437
+    m_Localized: "The witness seat is empty. Yi Da stayed on the island.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7949354460305118
+    m_Localized: "The agent has no lower price left to offer.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

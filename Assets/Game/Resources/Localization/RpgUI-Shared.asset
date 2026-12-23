@@ -13475,6 +13475,38 @@ MonoBehaviour:
     m_Key: m14.final_passage.canal.sluice.hands
     m_Metadata:
       m_Items: []
+  - m_Id: 6617767153281358
+    m_Key: m10.assembly.supply.rus_agent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4913530526090599
+    m_Key: m10.assembly.supply.rus_clerk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8310430614818002
+    m_Key: m10.assembly.supply.ledger_whole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7621550205263300
+    m_Key: m10.assembly.supply.ledger_burned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8896581220580411
+    m_Key: m10.assembly.supply.yida_took
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6211602449784013
+    m_Key: m10.assembly.supply.yida_inspector
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8623471111931437
+    m_Key: m10.assembly.supply.yida_absent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7949354460305118
+    m_Key: m10.assembly.supply.agent_folds
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
