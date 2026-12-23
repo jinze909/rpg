@@ -408,7 +408,10 @@ namespace Rpg.Runtime
             FaceMarker(FerryMarker, Vector2Int.down);
             phase = M10JingwanPhase.FerryCard;
             card = new RpgStoryChoiceCardView(parent, FerryHeadingKey, FerryBodyKey,
-                (BoardKey, Board), (NotYetKey, NotYet));
+                (BoardKey, Board), (NotYetKey, NotYet))
+            {
+                LargePortraitChoiceTargets = true
+            };
         }
 
         private void NotYet()
@@ -427,7 +430,10 @@ namespace Rpg.Runtime
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
             phase = M10JingwanPhase.Crossing;
-            var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land));
+            var crossing = new RpgStoryChoiceCardView(parent, CrossingHeadingKey, CrossingBodyKey, (LandKey, Land))
+            {
+                LargePortraitChoiceTargets = true
+            };
             card = crossing;
             // The card is read at the rail (SCENE_SCRIPT_M10 一): the boat on
             // the open sea, the last of the morning fog lifting, not the town.
