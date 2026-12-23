@@ -39,7 +39,6 @@ namespace Rpg.Runtime
         private ReturnStoryLedgerTab activeTab = ReturnStoryLedgerTab.MainStory;
         private Action onClosed;
         private bool portraitLayout;
-        private bool shortPortraitLayout;
         private bool disposed;
 
         public RectTransform Panel => panel;
@@ -147,7 +146,6 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
             portraitLayout = aspect <= PortraitAspectThreshold;
-            shortPortraitLayout = portraitLayout && aspect >= 0.50f;
             ApplyLayoutGeometry();
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
         }
@@ -157,32 +155,30 @@ namespace Rpg.Runtime
             var closeRect = (RectTransform)closeButton.transform;
             if (portraitLayout)
             {
-                bool shortPortrait = shortPortraitLayout;
-                float panelHeight = shortPortrait ? 1024f : 760f;
-                float buttonHeight = shortPortrait ? PhonePrimaryControlHeight : 72f;
+                const float panelHeight = 1024f;
+                const float buttonHeight = PhonePrimaryControlHeight;
                 panel.sizeDelta = new Vector2(904f, panelHeight);
-                panel.anchoredPosition = new Vector2(0f, shortPortrait ? 522f : 390f);
+                panel.anchoredPosition = new Vector2(0f, 522f);
                 panelBorder.sizeDelta = new Vector2(904f, panelHeight);
                 panelBacking.sizeDelta = new Vector2(900f, panelHeight - 4f);
 
-                heading.rectTransform.anchoredPosition = new Vector2(0f, shortPortrait ? 460f : 332f);
+                heading.rectTransform.anchoredPosition = new Vector2(0f, 460f);
                 heading.rectTransform.sizeDelta = new Vector2(842f, 56f);
                 SetType(heading, 32);
 
-                body.rectTransform.anchoredPosition = new Vector2(0f, shortPortrait ? 276f : 152f);
-                body.rectTransform.sizeDelta = new Vector2(842f, shortPortrait ? 280f : 260f);
+                body.rectTransform.anchoredPosition = new Vector2(0f, 276f);
+                body.rectTransform.sizeDelta = new Vector2(842f, 280f);
                 SetType(body, 27);
 
                 for (int i = 0; i < tabButtons.Length; i++)
                 {
                     var rect = (RectTransform)tabButtons[i].transform;
-                    rect.anchoredPosition = new Vector2(0f,
-                        shortPortrait ? 52f - 150f * i : -28f - 86f * i);
+                    rect.anchoredPosition = new Vector2(0f, 52f - 150f * i);
                     rect.sizeDelta = new Vector2(842f, buttonHeight);
                     SetType(tabLabels[i], 28);
                 }
 
-                float footerY = shortPortrait ? -410f : -296f;
+                const float footerY = -410f;
                 closeRect.anchoredPosition = new Vector2(0f, footerY);
                 closeRect.sizeDelta = new Vector2(842f, buttonHeight);
                 SetType(closeLabel, 28);

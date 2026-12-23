@@ -77,13 +77,16 @@ namespace Rpg.Tests.Editor
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "return-ledger-short-departure" + suffix, 320, 568);
 
-                // Switching 320x568 <-> 320x800 preserves active tab and tall-portrait metrics.
-                view.LayoutForViewportAspect(320f / 800f);
-                Assert.That(view.ActiveTab, Is.EqualTo(ReturnStoryLedgerTab.RosterCases));
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 760f)));
-                Assert.That(((RectTransform)view.MainTabButton.transform).sizeDelta.y, Is.EqualTo(72f));
-                Assert.That(((RectTransform)view.DepartureButton.transform).sizeDelta,
-                    Is.EqualTo(new Vector2(404f, 72f)));
+                // Switching 320x568 <-> 320x800 <-> 390x844 preserves active tab and >=44px touch targets.
+                foreach (float aspect in new[] { 320f / 800f, 390f / 844f })
+                {
+                    view.LayoutForViewportAspect(aspect);
+                    Assert.That(view.ActiveTab, Is.EqualTo(ReturnStoryLedgerTab.RosterCases));
+                    Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 1024f)));
+                    Assert.That(((RectTransform)view.MainTabButton.transform).sizeDelta.y, Is.EqualTo(136f));
+                    Assert.That(((RectTransform)view.DepartureButton.transform).sizeDelta,
+                        Is.EqualTo(new Vector2(404f, 136f)));
+                }
 
                 view.LayoutForViewportAspect(320f / 568f);
                 Assert.That(view.ActiveTab, Is.EqualTo(ReturnStoryLedgerTab.RosterCases));
