@@ -487,6 +487,10 @@ namespace Rpg.Tests.Editor
                         new[] { header, ribbon, riskLabel, bodyLabel,
                             refreshBtn.GetComponentInChildren<Text>(), closeBtn.GetComponentInChildren<Text>() },
                         26);
+                    Assert.GreaterOrEqual(((RectTransform)refreshBtn.transform).rect.height * (320f / 960f), 44f,
+                        "RefreshDigestButton must meet 44px touch target on 320x568.");
+                    Assert.GreaterOrEqual(((RectTransform)closeBtn.transform).rect.height * (320f / 960f), 44f,
+                        "CloseDigestButton must meet 44px touch target on 320x568.");
                     RpgFrameCapture.CaptureOverlayCanvasAt(canvas, "map-expedition-digest-portrait-short", 320, 568);
 
                     // Restore 16:9 legacy layout and verify exact legacy metrics.
