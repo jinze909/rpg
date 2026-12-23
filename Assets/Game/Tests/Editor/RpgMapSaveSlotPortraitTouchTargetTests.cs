@@ -9,9 +9,19 @@ namespace Rpg.Tests.Editor
     {
         private const float MinTouchTargetPx = 44f;
 
-        [TestCase(RpgUiLocalization.Chinese)]
-        [TestCase(RpgUiLocalization.English)]
-        public void SaveSlotHudPanel_NarrowPortraitButtons_Meet44PxTouchTargets(string language)
+        [Test]
+        public void SaveSlotHudPanel_NarrowPortraitButtons_Meet44PxTouchTargets_Chinese()
+        {
+            AssertNarrowPortraitTouchTargets(RpgUiLocalization.Chinese);
+        }
+
+        [Test]
+        public void SaveSlotHudPanel_NarrowPortraitButtons_Meet44PxTouchTargets_English()
+        {
+            AssertNarrowPortraitTouchTargets(RpgUiLocalization.English);
+        }
+
+        private static void AssertNarrowPortraitTouchTargets(string language)
         {
             string previousLanguage = RpgUiLocalization.Language;
             var root = new GameObject("SaveSlotPortraitTouchTargets_" + language);
