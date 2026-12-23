@@ -173,7 +173,7 @@ namespace Rpg.Tests.Editor
 
             // Opening beat in portrait (may be reading via pager).
             view.LayoutForViewportAspect(320f / 800f);
-            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1540f)));
+            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1600f)));
             Assert.That(view.HeadingText.fontSize, Is.EqualTo(34));
             Assert.That(view.DialogueText.fontSize, Is.EqualTo(30));
             if (view.Pager.IsReading)
@@ -347,11 +347,11 @@ namespace Rpg.Tests.Editor
                 320, 568, 44f);
             CaptureShort("choices");
 
-            // Switching between short (320x568) and tall (320x800) portrait must update geometry
-            // without rewinding a finished pager back to reading mode.
+            // Switching between short (320x568) and tall (320x800) portrait must keep the >= 44 px
+            // touch floor without rewinding a finished pager back to reading mode.
             view.LayoutForViewportAspect(320f / 800f);
-            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1540f)));
-            Assert.That(((RectTransform)choiceButtons[0].transform).sizeDelta, Is.EqualTo(new Vector2(840f, 100f)));
+            Assert.That(view.AuthoredPanel.sizeDelta, Is.EqualTo(new Vector2(960f, 1600f)));
+            Assert.That(((RectTransform)choiceButtons[0].transform).sizeDelta, Is.EqualTo(new Vector2(840f, 136f)));
             Assert.That(view.Pager.IsReading, Is.False);
 
             view.LayoutForViewportAspect(320f / 568f);
@@ -401,7 +401,7 @@ namespace Rpg.Tests.Editor
             (Text label, int minRenderedPx, string fieldName)[] labels,
             int viewportWidth = 320,
             int viewportHeight = 800,
-            float minControlHeightPx = 23.5f)
+            float minControlHeightPx = 44f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;

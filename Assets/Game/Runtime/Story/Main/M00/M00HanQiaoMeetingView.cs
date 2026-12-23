@@ -35,7 +35,6 @@ namespace Rpg.Runtime
         private bool delivered;
         private bool disposed;
         private bool? portraitLayout;
-        private bool? shortPortraitLayout;
         private string lastRenderedPassageKey;
         private bool restoringFinishedPager;
         // Expand draws the 960-wide reference canvas at one third scale on a 320px phone.
@@ -235,38 +234,36 @@ namespace Rpg.Runtime
             RpgUiTheme.ApplyViewportAspectScale(authoredView, aspect);
 
             bool portrait = aspect <= 0.60f;
-            bool shortPortrait = portrait && aspect >= 0.50f;
-            if (portraitLayout == portrait && shortPortraitLayout == shortPortrait)
+            if (portraitLayout == portrait)
                 return;
             bool keepFinished = lastRenderedPassageKey != null && pager != null && !pager.IsReading;
             portraitLayout = portrait;
-            shortPortraitLayout = shortPortrait;
 
             if (backdrop != null)
-                backdrop.sizeDelta = new Vector2(950f, shortPortrait ? 1620f : portrait ? 1580f : 530f);
-            authoredView.sizeDelta = new Vector2(960f, shortPortrait ? 1600f : portrait ? 1540f : 540f);
+                backdrop.sizeDelta = new Vector2(950f, portrait ? 1620f : 530f);
+            authoredView.sizeDelta = new Vector2(960f, portrait ? 1600f : 540f);
             if (paper != null)
-                paper.sizeDelta = new Vector2(920f, shortPortrait ? 1560f : portrait ? 1500f : 515f);
+                paper.sizeDelta = new Vector2(920f, portrait ? 1560f : 515f);
 
             if (stageIcon != null)
                 SetRect(stageIcon.rectTransform,
-                    portrait ? -346f : -346f, shortPortrait ? 680f : portrait ? 650f : 65f,
+                    -346f, portrait ? 680f : 65f,
                     112f, 112f);
 
             SetRect(heading.rectTransform,
-                portrait ? 74f : 0f, shortPortrait ? 680f : portrait ? 650f : 225f,
+                portrait ? 74f : 0f, portrait ? 680f : 225f,
                 portrait ? 692f : 840f, portrait ? 92f : 46f);
             SetType(heading, portrait ? 34 : 25, !portrait);
 
             SetRect(dialogue.rectTransform,
-                portrait ? 0f : 72f, shortPortrait ? 320f : portrait ? 280f : 65f,
+                portrait ? 0f : 72f, portrait ? 320f : 65f,
                 portrait ? 840f : 688f, portrait ? 560f : 275f);
             dialogue.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             SetType(dialogue, portrait ? 30 : 19, !portrait);
 
-            float choiceHeight = shortPortrait ? PhonePrimaryControlHeight : portrait ? 100f : 46f;
+            float choiceHeight = portrait ? PhonePrimaryControlHeight : 46f;
             float step = choiceHeight + (portrait ? 20f : 7f);
-            float firstChoice = shortPortrait ? -100f : portrait ? -190f :
+            float firstChoice = portrait ? -100f :
                 RpgUiTheme.CardFooterY(paper, choiceHeight) + (choices.Length - 1) * step;
             for (int i = 0; i < choices.Length; i++)
             {
@@ -277,7 +274,7 @@ namespace Rpg.Runtime
             }
 
             SetRect((RectTransform)continueButton.transform,
-                0f, shortPortrait ? -610f : portrait ? -560f : -213f,
+                0f, portrait ? -610f : -213f,
                 portrait ? 840f : 300f, portrait ? PhonePrimaryControlHeight : 46f);
             SetType(continueLabel, portrait ? 30 : 17, !portrait);
 
