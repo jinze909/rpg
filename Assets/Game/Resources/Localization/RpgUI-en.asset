@@ -4007,7 +4007,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268331
-    m_Localized: "He glances up at the bronze bell. The rope hangs down, its end worn shiny.\nLu Jun: \"This bell. Three strokes. When you hear it, do you count too?\"\nYou say: \"I do.\"\nLu Jun: \"So do I. Twelve years, and I count every time.\"\nHe takes three things from inside his coat and sets them on the step one by one: a roster, a bundle of tickets, an IOU. The roster's corners are frayed, the tickets tied with twine, the IOU folded many times over.\nLu Jun: \"These are the four hundred and twelve people I brought back. These are the ships I borrowed, every one. This is the money I still owe.\"\nYou don't touch his roster. You take out a page of your own and lay it beside his things: the people whose tickets his deputy confiscated, and the private fishing boats that were requisitioned.\nLu Jun: \"That was my order. Not my deputy running wild. My order.\"\nLu Jun: \"Eight years of ceasefire, and there are still people at Red Salt, still people at Baiji. I don't have one clean ship, or one clean road. I chose the fastest.\""
+    m_Localized: "He glances up at the bronze bell. The rope hangs down, its end worn shiny.\nLu Jun: \"This bell. Three strokes. When you hear it, do you count too?\"\nYou say: \"I do.\"\nLu Jun: \"So do I. Twelve years, and I count every time.\"\nHe takes three things from inside his coat and sets them on the step one by one: a roster, a bundle of tickets, an IOU. The roster's corners are frayed, the tickets tied with twine, the IOU folded many times over.\nLu Jun: \"These are the four hundred and twelve people I brought back. These are the ships I borrowed, every one. This is the money I still owe.\"\nHe lays his hand on the roster.\nLu Jun: \"Every name in here was waiting for a road home. This is the one I found them.\"\nYou don't touch his roster. You take out a page of your own and lay it beside his things: the people whose tickets his deputy confiscated, and the private fishing boats that were requisitioned.\nLu Jun: \"That was my order. Not my deputy running wild. My order.\"\nLu Jun: \"Eight years of ceasefire, and there are still people at Red Salt, still people at Baiji. I don't have one clean ship, or one clean road. I chose the fastest.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268332
@@ -10831,7 +10831,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270041
-    m_Localized: "It matches. Yi Lei picks up her seal."
+    m_Localized: "It matches. Yi Lei picks up her seal.\nRuiya takes the stamped papers, looks at them, then looks at Yi Lei.\nRuiya: \"Your books here are cleaner than the Yan people's.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270042
@@ -13304,6 +13304,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6740675007267451
     m_Localized: "\nQi Que, under her breath: \"Silence on deck. Whoever's stomach growls now washes up after the next meal.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4851264242670795
+    m_Localized: "You ask the scout his name, which squad he served in, which side he went in on in that battle. He answers each in turn.\nHao Lie pulls out the old squad book and runs his finger down the lines, stops on a name, and looks up at you with a nod. A few of the old hands nod too.\nHe is Zheng Yuan.\nZheng Yuan: \"I heard someone in Jingwan is looking after my mother. Mended her roof three times, even. I don't dare go down... I don't know how I'd face my mother once I did, or the man who's been a son to her in my place.\"\nThe wood in his hands is half carved, into the shape of a bowl.\nYou tell him, \"Go to Jingwan when you're ready. Not before.\"\nHe closes his left hand around the unfinished bowl. He doesn't say yes, and he doesn't say no."
     m_Metadata:
       m_Items: []
   references:

@@ -996,11 +996,12 @@ namespace Rpg.Runtime
         /// <paramref name="settings"/>, but moves a run of Chinese closing
         /// punctuation that would open a line to the end of the line above.
         /// The result is meant to be drawn without wrapping. Returns null when
-        /// nothing would open a line with closing punctuation, or when a run
-        /// is longer than <see cref="MaxHangingPunctuation"/>. A line that
-        /// ends with opening punctuation keeps its break (moving the mark
-        /// down needs a character carried with it, which a full line cannot
-        /// take); closing marks elsewhere on the page still hang.
+        /// nothing would open a line with closing punctuation or end one with
+        /// opening punctuation, or when a run is longer than
+        /// <see cref="MaxHangingPunctuation"/>. An opening mark at a line end
+        /// moves to the next line when that line has room for it; otherwise
+        /// that break stays (on a full line the mark would need a character
+        /// carried with it), and closing marks elsewhere still hang.
         /// </summary>
         public static string HangChineseClosingPunctuation(string text, TextGenerator generator,
             TextGenerationSettings settings)
@@ -1016,6 +1017,10 @@ namespace Rpg.Runtime
             var breaks = new List<int>();
             bool hung = false;
             int previous = 0;
+            TextGenerationSettings flat = settings;
+            flat.horizontalOverflow = HorizontalWrapMode.Overflow;
+            flat.verticalOverflow = VerticalWrapMode.Overflow;
+            float scale = settings.scaleFactor > 0f ? settings.scaleFactor : 1f;
             for (int lineIndex = 1; lineIndex < lines.Count; lineIndex++)
             {
                 int start = lines[lineIndex].startCharIdx;
@@ -1026,9 +1031,28 @@ namespace Rpg.Runtime
                     previous = start;
                     continue;
                 }
-                // An opening mark at a line end needs a character carried
-                // down, which a full line cannot take: that break stays as
-                // UGUI made it, and the closing marks elsewhere still hang.
+                // An opening mark at a line end moves down when the next line
+                // has room for it; on a full line it would need a character
+                // carried with it, so that break stays as UGUI made it.
+                if (IsChineseNoEnd(text[start - 1]))
+                {
+                    int opening = start - 1;
+                    while (opening > previous + 1 && IsChineseNoEnd(text[opening - 1]))
+                        opening--;
+                    int lineEnd = lineIndex + 1 < lines.Count ? lines[lineIndex + 1].startCharIdx : text.Length;
+                    int hard = text.IndexOf('\n', start);
+                    if (hard >= 0 && hard < lineEnd)
+                        lineEnd = hard;
+                    if (opening > previous && lineEnd > opening &&
+                        generator.GetPreferredWidth(text.Substring(opening, lineEnd - opening), flat) / scale <=
+                        settings.generationExtents.x + 0.5f)
+                    {
+                        breaks.Add(opening);
+                        previous = opening;
+                        hung = true;
+                        continue;
+                    }
+                }
                 int next = start;
                 if (text[start - 1] != ' ' && !IsChineseNoEnd(text[start - 1]))
                     while (next < text.Length && IsChineseNoStart(text[next]))

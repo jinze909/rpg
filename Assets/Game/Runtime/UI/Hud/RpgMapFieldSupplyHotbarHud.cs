@@ -23,6 +23,7 @@ namespace Rpg.Runtime
         private readonly GameObject _rootObject;
         private readonly Canvas _canvas;
         private readonly RectTransform _panel;
+        private const float PortraitPanelHeight = 700f;
         private bool? _portraitLayout;
         private readonly Text _feedbackText;
         private readonly Text _activeBuffsText;
@@ -259,7 +260,7 @@ namespace Rpg.Runtime
             // The six desktop targets at a 0.25 scale left only 4px glyphs.
             // Two lines at 11–12 output pixels need room for the font's
             // ascenders, descenders and line spacing, not just its point size.
-            _panel.sizeDelta = portrait ? new Vector2(1120f, 600f) : new Vector2(680f, 136f);
+            _panel.sizeDelta = portrait ? new Vector2(1120f, PortraitPanelHeight) : new Vector2(680f, 136f);
             ResizeLabel(_activeBuffsText, portrait, 0.85f, 0.98f, 0.70f, 0.98f, 18);
             ResizeLabel(_feedbackText, portrait, 0.62f, 0.84f, 0.43f, 0.70f, 18);
 
