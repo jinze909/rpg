@@ -330,5 +330,79 @@ namespace Rpg.Tests.Editor
                     "A new arrival plays the theater again.");
             Assert.That(written, Is.Empty);
         }
+
+        [Test]
+        public void StepsAndArgueCardsKeep44PxTargetsInShortPortrait()
+        {
+            Assert.That(ST01RegionalStoryFacts.TryRecordDeparture(ST01DepartureChoice.TalkTogether, Read, Write),
+                Is.True);
+            written.Clear();
+            using (ST01JingwanTheaterVisit visit = Visit())
+            {
+                stop = ST01JingwanTheaterVisit.StepsStop;
+                Assert.That(visit.Open(stop), Is.Not.Null);
+                Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(ST01JingwanTheaterVisit.StepsBodyKey));
+                AssertShortPortraitChoices(visit, visit.ActiveCard, "st01-jingwan-steps", 2);
+                Press(visit.ActiveCard, ST01JingwanTheaterVisit.HearKey);
+                Press(visit.ActiveCard, ST01JingwanTheaterVisit.CloseKey);
+
+                Do(visit, ST01JingwanTheaterVisit.BackstageStop, ST01JingwanTheaterVisit.OriginalKey);
+                Do(visit, ST01JingwanTheaterVisit.BackstageStop, ST01JingwanTheaterVisit.CutKey);
+                Do(visit, ST01JingwanTheaterVisit.BackstageStop, ST01JingwanTheaterVisit.RehearsalKey);
+
+                stop = ST01JingwanTheaterVisit.BackstageStop;
+                Assert.That(visit.Open(stop), Is.Not.Null);
+                Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(ST01JingwanTheaterVisit.ArgueBodyKey));
+                AssertShortPortraitChoices(visit, visit.ActiveCard, "st01-jingwan-argue", 3);
+                Press(visit.ActiveCard, ST01JingwanTheaterVisit.CloseKey);
+            }
+        }
+
+        private static void AssertShortPortraitChoices(ST01JingwanTheaterVisit visit,
+            RpgStoryChoiceCardView card, string stage, int choiceCount)
+        {
+            const float portraitAspect = 320f / 568f;
+            float pixelsPerUnit = 568f / RpgUiTheme.LogicalCanvasSize(portraitAspect).y;
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    visit.LayoutForViewportAspect(portraitAspect);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(card.Body.preferredHeight,
+                        Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
+                        $"{stage} ({lang}) portrait body must fit.");
+                    float previousBottom = float.PositiveInfinity;
+                    for (int i = 0; i < choiceCount; i++)
+                    {
+                        Button choice = card.Choice(i);
+                        Assert.That(choice.gameObject.activeInHierarchy && choice.IsInteractable(), Is.True,
+                            $"{stage} ({lang}) choice {i} must be active and interactable.");
+                        var rect = (RectTransform)choice.transform;
+                        Assert.That(rect.rect.height * pixelsPerUnit, Is.GreaterThanOrEqualTo(44f - 0.01f),
+                            $"{stage} ({lang}) choice {i} must meet the 44px portrait target floor.");
+                        float top = rect.anchoredPosition.y + rect.rect.height * 0.5f;
+                        Assert.That(top, Is.LessThan(previousBottom),
+                            $"{stage} ({lang}) choice targets must not overlap.");
+                        previousBottom = rect.anchoredPosition.y - rect.rect.height * 0.5f;
+                        Text label = choice.GetComponentInChildren<Text>();
+                        Assert.That(label, Is.Not.Null);
+                        Assert.That(label.text, Is.Not.Empty);
+                        Assert.That(label.preferredHeight,
+                            Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                            $"{stage} ({lang}) choice {i} label must fit inside its button.");
+                    }
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, $"{stage}-{suffix}-320x568", 320, 568);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                visit.LayoutForViewportAspect(16f / 9f);
+            }
+        }
     }
 }
