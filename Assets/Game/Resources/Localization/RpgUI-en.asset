@@ -13306,6 +13306,10 @@ MonoBehaviour:
     m_Localized: "\nQi Que, under her breath: \"Silence on deck. Whoever's stomach growls now washes up after the next meal.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 4851264242670795
+    m_Localized: "You ask the scout his name, which squad he served in, which side he went in on in that battle. He answers each in turn.\nHao Lie pulls out the old squad book and runs his finger down the lines, stops on a name, and looks up at you with a nod. A few of the old hands nod too.\nHe is Zheng Yuan.\nZheng Yuan: \"I heard someone in Jingwan is looking after my mother. Mended her roof three times, even. I don't dare go down... I don't know how I'd face my mother once I did, or the man who's been a son to her in my place.\"\nThe wood in his hands is half carved, into the shape of a bowl.\nYou tell him, \"Go to Jingwan when you're ready. Not before.\"\nHe closes his left hand around the unfinished bowl. He doesn't say yes, and he doesn't say no."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
