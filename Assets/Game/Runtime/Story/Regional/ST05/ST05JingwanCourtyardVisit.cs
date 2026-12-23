@@ -155,8 +155,10 @@ namespace Rpg.Runtime
         private RpgStoryChoiceCardView Card(string heading, string body, params (string, Action)[] choices)
         {
             CloseCard();
-            card = new RpgStoryChoiceCardView(parent, heading, body, choices,
-                new RpgStoryChoiceCardOptions { LargePortraitChoiceTargets = true });
+            card = new RpgStoryChoiceCardView(parent, heading, body, choices)
+            {
+                LargePortraitChoiceTargets = true
+            };
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(card.Panel);
             RpgInputAdapter.SetUiContext();
             return card;
