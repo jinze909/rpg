@@ -55,6 +55,17 @@ namespace Rpg.Tests.Editor
             Assert.That(M10AssemblyView.SupplyTable(body, null, true), Is.EqualTo(body));
         }
 
+        [Test]
+        public void QiQueDropsThePastriesWhenTheHallFallsSilent()
+        {
+            // SCENE_SCRIPT_M10 四·急转直下 and 新增细节 一 (confirmed): the paper
+            // of pastries she bought on the quay ends on the floor.
+            string zh = RpgUiLocalization.Get("m10.assembly.bell_tower.seized", RpgUiLocalization.Chinese);
+            AssertOrder(zh, "全被扣下了", "大厅里没有人说话。祁雀手里那包甜点掉在了地上。", "你们这一班");
+            string en = RpgUiLocalization.Get("m10.assembly.bell_tower.seized", RpgUiLocalization.English);
+            AssertOrder(en, "Nobody in the hall speaks.", "pastries slips from Qi Que's hand", "Your own people");
+        }
+
         private static M07ExtractionRecord Night(M07RusFate rus, M07LedgerState ledger, M07YidaChoice yida) =>
             new M07ExtractionRecord(M07ExecutedRoute.OfficialHandover, M07PumpShutdownState.SafelyStoppedThreeHours,
                 M07RouteCostFlags.PumpOverhaulShiftCost, 120, 380, rus, ledger,
