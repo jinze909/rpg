@@ -70,9 +70,9 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 800f);
                 Assert.That(view.Pager.IsReading, Is.False);
                 Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta,
-                    Is.EqualTo(new Vector2(820f, 72f)));
+                    Is.EqualTo(new Vector2(820f, 136f)));
                 Assert.That(((RectTransform)view.Pager.NextButton.transform).sizeDelta,
-                    Is.EqualTo(new Vector2(144f, 74f)));
+                    Is.EqualTo(new Vector2(200f, 136f)));
 
                 view.LayoutForViewportAspect(320f / 568f);
                 Assert.That(view.Pager.IsReading, Is.False);

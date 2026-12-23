@@ -134,7 +134,7 @@ namespace Rpg.Tests.Editor
                         (view.Pager.PageText, 8, "dialogue"),
                         (nextLabel, 8, "next")
                     },
-                    320, 568, 43.5f);
+                    320, 568, 44f);
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m05-harbor-walk-short-portrait-reading-" + localeTag, 320, 568);
 
@@ -153,13 +153,16 @@ namespace Rpg.Tests.Editor
                         (view.Pager.PageText, 8, "dialogue"),
                         (advanceLabel, 8, "advance")
                     },
-                    320, 568, 43.5f);
+                    320, 568, 44f);
                 RpgFrameCapture.CaptureOverlayCanvasAt(
                     canvas, "m05-harbor-walk-short-portrait-advance-" + localeTag, 320, 568);
 
-                // Switching between short portrait and tall portrait must not rewind finished reading state.
+                // Switching between short portrait and tall portrait must keep the >= 44 px
+                // touch floor without rewinding finished reading state.
                 view.LayoutForViewportAspect(320f / 800f);
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 720f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 860f)));
+                Assert.That(((RectTransform)view.AdvanceButton.transform).sizeDelta,
+                    Is.EqualTo(new Vector2(840f, 136f)));
                 Assert.That(view.Pager.IsReading, Is.False);
                 Assert.That(view.AdvanceButton.gameObject.activeInHierarchy, Is.True);
 
@@ -192,7 +195,7 @@ namespace Rpg.Tests.Editor
 
                 // Reading state at 320x800 portrait viewport (advance is held by pager while reading).
                 view.LayoutForViewportAspect(320f / 800f);
-                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 720f)));
+                Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(904f, 860f)));
                 Assert.That(view.Heading.fontSize, Is.GreaterThanOrEqualTo(32));
                 Assert.That(view.Dialogue.fontSize, Is.GreaterThanOrEqualTo(30));
                 Assert.That(view.Pager.ReserveNextControlFooter, Is.True);
@@ -273,7 +276,7 @@ namespace Rpg.Tests.Editor
             (Text label, int minRenderedPx, string fieldName)[] labels,
             int viewportWidth = 320,
             int viewportHeight = 800,
-            float minControlHeightPx = 23.5f)
+            float minControlHeightPx = 44f)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 return;
