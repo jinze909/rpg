@@ -113,7 +113,8 @@ namespace Rpg.Runtime
             Vector2 size = RpgUiTheme.LogicalCanvasSize(aspect, Reference);
             bool narrow = size.x < 680f;
             float top = narrow ? 80f : 54f;
-            float bottom = narrow ? 100f : 64f;
+            float bottom = narrow ? 112f : 64f;
+            float buttonHeight = narrow ? 44f : 38f;
             Stretch(border, bottom - 1, top - 1);
             Stretch(viewport.rectTransform, bottom, top);
             float column = narrow ? size.x - 24 : size.x * 0.5f - 44;
@@ -122,12 +123,12 @@ namespace Rpg.Runtime
             controls.alignment = place.alignment;
             At(place.rectTransform, 1, narrow ? 0 : -size.x / 4, -27, column, 34);
             At(direction.rectTransform, 1, narrow ? 0 : size.x / 4, narrow ? -56 : -27, column, 30);
-            At(controls.rectTransform, 0, narrow ? 0 : -124, narrow ? 75 : 32,
+            At(controls.rectTransform, 0, narrow ? 0 : -124, narrow ? 82 : 32,
                 size.x - (narrow ? 16 : 292), 32);
             At((RectTransform)InvestigateButton.transform, 0, narrow ? 0 : -size.x / 2 + 152,
-                narrow ? 76 : 32, 260, 38);
+                narrow ? 82 : 32, 260, buttonHeight);
             At((RectTransform)ReturnButton.transform, 0, narrow ? 0 : size.x / 2 - 130,
-                32, 216, 38);
+                narrow ? 30 : 32, 216, buttonHeight);
 
             // Render at the native 16 pixels per tile with a point sampler.
             const float zoom = 2f;
