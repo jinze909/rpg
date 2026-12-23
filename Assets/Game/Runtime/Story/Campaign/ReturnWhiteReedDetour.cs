@@ -70,7 +70,10 @@ namespace Rpg.Runtime
                 return null;
             }
             detour.card = new RpgStoryChoiceCardView(parent, HeadingKey, BodyKey,
-                (GoKey, detour.WalkWest), (SkipKey, detour.GoOn));
+                (GoKey, detour.WalkWest), (SkipKey, detour.GoOn))
+            {
+                LargePortraitChoiceTargets = true
+            };
             return detour;
         }
 

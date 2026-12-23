@@ -101,6 +101,61 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void PlaybillCardKeeps44PxTargetsInShortPortrait()
+        {
+            const float portraitAspect = 320f / 568f;
+            float pixelsPerUnit = 568f / RpgUiTheme.LogicalCanvasSize(portraitAspect).y;
+            string previous = RpgUiLocalization.Language;
+            var values = new Dictionary<string, int>();
+            using (ReturnWhiteReedDetour detour = ReturnWhiteReedDetour.TryOffer(
+                root.transform, Read(values), (k, v) => values[k] = v, () => { }))
+            {
+                Assert.That(detour, Is.Not.Null);
+                RpgStoryChoiceCardView card = detour.Card;
+                Assert.That(card, Is.Not.Null);
+                try
+                {
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(lang);
+                        detour.LayoutForViewportAspect(portraitAspect);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(card.Body.preferredHeight,
+                            Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
+                            $"st01-playbill ({lang}) portrait body must fit.");
+                        float previousBottom = float.PositiveInfinity;
+                        for (int i = 0; i < 2; i++)
+                        {
+                            Button choice = card.Choice(i);
+                            Assert.That(choice.gameObject.activeInHierarchy && choice.IsInteractable(), Is.True,
+                                $"st01-playbill ({lang}) choice {i} must be active and interactable.");
+                            var rect = (RectTransform)choice.transform;
+                            Assert.That(rect.rect.height * pixelsPerUnit, Is.GreaterThanOrEqualTo(44f - 0.01f),
+                                $"st01-playbill ({lang}) choice {i} must meet the 44px portrait target floor.");
+                            float top = rect.anchoredPosition.y + rect.rect.height * 0.5f;
+                            Assert.That(top, Is.LessThan(previousBottom),
+                                $"st01-playbill ({lang}) choice targets must not overlap.");
+                            previousBottom = rect.anchoredPosition.y - rect.rect.height * 0.5f;
+                            Text label = choice.GetComponentInChildren<Text>();
+                            Assert.That(label, Is.Not.Null);
+                            Assert.That(label.text, Is.Not.Empty);
+                            Assert.That(label.preferredHeight,
+                                Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                                $"st01-playbill ({lang}) choice {i} label must fit inside its button.");
+                        }
+                        string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                        RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, $"st01-playbill-{suffix}-320x568", 320, 568);
+                    }
+                }
+                finally
+                {
+                    RpgUiLocalization.SetLanguage(previous);
+                    detour.LayoutForViewportAspect(16f / 9f);
+                }
+            }
+        }
+
+        [Test]
         public void ASettledDepartureShowsNoPlaybill()
         {
             var values = new Dictionary<string, int>();
