@@ -227,5 +227,84 @@ namespace Rpg.Tests.Editor
                 Assert.That(written, Is.Empty);
             }
         }
+
+        [Test]
+        public void GateAndEndingCardsKeep44PxTargetsInShortPortrait()
+        {
+            float previousTyping = RpgDialoguePager.CharactersPerSecond;
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                using (ST05JingwanCourtyardVisit visit = Visit())
+                {
+                    IRpgCampaignStopView gate = OpenGate(visit, ST05JingwanCourtyardVisit.GateBodyKey);
+                    AssertShortPortraitChoices(visit, visit.ActiveCard, "st05-jingwan-gate", 2);
+
+                    ST05TwoDoorsView view = GoIn(visit, gate);
+                    Click(view, v => v.ConvertToBenchesButton);
+                    Click(view, v => v.TestMarketGiftsButton);
+                    Click(view, v => v.ResolveCourtyardButton);
+                    Click(view, v => v.HearBothPartnersButton);
+                    Click(view, v => v.KeepTwoDoorsButton);
+                    Click(view, v => v.ChengOutsideSurveyButton);
+
+                    Assert.That(visit.ActiveCard, Is.Not.Null);
+                    Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(ST05JingwanCourtyardVisit.EndingLeavesKey));
+                    AssertShortPortraitChoices(visit, visit.ActiveCard, "st05-jingwan-ending", 1);
+                    Press(visit.ActiveCard, ST05JingwanCourtyardVisit.CloseKey);
+                }
+            }
+            finally
+            {
+                RpgDialoguePager.CharactersPerSecond = previousTyping;
+            }
+        }
+
+        private static void AssertShortPortraitChoices(ST05JingwanCourtyardVisit visit,
+            RpgStoryChoiceCardView card, string stage, int choiceCount)
+        {
+            const float portraitAspect = 320f / 568f;
+            float pixelsPerUnit = 568f / RpgUiTheme.LogicalCanvasSize(portraitAspect).y;
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    visit.LayoutForViewportAspect(portraitAspect);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(card.Body.preferredHeight,
+                        Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
+                        $"{stage} ({lang}) portrait body must fit.");
+                    float previousBottom = float.PositiveInfinity;
+                    for (int i = 0; i < choiceCount; i++)
+                    {
+                        Button choice = card.Choice(i);
+                        Assert.That(choice.gameObject.activeInHierarchy && choice.IsInteractable(), Is.True,
+                            $"{stage} ({lang}) choice {i} must be active and interactable.");
+                        var rect = (RectTransform)choice.transform;
+                        Assert.That(rect.rect.height * pixelsPerUnit, Is.GreaterThanOrEqualTo(44f - 0.01f),
+                            $"{stage} ({lang}) choice {i} must meet the 44px portrait target floor.");
+                        float top = rect.anchoredPosition.y + rect.rect.height * 0.5f;
+                        Assert.That(top, Is.LessThan(previousBottom),
+                            $"{stage} ({lang}) choice targets must not overlap.");
+                        previousBottom = rect.anchoredPosition.y - rect.rect.height * 0.5f;
+                        Text label = choice.GetComponentInChildren<Text>();
+                        Assert.That(label, Is.Not.Null);
+                        Assert.That(label.text, Is.Not.Empty);
+                        Assert.That(label.preferredHeight,
+                            Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                            $"{stage} ({lang}) choice {i} label must fit inside its button.");
+                    }
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, $"{stage}-{suffix}-320x568", 320, 568);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                visit.LayoutForViewportAspect(16f / 9f);
+            }
+        }
     }
 }
