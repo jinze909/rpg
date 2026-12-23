@@ -33,7 +33,6 @@ namespace Rpg.Runtime
         private bool delivered;
         private const float PhonePrimaryControlHeight = 136f;
         private bool? portraitLayout;
-        private bool? shortPortraitLayout;
         private bool disposed;
         private RpgDialoguePager pager;
         private readonly Text nextLabel;
@@ -133,8 +132,7 @@ namespace Rpg.Runtime
                 return;
             RpgUiTheme.ApplyViewportAspectScale(authored, aspect);
             bool narrow = aspect <= 0.60f;
-            bool shortPortrait = narrow && aspect >= 0.50f;
-            if (portraitLayout == narrow && shortPortraitLayout == shortPortrait)
+            if (portraitLayout == narrow)
                 return;
             string passageKey = CurrentPassageKey();
             bool sameRenderedPassage = lastPagerPassageKey != null &&
@@ -144,7 +142,6 @@ namespace Rpg.Runtime
                 (string.Equals(completedPassageKey, passageKey, StringComparison.Ordinal) ||
                  (!pager.IsReading && pager.PageIndex > 0));
             portraitLayout = narrow;
-            shortPortraitLayout = shortPortrait;
 
             // Expand the sheet vertically in portrait so the heading, paged
             // dialogue, Next control, and decision rows stay readable at phone
@@ -172,21 +169,21 @@ namespace Rpg.Runtime
             dialogue.fontSize = dialogue.resizeTextMaxSize = narrow ? 30 : 19;
 
             LayoutLetterAction(takeButton, takeLabel, narrow ? 840f : 780f,
-                shortPortrait ? -240f : narrow ? -190f : -139f, narrow, shortPortrait);
+                narrow ? -240f : -139f, narrow);
             LayoutLetterAction(leaveButton, leaveLabel, narrow ? 840f : 780f,
-                shortPortrait ? -400f : narrow ? -310f : -192f, narrow, shortPortrait);
+                narrow ? -400f : -192f, narrow);
             LayoutLetterAction(readPacketButton, readPacketLabel, narrow ? 840f : 580f,
-                shortPortrait ? -240f : narrow ? -190f : -155f, narrow, shortPortrait);
+                narrow ? -240f : -155f, narrow);
             LayoutLetterAction(continueButton, continueLabel, narrow ? 840f : 580f,
-                shortPortrait ? -400f : narrow ? -310f : -210f, narrow, shortPortrait);
+                narrow ? -400f : -210f, narrow);
 
             if (pager != null && pager.NextButton != null)
             {
                 var nextRect = (RectTransform)pager.NextButton.transform;
                 nextRect.pivot = narrow ? new Vector2(1f, 1f) : new Vector2(0.5f, 0.5f);
-                nextRect.sizeDelta = shortPortrait
+                nextRect.sizeDelta = narrow
                     ? new Vector2(200f, PhonePrimaryControlHeight)
-                    : narrow ? new Vector2(200f, 80f) : new Vector2(64f, 26f);
+                    : new Vector2(64f, 26f);
                 if (nextLabel != null)
                 {
                     nextLabel.resizeTextForBestFit = !narrow;
@@ -216,12 +213,12 @@ namespace Rpg.Runtime
         }
 
         private static void LayoutLetterAction(
-            Button button, Text label, float width, float y, bool narrow, bool shortPortrait)
+            Button button, Text label, float width, float y, bool narrow)
         {
             var rect = (RectTransform)button.transform;
             rect.anchoredPosition = new Vector2(0f, y);
             rect.sizeDelta = new Vector2(width,
-                shortPortrait ? PhonePrimaryControlHeight : narrow ? 100f : 45f);
+                narrow ? PhonePrimaryControlHeight : 45f);
             label.fontSize = narrow ? 29 : 18;
             label.resizeTextMinSize = narrow ? 24 : 10;
             label.resizeTextMaxSize = narrow ? 29 : 18;

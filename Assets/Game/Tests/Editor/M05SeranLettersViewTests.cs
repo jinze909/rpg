@@ -79,7 +79,7 @@ namespace Rpg.Tests.Editor
                     Assert.That(dialogueTop, Is.LessThan(portraitBottom));
                     var nextRect = (RectTransform)view.Pager.NextButton.transform;
                     Text nextLabel = view.Pager.NextButton.GetComponentInChildren<Text>(true);
-                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(200f, 80f)));
+                    Assert.That(nextRect.sizeDelta, Is.EqualTo(new Vector2(200f, 136f)));
                     Assert.That(nextLabel.fontSize, Is.EqualTo(30));
                     view.Pager.RevealPage();
                     if (view.Pager.HasMorePages)
@@ -232,7 +232,7 @@ namespace Rpg.Tests.Editor
                 ((RectTransform)next.transform).GetWorldCorners(corners);
                 Vector2 low = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
                 Vector2 high = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(24f));
+                Assert.That(high.y - low.y, Is.GreaterThanOrEqualTo(43.5f));
                 Assert.That(low.x >= 0f && high.x <= width && low.y >= 0f && high.y <= height, Is.True);
                 float x = (low.x + high.x) * 0.5f;
                 var probe = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
@@ -285,7 +285,7 @@ namespace Rpg.Tests.Editor
             {
                 Assert.That(button.IsInteractable(), Is.True);
                 var rect = (RectTransform)button.transform;
-                Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(26f));
+                Assert.That(rect.rect.height / 3f, Is.GreaterThanOrEqualTo(44f));
                 Assert.That(rect.anchoredPosition.y + rect.rect.yMin, Is.GreaterThan(clearBottom),
                     $"{button.name} must leave the lower brass outline exposed inside the paper edge.");
                 Text label = button.GetComponentInChildren<Text>();
