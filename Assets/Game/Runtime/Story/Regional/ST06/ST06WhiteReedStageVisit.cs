@@ -102,7 +102,7 @@ namespace Rpg.Runtime
         {
             if (stop != StageStop || !AtStage || !Offered || HasOpenPanel)
                 return null;
-            RpgStoryChoiceCardView opened = Card(HeadingKey, SameBoat ? WellBodyKey : WellStrangerBodyKey,
+            RpgStoryChoiceCardView opened = Card(HeadingKey, SameBoat ? WellBodyKey : WellStrangerBodyKey, true,
                 (GoWithHerKey, GoWithHer), (NotNowKey, CloseCard));
             panel = new StopPanel { Current = opened };
             return panel;
@@ -135,15 +135,19 @@ namespace Rpg.Runtime
             StopPanel holder = panel;
             if (!Live || holder == null || !IsSettled)
                 return;
-            RpgStoryChoiceCardView ending = Card(EndingHeadingKey, EndingBodyKey, (CloseKey, CloseCard));
+            RpgStoryChoiceCardView ending = Card(EndingHeadingKey, EndingBodyKey, false, (CloseKey, CloseCard));
             holder.Current = ending;
             present?.Invoke(holder);
         }
 
-        private RpgStoryChoiceCardView Card(string heading, string body, params (string, Action)[] choices)
+        private RpgStoryChoiceCardView Card(string heading, string body, bool tall, params (string, Action)[] choices)
         {
             CloseCard();
-            card = new RpgStoryChoiceCardView(parent, heading, body, choices);
+            card = new RpgStoryChoiceCardView(parent, heading, body, choices)
+            {
+                Tall = tall,
+                LargePortraitChoiceTargets = true
+            };
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(card.Panel);
             RpgInputAdapter.SetUiContext();
             return card;

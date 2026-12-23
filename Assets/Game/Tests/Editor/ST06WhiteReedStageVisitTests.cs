@@ -138,6 +138,7 @@ namespace Rpg.Tests.Editor
             using (ST06WhiteReedStageVisit visit = Visit())
             {
                 IRpgCampaignStopView well = OpenWell(visit);
+                AssertShortPortraitChoices(visit, visit.ActiveCard, "st06-white-reed-well", 2);
                 Press(visit.ActiveCard, ST06WhiteReedStageVisit.GoWithHerKey);
                 ST06TaoJiHomecomingView view = visit.ActiveView;
                 Assert.That(view, Is.Not.Null, "Going with her opens the ST-06 story.");
@@ -165,6 +166,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(well.Panel, Is.SameAs(visit.ActiveCard.Panel));
                 Assert.That(visit.ActiveCard.BodyKey, Is.EqualTo(ST06WhiteReedStageVisit.EndingBodyKey));
                 Assert.That(visit.TaoJiByTheStage, Is.True, "She is beside you at the stage.");
+                AssertShortPortraitChoices(visit, visit.ActiveCard, "st06-white-reed-ending", 1);
                 Press(visit.ActiveCard, ST06WhiteReedStageVisit.CloseKey);
                 Assert.That(well.IsDisposed, Is.True);
 
@@ -204,6 +206,53 @@ namespace Rpg.Tests.Editor
                 Assert.That(visit.TaoJiByTheStage, Is.False);
                 Assert.That(visit.Open(ST06WhiteReedStageVisit.StageStop), Is.Null);
                 Assert.That(written, Is.Empty);
+            }
+        }
+
+        private static void AssertShortPortraitChoices(ST06WhiteReedStageVisit visit,
+            RpgStoryChoiceCardView card, string stage, int choiceCount)
+        {
+            const float portraitAspect = 320f / 568f;
+            float pixelsPerUnit = 568f / RpgUiTheme.LogicalCanvasSize(portraitAspect).y;
+            string previous = RpgUiLocalization.Language;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    visit.LayoutForViewportAspect(portraitAspect);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(card.Body.preferredHeight,
+                        Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
+                        $"{stage} ({lang}) portrait body must fit.");
+                    float previousBottom = float.PositiveInfinity;
+                    for (int i = 0; i < choiceCount; i++)
+                    {
+                        Button choice = card.Choice(i);
+                        Assert.That(choice.gameObject.activeInHierarchy && choice.IsInteractable(), Is.True,
+                            $"{stage} ({lang}) choice {i} must be active and interactable.");
+                        var rect = (RectTransform)choice.transform;
+                        Assert.That(rect.rect.height * pixelsPerUnit, Is.GreaterThanOrEqualTo(44f - 0.01f),
+                            $"{stage} ({lang}) choice {i} must meet the 44px portrait target floor.");
+                        float top = rect.anchoredPosition.y + rect.rect.height * 0.5f;
+                        Assert.That(top, Is.LessThan(previousBottom),
+                            $"{stage} ({lang}) choice targets must not overlap.");
+                        previousBottom = rect.anchoredPosition.y - rect.rect.height * 0.5f;
+                        Text label = choice.GetComponentInChildren<Text>();
+                        Assert.That(label, Is.Not.Null);
+                        Assert.That(label.text, Is.Not.Empty);
+                        Assert.That(label.preferredHeight,
+                            Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                            $"{stage} ({lang}) choice {i} label must fit inside its button.");
+                    }
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas, $"{stage}-{suffix}-320x568", 320, 568);
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(previous);
+                visit.LayoutForViewportAspect(16f / 9f);
             }
         }
     }
