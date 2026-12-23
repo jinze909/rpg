@@ -1403,6 +1403,7 @@ namespace Rpg.Tests.Editor
             "m09.east_shore.free_berths",
             "m09.east_shore.fog.body",
             "m09.east_shore.before.qi_que",
+            "m09.east_shore.fog.qi_que_hush",
             "m09.east_shore.fog.listen",
             "m09.east_shore.fog.row_blind",
             "m09.east_shore.patrol.body",

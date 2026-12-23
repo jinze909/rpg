@@ -279,7 +279,10 @@ namespace Rpg.Runtime
                 case M09NightCrossingStage.FogApproach:
                     body.text = (qiQueGaveUpCargoRun
                             ? Copy("m09.east_shore.before.qi_que", zh) : string.Empty) +
-                        Copy("m09.east_shore.fog.body", zh);
+                        Copy("m09.east_shore.fog.body", zh) +
+                        // BANTER_LINES 航行与雾·夜航: only on her own boat.
+                        (qiQueGaveUpCargoRun
+                            ? Copy("m09.east_shore.fog.qi_que_hush", zh) : string.Empty);
                     Show(0, Copy("m09.east_shore.fog.listen", zh));
                     Show(1, Copy("m09.east_shore.fog.row_blind", zh));
                     break;
