@@ -24,6 +24,64 @@ namespace Rpg.Runtime
         private string resolvedText;
         private TextGenerationSettings resolvedSettings;
         private bool hasResolved;
+        private bool resolvedLarge;
+        private bool followsTextSize;
+
+        /// <summary>
+        /// Follow the player's text size (pause menu): when it is large, draw
+        /// this label a quarter larger if the copy still fits its box (a
+        /// best-fit label may grow up to a quarter), else at its own size.
+        /// Opt in per panel, for bodies whose box has room to grow.
+        /// </summary>
+        public bool FollowsTextSize
+        {
+            get => followsTextSize;
+            set
+            {
+                if (followsTextSize == value)
+                    return;
+                followsTextSize = value;
+                hasResolved = false;
+                SetAllDirty();
+            }
+        }
+
+        /// <summary>Opt <paramref name="label"/> in to the player's text size, if it is a shared label.</summary>
+        public static void FollowTextSize(Text label)
+        {
+            if (label is RpgCjkText cjk)
+                cjk.FollowsTextSize = true;
+        }
+
+        /// <summary>The font size the label is drawn at (before best fit).</summary>
+        public int DrawnFontSize
+        {
+            get
+            {
+                Resolve(GetGenerationSettings(rectTransform.rect.size), out TextGenerationSettings drawn);
+                return drawn.resizeTextForBestFit ? drawn.resizeTextMaxSize : drawn.fontSize;
+            }
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            RpgTextSize.Changed += OnTextSizeChanged;
+        }
+
+        protected override void OnDisable()
+        {
+            RpgTextSize.Changed -= OnTextSizeChanged;
+            base.OnDisable();
+        }
+
+        private void OnTextSizeChanged()
+        {
+            if (!followsTextSize || this == null)
+                return;
+            hasResolved = false;
+            SetAllDirty();
+        }
 
         /// <summary>The copy as it is drawn: <see cref="Text.text"/> with any line breaks the rules added.</summary>
         public string DrawnText => Resolve(GetGenerationSettings(rectTransform.rect.size), out _);
@@ -71,11 +129,12 @@ namespace Rpg.Runtime
             get
             {
                 string drawn = Resolve(GetGenerationSettings(rectTransform.rect.size), out TextGenerationSettings drawnSettings);
-                if (ReferenceEquals(drawn, text))
+                if (ReferenceEquals(drawn, text) && !resolvedLarge)
                     return base.preferredHeight;
                 var settings = GetGenerationSettings(new Vector2(GetPixelAdjustedRect().size.x, 0f));
                 settings.horizontalOverflow = drawnSettings.horizontalOverflow;
                 settings.resizeTextForBestFit = drawnSettings.resizeTextForBestFit;
+                settings.resizeTextMaxSize = drawnSettings.resizeTextMaxSize;
                 settings.fontSize = drawnSettings.fontSize;
                 return cachedTextGeneratorForLayout.GetPreferredHeight(drawn, settings) / pixelsPerUnit;
             }
@@ -85,17 +144,53 @@ namespace Rpg.Runtime
         private string Resolve(TextGenerationSettings settings, out TextGenerationSettings drawnSettings)
         {
             string raw = text;
-            if (hasResolved && resolvedFor == raw && SameLayout(resolvedSettingsKey, settings))
+            bool large = followsTextSize && RpgTextSize.Large;
+            if (hasResolved && resolvedFor == raw && SameLayout(resolvedSettingsKey, settings) &&
+                resolvedLarge == large)
             {
                 drawnSettings = resolvedSettings;
                 return resolvedText;
             }
+            resolvedSettingsKey = settings;
+            resolvedLarge = false;
+            if (large && TryLarge(raw, settings, ref probe, out TextGenerationSettings larger))
+            {
+                settings = larger;
+                resolvedLarge = true;
+            }
             resolvedText = ResolveDrawnText(raw, settings, ref probe, out resolvedSettings);
             resolvedFor = raw;
-            resolvedSettingsKey = settings;
             hasResolved = true;
             drawnSettings = resolvedSettings;
             return resolvedText;
+        }
+
+        // The large text size: best fit may grow to a quarter larger; a fixed
+        // size grows only if the copy, wrapped as it is drawn, still fits.
+        private static bool TryLarge(string raw, TextGenerationSettings settings, ref TextGenerator generator,
+            out TextGenerationSettings larger)
+        {
+            larger = settings;
+            if (string.IsNullOrEmpty(raw) || settings.font == null)
+                return false;
+            if (settings.resizeTextForBestFit)
+            {
+                larger.resizeTextMaxSize = RpgTextSize.Scale(settings.resizeTextMaxSize);
+                return larger.resizeTextMaxSize != settings.resizeTextMaxSize;
+            }
+            larger.fontSize = RpgTextSize.Scale(settings.fontSize);
+            if (larger.fontSize == settings.fontSize)
+                return false;
+            if (settings.horizontalOverflow != HorizontalWrapMode.Wrap || settings.generationExtents.y <= 1f)
+                return false;
+            if (generator == null)
+                generator = new TextGenerator();
+            float scale = settings.scaleFactor > 0f ? settings.scaleFactor : 1f;
+            float boxHeight = settings.generationExtents.y / scale;
+            TextGenerationSettings measure = larger;
+            measure.verticalOverflow = VerticalWrapMode.Overflow;
+            string wrapped = RpgDialoguePager.WrapChineseKinsoku(raw, generator, measure);
+            return Height(wrapped, measure, generator) <= boxHeight + 0.5f;
         }
 
         private static bool SameLayout(TextGenerationSettings a, TextGenerationSettings b) =>

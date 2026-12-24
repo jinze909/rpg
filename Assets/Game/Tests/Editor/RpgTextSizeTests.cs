@@ -225,6 +225,84 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void NoticesGrowWhereTheyFitAndNeverLoseAWord()
+        {
+            var root = new GameObject("text size notice test");
+            string language = RpgUiLocalization.Language;
+            M10WorldNoticeThreeView m10 = null;
+            M08FirstWorldNoticeView m08 = null;
+            int grew = 0;
+            using (new TextSizeSetting(false))
+            {
+                try
+                {
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(lang);
+                        m10?.Dispose();
+                        m08?.Dispose();
+                        m10 = new M10WorldNoticeThreeView(root.transform, () => true);
+                        m08 = new M08FirstWorldNoticeView(root.transform, () => true);
+                        foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
+                        {
+                            m10.LayoutForViewportAspect(aspect);
+                            m08.LayoutForViewportAspect(aspect);
+                            Canvas.ForceUpdateCanvases();
+                            var labels = new[] { m10.Notice, m08.Notice, m08.CaseList };
+                            int[] standard = labels.Select(DrawnSize).ToArray();
+
+                            RpgTextSize.SetLarge(true);
+                            Canvas.ForceUpdateCanvases();
+                            for (int i = 0; i < labels.Length; i++)
+                            {
+                                string at = lang + " " + aspect + " " + labels[i].name + " " + i;
+                                var cjk = (RpgCjkText)labels[i];
+                                Assert.That(cjk.FollowsTextSize, Is.True, at);
+                                int large = DrawnSize(labels[i]);
+                                Assert.That(large, Is.GreaterThanOrEqualTo(standard[i]), at);
+                                Assert.That(large, Is.LessThanOrEqualTo(RpgTextSize.Scale(standard[i]) + 1), at);
+                                Assert.That(cjk.DrawnText.Replace("\n", string.Empty),
+                                    Is.EqualTo(labels[i].text.Replace("\n", string.Empty)), at);
+                                if (!labels[i].resizeTextForBestFit)
+                                    Assert.That(labels[i].preferredHeight,
+                                        Is.LessThanOrEqualTo(labels[i].rectTransform.rect.height + 0.5f), at);
+                            }
+                            for (int i = 0; i < labels.Length; i++)
+                                if (DrawnSize(labels[i]) > standard[i])
+                                    grew++;
+                            if (lang == RpgUiLocalization.Chinese && aspect < 0.5f)
+                                RpgFrameCapture.CaptureOverlayCanvasAt(m10.Notice.GetComponentInParent<Canvas>(),
+                                    "m10-notice-text-size-large-zh-320x800", 320, 800);
+
+                            RpgTextSize.SetLarge(false);
+                            Canvas.ForceUpdateCanvases();
+                            for (int i = 0; i < labels.Length; i++)
+                                Assert.That(DrawnSize(labels[i]), Is.EqualTo(standard[i]), "Back at " + aspect);
+                        }
+                    }
+                    Assert.That(grew, Is.GreaterThan(0), "Large text grows the notices that have room.");
+                }
+                finally
+                {
+                    m10?.Dispose();
+                    m08?.Dispose();
+                    RpgUiLocalization.SetLanguage(language);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        // The size a label is drawn at: best fit's choice, else its font size.
+        private static int DrawnSize(Text label)
+        {
+            if (!label.resizeTextForBestFit)
+                return ((RpgCjkText)label).DrawnFontSize;
+            label.cachedTextGenerator.Populate(RpgCjkText.DrawnTextOf(label),
+                label.GetGenerationSettings(label.rectTransform.rect.size));
+            return Mathf.RoundToInt(label.cachedTextGenerator.fontSizeUsedForBestFit / Mathf.Max(0.0001f, label.pixelsPerUnit));
+        }
+
         private static void AssertBodyFits(RpgStoryChoiceCardView card, float aspect)
         {
             Text body = card.Body;

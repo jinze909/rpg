@@ -116,6 +116,11 @@ namespace Rpg.Runtime
                 new Vector2(0f, 7.5f), new Vector2(838f, 205f), ink);
             evening.alignment = TextAnchor.UpperLeft;
             evening.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // The player's large text size grows the notice, roster and
+            // evening text where each still fits its box.
+            RpgCjkText.FollowTextSize(notice);
+            RpgCjkText.FollowTextSize(caseList);
+            RpgCjkText.FollowTextSize(evening);
             readOnButton = RpgUiTheme.CreateButton(panel,
                 "M08 evening read on", new Vector2(0f, -127f),
                 new Vector2(474f, 38f), 14, out readOnLabel);

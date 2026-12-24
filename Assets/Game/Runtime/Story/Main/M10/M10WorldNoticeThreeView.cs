@@ -63,6 +63,8 @@ namespace Rpg.Runtime
             // Keep the notice legible rather than shrinking a dense paragraph
             // into one tiny line in the actual 960x540 story GameView.
             notice.resizeTextForBestFit = false;
+            // The player's large text size grows the notice where it fits.
+            RpgCjkText.FollowTextSize(notice);
             acknowledgeButton = RpgUiTheme.CreateButton(panel,
                 "M10 read third omen", new Vector2(0f, -82f),
                 new Vector2(474f, 42f), 16, out acknowledgeLabel);
