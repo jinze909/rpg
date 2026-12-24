@@ -293,6 +293,65 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void TheBerthTableGrowsWhereItFitsAndNeverLosesAWord()
+        {
+            var root = new GameObject("text size berth table test");
+            string language = RpgUiLocalization.Language;
+            M09BerthTableView view = null;
+            int grew = 0;
+            using (new TextSizeSetting(false))
+            {
+                try
+                {
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    foreach (bool shenLi in new[] { true, false })
+                    {
+                        RpgUiLocalization.SetLanguage(lang);
+                        view?.Dispose();
+                        var session = new M09BerthTableSession(
+                            shenLiPresent: shenLi, officialRegistrationEffective: false);
+                        view = new M09BerthTableView(root.transform, session, _ => { });
+                        foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
+                        {
+                            string at = lang + " Shen Li " + shenLi + " " + aspect;
+                            view.LayoutForViewportAspect(aspect);
+                            Canvas.ForceUpdateCanvases();
+                            var summary = (RpgCjkText)view.Summary;
+                            Assert.That(summary.FollowsTextSize, Is.True, at);
+                            int standard = DrawnSize(summary);
+
+                            RpgTextSize.SetLarge(true);
+                            Canvas.ForceUpdateCanvases();
+                            int large = DrawnSize(summary);
+                            Assert.That(large, Is.GreaterThanOrEqualTo(standard), at);
+                            Assert.That(large, Is.LessThanOrEqualTo(RpgTextSize.Scale(standard)), at);
+                            if (large > standard)
+                                grew++;
+                            Assert.That(summary.DrawnText.Replace("\n", string.Empty),
+                                Is.EqualTo(summary.text.Replace("\n", string.Empty)), at);
+                            Assert.That(summary.preferredHeight,
+                                Is.LessThanOrEqualTo(summary.rectTransform.rect.height + 0.5f), at);
+                            if (lang == RpgUiLocalization.Chinese && shenLi && aspect < 0.5f)
+                                RpgFrameCapture.CaptureOverlayCanvasAt(summary.GetComponentInParent<Canvas>(),
+                                    "m09-berth-table-text-size-large-zh-320x800", 320, 800);
+
+                            RpgTextSize.SetLarge(false);
+                            Canvas.ForceUpdateCanvases();
+                            Assert.That(DrawnSize(summary), Is.EqualTo(standard), "Back at " + at);
+                        }
+                    }
+                    Assert.That(grew, Is.GreaterThan(0), "Large text grows the table where it has room.");
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgUiLocalization.SetLanguage(language);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         // The size a label is drawn at: best fit's choice, else its font size.
         private static int DrawnSize(Text label)
         {
