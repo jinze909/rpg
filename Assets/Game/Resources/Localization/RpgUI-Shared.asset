@@ -13623,6 +13623,26 @@ MonoBehaviour:
     m_Key: m09.berth_table.list.lan_ruo
     m_Metadata:
       m_Items: []
+  - m_Id: 5177829478024608
+    m_Key: m14.landing.xiaoqi_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4717124868768163
+    m_Key: m14.landing.xiaoqi_name.after_advice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8820482443533261
+    m_Key: m14.landing.xiaoqi_name.after_no_rush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6622694043527187
+    m_Key: m14.landing.xiaoqi_name.qing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4987959716414447
+    m_Key: m14.landing.xiaoqi_name.word
+    m_Metadata:
+      m_Items: []
   - m_Id: 5470655871362539
     m_Key: m10.assembly.echo.intro
     m_Metadata:
