@@ -41,7 +41,7 @@ namespace Rpg.Runtime
         public const string QuietKey = "rc02.jingwan.shack.quiet";
         // SCENE_SCRIPT_RC02 五·同一个屋顶下.
         public const string SameRoofHeadingKey = "rc02.jingwan.same_roof.title";
-        public const string SameRoofArriveKey = "rc02.jingwan.same_roof.arrive";
+        public const string SameRoofArriveKey = "rc02.jingwan.same_roof.homecoming";
         public const string SameRoofDoorKey = "rc02.jingwan.same_roof.door";
         public const string SameRoofRegisteredKey = "rc02.jingwan.same_roof.registered";
         public const string CloseKey = M10JingwanArrival.CloseKey;

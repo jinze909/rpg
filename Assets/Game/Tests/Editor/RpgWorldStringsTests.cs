@@ -615,7 +615,7 @@ namespace Rpg.Tests.Editor
             "rc02.jingwan.stop.window",
             "rc02.jingwan.stop.shack",
             "rc02.jingwan.same_roof.title",
-            "rc02.jingwan.same_roof.arrive",
+            "rc02.jingwan.same_roof.homecoming",
             "rc02.jingwan.same_roof.door",
             "rc02.jingwan.same_roof.registered",
             "rc02.jingwan.window.empty",
