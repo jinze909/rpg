@@ -117,6 +117,49 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // The box is measured in canvas units at any canvas scale: on a canvas
+        // drawn at half or double size a full label still hangs the mark
+        // rather than push a line out of its box.
+        [Test]
+        public void AFullLabelHangsTheMarkAtEveryCanvasScale()
+        {
+            AssertFullLabelHangsAt(0.5f);
+            AssertFullLabelHangsAt(2f);
+        }
+
+        private static void AssertFullLabelHangsAt(float scale)
+        {
+            var root = new GameObject("Scaled full CJK label fixture", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                root.GetComponent<Canvas>().scaleFactor = scale;
+                Text label = Label(root, 17);
+                label.verticalOverflow = VerticalWrapMode.Truncate;
+                float width = WidthThatOpensALineWithAComma(label, Scene, 240f);
+                Assert.That(width, Is.GreaterThan(0f));
+                var generator = new TextGenerator();
+                var plain = label.GetGenerationSettings(new Vector2(width, 240f));
+                plain.verticalOverflow = VerticalWrapMode.Overflow;
+                float full = generator.GetPreferredHeight(Scene, plain) / label.pixelsPerUnit;
+                int plainLines = generator.lineCount;
+
+                label.rectTransform.sizeDelta = new Vector2(width, full);
+                label.text = Scene;
+                Canvas.ForceUpdateCanvases();
+
+                string drawn = ((RpgCjkText)label).DrawnText;
+                Assert.That(drawn.Replace("\n", string.Empty), Is.EqualTo(Scene), "Nothing is truncated away at " + scale);
+                Assert.That(label.cachedTextGenerator.lineCount, Is.LessThanOrEqualTo(plainLines), scale + " " + drawn);
+                Assert.That(OpensALineWithClosing(drawn, label.cachedTextGenerator), Is.False, scale + " " + drawn);
+                Assert.That(label.cachedTextGenerator.characterCountVisible,
+                    Is.GreaterThanOrEqualTo(Scene.Length), "Every character is drawn inside the box at " + scale);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
         // Most shared labels best-fit their type. Carrying a character down
         // must never cost the copy a smaller size: a label either keeps the
         // size UGUI picked for the raw copy, or hangs the mark at that size.
