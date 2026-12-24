@@ -13594,6 +13594,14 @@ MonoBehaviour:
     m_Localized: "Zheng Yuan went back on the register under his own name, and Shi Leng was registered as her adopted son. Yi Lei kept their two forms apart and stamped each one."
     m_Metadata:
       m_Items: []
+  - m_Id: 5386327471719071
+    m_Localized: "Oulin picks up the tag plate and turns it over to look at the wear. \"That's a Red Salt tag.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7913157924205726
+    m_Localized: "Shen Li checks the ship's manifest at the other end. \"A manifest knows berths, not people.\""
+    m_Metadata:
+      m_Items: []
   - m_Id: 5177829478024608
     m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"I picked a name for myself.\"\nXiaoqi: \"My name is Qing. The sky has no lid. When it isn't raining, it's qing. Clear.\"\nHe bends down and puts the wrench away in his tool bag. The name is one he chose himself."
     m_Metadata:

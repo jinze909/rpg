@@ -95,6 +95,10 @@
 - 文字大小扩到剧情选择卡（2026-12-24，分支 `codex/pending/text-size-cards`）。上一条合入后（#3486，71e0160f），“大”号也作用于 `RpgStoryChoiceCardView` 的正文：先按 1.25 倍字号排一次，放得下卡片正文框就用大字（横屏 16→20、竖屏 29→36），放不下就退回原字号，所以不会截字；多段拼成的卡（M15 宾客、M13 前夜）仍按原字号分页，每页再各自判断能不能用大字。卡片打开时在暂停菜单切换，正文立即重排（`RpgTextSize.Changed`）。标题、按钮字号不变。测试 `RpgTextSizeTests.StoryCardsDrawTheirBodyLargerOnlyWhereItStillFits`（短正文在横屏和两种竖屏下变大且放得下，五位宾客的长卡退回原字号，切回标准恢复）；截图 `story-card-text-size-large-en`。告示、床位表等其他面板仍是原字号，下一类再做。
 - 文字大小扩到告示（2026-12-24，分支 `codex/pending/text-size-notices`）。共享标签 `RpgCjkText` 加了按面板开启的 `FollowsTextSize`：“大”号时固定字号的标签先按 1.25 倍排一次，按实际断行放得下文本框才用大字，否则用原字号；最佳适配的标签把上限放大四分之一，由最佳适配自己挑能放下的最大字号。切换设置时已开启的标签立即重排。这次开启的是 M10 第三张告示正文、M08 第一张告示的正文、名册和当晚文字（`M08FirstWorldNoticeView`）。测试 `RpgTextSizeTests.NoticesGrowWhereTheyFitAndNeverLoseAWord`（中英文、横屏与两种竖屏：字号不小于原来、不超过 1.25 倍、可见字一个不少、固定字号的不超框，至少有一处真的变大，切回标准恢复）；截图 `m10-notice-text-size-large-zh-320x800`。床位表等面板下一步。
 - 文字大小扩到 M09 床位表（2026-12-24，分支 `codex/pending/text-size-berth`，在告示那一支之后）。床位表正文 `M09BerthTableView.Summary` 开启 `FollowsTextSize`：放得下才放大，放不下用原字号；按钮、标题不变。测试 `RpgTextSizeTests.TheBerthTableGrowsWhereItFitsAndNeverLosesAWord`（中英文、沈砾在与不在、横屏与两种竖屏）；截图 `m09-berth-table-text-size-large-zh-320x800`。
+- 文字大小：剩余剧情面板与不做的部分（2026-12-24，分支 `codex/pending/text-size-panels`）。逐个查了剧情目录下所有会自动换行的正文标签：M03–M16、RC01–RC05、ST01–ST06 的场景正文都由 `RpgDialoguePager` 翻页绘制，#3486 起已跟着“大”走；没走翻页的只剩 M05 登岸清点 `M05LandingCheckView.Summary`、M08 夜镇卡 `M08NightTownCardView.Body`（也用于 M09 修船匠费用卡）和回归账本 `ReturnStoryLedgerView.Body`，这次一起开启（放得下才放大）。测试 `RpgTextSizeTests.LandingReportNightCardAndLedgerGrowWhereTheyFit`（中英文、横屏与两种竖屏、账本三个分页）；截图 `m05-landing-text-size-large-zh-320x800`、`story-ledger-text-size-large-zh-320x800`。
+- 已合入 #3492（0c91e69c，Unity ORK P0 run 51651207025），320×800 中文截图已看：M05 登岸清点和回归账本放大后都在框内。小瑕疵：M05 竖屏“大”号下第一行“实到船员：3 ｜ 浅水驳船：已靠岸 ｜”在分隔符后折行，分隔符留在行尾。只有两处代码和少量文本用“ ｜ ”分隔一行数据；通用修法（换行处去掉分隔符）会改变可见字数，牵动大量“全文都在”的测试，暂不做。
+- 文字大小不做的部分（决定，2026-12-24）：标题、按钮文字、HUD、战斗界面、暂停菜单自身。理由：这些是一两行的短标签，按固定尺寸排在按钮和卡片里，放大会挤出按钮或互相压住，而玩家在这里读的字很少；需要的是“整体界面缩放”（DISPLAY-001 仍开放），不是放大正文。
+- `RpgCjkText.ResolveDrawnText`（禁则换行判断，早于文字大小）把文本框高度除以画布缩放后再比较，而高度本身已是画布单位。#3490 在 `TryLarge` 里发现并修正了同样的写法；`ResolveDrawnText` 里没改：画布缩放大于 1 时只会更保守（改用挂标点），小于 1 时可能允许禁则换行比框高出一点。未见实际截图出错，留作后续核对。
 
 ## DISPLAY-003 · M04–M06 在竖屏和非 16:9 屏幕上的取景（2026-12-13）
 
@@ -404,6 +408,7 @@
 - 院落的证据。EditMode `ST05JingwanCourtyardVisitTests`（只在院门打开、“先不进去”不写、整段只写 ST-05 自己的事实后留在结尾、家务已存时从信重开、离开院门后不打开剧情）；PlayMode `M10JingwanArrivalTests.JingwanCourtyardHousewarmingCapturesGameView` 沿真实地块走到院门、走完整段并截图 `m10-st05-courtyard-gate-{zh,en}`、`m10-st05-stuck-bed-{zh,en}`（含 320×800）、`m10-st05-letter-zh`、`m10-st05-ending-{zh,en}`，已列入必需帧。Unity ORK P0 以同 SHA 结果为准。
 - 院落自动化证明不了。玩家会不会在码头上注意到这扇门；整段都在一个面板里（旧货市场也是），会不会觉得只是读；M15 纪念日的回响已接（2026-12-18，#3034 合入 aad7dcb2，同 SHA 的 Unity ORK P0 通过，三张入座卡截图已看）：靠岸时记两人到场，小宴先出“入座”卡（郁禾带面包；程午接外派时是他寄到的地图、留在本地时他本人递地图），再问沈砾；`M15BanquetGuestsTests` 覆盖，截图 `m15-banquet-guests-{portrait-zh,portrait-en,landscape-zh}`。
 - 后廊开口（2026-12-21，分支 `codex/pending/m10-han-waited-three`）。SCENE_SCRIPT_M10 三·开口要求 M00 点名第三遍才应声（`identity_reveal = 应声第3遍`）时韩峤先说“你等了三遍。我数了。”，原先游戏里没有这句。现在会盟厅后廊读到 M00 存档是第三遍应声时，开场后先接“他看着你，先开了口。／韩峤：“你等了三遍。我数了。”／你没有答。”，再摆底稿或追问；其他取值照旧由你先开口。只读 M00 存档，不写任何事实。测试：新 `M10HanWaitedThreeTests`（两项）。截图已看（2026-12-22，dev 9e48c499）：`m10-corridor-third-call-*` 三页中英文完整，韩峤那句单独成页、带名牌；`m10-corridor-second-call-*` 照旧。
+- 长凳上的两句提示（2026-12-24，分支 `codex/pending/m10-bench-hints`）。SCENE_SCRIPT_M10 一·补“二·协助”定稿的两句原先没做。现在伊蕾的长凳正文末尾、选项之前：M09 没接出蕊亚、受阻的是矿工时，欧林翻看工号牌说“是赤盐的牌子。”；沈砾仍同行时说“船单只认铺位，不认人。”，M08 已分头则略去。不点破答案，不写存档；比错之后的重试页不重复。新增 `M10BenchCompanionTests`（含中英文三种窗口放得下）。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准；这两句提示够不够用没有人试过。
 
 ## RC02-JINGWAN-001 · RC-02 接纳处接到镜湾码头，几处偏离与未验证（2026-12-14）
 
