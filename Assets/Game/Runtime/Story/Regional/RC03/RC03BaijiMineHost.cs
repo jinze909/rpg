@@ -82,7 +82,10 @@ namespace Rpg.Runtime
                 diagramMatchedAtPumpTwo,
                 successorTrainingConfirmed,
                 lanRuoWillingToStayOneYear,
-                HandleResolutionSubmitted);
+                HandleResolutionSubmitted,
+                // Read-only: Shen Li still travels with you after M08.
+                shenLiAlongside: M08FirstWorldNoticeFacts.TryReadShenDivision(getInt, out M08ShenDivision division) &&
+                    division == M08ShenDivision.ContinueTogether);
             return true;
         }
 
