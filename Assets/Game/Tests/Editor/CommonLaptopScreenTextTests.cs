@@ -120,6 +120,25 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // What the label and the line-break helpers see, for a failure message.
+        private static string Diagnose(RpgCjkText label)
+        {
+            Rect rect = label.rectTransform.rect;
+            var settings = label.GetGenerationSettings(rect.size);
+            var measure = settings;
+            measure.verticalOverflow = VerticalWrapMode.Overflow;
+            var generator = new TextGenerator();
+            string wrapped = RpgDialoguePager.WrapChineseKinsoku(label.text, generator, measure);
+            float wrappedHeight = generator.GetPreferredHeight(wrapped, measure) / label.pixelsPerUnit;
+            float rawHeight = generator.GetPreferredHeight(label.text, measure) / label.pixelsPerUnit;
+            string hung = RpgDialoguePager.HangChineseClosingPunctuation(label.text, generator, measure);
+            return $"font {label.fontSize} bestFit {label.resizeTextForBestFit} ppu {label.pixelsPerUnit} " +
+                $"box {rect.width}x{rect.height} vOverflow {label.verticalOverflow} " +
+                $"rawHeight {rawHeight} wrappedChanged {wrapped != label.text} wrappedHeight {wrappedHeight} " +
+                $"hung {(hung == null ? "null" : "ok")} drawnIsText {ReferenceEquals(label.DrawnText, label.text)} " +
+                $"textHasBreaks {label.text.Split('\n').Length}";
+        }
+
         private static void AssertSharedLabelsKeepClosingMarksOffLineStarts(Canvas canvas, string context)
         {
             foreach (RpgCjkText label in canvas.GetComponentsInChildren<RpgCjkText>())
@@ -135,8 +154,9 @@ namespace Rpg.Tests.Editor
                     int start = lines.lines[i].startCharIdx;
                     if (start <= 0 || start >= drawn.Length || drawn[start - 1] == '\n')
                         continue;
-                    Assert.That(Closing.IndexOf(drawn[start]), Is.LessThan(0),
-                        $"{context} {label.name} line {i} opens with '{drawn[start]}': {drawn}");
+                    if (Closing.IndexOf(drawn[start]) >= 0)
+                        Assert.Fail($"{context} {label.name} line {i} opens with '{drawn[start]}': {drawn}\n" +
+                            Diagnose(label));
                 }
             }
         }
