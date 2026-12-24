@@ -313,6 +313,7 @@
 - 下一步。实现：PR2–PR4（M09 拆分提交、泊位桌输入、船匠费用）。验证：同 SHA CI 通过后逐张查看 32 张截图（面板不压人物、标题不重叠、竖屏可读、天亮可辨）。
 - 核对（2026-12-16）。PR #2434 已合入。“未修（共用组件的原有问题）”两条已修：① `RpgStageWalk` 目标条在窄竖屏上放大（3c69bf8f，2026-12-14）；② `RpgStoryPauseView` 随外部语言切换刷新（bdf5d491，2026-12-12）。本次只核对提交与代码，没有重看截图。
 - 第二个存档拥有者核对（2026-12-23，读代码，未跑 Unity）。上面“大地图有自己的 PlayerPrefs 存档槽 `RpgMapSaveSlotManager`”对玩家不成立：战役里用到大地图的六处（`ReturnCampaignJourney`、白苇西路、钟岭山路、RC-03 白矶、M10 与 M16 镜湾码头）都在 `AddComponent` 后立刻调 `RpgMapPlayModeController.InitializeCampaign`，它关掉自动初始化，不建地图存档槽、菜单和快速自动存档；只有 `Initialize`（开发沙盒）才建。`Bootstrap.unity` 和沙盒场景里都没有挂这个组件。所以玩家的进度只在 ORK/Makinom 存档里，不会和地图槽分叉。沙盒的地图槽与 `check.py` 白名单保留，不影响玩家。
+- 2026-12-24：看过截图 m10-ferry-notice（中英，横屏、竖屏）、m08-town-daybreak/nightfall-time-swap、m08-dawn-notice-roster，字都完整，幕布线居中，没发现问题。节奏仍未验证。
 
 ## M09-BERTH-INPUTS-001 · M09 床位表的真实输入与码头上的入口（2026-12-12）
 
