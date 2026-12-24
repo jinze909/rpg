@@ -13591,6 +13591,14 @@ MonoBehaviour:
     m_Key: rc02.jingwan.same_roof.registered
     m_Metadata:
       m_Items: []
+  - m_Id: 5386327471719071
+    m_Key: m10.jingwan.bench.oulin_tag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7913157924205726
+    m_Key: m10.jingwan.bench.shen_manifest
+    m_Metadata:
+      m_Items: []
   - m_Id: 5470655871362539
     m_Key: m10.assembly.echo.intro
     m_Metadata:
