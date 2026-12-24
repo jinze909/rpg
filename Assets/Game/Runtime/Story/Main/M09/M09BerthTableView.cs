@@ -129,6 +129,8 @@ namespace Rpg.Runtime
             // Best fit squeezes unbroken Chinese notice text onto one line.
             // Let the long body wrap at the authored size, like the dock card.
             summary.resizeTextForBestFit = false;
+            // The player's large text size grows the table text where it fits.
+            RpgCjkText.FollowTextSize(summary);
 
             hanQiaoButton = RpgUiTheme.CreateButton(
                 panel, "M09 han qiao exchange", new Vector2(-216f, -60f),
