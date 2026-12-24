@@ -169,6 +169,72 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void StoryCardsDrawTheirBodyLargerOnlyWhereItStillFits()
+        {
+            var root = new GameObject("text size card test");
+            string language = RpgUiLocalization.Language;
+            RpgStoryChoiceCardView shortCard = null, longCard = null;
+            string[] guests =
+            {
+                M15BanquetGuests.AwayBodyKey, "m15.banquet.guests.st01_ticket_thanks",
+                M15BanquetGuests.LampsTwoKey, M15BanquetGuests.BathhouseCareHomeKey,
+                M15BanquetGuests.TaoJiCoverUpKey
+            };
+            using (new TextSizeSetting(false))
+            {
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                    shortCard = new RpgStoryChoiceCardView(root.transform, "m15.banquet.heading",
+                        M10JingwanArrival.PastryKey, (M15BanquetGuests.SeatLabelKey, () => { }));
+                    longCard = new RpgStoryChoiceCardView(root.transform, "m15.banquet.heading",
+                        RpgStoryChoiceCardView.JoinBodyKeys(guests), (M15BanquetGuests.SeatLabelKey, () => { }));
+                    longCard.Tall = true;
+                    foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
+                    {
+                        shortCard.LayoutForViewportAspect(aspect);
+                        int standard = shortCard.BodyStandardSize;
+                        Assert.That(shortCard.Body.fontSize, Is.EqualTo(standard), "Standard at " + aspect);
+
+                        // Switched while the card is open: the short body grows.
+                        RpgTextSize.SetLarge(true);
+                        Assert.That(shortCard.Body.fontSize, Is.EqualTo(RpgTextSize.Scale(standard)),
+                            "A short body is drawn a quarter larger at " + aspect);
+                        AssertBodyFits(shortCard, aspect);
+
+                        // Five guests at once do not fit larger: the authored size stays.
+                        longCard.LayoutForViewportAspect(aspect);
+                        Assert.That(longCard.Body.fontSize, Is.EqualTo(longCard.BodyStandardSize),
+                            "A full card keeps its authored size at " + aspect);
+                        if (aspect < 1f && aspect > 0.5f)
+                            RpgFrameCapture.CaptureOverlayCanvasAt(shortCard.Canvas, "story-card-text-size-large-en", 320, 800);
+
+                        RpgTextSize.SetLarge(false);
+                        Assert.That(shortCard.Body.fontSize, Is.EqualTo(standard), "Back to standard at " + aspect);
+                        longCard.LayoutForViewportAspect(16f / 9f);
+                    }
+                }
+                finally
+                {
+                    shortCard?.Dispose();
+                    longCard?.Dispose();
+                    RpgUiLocalization.SetLanguage(language);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        private static void AssertBodyFits(RpgStoryChoiceCardView card, float aspect)
+        {
+            Text body = card.Body;
+            Vector2 size = body.rectTransform.rect.size;
+            var generator = new TextGenerator();
+            float height = generator.GetPreferredHeight(body.text,
+                body.GetGenerationSettings(new Vector2(size.x, 0f))) / Mathf.Max(0.0001f, body.pixelsPerUnit);
+            Assert.That(height, Is.LessThanOrEqualTo(size.y + 0.5f), "Body fits at " + aspect);
+        }
+
         private static List<string> Read(RpgDialoguePager pager)
         {
             var pages = new List<string> { pager.CurrentPage };

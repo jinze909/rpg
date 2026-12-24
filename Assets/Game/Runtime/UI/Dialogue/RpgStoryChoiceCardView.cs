@@ -110,6 +110,7 @@ namespace Rpg.Runtime
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
             RpgUiLocalization.Changed += Refresh;
+            RpgTextSize.Changed += Refresh;
             RpgUiLocalization.Changed += RepackPagesForLanguage;
             Canvas.willRenderCanvases += KeepBodyWrapCurrent;
             Refresh();
@@ -214,7 +215,8 @@ namespace Rpg.Runtime
             float firstButton = large ? -top + 106f : portrait ? -top + (largeTargets ? 106f : 76f) + stack : -top + 28f;
             float bodyBottom = firstButton + (large ? 83f : portrait ? (largeTargets ? 76f : 46f) : 24f);
             SetRect(body.rectTransform, 0f, (bodyTop + bodyBottom) * 0.5f, 842f, bodyTop - bodyBottom);
-            SetType(body, large ? 40 : portrait ? 29 : 16);
+            bodyStandardSize = large ? 40 : portrait ? 29 : 16;
+            SetType(body, bodyStandardSize);
             ApplyBodyText();
             float width = count == 1 ? 300f : count == 2 ? 410f : 276f;
             for (int i = 0; i < count; i++)
@@ -327,9 +329,32 @@ namespace Rpg.Runtime
             Vector2 size = body.rectTransform.rect.size;
             wrappedPixelsPerUnit = body.pixelsPerUnit;
             wrappedSize = size;
+            // The player's large text size (pause menu): the body a quarter
+            // larger when it still fits the card, otherwise the authored size.
+            if (RpgTextSize.Large && bodyStandardSize > 0)
+            {
+                SetType(body, RpgTextSize.Scale(bodyStandardSize));
+                var generator = new TextGenerator();
+                string large = RpgDialoguePager.WrapChineseKinsoku(raw, generator,
+                    body.GetGenerationSettings(size));
+                float height = generator.GetPreferredHeight(large,
+                    body.GetGenerationSettings(new Vector2(size.x, 0f))) / Mathf.Max(0.0001f, body.pixelsPerUnit);
+                if (height <= size.y + 0.5f)
+                {
+                    body.text = large;
+                    return;
+                }
+            }
+            if (bodyStandardSize > 0 && body.fontSize != bodyStandardSize)
+                SetType(body, bodyStandardSize);
             body.text = RpgDialoguePager.WrapChineseKinsoku(raw, new TextGenerator(),
                 body.GetGenerationSettings(size));
         }
+
+        /// <summary>The body's authored size in the current layout.</summary>
+        internal int BodyStandardSize => bodyStandardSize;
+
+        private int bodyStandardSize;
 
         /// <summary>
         /// Separates the keys of a body built from several string-table
@@ -392,6 +417,9 @@ namespace Rpg.Runtime
             {
                 portraitLayout = null;
                 LayoutPanel(aspect);
+                // Pages are packed at the authored size; large text then
+                // draws each page bigger only where it still fits.
+                SetType(body, bodyStandardSize);
                 Vector2 size = body.rectTransform.rect.size;
                 var generator = new TextGenerator();
                 string wrapped = RpgDialoguePager.WrapChineseKinsoku(raw, generator,
@@ -536,6 +564,7 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             RpgUiLocalization.Changed -= Refresh;
+            RpgTextSize.Changed -= Refresh;
             RpgUiLocalization.Changed -= RepackPagesForLanguage;
             Canvas.willRenderCanvases -= KeepBodyWrapCurrent;
             for (int i = 0; i < buttons.Length; i++)

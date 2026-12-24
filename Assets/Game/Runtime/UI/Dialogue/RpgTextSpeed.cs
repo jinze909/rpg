@@ -141,7 +141,8 @@ namespace Rpg.Runtime
     /// The player's story text size (pause menu): standard or large. Stored
     /// in PlayerPrefs like the text speed. Large draws the dialogue pager's
     /// pages a quarter larger; the pager re-pages, so every word is still
-    /// shown, over more pages. Other panels keep their authored type.
+    /// shown, over more pages. Story choice cards draw their body a quarter
+    /// larger when it still fits the card. Other panels keep their type.
     /// </summary>
     public static class RpgTextSize
     {
@@ -150,10 +151,16 @@ namespace Rpg.Runtime
 
         public static bool Large => PlayerPrefs.GetInt(PreferenceKey, 0) == 1;
 
+        /// <summary>Raised when the size changes, so open cards redraw.</summary>
+        public static event System.Action Changed;
+
         public static void SetLarge(bool large)
         {
+            bool was = Large;
             PlayerPrefs.SetInt(PreferenceKey, large ? 1 : 0);
             PlayerPrefs.Save();
+            if (was != large)
+                Changed?.Invoke();
         }
 
         public static bool Toggle()
