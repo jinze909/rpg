@@ -614,6 +614,10 @@ namespace Rpg.Tests.Editor
             // tools/localization/strings/rc02_jingwan_intake.json
             "rc02.jingwan.stop.window",
             "rc02.jingwan.stop.shack",
+            "rc02.jingwan.same_roof.title",
+            "rc02.jingwan.same_roof.arrive",
+            "rc02.jingwan.same_roof.door",
+            "rc02.jingwan.same_roof.registered",
             "rc02.jingwan.window.empty",
             "rc02.jingwan.window.tomorrow",
             "rc02.jingwan.window.closed",

@@ -39,9 +39,15 @@ namespace Rpg.Runtime
         public const string WhyAnswerKey = "rc02.jingwan.shack.why";
         public const string GoKey = "rc02.jingwan.shack.go";
         public const string QuietKey = "rc02.jingwan.shack.quiet";
+        // SCENE_SCRIPT_RC02 五·同一个屋顶下.
+        public const string SameRoofHeadingKey = "rc02.jingwan.same_roof.title";
+        public const string SameRoofArriveKey = "rc02.jingwan.same_roof.arrive";
+        public const string SameRoofDoorKey = "rc02.jingwan.same_roof.door";
+        public const string SameRoofRegisteredKey = "rc02.jingwan.same_roof.registered";
         public const string CloseKey = M10JingwanArrival.CloseKey;
 
         private readonly Transform parent;
+        private readonly Func<string, int> getInt;
         private readonly Func<bool> live;
         private readonly Func<string> stopHere;
         private readonly Func<bool> nameMatched;
@@ -61,6 +67,7 @@ namespace Rpg.Runtime
             this.parent = parent;
             if (getInt == null) throw new ArgumentNullException(nameof(getInt));
             if (setInt == null) throw new ArgumentNullException(nameof(setInt));
+            this.getInt = getInt;
             this.live = live ?? throw new ArgumentNullException(nameof(live));
             this.stopHere = stopHere ?? throw new ArgumentNullException(nameof(stopHere));
             this.nameMatched = nameMatched ?? throw new ArgumentNullException(nameof(nameMatched));
@@ -132,6 +139,9 @@ namespace Rpg.Runtime
 
         private IRpgCampaignStopView ShackCard()
         {
+            string[] sameRoof = SameRoofBodyKeys(getInt);
+            if (IsSettled && sameRoof.Length > 0)
+                return PagedCard(SameRoofHeadingKey, sameRoof);
             if (!sentHome || IsSettled)
                 return Card(ShackHeadingKey, ShackShutKey, (CloseKey, CloseCard));
             if (!confessionHeard)
@@ -140,6 +150,45 @@ namespace Rpg.Runtime
             if (!willing)
                 return Card(ShackHeadingKey, AfterKey, (WhyKey, AskWhy), (GoKey, CloseCard));
             return Card(ShackHeadingKey, QuietKey, (CloseKey, CloseCard));
+        }
+
+        /// <summary>
+        /// SCENE_SCRIPT_RC02 五: the real Zheng Yuan comes home to the shack,
+        /// once RC-02 is settled with Shi Leng still under that roof (adopted,
+        /// or passed by exception) and RC-05 verified Zheng Yuan in the third
+        /// squad and brought the squad down with a civilian pardon (the
+        /// script's "he agreed to come down, and the boat was arranged").
+        /// Exposing Shi Leng takes him off the roof, and a squad that stays on
+        /// the mountain or joins Lu Jun keeps Zheng Yuan away, so neither plays
+        /// it. The registration line belongs to the adoption alone. Empty
+        /// when the scene is not due.
+        /// </summary>
+        public static string[] SameRoofBodyKeys(Func<string, int> read)
+        {
+            if (read == null ||
+                !RC02ZhengYuanFacts.TryRead(read, out RC02ZhengYuanRecord? rc02) || !rc02.HasValue ||
+                !RC05ThirdSquadFacts.TryRead(read, out RC05ThirdSquadRecord? rc05) || !rc05.HasValue ||
+                !rc05.Value.RealZhengYuanVerified || rc05.Value.Resolution != RC05Resolution.CivilianPardon)
+                return Array.Empty<string>();
+            switch (rc02.Value.Resolution)
+            {
+                case RC02Resolution.AdoptAsShiLeng:
+                    return new[] { SameRoofArriveKey, SameRoofDoorKey, SameRoofRegisteredKey };
+                case RC02Resolution.AllowByException:
+                    return new[] { SameRoofArriveKey, SameRoofDoorKey };
+                default:
+                    return Array.Empty<string>();
+            }
+        }
+
+        private RpgStoryChoiceCardView PagedCard(string heading, string[] keys)
+        {
+            RpgStoryChoiceCardView paged = Card(heading,
+                RpgStoryChoiceCardView.JoinBodyKeys(keys), true, (CloseKey, CloseCard));
+            string[] pages = paged.PackBodyPages(keys);
+            if (pages.Length > 1)
+                paged.ShowPages(pages, CloseKey, CloseCard);
+            return paged;
         }
 
         // Every question at the door leads to who he is.

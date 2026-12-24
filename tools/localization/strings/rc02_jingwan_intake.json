@@ -74,5 +74,21 @@
   "rc02.jingwan.shack.quiet": {
     "en": "The lamp inside is out. He's still under the eaves, by the patched tiles.",
     "zh": "屋里的灯已经灭了。屋檐下那片瓦深一块浅一块，他还守在那儿。"
+  },
+  "rc02.jingwan.same_roof.title": {
+    "en": "THE SHACK ON THE SLOPE",
+    "zh": "坡上的棚屋"
+  },
+  "rc02.jingwan.same_roof.arrive": {
+    "en": "Later, in the third squad on the mountain, you found the real Zheng Yuan.\nHe had heard someone was looking after his mother, and he never came down, because he did not know how to face her. You checked the squad roster and his comrades' word, and he nodded himself: he was willing to come down. The boat was arranged. You crossed the sea with him, back to Jingwan.",
+    "zh": "后来，你在山上的第三班里找到了真正的郑沅。\n他听说母亲有人照顾，一直没下山，因为不知道怎么面对。你核对了班册和同袍的证词，他自己点了头，愿意下山。船也排好了。你陪他渡海，回到镜湾。"
+  },
+  "rc02.jingwan.same_roof.door": {
+    "en": "The shack on the slope still has its roof of tiles, dark in one place and light in another.\nZheng Yuan stands outside the gate, his left hand twisting the hem of his coat. He stands there a long time and does not knock.\nInside, the old woman hears his footsteps. Her stick stops on the floor.\nOld woman: \"You out there, the one who holds his chopsticks in his left hand, come in and sit.\"\nShi Leng comes out of the house and steps aside from the door for him.\nThe two of them sat down under the same roof.",
+    "zh": "坡上的棚屋，屋顶还是那片深一块浅一块的瓦。\n郑沅站在院门外，左手局促地攥着衣角。他站了很久，没有敲门。\n屋里的老妇人听见他的脚步声，手里的拐杖顿了顿。\n老妇人：“外头那个用左手拿筷子的，进屋坐吧。”\n石棱从屋里出来，给他让开了门。\n两个人坐在了同一个屋顶下。"
+  },
+  "rc02.jingwan.same_roof.registered": {
+    "en": "Zheng Yuan went back on the register under his own name, and Shi Leng was registered as her adopted son. Yi Lei kept their two forms apart and stamped each one.",
+    "zh": "郑沅用本名归了册，石棱以养子落户。伊蕾把他们的两张表分开放，各自盖了章。"
   }
 }
