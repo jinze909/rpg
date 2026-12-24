@@ -41,24 +41,8 @@ namespace Rpg.Tests.Editor
                         float previous = canvas.scaleFactor;
                         canvas.scaleFactor = scale;
                         Canvas.ForceUpdateCanvases();
-                        foreach (RpgCjkText label in canvas.GetComponentsInChildren<RpgCjkText>())
-                        {
-                            if (string.IsNullOrEmpty(label.text))
-                                continue;
-                            string drawn = label.DrawnText;
-                            Assert.That(drawn.Replace("\n", string.Empty),
-                                Is.EqualTo(label.text.Replace("\n", string.Empty)), label.name);
-                            TextGenerator lines = label.cachedTextGenerator;
-                            for (int i = 1; i < lines.lineCount; i++)
-                            {
-                                int start = lines.lines[i].startCharIdx;
-                                if (start <= 0 || start >= drawn.Length || drawn[start - 1] == '\n')
-                                    continue;
-                                Assert.That(Closing.IndexOf(drawn[start]), Is.LessThan(0),
-                                    $"{suffix} {width}x{height} (scale {scale:0.###}) {label.name} line {i} " +
-                                    $"opens with '{drawn[start]}': {drawn}");
-                            }
-                        }
+                        AssertSharedLabelsKeepClosingMarksOffLineStarts(canvas,
+                            $"{suffix} {width}x{height} (scale {scale:0.###})");
                         canvas.scaleFactor = previous;
                         Canvas.ForceUpdateCanvases();
                         RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
@@ -71,6 +55,89 @@ namespace Rpg.Tests.Editor
                 view?.Dispose();
                 Object.DestroyImmediate(root);
                 RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        // A crowded story card: the RC-02 homecoming fills most of a tall
+        // card in 16:9. Every page is drawn at the laptop scales whole,
+        // inside the body box, and with no closing mark opening a line.
+        [Test]
+        public void ACrowdedStoryCardKeepsClosingMarksOffLineStartsOnLaptopScreens()
+        {
+            string[] keys =
+            {
+                RC02JingwanIntakeVisit.SameRoofArriveKey, RC02JingwanIntakeVisit.SameRoofDoorKey,
+                RC02JingwanIntakeVisit.SameRoofRegisteredKey
+            };
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("Laptop screen story card fixture");
+            RpgStoryChoiceCardView card = null;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    card?.Dispose();
+                    card = new RpgStoryChoiceCardView(root.transform, RC02JingwanIntakeVisit.SameRoofHeadingKey,
+                        RpgStoryChoiceCardView.JoinBodyKeys(keys), (RC02JingwanIntakeVisit.CloseKey, () => { }))
+                    {
+                        Tall = true
+                    };
+                    card.LayoutForViewportAspect(16f / 9f);
+                    string[] pages = card.PackBodyPages(keys);
+                    card.ShowPages(pages, RC02JingwanIntakeVisit.CloseKey, () => { });
+                    Canvas canvas = card.Canvas;
+                    for (int page = 0; page < pages.Length; page++)
+                    {
+                        foreach (var (width, height) in Screens)
+                        {
+                            float scale = Mathf.Min(width / (float)RpgUiTheme.ReferenceWidth,
+                                height / (float)RpgUiTheme.ReferenceHeight);
+                            float previous = canvas.scaleFactor;
+                            canvas.scaleFactor = scale;
+                            Canvas.ForceUpdateCanvases();
+                            string context = $"{suffix} page {page + 1} {width}x{height} (scale {scale:0.###})";
+                            AssertSharedLabelsKeepClosingMarksOffLineStarts(canvas, context);
+                            Assert.That(card.Body.preferredHeight,
+                                Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f), context);
+                            canvas.scaleFactor = previous;
+                            Canvas.ForceUpdateCanvases();
+                            if (width == 1366 || width == 1536)
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    $"laptop-rc02-same-roof-p{page + 1}-{suffix}-{width}x{height}", width, height);
+                        }
+                        if (page + 1 < pages.Length)
+                            card.Choice(0).onClick.Invoke();
+                    }
+                }
+            }
+            finally
+            {
+                card?.Dispose();
+                Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static void AssertSharedLabelsKeepClosingMarksOffLineStarts(Canvas canvas, string context)
+        {
+            foreach (RpgCjkText label in canvas.GetComponentsInChildren<RpgCjkText>())
+            {
+                if (string.IsNullOrEmpty(label.text))
+                    continue;
+                string drawn = label.DrawnText;
+                Assert.That(drawn.Replace("\n", string.Empty),
+                    Is.EqualTo(label.text.Replace("\n", string.Empty)), context + " " + label.name);
+                TextGenerator lines = label.cachedTextGenerator;
+                for (int i = 1; i < lines.lineCount; i++)
+                {
+                    int start = lines.lines[i].startCharIdx;
+                    if (start <= 0 || start >= drawn.Length || drawn[start - 1] == '\n')
+                        continue;
+                    Assert.That(Closing.IndexOf(drawn[start]), Is.LessThan(0),
+                        $"{context} {label.name} line {i} opens with '{drawn[start]}': {drawn}");
+                }
             }
         }
     }
