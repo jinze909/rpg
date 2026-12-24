@@ -492,7 +492,10 @@ namespace Rpg.Runtime
             to.anchorMin = from.anchorMin;
             to.anchorMax = from.anchorMax;
             to.pivot = from.pivot;
-            int pageFontSize = source.resizeTextForBestFit ? source.resizeTextMaxSize : source.fontSize;
+            // The player's text size (pause menu) scales the page, not the
+            // scene's own Text; a change re-pages below like any font change.
+            int pageFontSize = RpgTextSize.Scale(
+                source.resizeTextForBestFit ? source.resizeTextMaxSize : source.fontSize);
             // On genuinely narrow boxes the page button occupies at least half
             // the body width. Reserve a separate row rather than covering ink,
             // and leave enough height for a full-sized line of the source font.

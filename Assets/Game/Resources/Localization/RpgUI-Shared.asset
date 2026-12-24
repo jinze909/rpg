@@ -13567,6 +13567,14 @@ MonoBehaviour:
     m_Key: ui.story_card.next_page
     m_Metadata:
       m_Items: []
+  - m_Id: 6101101411231049
+    m_Key: settings.text_size.standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6237894755599791
+    m_Key: settings.text_size.large
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

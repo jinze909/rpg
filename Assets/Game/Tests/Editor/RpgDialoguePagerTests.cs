@@ -320,9 +320,9 @@ namespace Rpg.Tests.Editor
                 var layout = pauseType.GetMethod("LayoutForViewportAspect", instance);
                 Button Find(string name) => root.GetComponentsInChildren<Button>(true)
                     .Single(b => b.name == "Story pause " + name);
-                var buttons = new[] { Find("continue"), Find("audio"), Find("text speed"),
+                var buttons = new[] { Find("continue"), Find("audio"), Find("text speed"), Find("text size"),
                     Find("choice outcomes"), Find("dialogue log"), Find("language"), Find("return") };
-                const int exitIndex = 6;
+                const int exitIndex = 7;
                 var card = (RectTransform)buttons[0].transform.parent;
                 var fill = (RectTransform)card.Find("Pause card fill");
                 var heading = (Text)pauseType.GetField("heading", instance).GetValue(view);
@@ -336,7 +336,7 @@ namespace Rpg.Tests.Editor
                     "pause-card-" + stage + "-" + suffix, w, h);
                 Capture("320x800-before", 320, 800);
                 layout.Invoke(view, new object[] { 0.4f });
-                Assert.That(fill.sizeDelta, Is.EqualTo(new Vector2(820f, 1300f)));
+                Assert.That(fill.sizeDelta, Is.EqualTo(new Vector2(820f, 1446f)));
                 Assert.That(card.sizeDelta, Is.EqualTo(fill.sizeDelta + Vector2.one * 4f));
                 Assert.That(heading.fontSize, Is.GreaterThan(wideHeading));
                 Assert.That(detail.fontSize, Is.GreaterThan(wideDetail));
@@ -368,7 +368,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(buttons[3].gameObject.activeSelf, Is.False);
                 Assert.That(buttons[0].FindSelectableOnDown(), Is.SameAs(buttons[exitIndex]));
                 Assert.That(buttons[exitIndex].FindSelectableOnDown(), Is.SameAs(buttons[0]));
-                Assert.That(((RectTransform)buttons[exitIndex].transform).anchoredPosition.y, Is.EqualTo(40f));
+                Assert.That(((RectTransform)buttons[exitIndex].transform).anchoredPosition.y, Is.EqualTo(113f));
                 Assert.That(exited, Is.Zero);
                 Capture("320x800-confirm", 320, 800);
                 buttons[0].onClick.Invoke();
@@ -384,7 +384,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(((RectTransform)buttons[0].transform).sizeDelta, Is.EqualTo(wideButton));
                 Assert.That(heading.fontSize, Is.EqualTo(wideHeading));
                 Assert.That(detail.fontSize, Is.EqualTo(wideDetail));
-                Assert.That(((RectTransform)buttons[exitIndex].transform).anchoredPosition.y, Is.EqualTo(-200f));
+                Assert.That(((RectTransform)buttons[exitIndex].transform).anchoredPosition.y, Is.EqualTo(-222f));
                 foreach (var button in buttons)
                 {
                     var rect = (RectTransform)button.transform;

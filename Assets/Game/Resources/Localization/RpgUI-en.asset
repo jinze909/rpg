@@ -13570,6 +13570,14 @@ MonoBehaviour:
     m_Localized: "Go on"
     m_Metadata:
       m_Items: []
+  - m_Id: 6101101411231049
+    m_Localized: "Text size: standard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6237894755599791
+    m_Localized: "Text size: large"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

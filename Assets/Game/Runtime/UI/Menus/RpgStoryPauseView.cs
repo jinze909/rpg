@@ -28,12 +28,14 @@ namespace Rpg.Runtime
         private readonly Text audioLabel;
         private readonly Text languageLabel;
         private readonly Text textSpeedLabel;
+        private readonly Text textSizeLabel;
         private readonly Text consequencesLabel;
         private readonly Text logLabel;
         private readonly Text exitLabel;
         private readonly Button audioButton;
         private readonly Button languageButton;
         private readonly Button textSpeedButton;
+        private readonly Button textSizeButton;
         private readonly Button consequencesButton;
         private readonly Button logButton;
         private readonly GameObject cardObject;
@@ -63,6 +65,8 @@ namespace Rpg.Runtime
         internal Button ExitButton { get; }
         internal Button LogButton => logButton;
         internal Button ChoiceConsequencesButton => consequencesButton;
+        internal Button TextSizeButton => textSizeButton;
+        internal Text TextSizeLabel => textSizeLabel;
         internal Text ChoiceConsequencesLabel => consequencesLabel;
         internal GameObject LogPanel => logPanel;
         internal Text LogBody => logBody;
@@ -90,9 +94,9 @@ namespace Rpg.Runtime
             Transform card = RpgUiTheme.CreateBorderedPanel(page, "Pause card",
                 Vector2.zero, LandscapeCardSize).transform;
             cardObject = card.gameObject;
-            heading = RpgUiTheme.CreateLabel(card, 28, new Vector2(0f, 166f),
+            heading = RpgUiTheme.CreateLabel(card, 28, new Vector2(0f, LandscapeHeadingY),
                 new Vector2(428f, 42f), RpgUiTheme.NameplateTextColor);
-            detail = RpgUiTheme.CreateLabel(card, 18, new Vector2(0f, 112f),
+            detail = RpgUiTheme.CreateLabel(card, 18, new Vector2(0f, LandscapeDetailY),
                 new Vector2(428f, 44f), RpgUiTheme.DefaultPaperColor);
             var buttonSize = new Vector2(320f, 38f);
             ResumeButton = RpgUiTheme.CreateButton(card, "Story pause continue", LandscapeRow(0),
@@ -101,21 +105,25 @@ namespace Rpg.Runtime
                 buttonSize, 20, out audioLabel);
             textSpeedButton = RpgUiTheme.CreateButton(card, "Story pause text speed", LandscapeRow(2),
                 buttonSize, 20, out textSpeedLabel);
-            consequencesButton = RpgUiTheme.CreateButton(card, "Story pause choice outcomes", LandscapeRow(3),
+            textSizeButton = RpgUiTheme.CreateButton(card, "Story pause text size", LandscapeRow(3),
+                buttonSize, 20, out textSizeLabel);
+            consequencesButton = RpgUiTheme.CreateButton(card, "Story pause choice outcomes", LandscapeRow(4),
                 buttonSize, 20, out consequencesLabel);
-            logButton = RpgUiTheme.CreateButton(card, "Story pause dialogue log", LandscapeRow(4),
+            logButton = RpgUiTheme.CreateButton(card, "Story pause dialogue log", LandscapeRow(5),
                 buttonSize, 20, out logLabel);
-            languageButton = RpgUiTheme.CreateButton(card, "Story pause language", LandscapeRow(5),
+            languageButton = RpgUiTheme.CreateButton(card, "Story pause language", LandscapeRow(6),
                 buttonSize, 20, out languageLabel);
-            ExitButton = RpgUiTheme.CreateButton(card, "Story pause return", LandscapeRow(6),
+            ExitButton = RpgUiTheme.CreateButton(card, "Story pause return", LandscapeRow(ExitRow),
                 buttonSize, 20, out exitLabel);
             heading.alignment = detail.alignment = resumeLabel.alignment = languageLabel.alignment =
-                audioLabel.alignment = textSpeedLabel.alignment = consequencesLabel.alignment =
+                audioLabel.alignment = textSpeedLabel.alignment = textSizeLabel.alignment =
+                consequencesLabel.alignment =
                 logLabel.alignment = exitLabel.alignment = TextAnchor.MiddleCenter;
             Bind(ResumeButton, Continue);
             Bind(languageButton, ToggleLanguage);
             Bind(audioButton, ToggleAudio);
             Bind(textSpeedButton, CycleTextSpeed);
+            Bind(textSizeButton, ToggleTextSize);
             Bind(consequencesButton, ToggleChoiceConsequences);
             Bind(logButton, OpenLog);
             Bind(ExitButton, RequestExit);
@@ -152,17 +160,25 @@ namespace Rpg.Runtime
             FocusResume();
         }
 
-        // Seven rows (continue, sound, text speed, choice outcomes, log,
-        // language, return) in a card sized to hold them.
-        private static readonly Vector2 LandscapeCardSize = new Vector2(484f, 468f);
-        private static readonly Vector2 PortraitCardSize = new Vector2(820f, 1300f);
-        private const float LandscapeFirstRow = 64f;
+        // Eight rows (continue, sound, text speed, text size, choice
+        // outcomes, log, language, return) in a card sized to hold them:
+        // one row step taller than the seven-row card, everything shifted
+        // up by half a step so the card stays centred.
+        private static readonly Vector2 LandscapeCardSize = new Vector2(484f, 512f);
+        private static readonly Vector2 PortraitCardSize = new Vector2(820f, 1446f);
+        private const float LandscapeHeadingY = 188f;
+        private const float LandscapeDetailY = 134f;
+        private const float LandscapeFirstRow = 86f;
         private const float LandscapeRowStep = 44f;
-        private const float PortraitFirstRow = 325f;
+        private const float LandscapeConfirmExitY = -5f;
+        private const float PortraitHeadingY = 633f;
+        private const float PortraitDetailY = 537f;
+        private const float PortraitFirstRow = 398f;
         private const float PortraitRowStep = 146f;
+        private const float PortraitConfirmExitY = 113f;
         // At 320px wide, the Expand canvas scales 960 units to one third.
         private const float PortraitTargetHeight = 134f;
-        private const int ExitRow = 6;
+        private const int ExitRow = 7;
 
         private static Vector2 LandscapeRow(int row) => new Vector2(0f, LandscapeFirstRow - LandscapeRowStep * row);
 
@@ -260,16 +276,16 @@ namespace Rpg.Runtime
             Vector2 size = portrait ? PortraitCardSize : LandscapeCardSize;
             card.sizeDelta = size + Vector2.one * (2f * RpgUiTheme.DialogueBorderWidth);
             fill.sizeDelta = size;
-            PlacePauseLabel(heading, portrait ? 560f : 166f,
+            PlacePauseLabel(heading, portrait ? PortraitHeadingY : LandscapeHeadingY,
                 portrait ? new Vector2(760f, 70f) : new Vector2(428f, 42f),
                 portrait ? 48 : 28, portrait ? 36 : 10);
-            PlacePauseLabel(detail, portrait ? 464f : 112f,
+            PlacePauseLabel(detail, portrait ? PortraitDetailY : LandscapeDetailY,
                 portrait ? new Vector2(760f, 100f) : new Vector2(428f, 44f),
                 portrait ? 42 : 18, portrait ? 32 : 10);
 
-            Button[] buttons = { ResumeButton, audioButton, textSpeedButton, consequencesButton, logButton,
-                languageButton, ExitButton };
-            Text[] labels = { resumeLabel, audioLabel, textSpeedLabel, consequencesLabel, logLabel,
+            Button[] buttons = { ResumeButton, audioButton, textSpeedButton, textSizeButton, consequencesButton,
+                logButton, languageButton, ExitButton };
+            Text[] labels = { resumeLabel, audioLabel, textSpeedLabel, textSizeLabel, consequencesLabel, logLabel,
                 languageLabel, exitLabel };
             for (int i = 0; i < buttons.Length; i++)
             {
@@ -295,8 +311,8 @@ namespace Rpg.Runtime
         private void PositionExitButton() =>
             ((RectTransform)ExitButton.transform).anchoredPosition = new Vector2(0f,
                 portraitLog
-                    ? (confirming ? 40f : PortraitFirstRow - PortraitRowStep * ExitRow)
-                    : (confirming ? -27f : LandscapeFirstRow - LandscapeRowStep * ExitRow));
+                    ? (confirming ? PortraitConfirmExitY : PortraitFirstRow - PortraitRowStep * ExitRow)
+                    : (confirming ? LandscapeConfirmExitY : LandscapeFirstRow - LandscapeRowStep * ExitRow));
 
         private static void SetLogFont(Text label, int size)
         {
@@ -563,6 +579,22 @@ namespace Rpg.Runtime
                 events.SetSelectedGameObject(textSpeedButton.gameObject);
         }
 
+        private void ToggleTextSize()
+        {
+            if (disposed || confirming || Time.frameCount == openedFrame)
+                return;
+            EventSystem events = EventSystem.current;
+            bool wasFocused = events != null && events.currentSelectedGameObject == textSizeButton.gameObject;
+            // Open dialogue pagers re-page on their next sync.
+            RpgTextSize.Toggle();
+            if (disposed)
+                return;
+            Refresh();
+            if (wasFocused && EventSystem.current == events && !events.alreadySelecting &&
+                !confirming && !IsLogOpen && textSizeButton.IsActive() && textSizeButton.IsInteractable())
+                events.SetSelectedGameObject(textSizeButton.gameObject);
+        }
+
         private void ToggleChoiceConsequences()
         {
             if (disposed || confirming || Time.frameCount == openedFrame)
@@ -602,7 +634,7 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = detail.font = resumeLabel.font = languageLabel.font = audioLabel.font =
-                textSpeedLabel.font = consequencesLabel.font = exitLabel.font = font;
+                textSpeedLabel.font = textSizeLabel.font = consequencesLabel.font = exitLabel.font = font;
             heading.text = confirming ? PauseCopy("ui.pause.heading.confirm", zh) : PauseCopy("ui.pause.heading", zh);
             detail.text = confirming
                 ? PauseCopy("ui.pause.detail.confirm", zh)
@@ -616,19 +648,22 @@ namespace Rpg.Runtime
                 ? PauseCopy("ui.pause.sound_off", zh)
                 : PauseCopy("ui.pause.sound_on", zh);
             textSpeedLabel.text = RpgTextSpeed.Caption(zh);
+            textSizeLabel.text = RpgTextSize.Caption(zh);
             consequencesLabel.text = RpgChoiceConsequences.Caption(zh);
             logLabel.font = font;
             logLabel.text = PauseCopy("ui.pause.log.button", zh);
             languageButton.gameObject.SetActive(!confirming);
             audioButton.gameObject.SetActive(!confirming);
             textSpeedButton.gameObject.SetActive(!confirming);
+            textSizeButton.gameObject.SetActive(!confirming);
             consequencesButton.gameObject.SetActive(!confirming);
             logButton.gameObject.SetActive(!confirming);
             PositionExitButton();
             Link(ResumeButton, ExitButton, confirming ? ExitButton : audioButton);
             Link(audioButton, ResumeButton, textSpeedButton);
-            Link(textSpeedButton, audioButton, consequencesButton);
-            Link(consequencesButton, textSpeedButton, logButton);
+            Link(textSpeedButton, audioButton, textSizeButton);
+            Link(textSizeButton, textSpeedButton, consequencesButton);
+            Link(consequencesButton, textSizeButton, logButton);
             Link(logButton, consequencesButton, languageButton);
             Link(languageButton, logButton, ExitButton);
             Link(ExitButton, confirming ? ResumeButton : languageButton, ResumeButton);
@@ -694,6 +729,7 @@ namespace Rpg.Runtime
             if (languageButton != null) languageButton.onClick.RemoveAllListeners();
             if (audioButton != null) audioButton.onClick.RemoveAllListeners();
             if (textSpeedButton != null) textSpeedButton.onClick.RemoveAllListeners();
+            if (textSizeButton != null) textSizeButton.onClick.RemoveAllListeners();
             if (consequencesButton != null) consequencesButton.onClick.RemoveAllListeners();
             if (logButton != null) logButton.onClick.RemoveAllListeners();
             if (logOlder != null) logOlder.onClick.RemoveAllListeners();
