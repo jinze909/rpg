@@ -58,17 +58,24 @@ namespace Rpg.Runtime
         /// Shen Li swaps his wrench, only when M13 seated Xiaoqi. Empty when
         /// neither holds or nothing is saved. Read-only.
         /// </summary>
-        public static string CastOffBodyKeys(Func<string, int> read)
+        public static string CastOffBodyKeys(Func<string, int> read) =>
+            RpgStoryChoiceCardView.JoinBodyKeys(CastOffPages(read));
+
+        /// <summary>
+        /// The yard's lines in order, one page each: together they run past
+        /// the portrait card in English, so the card turns between them.
+        /// </summary>
+        public static string[] CastOffPages(Func<string, int> read)
         {
             if (read == null)
-                return string.Empty;
+                return Array.Empty<string>();
             var keys = new System.Collections.Generic.List<string>();
             if (M13DepartureRiskFacts.TryReadDeparture(read, out M13DepartureRecord? departure) &&
                 departure.HasValue && !departure.Value.CanAyuanSufferHighRiskOutcome)
                 keys.Add(AyuanHumsKey);
             if (M13CompanionPresence.Read(read).XiaoqiPresent)
                 keys.Add(XiaoqiPumpKey);
-            return RpgStoryChoiceCardView.JoinBodyKeys(keys.ToArray());
+            return keys.ToArray();
         }
 
         public static bool TryBegin(Func<string, int> read, out M14StraitArrival visit)

@@ -642,14 +642,19 @@ namespace Rpg.Tests.Editor
         // the same card to the approach.
         internal static void SailOutOfTheYard(RpgStoryChoiceCardView card)
         {
-            if (card.BodyKey.IndexOf(M14StraitArrival.AyuanHumsKey, StringComparison.Ordinal) < 0 &&
-                card.BodyKey.IndexOf(M14StraitArrival.XiaoqiPumpKey, StringComparison.Ordinal) < 0)
-                return;
-            Assert.That(card.Choice(0).IsInteractable(), Is.True);
-            card.Choice(0).onClick.Invoke();
-            Assert.That(card.IsDisposed, Is.False, "The same card turns to the approach.");
+            // One page per yard line, then the approach on the same card.
+            for (int page = 0; page < 2; page++)
+            {
+                if (card.BodyKey != M14StraitArrival.AyuanHumsKey &&
+                    card.BodyKey != M14StraitArrival.XiaoqiPumpKey)
+                    break;
+                Assert.That(card.Choice(0).IsInteractable(), Is.True);
+                card.Choice(0).onClick.Invoke();
+                Assert.That(card.IsDisposed, Is.False, "The same card turns to the next page.");
+            }
             Assert.That(card.BodyKey, Does.StartWith("m14.landing."));
             Assert.That(card.BodyKey, Does.Not.Contain(M14StraitArrival.AyuanHumsKey));
+            Assert.That(card.BodyKey, Does.Not.Contain(M14StraitArrival.XiaoqiPumpKey));
         }
 
         private static void RecordM13RouteA(Func<string, int> read, Action<string, int> write)

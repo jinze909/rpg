@@ -772,22 +772,27 @@ namespace Rpg.Runtime
                     go = "m14.landing.go";
                     break;
             }
-            // The yard first (A Yuan at the helm, Xiaoqi's last screw) when
-            // either is true of this crossing, then the approach on Go On.
-            string castOff = M14StraitArrival.CastOffBodyKeys(getInt);
-            if (string.IsNullOrEmpty(castOff))
+            // The yard first (A Yuan at the helm, then Xiaoqi's last screw),
+            // one page for each that is true of this crossing, then the
+            // approach on Go On.
+            string[] castOff = M14StraitArrival.CastOffPages(getInt);
+            if (castOff.Length == 0)
                 return new RpgStoryChoiceCardView(parent, "m14.landing.heading", body, true,
                     (go, () => LandAtSquare(visit)));
-            return new RpgStoryChoiceCardView(parent, "m14.landing.heading", castOff, true,
-                ("m14.landing.cast_off_go", () => ShowApproach(visit, body, go)));
+            return new RpgStoryChoiceCardView(parent, "m14.landing.heading", castOff[0], true,
+                ("m14.landing.cast_off_go", () => ShowCastOffPage(visit, castOff, 1, body, go)));
         }
 
-        private void ShowApproach(M14StraitArrival visit, string body, string go)
+        private void ShowCastOffPage(M14StraitArrival visit, string[] pages, int next, string body, string go)
         {
             if (disposed || campaignEntry == null || campaignEntry.HasAnyActivePanel ||
                 ActiveStraitCard == null || !ReferenceEquals(strait, visit))
                 return;
-            straitCard.ShowOutcome(body, go, () => LandAtSquare(visit));
+            if (next >= pages.Length)
+                straitCard.ShowOutcome(body, go, () => LandAtSquare(visit));
+            else
+                straitCard.ShowOutcome(pages[next], "m14.landing.cast_off_go",
+                    () => ShowCastOffPage(visit, pages, next + 1, body, go));
         }
 
         private void SecureActingPortGuarantee(M14StraitArrival visit)

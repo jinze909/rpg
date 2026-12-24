@@ -46,7 +46,19 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void TheYardPageReadsWholeInEveryLayoutAndLanguage()
+        public void YardPagesComeOneLineAtATime()
+        {
+            var values = M13DepartureRiskHostTests.CompanionFacts(1, 1, 1, (int)M09RuiyaOutcome.Rescued);
+            M14FinalPassageTests.SeedM13Departure(values, M13ApproachRoute.RouteASupervisedCivilian, safetyPrepComplete: true);
+            Assert.That(M14StraitArrival.CastOffPages(Reader(values)), Is.EqualTo(new[]
+            {
+                M14StraitArrival.AyuanHumsKey, M14StraitArrival.XiaoqiPumpKey
+            }));
+            Assert.That(M14StraitArrival.CastOffPages(null), Is.Empty);
+        }
+
+        [Test]
+        public void TheYardPagesReadWholeInEveryLayoutAndLanguage()
         {
             var root = new GameObject("M13 cast-off page");
             string language = RpgUiLocalization.Language;
@@ -57,28 +69,32 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(lang);
                     string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
-                    // Both lines, the longest the page gets, built as the landing card builds it.
-                    card = new RpgStoryChoiceCardView(root.transform, "m14.landing.heading",
-                        RpgStoryChoiceCardView.JoinBodyKeys(M14StraitArrival.AyuanHumsKey, M14StraitArrival.XiaoqiPumpKey),
-                        true, ("m14.landing.cast_off_go", () => { }));
-                    foreach (var (width, height, layout) in new[]
+                    // Each yard line is a page of its own on the landing card:
+                    // together they run past the portrait card in English.
+                    foreach (var (key, page) in new[]
                              {
-                                 (960, 540, "16x9"), (320, 800, "portrait"), (320, 568, "short-portrait")
+                                 (M14StraitArrival.AyuanHumsKey, "ayuan"), (M14StraitArrival.XiaoqiPumpKey, "xiaoqi")
                              })
                     {
-                        card.LayoutForViewportAspect((float)width / height);
-                        Canvas.ForceUpdateCanvases();
-                        string context = layout + "-" + suffix;
-                        StringAssert.Contains(suffix == "zh" ? "替他把扳手换了一把" : "wrench",
-                            card.Body.text.Replace("\n", string.Empty), context);
-                        Assert.That(card.Body.preferredHeight,
-                            Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
-                            context + ": the yard page fits without cutting a line.");
-                        RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
-                            "m14-cast-off-yard-" + context, width, height);
+                        card = new RpgStoryChoiceCardView(root.transform, "m14.landing.heading", key,
+                            true, ("m14.landing.cast_off_go", () => { }));
+                        foreach (var (width, height, layout) in new[]
+                                 {
+                                     (960, 540, "16x9"), (320, 800, "portrait"), (320, 568, "short-portrait")
+                                 })
+                        {
+                            card.LayoutForViewportAspect((float)width / height);
+                            Canvas.ForceUpdateCanvases();
+                            string context = page + "-" + layout + "-" + suffix;
+                            Assert.That(card.Body.preferredHeight,
+                                Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
+                                context + ": the yard page fits without cutting a line.");
+                            RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                                "m14-cast-off-yard-" + context, width, height);
+                        }
+                        card.Dispose();
+                        card = null;
                     }
-                    card.Dispose();
-                    card = null;
                 }
             }
             finally
