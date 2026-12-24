@@ -13626,6 +13626,86 @@ MonoBehaviour:
     m_Localized: "Lan Ruo, early twenties, a Baiji mine worker, added once her roster case closed. Not hurt. Wrote \"father: whereabouts unknown\"."
     m_Metadata:
       m_Items: []
+  - m_Id: 5177829478024608
+    m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"I picked a name for myself.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4717124868768163
+    m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"I said all the words you gave me out loud. None of them was mine.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8820482443533261
+    m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"You said to tell you once I'd decided. I've decided.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6622694043527187
+    m_Localized: "Xiaoqi: \"My name is Qing. The sky has no lid. When it isn't raining, it's qing. Clear.\"\nHe bends down and puts the wrench away in his tool bag. The name is one he chose himself."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4987959716414447
+    m_Localized: "Qing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5470655871362539
+    m_Localized: "While the contract is signed, people in the hall pass on news from the roads you took:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5329053264770903
+    m_Localized: "Word from the White Reed troupe: that night Liu Ling laid the ticket, the deposit and the understudy on the table. A Shao carries the lead now, and Liu Man's play has a date."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7618169520324726
+    m_Localized: "The White Reed troupe still talks about the night of the \"abduction\". Liu Ling is gone, A Shao stepped in, and some in the troupe still won't say her name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6285176891271046
+    m_Localized: "The Luting lantern festival is over. Xie Zhi and Wen Sheng won the ferry-lantern order together; both names are on one board, with who does the repairs written beside them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8679369536877039
+    m_Localized: "The Luting lantern festival is over. One workshop holds the main contract and the other a special order; each keeps its own sign. The night at the old lock, when they threw each other ropes, is all over town."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4551347608354874
+    m_Localized: "The Zhongling bathhouse has opened its doors again. The subsidized hours are posted by the door; when the third bell rings, the old folk from the care home decide for themselves whether to come."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6272486082743631
+    m_Localized: "The back room of the Zhongling laundry is a small bathhouse now, run by the old folk from the care home. He Di has gone into another trade."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4910966236200020
+    m_Localized: "The old Zhongling bathhouse has been sold. The tools and the rides moved into the care home, where Wu Su complains that the new tubs are too shallow."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5873354846458780
+    m_Localized: "The Zhongling haul road is open again and the pack trains run as before. The sound well is shut, and part of the ruin fell in when the water drained."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7206994788057618
+    m_Localized: "The echo beasts of Zhongling went back to their old den up the ridge and the short road is sealed. The quarry crews take the dearer long road, and Sang Jing remembers who pays for the detour."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6784715295592747
+    m_Localized: "The Zhongling rain-listening works were kept whole, and that stretch of haul road is closed for good. Meng Hui is correcting the mistakes on her display boards."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5032791932314792
+    m_Localized: "The old shop in Qiaoxi has a new sign with two generations' names on it: Tao Ji and Tao Xiaoman signed a partnership."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7508105528659670
+    m_Localized: "Across the street from the old shop in Qiaoxi there is a new stool, where Tao Ji mends old furniture."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7455905769946979
+    m_Localized: "Tao Ji learned beehives from her father, shouldered her tools and set out as a traveling mender."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7791312421011783
+    m_Localized: "A letter from Qiaoxi: Tao Ji is home. Her old plane is still in the cupboard."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -50,6 +50,18 @@ namespace Rpg.Runtime
 
         public const string AyuanHumsKey = "m14.landing.ayuan_hums";
         public const string XiaoqiPumpKey = "m14.landing.xiaoqi_pump";
+        public const string XiaoqiNamesHimselfKey = "m14.landing.xiaoqi_name";
+        public const string XiaoqiNamesHimselfAfterAdviceKey = "m14.landing.xiaoqi_name.after_advice";
+        public const string XiaoqiNamesHimselfAfterNoRushKey = "m14.landing.xiaoqi_name.after_no_rush";
+        public const string XiaoqiNameWordKey = "m14.landing.xiaoqi_name.word";
+        public const string XiaoqiSaysTheNameKey = "m14.landing.xiaoqi_name.qing";
+
+        /// <summary>
+        /// The name Xiaoqi chose for himself (provisional, 暂定待 John 确认),
+        /// as the roll call keeps it. Shown through <see cref="XiaoqiNameIn"/>
+        /// so English reads it in its own spelling.
+        /// </summary>
+        public const string XiaoqiChosenName = "晴";
 
         /// <summary>
         /// SCENE_SCRIPT_M13 三·推进确认, as the boats leave the yard: A Yuan
@@ -74,8 +86,55 @@ namespace Rpg.Runtime
                 departure.HasValue && !departure.Value.CanAyuanSufferHighRiskOutcome)
                 keys.Add(AyuanHumsKey);
             if (M13CompanionPresence.Read(read).XiaoqiPresent)
+            {
                 keys.Add(XiaoqiPumpKey);
+                keys.Add(XiaoqiNamePageKey(read));
+                keys.Add(XiaoqiSaysTheNameKey);
+            }
             return keys.ToArray();
+        }
+
+        /// <summary>
+        /// CHARACTERS 小七 / SCENE_SCRIPT_M08 一·起名: the name is his to
+        /// choose, some time between M08 and M15. Provisional (暂定待 John
+        /// 确认): out of the yard, under a sky with no roof over it, he tells
+        /// you the name he picked. What you said at the M08 supper only
+        /// changes how he opens; the name is his either way.
+        /// </summary>
+        internal static string XiaoqiNamePageKey(Func<string, int> read)
+        {
+            if (M08CourtyardDinnerFacts.TryRead(read, out M08XiaoqiNameAdvice advice))
+            {
+                if (advice == M08XiaoqiNameAdvice.OfferedSomeNames)
+                    return XiaoqiNamesHimselfAfterAdviceKey;
+                if (advice == M08XiaoqiNameAdvice.NoRush)
+                    return XiaoqiNamesHimselfAfterNoRushKey;
+            }
+            return XiaoqiNamesHimselfKey;
+        }
+
+        /// <summary>
+        /// The name Xiaoqi chose, once a confirmed M13 departure had him on
+        /// deck as the boats left the yard (the page above); null otherwise,
+        /// and the roll call reads his number. Derived from the saved
+        /// departure, so it is kept in one place.
+        /// </summary>
+        public static string ChosenXiaoqiName(Func<string, int> read)
+        {
+            if (read == null ||
+                !M13DepartureRiskFacts.TryReadDeparture(read, out M13DepartureRecord? departure) ||
+                !departure.HasValue || !M13CompanionPresence.Read(read).XiaoqiPresent)
+                return null;
+            return XiaoqiChosenName;
+        }
+
+        /// <summary>The kept name in the reader's language.</summary>
+        public static string XiaoqiNameIn(string kept, bool zh)
+        {
+            if (kept != XiaoqiChosenName)
+                return kept;
+            return RpgUiLocalization.Get(XiaoqiNameWordKey,
+                zh ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
         }
 
         public static bool TryBegin(Func<string, int> read, out M14StraitArrival visit)

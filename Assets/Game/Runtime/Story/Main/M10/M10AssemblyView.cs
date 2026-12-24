@@ -45,6 +45,7 @@ namespace Rpg.Runtime
         private string lastRenderedPassageKey;
         private bool restoringFinishedPager;
         private RpgDialoguePager pager;
+        private readonly Func<string, int> readFacts;
         private Text nextLabel;
 
         public M10AssemblySession Session => session;
@@ -77,8 +78,10 @@ namespace Rpg.Runtime
             Func<bool> matchedAtBench = null,
             Func<M10RosterEvidence> rosterEvidence = null,
             Func<bool> waitedForThirdCall = null,
-            Func<M07ExtractionRecord?> extractionNight = null)
+            Func<M07ExtractionRecord?> extractionNight = null,
+            Func<string, int> readFacts = null)
         {
+            this.readFacts = readFacts;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.threeRecordsMatched = threeRecordsMatched ??
@@ -321,7 +324,8 @@ namespace Rpg.Runtime
                     heading.text = Copy("m10.assembly.title.bell_tower", zh);
                     if (!session.BellTowerSeizureHeard)
                     {
-                        body.text = Copy("m10.assembly.bell_tower.sailor_arrives", zh);
+                        body.text = RegionalEchoes(readFacts, zh) +
+                            Copy("m10.assembly.bell_tower.sailor_arrives", zh);
                         ShowChoice(0, Copy("m10.assembly.choice.slow_down", zh));
                         shouldFocus = true;
                     }
@@ -609,6 +613,54 @@ namespace Rpg.Runtime
                     choiceButtons[i].onClick.RemoveAllListeners();
             }
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
+        }
+
+        /// <summary>
+        /// SCENE_SCRIPT_M10 四·地区线回响 ("走过哪条路，就有哪条路的消息传到
+        /// 镜湾"): one line of news for each regional story already settled
+        /// on the road, read from its saved outcome; a story not done, or
+        /// not settled yet, says nothing. ST-05 plays in Jingwan itself and
+        /// needs no news. The words are provisional (暂定，待 John 确认).
+        /// </summary>
+        internal static string RegionalEchoes(Func<string, int> read, bool zh)
+        {
+            if (read == null)
+                return string.Empty;
+            var lines = new System.Collections.Generic.List<string>();
+            if (ST01RegionalStoryFacts.TryRead(read, out ST01RegionalOutcome st01) && st01.Departure.HasValue)
+                lines.Add(st01.Departure.Value == ST01DepartureChoice.StagedAbduction
+                    ? "m10.assembly.echo.st01.staged" : "m10.assembly.echo.st01.talked");
+            if (ST02RiverLanternsFacts.TryRead(read, out ST02RiverLanternsRecord? st02) && st02.HasValue)
+                lines.Add(st02.Value.BidMode == ST02BidMode.JointBidWithWrittenTerms
+                    ? "m10.assembly.echo.st02.joint" : "m10.assembly.echo.st02.independent");
+            if (ST03BathhouseFacts.TryRead(read, out ST03BathhouseRecord? st03) && st03.HasValue)
+                switch (st03.Value.Choice)
+                {
+                    case ST03BathhouseChoice.ReopenWithSubsidizedHours: lines.Add("m10.assembly.echo.st03.reopened"); break;
+                    case ST03BathhouseChoice.ElderRunLaundryBackroom: lines.Add("m10.assembly.echo.st03.backroom"); break;
+                    case ST03BathhouseChoice.SellAndRelocateToCareHome: lines.Add("m10.assembly.echo.st03.sold"); break;
+                }
+            if (ST04EchoValleyFacts.TryRead(read, out ST04EchoValleyOutcome? st04) && st04.HasValue)
+                switch (st04.Value.Story.Resolution)
+                {
+                    case ST04RoadResolution.KillAdultsAndCloseWell: lines.Add("m10.assembly.echo.st04.road_open"); break;
+                    case ST04RoadResolution.ReturnBeastsAndUseCostlyLongRoad: lines.Add("m10.assembly.echo.st04.long_road"); break;
+                    case ST04RoadResolution.PreserveRainWallAndCloseRoad: lines.Add("m10.assembly.echo.st04.preserved"); break;
+                }
+            if (ST06TaoJiHomecomingFacts.TryRead(read, out ST06HomecomingRecord? st06) && st06.HasValue)
+                switch (st06.Value.Livelihood)
+                {
+                    case ST06Livelihood.PartnerWithXiaoman: lines.Add("m10.assembly.echo.st06.partner"); break;
+                    case ST06Livelihood.RepairStallAcrossTheStreet: lines.Add("m10.assembly.echo.st06.stall"); break;
+                    case ST06Livelihood.TravelingMender: lines.Add("m10.assembly.echo.st06.traveling"); break;
+                    default: lines.Add("m10.assembly.echo.st06.home"); break;
+                }
+            if (lines.Count == 0)
+                return string.Empty;
+            var text = new System.Text.StringBuilder(Copy("m10.assembly.echo.intro", zh));
+            foreach (string key in lines)
+                text.Append('\n').Append(Copy(key, zh));
+            return text.Append("\n\n").ToString();
         }
     }
 }
