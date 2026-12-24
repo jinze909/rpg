@@ -13539,6 +13539,30 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.rollcall.third_squad_zheng_yuan_looks
     m_Metadata:
       m_Items: []
+  - m_Id: 8373298383156713
+    m_Key: m08.world_notice.evening_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6370289059620516
+    m_Key: m08.world_notice.liang_question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5940521430724655
+    m_Key: m08.world_notice.ask_liang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8494229588463263
+    m_Key: m08.world_notice.keep_liang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6599749652544598
+    m_Key: m08.world_notice.asked_liang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6920659714752127
+    m_Key: m08.world_notice.split
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

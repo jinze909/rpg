@@ -29,9 +29,9 @@
   "m09.berth_table.opening_next": {"en": "Keep listening", "zh": "接着听"},
   "m09.berth_table.opening_continue": {"en": "Continue to the berth table", "zh": "查看床位表"},
   "m09.berth_table.route_costs.heading": {"en": "Red Salt's bill, taken from this run's hold and rations: {0}", "zh": "赤盐那夜的账，从这一趟的货舱和口粮里扣：{0}"},
-  "m09.berth_table.route_costs.harbor_supply_debt": {"en": "harbor supply debt", "zh": "停港补给债"},
-  "m09.berth_table.route_costs.freight_capacity_loss": {"en": "lost freight and cargo space", "zh": "赔掉的运费和货位"},
-  "m09.berth_table.route_costs.pump_overhaul_shift": {"en": "pump overhaul and shift wages", "zh": "停泵检修与轮班工钱"},
-  "m09.berth_table.route_costs.pier_repair_injury": {"en": "pier repairs and care for the wounded", "zh": "栈桥修复与伤员救治"},
-  "m09.berth_table.route_costs.fallback_transfer": {"en": "the extra cost of switching to batched handover", "zh": "转分批移交的另一笔"}
+  "m09.berth_table.route_costs.harbor_supply_debt": {"en": "harbor supply debt (3 days' rations)", "zh": "停港补给债（三天口粮）"},
+  "m09.berth_table.route_costs.freight_capacity_loss": {"en": "lost freight and cargo space (2 berths)", "zh": "赔掉的运费和货位（占两张床）"},
+  "m09.berth_table.route_costs.pump_overhaul_shift": {"en": "pump overhaul and shift wages (2 days' rations)", "zh": "停泵检修与轮班工钱（两天口粮）"},
+  "m09.berth_table.route_costs.pier_repair_injury": {"en": "pier repairs and the wounded (1 berth)", "zh": "栈桥修复与伤员救治（伤员占一张床）"},
+  "m09.berth_table.route_costs.fallback_transfer": {"en": "the extra cost of switching to batched handover (1 day's rations)", "zh": "转分批移交的另一笔（一天口粮）"}
 }

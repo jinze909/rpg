@@ -81,10 +81,16 @@ namespace Rpg.Runtime
                 disposed || parent == null)
                 return false;
             openedArrivalSequence = arrivalSequence;
-            // Her line is shown only for the division this notice records.
+            // The evening before the notice. After a forced M07 boarding she
+            // first asks about Uncle Liang, and the answer decides whether
+            // she sails with you (provisional, 暂定待 John 确认); a retry of
+            // an interrupted write shows the division already saved.
+            M08ShenDivision pending = M08FirstWorldNoticeFacts.PendingDivision(getInt);
             activeView = new M08FirstWorldNoticeView(parent, ConfirmNotice,
-                shenContinuesTogether: M08FirstWorldNoticeFacts.DivisionOnNotice ==
-                    M08ShenDivision.ContinueTogether);
+                shenContinuesTogether: true,
+                askAboutLiang: pending == M08ShenDivision.Unset &&
+                    M08FirstWorldNoticeFacts.SplitPossible(getInt),
+                presetDivision: pending);
             return true;
         }
 
@@ -111,7 +117,7 @@ namespace Rpg.Runtime
             // Never write or publish the notice twice.
             if (!existing &&
                 !M08FirstWorldNoticeFacts.TryRecord(
-                    true, getInt, setInt))
+                    true, getInt, setInt, activeView.ChosenDivision))
                 return false;
             if (!M08FirstWorldNoticeFacts.TryRead(getInt, out bool saved) ||
                 !saved)

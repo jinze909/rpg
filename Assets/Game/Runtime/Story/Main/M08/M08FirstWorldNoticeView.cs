@@ -29,6 +29,15 @@ namespace Rpg.Runtime
         private bool eveningPending;
         private Func<bool> acknowledge;
         private readonly bool shenContinuesTogether;
+        // Provisional (暂定，待 John 确认), SCENE_SCRIPT_M08 四·梁伯 / 四·分工:
+        // after a forced M07 boarding the evening opens on her question about
+        // Uncle Liang. Going to ask him keeps her aboard; keeping him aboard
+        // without asking is when she goes her own way.
+        private readonly Button keepAboardButton;
+        private readonly Text keepAboardLabel;
+        private bool liangQuestionPending;
+        private bool askedLiang;
+        private M08ShenDivision chosenDivision;
         private bool acknowledging;
         private bool portraitLayout;
         private bool shortPortraitLayout;
@@ -49,16 +58,28 @@ namespace Rpg.Runtime
         public bool EveningPending => eveningPending;
         public bool IsDelivered => delivered;
         /// <summary>Shen Li's "这一趟，我还跟你走" closes the evening page before the notice (SCENE_SCRIPT_M08.md section four).</summary>
-        public bool ShowsShenLine => shenContinuesTogether;
+        public bool ShowsShenLine => shenContinuesTogether && chosenDivision != M08ShenDivision.SplitPaths;
+        /// <summary>Shen Li's question about Uncle Liang is waiting for an answer.</summary>
+        public bool LiangQuestionPending => liangQuestionPending;
+        /// <summary>"我这就去问他" while the question is up; "第二天一早" after.</summary>
+        public Button AskLiangButton => readOnButton;
+        public Button KeepAboardButton => keepAboardButton;
+        /// <summary>The division this notice will record.</summary>
+        public M08ShenDivision ChosenDivision => chosenDivision;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
         public M08FirstWorldNoticeView(Transform parent, Func<bool> acknowledge,
-            bool shenContinuesTogether = false)
+            bool shenContinuesTogether = false, bool askAboutLiang = false,
+            M08ShenDivision presetDivision = M08ShenDivision.Unset)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.acknowledge = acknowledge ?? throw new ArgumentNullException(nameof(acknowledge));
             this.shenContinuesTogether = shenContinuesTogether;
-            eveningPending = shenContinuesTogether;
+            chosenDivision = presetDivision == M08ShenDivision.SplitPaths
+                ? M08ShenDivision.SplitPaths : M08FirstWorldNoticeFacts.DivisionOnNotice;
+            liangQuestionPending = askAboutLiang && presetDivision == M08ShenDivision.Unset;
+            eveningPending = shenContinuesTogether || liangQuestionPending ||
+                chosenDivision == M08ShenDivision.SplitPaths;
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M08 first world notice canvas", 140).gameObject;
 
             var holder = new GameObject("M08 chapter notice bottom panel", typeof(RectTransform));
@@ -99,6 +120,10 @@ namespace Rpg.Runtime
                 "M08 evening read on", new Vector2(0f, -127f),
                 new Vector2(474f, 38f), 14, out readOnLabel);
             readOnButton.onClick.AddListener(ReadOn);
+            keepAboardButton = RpgUiTheme.CreateButton(panel,
+                "M08 keep Liang aboard", new Vector2(238f, -127f),
+                new Vector2(420f, 38f), 14, out keepAboardLabel);
+            keepAboardButton.onClick.AddListener(KeepLiangAboard);
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
             RpgUiLocalization.Changed += Refresh;
@@ -144,9 +169,33 @@ namespace Rpg.Runtime
             SetRect(evening.rectTransform, 0f, portrait ? 35f + shortHalfLift : 7.5f, 838f, portrait ? 834f : 205f);
             evening.resizeTextForBestFit = !portrait;
             SetType(evening, portrait ? 30 : 16);
-            SetRect((RectTransform)readOnButton.transform, 0f, portrait ? -468f : -127f,
-                portrait ? 838f : 474f, portrait ? (shortPortrait ? 132f : 72f) : 38f);
+            LayoutEveningButtons();
+        }
+
+        // One button for reading on; two for her question, side by side in
+        // landscape and stacked under the short question in portrait.
+        private void LayoutEveningButtons()
+        {
+            bool portrait = portraitLayout;
+            bool question = liangQuestionPending;
+            float tall = portrait ? (shortPortraitLayout ? 132f : 72f) : 38f;
+            if (!question)
+            {
+                SetRect((RectTransform)readOnButton.transform, 0f, portrait ? -468f : -127f,
+                    portrait ? 838f : 474f, tall);
+            }
+            else if (portrait)
+            {
+                SetRect((RectTransform)readOnButton.transform, 0f, -468f + tall + 16f, 838f, tall);
+                SetRect((RectTransform)keepAboardButton.transform, 0f, -468f, 838f, tall);
+            }
+            else
+            {
+                SetRect((RectTransform)readOnButton.transform, -219f, -127f, 410f, 38f);
+                SetRect((RectTransform)keepAboardButton.transform, 219f, -127f, 410f, 38f);
+            }
             SetType(readOnLabel, portrait ? 28 : 14);
+            SetType(keepAboardLabel, portrait ? 28 : 14);
         }
 
         private static void SetRect(RectTransform rect, float x, float y, float width, float height)
@@ -168,20 +217,23 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = notice.font = caseList.font =
-                acknowledgeLabel.font = evening.font = readOnLabel.font = font;
+                acknowledgeLabel.font = evening.font = readOnLabel.font = keepAboardLabel.font = font;
 
             bool showEvening = eveningPending && !delivered;
             heading.text = Copy(showEvening ? "m08.world_notice.evening_heading" : "m08.world_notice.heading", zh);
             // The evening before the notice, over the next boat's plan
             // (SCENE_SCRIPT_M08.md section four, standard path only).
-            evening.text = Copy("m08.world_notice.evening", zh) + "\n" +
-                (zh ? ShenLineChinese : ShenLineEnglish);
-            readOnLabel.text = Copy("m08.world_notice.read_on", zh);
+            evening.text = EveningText(liangQuestionPending, askedLiang, chosenDivision, zh);
+            readOnLabel.text = Copy(liangQuestionPending
+                ? "m08.world_notice.ask_liang" : "m08.world_notice.read_on", zh);
+            keepAboardLabel.text = Copy("m08.world_notice.keep_liang", zh);
             notice.text = Copy("m08.world_notice.notice", zh);
             caseList.text = Copy("m08.world_notice.case_list", zh);
             acknowledgeLabel.text = Copy("m08.world_notice.acknowledge", zh);
             evening.gameObject.SetActive(showEvening);
             readOnButton.gameObject.SetActive(showEvening);
+            keepAboardButton.gameObject.SetActive(showEvening && liangQuestionPending);
+            LayoutEveningButtons();
             notice.gameObject.SetActive(!showEvening);
             caseList.gameObject.SetActive(!showEvening);
             bool canAcknowledge = !delivered && !acknowledging;
@@ -199,8 +251,54 @@ namespace Rpg.Runtime
         {
             if (disposed || !eveningPending || IsDestroyedExternally())
                 return;
+            if (liangQuestionPending)
+            {
+                // "我这就去问他": she stays aboard.
+                liangQuestionPending = false;
+                askedLiang = true;
+                chosenDivision = M08ShenDivision.ContinueTogether;
+                Refresh();
+                return;
+            }
             eveningPending = false;
             Refresh();
+        }
+
+        private void KeepLiangAboard()
+        {
+            if (disposed || !eveningPending || !liangQuestionPending || IsDestroyedExternally())
+                return;
+            liangQuestionPending = false;
+            chosenDivision = M08ShenDivision.SplitPaths;
+            Refresh();
+        }
+
+        /// <summary>
+        /// The evening page: her question about Uncle Liang while it waits;
+        /// after going to ask him, that visit and then the standard evening
+        /// with "这一趟，我还跟你走"; when she goes her own way, her handover
+        /// of Oulin's family and her parting words instead.
+        /// </summary>
+        internal static string EveningText(bool liangQuestionPending, bool askedLiang,
+            M08ShenDivision division, bool zh)
+        {
+            if (liangQuestionPending)
+                return Copy("m08.world_notice.evening_open", zh) + "\n" +
+                    Copy("m08.world_notice.liang_question", zh);
+            if (division == M08ShenDivision.SplitPaths)
+                return Copy("m08.world_notice.evening_open", zh) + "\n" +
+                    Copy("m08.world_notice.split", zh);
+            string standard = Copy("m08.world_notice.evening", zh);
+            if (askedLiang)
+            {
+                // The visit to Uncle Liang comes between the opening line and her plan.
+                int split = standard.IndexOf('\n');
+                standard = split < 0
+                    ? Copy("m08.world_notice.asked_liang", zh) + "\n" + standard
+                    : standard.Substring(0, split + 1) + Copy("m08.world_notice.asked_liang", zh) +
+                        standard.Substring(split);
+            }
+            return standard + "\n" + (zh ? ShenLineChinese : ShenLineEnglish);
         }
 
         private static string Copy(string key, bool chinese) =>
@@ -246,7 +344,8 @@ namespace Rpg.Runtime
                 panelBorder == null || panelBacking == null ||
                 heading == null || notice == null || caseList == null ||
                 acknowledgeButton == null || acknowledgeLabel == null ||
-                evening == null || readOnButton == null || readOnLabel == null;
+                evening == null || readOnButton == null || readOnLabel == null ||
+                keepAboardButton == null || keepAboardLabel == null;
         }
 
         public void Dispose()
@@ -259,6 +358,8 @@ namespace Rpg.Runtime
                 acknowledgeButton.onClick.RemoveAllListeners();
             if (readOnButton != null)
                 readOnButton.onClick.RemoveAllListeners();
+            if (keepAboardButton != null)
+                keepAboardButton.onClick.RemoveAllListeners();
             RpgUiTheme.SafeDestroyCanvas(canvasObject);
         }
     }
