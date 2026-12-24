@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Rpg.Runtime;
+using UnityEngine;
 
 namespace Rpg.Tests.Editor
 {
@@ -42,6 +43,50 @@ namespace Rpg.Tests.Editor
                 "A Yuan holds the signal rope tonight, and Xiaoqi is not here.");
 
             Assert.That(M14StraitArrival.CastOffBodyKeys(Reader(new Dictionary<string, int>())), Is.Empty);
+        }
+
+        [Test]
+        public void TheYardPageReadsWholeInEveryLayoutAndLanguage()
+        {
+            var root = new GameObject("M13 cast-off page");
+            string language = RpgUiLocalization.Language;
+            RpgStoryChoiceCardView card = null;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    // Both lines, the longest the page gets, built as the landing card builds it.
+                    card = new RpgStoryChoiceCardView(root.transform, "m14.landing.heading",
+                        RpgStoryChoiceCardView.JoinBodyKeys(M14StraitArrival.AyuanHumsKey, M14StraitArrival.XiaoqiPumpKey),
+                        true, ("m14.landing.cast_off_go", () => { }));
+                    foreach (var (width, height, layout) in new[]
+                             {
+                                 (960, 540, "16x9"), (320, 800, "portrait"), (320, 568, "short-portrait")
+                             })
+                    {
+                        card.LayoutForViewportAspect((float)width / height);
+                        Canvas.ForceUpdateCanvases();
+                        string context = layout + "-" + suffix;
+                        StringAssert.Contains(suffix == "zh" ? "替他把扳手换了一把" : "wrench",
+                            card.Body.text.Replace("\n", string.Empty), context);
+                        Assert.That(card.Body.preferredHeight,
+                            Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f),
+                            context + ": the yard page fits without cutting a line.");
+                        RpgFrameCapture.CaptureOverlayCanvasAt(card.Canvas,
+                            "m14-cast-off-yard-" + context, width, height);
+                    }
+                    card.Dispose();
+                    card = null;
+                }
+            }
+            finally
+            {
+                card?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
         }
 
         private static Func<string, int> Reader(Dictionary<string, int> values) =>
