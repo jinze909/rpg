@@ -185,8 +185,9 @@ namespace Rpg.Runtime
                 return false;
             if (generator == null)
                 generator = new TextGenerator();
-            float scale = settings.scaleFactor > 0f ? settings.scaleFactor : 1f;
-            float boxHeight = settings.generationExtents.y / scale;
+            // generationExtents are in canvas units; Height() also answers in
+            // units (the generator's pixels over the scale factor).
+            float boxHeight = settings.generationExtents.y;
             TextGenerationSettings measure = larger;
             measure.verticalOverflow = VerticalWrapMode.Overflow;
             string wrapped = RpgDialoguePager.WrapChineseKinsoku(raw, generator, measure);
