@@ -945,7 +945,7 @@ namespace Rpg.Tests.Editor
             "m14.final_passage.pier.name.xiaoqi",
             "m14.final_passage.pier.name.tao_ji",
             "m14.landing.ayuan_hums",
-            "m14.landing.xiaoqi_pump",
+            "m14.landing.xiaoqi_pump", "m14.landing.xiaoqi_name", "m14.landing.xiaoqi_name.after_advice", "m14.landing.xiaoqi_name.after_no_rush", "m14.landing.xiaoqi_name.word",
             "m14.landing.cast_off_go",
             "m14.final_passage.tower.inlet.one",
             "m14.final_passage.tower.inlet.many",
