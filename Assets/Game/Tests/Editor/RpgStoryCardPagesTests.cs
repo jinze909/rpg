@@ -39,6 +39,80 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void SwitchingLanguageRepacksThePagesAndKeepsThePlace()
+        {
+            string[] keys =
+            {
+                M15BanquetGuests.AwayBodyKey, "m15.banquet.guests.st01_ticket_thanks",
+                M15BanquetGuests.LampsTwoKey, M15BanquetGuests.BathhouseCareHomeKey,
+                M15BanquetGuests.TaoJiCoverUpKey
+            };
+            var root = new GameObject("Story card pages language");
+            string language = RpgUiLocalization.Language;
+            RpgStoryChoiceCardView card = null;
+            try
+            {
+                // Opened in Chinese, where the guests may fit on one page.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                int acted = 0;
+                card = new RpgStoryChoiceCardView(root.transform, "m15.banquet.heading",
+                    RpgStoryChoiceCardView.JoinBodyKeys(keys), (M15BanquetGuests.SeatLabelKey, () => acted++));
+                card.Tall = true;
+                card.ShowPages(card.PackBodyPages(keys), M15BanquetGuests.SeatLabelKey, () => acted++);
+                Assert.That(card.PagedKeyIndex, Is.Zero);
+
+                // Switched to English: the same lines now need pages, and the
+                // page on show reads whole in every layout.
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(card.PagedKeyIndex, Is.Zero, "The reader stays at the first line.");
+                Assert.That(card.BodyKey, Does.StartWith(keys[0]));
+                Assert.That(card.BodyKey, Is.Not.EqualTo(RpgStoryChoiceCardView.JoinBodyKeys(keys)),
+                    "English turns through pages.");
+                AssertFitsEveryLayout(card, "english first page");
+                Assert.That(card.Choice(0).GetComponentInChildren<UnityEngine.UI.Text>().text,
+                    Is.EqualTo(RpgUiLocalization.Get(RpgStoryChoiceCardView.NextPageLabelKey)));
+
+                // Turn a page, then switch back: Chinese keeps the line reached.
+                card.Choice(0).onClick.Invoke();
+                int reached = card.PagedKeyIndex;
+                Assert.That(reached, Is.GreaterThan(0));
+                string reachedKey = keys[reached];
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(card.BodyKey.Split(RpgStoryChoiceCardView.BodyKeySeparator), Does.Contain(reachedKey),
+                    "The page on show still holds the line the reader had reached.");
+                AssertFitsEveryLayout(card, "chinese after switching back");
+
+                // Turned to the end, the seat waits on the last page.
+                for (int page = 0; page < keys.Length && acted == 0; page++)
+                    card.Choice(0).onClick.Invoke();
+                Assert.That(acted, Is.EqualTo(1));
+
+                // Shown from outside, the card leaves its pages for good.
+                card.ShowOutcome(M15BanquetGuests.OpeningKey, M15BanquetGuests.SeatLabelKey, () => { });
+                Assert.That(card.PagedKeyIndex, Is.EqualTo(-1));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(card.BodyKey, Is.EqualTo(M15BanquetGuests.OpeningKey));
+            }
+            finally
+            {
+                card?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
+        private static void AssertFitsEveryLayout(RpgStoryChoiceCardView card, string context)
+        {
+            foreach (var (width, height, layout) in Layouts)
+            {
+                card.LayoutForViewportAspect((float)width / height);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(card.Body.preferredHeight,
+                    Is.LessThanOrEqualTo(card.Body.rectTransform.rect.height + 0.5f), context + " " + layout);
+            }
+        }
+
+        [Test]
         public void LinesThatFitTogetherStayOnOnePage()
         {
             var root = new GameObject("Story card one page");
