@@ -39,8 +39,7 @@ namespace Rpg.Tests.Editor
                         float scale = Mathf.Min(width / (float)RpgUiTheme.ReferenceWidth,
                             height / (float)RpgUiTheme.ReferenceHeight);
                         float previous = canvas.scaleFactor;
-                        canvas.scaleFactor = scale;
-                        Canvas.ForceUpdateCanvases();
+                        SetScaleAndRedraw(canvas, scale);
                         AssertSharedLabelsKeepClosingMarksOffLineStarts(canvas,
                             $"{suffix} {width}x{height} (scale {scale:0.###})");
                         canvas.scaleFactor = previous;
@@ -95,8 +94,7 @@ namespace Rpg.Tests.Editor
                             float scale = Mathf.Min(width / (float)RpgUiTheme.ReferenceWidth,
                                 height / (float)RpgUiTheme.ReferenceHeight);
                             float previous = canvas.scaleFactor;
-                            canvas.scaleFactor = scale;
-                            Canvas.ForceUpdateCanvases();
+                            SetScaleAndRedraw(canvas, scale);
                             string context = $"{suffix} page {page + 1} {width}x{height} (scale {scale:0.###})";
                             AssertSharedLabelsKeepClosingMarksOffLineStarts(canvas, context);
                             Assert.That(card.Body.preferredHeight,
@@ -118,6 +116,18 @@ namespace Rpg.Tests.Editor
                 Object.DestroyImmediate(root);
                 RpgUiLocalization.SetLanguage(language);
             }
+        }
+
+        // Setting the scale alone leaves the labels' last meshes (from the
+        // previous scale or capture) in place in an edit-mode test; redraw
+        // every graphic so each label's lines are the ones at this scale.
+        private static void SetScaleAndRedraw(Canvas canvas, float scale)
+        {
+            canvas.scaleFactor = scale;
+            Canvas.ForceUpdateCanvases();
+            foreach (Graphic graphic in canvas.GetComponentsInChildren<Graphic>())
+                graphic.SetAllDirty();
+            Canvas.ForceUpdateCanvases();
         }
 
         // What the label and the line-break helpers see, for a failure message.
