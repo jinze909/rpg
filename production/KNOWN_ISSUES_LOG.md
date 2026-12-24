@@ -403,6 +403,7 @@
 - 院落的证据。EditMode `ST05JingwanCourtyardVisitTests`（只在院门打开、“先不进去”不写、整段只写 ST-05 自己的事实后留在结尾、家务已存时从信重开、离开院门后不打开剧情）；PlayMode `M10JingwanArrivalTests.JingwanCourtyardHousewarmingCapturesGameView` 沿真实地块走到院门、走完整段并截图 `m10-st05-courtyard-gate-{zh,en}`、`m10-st05-stuck-bed-{zh,en}`（含 320×800）、`m10-st05-letter-zh`、`m10-st05-ending-{zh,en}`，已列入必需帧。Unity ORK P0 以同 SHA 结果为准。
 - 院落自动化证明不了。玩家会不会在码头上注意到这扇门；整段都在一个面板里（旧货市场也是），会不会觉得只是读；M15 纪念日的回响已接（2026-12-18，#3034 合入 aad7dcb2，同 SHA 的 Unity ORK P0 通过，三张入座卡截图已看）：靠岸时记两人到场，小宴先出“入座”卡（郁禾带面包；程午接外派时是他寄到的地图、留在本地时他本人递地图），再问沈砾；`M15BanquetGuestsTests` 覆盖，截图 `m15-banquet-guests-{portrait-zh,portrait-en,landscape-zh}`。
 - 后廊开口（2026-12-21，分支 `codex/pending/m10-han-waited-three`）。SCENE_SCRIPT_M10 三·开口要求 M00 点名第三遍才应声（`identity_reveal = 应声第3遍`）时韩峤先说“你等了三遍。我数了。”，原先游戏里没有这句。现在会盟厅后廊读到 M00 存档是第三遍应声时，开场后先接“他看着你，先开了口。／韩峤：“你等了三遍。我数了。”／你没有答。”，再摆底稿或追问；其他取值照旧由你先开口。只读 M00 存档，不写任何事实。测试：新 `M10HanWaitedThreeTests`（两项）。截图已看（2026-12-22，dev 9e48c499）：`m10-corridor-third-call-*` 三页中英文完整，韩峤那句单独成页、带名牌；`m10-corridor-second-call-*` 照旧。
+- 长凳上的两句提示（2026-12-24，分支 `codex/pending/m10-bench-hints`）。SCENE_SCRIPT_M10 一·补“二·协助”定稿的两句原先没做。现在伊蕾的长凳正文末尾、选项之前：M09 没接出蕊亚、受阻的是矿工时，欧林翻看工号牌说“是赤盐的牌子。”；沈砾仍同行时说“船单只认铺位，不认人。”，M08 已分头则略去。不点破答案，不写存档；比错之后的重试页不重复。新增 `M10BenchCompanionTests`（含中英文三种窗口放得下）。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准；这两句提示够不够用没有人试过。
 
 ## RC02-JINGWAN-001 · RC-02 接纳处接到镜湾码头，几处偏离与未验证（2026-12-14）
 
