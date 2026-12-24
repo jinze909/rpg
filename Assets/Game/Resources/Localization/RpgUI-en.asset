@@ -12907,7 +12907,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6700193260171973
-    m_Localized: "The next line is the Third Brigade, First Battalion, Third Squad: squad leader Hao Lie and eleven others.\nHao Lie steps out of the crowd before the second call.\nHao Lie: \"Third Squad, count off!\"\nTwelve voices answer one after another.\nZheng Yuan is one of them.\nHao Lie: \"All present.\"\n"
+    m_Localized: "One of the voices that counted off is Zheng Yuan's, answering to his own name.\n"
     m_Metadata:
       m_Items: []
   - m_Id: 5986752099760320
@@ -13520,6 +13520,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 8920914692741414
     m_Localized: "Go on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7822028247634207
+    m_Localized: "In the front row sits an old woman, the one who comes every month to wipe the stele with her sleeve. She doesn't stand. She presses her hand to her knee and keeps it there a long time.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8305431582631498
+    m_Localized: "He turns to look at another young man in the crowd, then at the old woman leaning on her cane, and says nothing.\n"
     m_Metadata:
       m_Items: []
   references:
