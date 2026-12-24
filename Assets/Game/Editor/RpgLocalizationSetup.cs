@@ -397,6 +397,10 @@ namespace Rpg.Editor
             ("settings.text_speed.normal", "Text speed: normal", "文字速度：中"),
             ("settings.text_speed.fast", "Text speed: fast", "文字速度：快"),
             ("settings.text_speed.instant", "Text speed: instant", "文字速度：立即"),
+            // Pause-menu text size captions (RpgTextSize.Caption).
+            // Source of truth: tools/localization/strings/settings_text_size.json.
+            ("settings.text_size.standard", "Text size: standard", "文字大小：标准"),
+            ("settings.text_size.large", "Text size: large", "文字大小：大"),
             // Pause-menu choice-outcome captions (RpgChoiceConsequences.Caption).
             // Source of truth: tools/localization/strings/settings_choice_consequences.json.
             ("settings.choice_consequences.hidden", "Choice outcomes: hidden", "选项后果：不显示"),

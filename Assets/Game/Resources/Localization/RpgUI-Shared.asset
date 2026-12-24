@@ -13567,11 +13567,19 @@ MonoBehaviour:
     m_Key: ui.story_card.next_page
     m_Metadata:
       m_Items: []
+  - m_Id: 6101101411231049
+    m_Key: settings.text_size.standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6237894755599791
+    m_Key: settings.text_size.large
+    m_Metadata:
+      m_Items: []
   - m_Id: 4555078806159245
     m_Key: rc02.jingwan.same_roof.title
     m_Metadata:
       m_Items: []
-  - m_Id: 8254426409063090
+  - m_Id: 4899281260306951
     m_Key: rc02.jingwan.same_roof.homecoming
     m_Metadata:
       m_Items: []

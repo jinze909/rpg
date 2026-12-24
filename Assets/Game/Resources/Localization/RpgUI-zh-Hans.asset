@@ -13566,11 +13566,19 @@ MonoBehaviour:
     m_Localized: "继续"
     m_Metadata:
       m_Items: []
+  - m_Id: 6101101411231049
+    m_Localized: "文字大小：标准"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6237894755599791
+    m_Localized: "文字大小：大"
+    m_Metadata:
+      m_Items: []
   - m_Id: 4555078806159245
     m_Localized: "坡上的棚屋"
     m_Metadata:
       m_Items: []
-  - m_Id: 8254426409063090
+  - m_Id: 4899281260306951
     m_Localized: "后来，你在山上的第三班里找到了真正的郑沅。\n他听说母亲有人照顾，一直没下山，因为不知道怎么面对。你核对了班册和同袍的证词，他自己点了头，愿意下山。船也排好了。你陪他渡海，回到镜湾。"
     m_Metadata:
       m_Items: []

@@ -136,4 +136,39 @@ namespace Rpg.Runtime
             RpgUiLocalization.Get(Shown ? "settings.choice_consequences.shown" : "settings.choice_consequences.hidden",
                 chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
     }
+
+    /// <summary>
+    /// The player's story text size (pause menu): standard or large. Stored
+    /// in PlayerPrefs like the text speed. Large draws the dialogue pager's
+    /// pages a quarter larger; the pager re-pages, so every word is still
+    /// shown, over more pages. Other panels keep their authored type.
+    /// </summary>
+    public static class RpgTextSize
+    {
+        public const string PreferenceKey = "rpg.settings.text-size.v1";
+        public const float LargeScale = 1.25f;
+
+        public static bool Large => PlayerPrefs.GetInt(PreferenceKey, 0) == 1;
+
+        public static void SetLarge(bool large)
+        {
+            PlayerPrefs.SetInt(PreferenceKey, large ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        public static bool Toggle()
+        {
+            SetLarge(!Large);
+            return Large;
+        }
+
+        /// <summary>A page's font size for the scene's authored size.</summary>
+        public static int Scale(int authoredSize) =>
+            Large && authoredSize > 0 ? Mathf.RoundToInt(authoredSize * LargeScale) : authoredSize;
+
+        /// <summary>The pause-menu caption for the current size.</summary>
+        public static string Caption(bool chinese) =>
+            RpgUiLocalization.Get(Large ? "settings.text_size.large" : "settings.text_size.standard",
+                chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+    }
 }

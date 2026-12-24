@@ -112,8 +112,8 @@ namespace Rpg.Tests.Editor
                     Button row = Find("choice outcomes");
                     Text label = row.GetComponentInChildren<Text>();
                     Assert.That(label.text, Is.EqualTo("选项后果：不显示"));
-                    Assert.That(Find("text speed").FindSelectableOnDown(), Is.SameAs(row));
-                    Assert.That(row.FindSelectableOnUp(), Is.SameAs(Find("text speed")));
+                    Assert.That(Find("text size").FindSelectableOnDown(), Is.SameAs(row));
+                    Assert.That(row.FindSelectableOnUp(), Is.SameAs(Find("text size")));
                     Assert.That(row.FindSelectableOnDown(), Is.SameAs(Find("dialogue log")));
 
                     row.onClick.Invoke();

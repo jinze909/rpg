@@ -13570,11 +13570,19 @@ MonoBehaviour:
     m_Localized: "Go on"
     m_Metadata:
       m_Items: []
+  - m_Id: 6101101411231049
+    m_Localized: "Text size: standard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6237894755599791
+    m_Localized: "Text size: large"
+    m_Metadata:
+      m_Items: []
   - m_Id: 4555078806159245
     m_Localized: "THE SHACK ON THE SLOPE"
     m_Metadata:
       m_Items: []
-  - m_Id: 8254426409063090
+  - m_Id: 4899281260306951
     m_Localized: "Later, in the third squad on the mountain, you found the real Zheng Yuan.\nHe had heard someone was looking after his mother, and he never came down, because he did not know how to face her. You checked the squad roster and his comrades' word, and he nodded himself: he was willing to come down. The boat was arranged. You crossed the sea with him, back to Jingwan."
     m_Metadata:
       m_Items: []
