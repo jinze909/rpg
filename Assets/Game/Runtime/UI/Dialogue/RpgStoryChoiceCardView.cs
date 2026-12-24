@@ -110,6 +110,7 @@ namespace Rpg.Runtime
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
             RpgUiLocalization.Changed += Refresh;
+            RpgUiLocalization.Changed += RepackPagesForLanguage;
             Canvas.willRenderCanvases += KeepBodyWrapCurrent;
             Refresh();
         }
@@ -268,6 +269,8 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally() || string.IsNullOrEmpty(bodyKey) ||
                 string.IsNullOrEmpty(labelKey) || act == null)
                 return;
+            // Anything shown from outside replaces the pages.
+            pagedKeyIndex = -1;
             this.bodyKey = bodyKey;
             labelKeys[0] = labelKey;
             actions[0] = act;
@@ -287,6 +290,7 @@ namespace Rpg.Runtime
         public void ShowBody(string key)
         {
             if (disposed || string.IsNullOrEmpty(key)) return;
+            pagedKeyIndex = -1;
             bodyKey = key;
             Refresh();
         }
@@ -408,16 +412,55 @@ namespace Rpg.Runtime
         {
             if (pages == null || pages.Length == 0 || string.IsNullOrEmpty(lastLabelKey) || lastAct == null)
                 return;
-            ShowPage(pages, 0, lastLabelKey, lastAct);
+            pagedKeys = string.Join(BodyKeySeparator.ToString(), pages).Split(BodyKeySeparator);
+            pagedLastLabelKey = lastLabelKey;
+            pagedLastAct = lastAct;
+            ShowPage(pages, 0);
         }
 
-        private void ShowPage(string[] pages, int index, string lastLabelKey, Action lastAct)
+        // The lines being turned through, and the first line of the page
+        // on show (-1 when no pages are on show).
+        private string[] pagedKeys;
+        private string pagedLastLabelKey;
+        private Action pagedLastAct;
+        private int pagedKeyIndex = -1;
+
+        private void ShowPage(string[] pages, int index)
         {
+            index = Mathf.Clamp(index, 0, pages.Length - 1);
             if (index >= pages.Length - 1)
-                ShowOutcome(pages[pages.Length - 1], lastLabelKey, lastAct);
+                ShowOutcome(pages[pages.Length - 1], pagedLastLabelKey, pagedLastAct);
             else
-                ShowOutcome(pages[index], NextPageLabelKey,
-                    () => ShowPage(pages, index + 1, lastLabelKey, lastAct));
+                ShowOutcome(pages[index], NextPageLabelKey, () => ShowPage(pages, index + 1));
+            int first = 0;
+            for (int i = 0; i < index; i++)
+                first += pages[i].Split(BodyKeySeparator).Length;
+            pagedKeyIndex = first;
+        }
+
+        /// <summary>The first line of the page on show, or -1 without pages.</summary>
+        internal int PagedKeyIndex => pagedKeyIndex;
+
+        // Another language runs longer or shorter: pack the lines again and
+        // stay on the page that holds the line the reader had reached.
+        private void RepackPagesForLanguage()
+        {
+            if (disposed || IsDestroyedExternally() || pagedKeys == null || pagedKeyIndex < 0)
+                return;
+            int reached = pagedKeyIndex;
+            string[] pages = PackBodyPages(pagedKeys);
+            int seen = 0;
+            for (int i = 0; i < pages.Length; i++)
+            {
+                int count = pages[i].Split(BodyKeySeparator).Length;
+                if (reached < seen + count)
+                {
+                    ShowPage(pages, i);
+                    return;
+                }
+                seen += count;
+            }
+            ShowPage(pages, pages.Length - 1);
         }
 
         public static string JoinBodyKeys(params string[] keys) =>
@@ -493,6 +536,7 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             RpgUiLocalization.Changed -= Refresh;
+            RpgUiLocalization.Changed -= RepackPagesForLanguage;
             Canvas.willRenderCanvases -= KeepBodyWrapCurrent;
             for (int i = 0; i < buttons.Length; i++)
             {
