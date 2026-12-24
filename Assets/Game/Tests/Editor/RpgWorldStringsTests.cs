@@ -745,6 +745,7 @@ namespace Rpg.Tests.Editor
             "m10.assembly.choice.sign_contract",
             "m10.assembly.choice.sign_covered",
             "m10.assembly.title.bell_tower",
+            "m10.assembly.echo.intro", "m10.assembly.echo.st01.talked", "m10.assembly.echo.st01.staged", "m10.assembly.echo.st02.joint", "m10.assembly.echo.st02.independent", "m10.assembly.echo.st03.reopened", "m10.assembly.echo.st03.backroom", "m10.assembly.echo.st03.sold", "m10.assembly.echo.st04.road_open", "m10.assembly.echo.st04.long_road", "m10.assembly.echo.st04.preserved", "m10.assembly.echo.st06.partner", "m10.assembly.echo.st06.stall", "m10.assembly.echo.st06.traveling", "m10.assembly.echo.st06.home",
             "m10.assembly.bell_tower.sailor_arrives",
             "m10.assembly.choice.slow_down",
             "m10.assembly.bell_tower.not_confirmed",

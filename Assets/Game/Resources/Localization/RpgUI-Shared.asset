@@ -13591,6 +13591,66 @@ MonoBehaviour:
     m_Key: rc02.jingwan.same_roof.registered
     m_Metadata:
       m_Items: []
+  - m_Id: 5470655871362539
+    m_Key: m10.assembly.echo.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5329053264770903
+    m_Key: m10.assembly.echo.st01.talked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7618169520324726
+    m_Key: m10.assembly.echo.st01.staged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6285176891271046
+    m_Key: m10.assembly.echo.st02.joint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8679369536877039
+    m_Key: m10.assembly.echo.st02.independent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4551347608354874
+    m_Key: m10.assembly.echo.st03.reopened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6272486082743631
+    m_Key: m10.assembly.echo.st03.backroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4910966236200020
+    m_Key: m10.assembly.echo.st03.sold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5873354846458780
+    m_Key: m10.assembly.echo.st04.road_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7206994788057618
+    m_Key: m10.assembly.echo.st04.long_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6784715295592747
+    m_Key: m10.assembly.echo.st04.preserved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5032791932314792
+    m_Key: m10.assembly.echo.st06.partner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7508105528659670
+    m_Key: m10.assembly.echo.st06.stall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7455905769946979
+    m_Key: m10.assembly.echo.st06.traveling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7791312421011783
+    m_Key: m10.assembly.echo.st06.home
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
