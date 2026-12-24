@@ -18,7 +18,7 @@ namespace Rpg.Tests.Editor
         private static Func<string, int> Reader(Dictionary<string, int> values) =>
             key => values.TryGetValue(key, out int value) ? value : 0;
 
-        private static Dictionary<string, int> Seed(RC02Resolution? rc02, RC05Resolution? rc05, bool verified)
+        internal static Dictionary<string, int> Seed(RC02Resolution? rc02, RC05Resolution? rc05, bool verified)
         {
             Dictionary<string, int> values = M08LinchaoNightTownTests.SeedAfterVoyage(payDeposit: true);
             Func<string, int> read = Reader(values);
@@ -72,6 +72,29 @@ namespace Rpg.Tests.Editor
             Assert.That(RC02JingwanIntakeVisit.SameRoofBodyKeys(Reader(Seed(
                 null, RC05Resolution.CivilianPardon, true))), Is.Empty, "RC-02 not settled.");
             Assert.That(RC02JingwanIntakeVisit.SameRoofBodyKeys(null), Is.Empty);
+        }
+
+        [Test]
+        public void SettledBeforeTheThirdSquadTheHomecomingFollowsThePardon()
+        {
+            Func<string, int> adopted = Reader(Seed(RC02Resolution.AdoptAsShiLeng, RC05Resolution.CivilianPardon, true));
+            string zh = RC05ThirdSquadView.SameRoofAfterward(adopted, true);
+            StringAssert.StartsWith("\n后来，你在山上的第三班里找到了真正的郑沅。", zh);
+            StringAssert.Contains("外头那个用左手拿筷子的，进屋坐吧。", zh);
+            StringAssert.EndsWith("各自盖了章。", zh);
+            StringAssert.Contains("the one who holds his chopsticks in his left hand",
+                RC05ThirdSquadView.SameRoofAfterward(adopted, false));
+
+            string exception = RC05ThirdSquadView.SameRoofAfterward(
+                Reader(Seed(RC02Resolution.AllowByException, RC05Resolution.CivilianPardon, true)), true);
+            StringAssert.EndsWith("两个人坐在了同一个屋顶下。", exception);
+
+            Assert.That(RC05ThirdSquadView.SameRoofAfterward(
+                Reader(Seed(null, RC05Resolution.CivilianPardon, true)), true), Is.Empty,
+                "RC-02 still open: the shack on the Jingwan quay plays it later.");
+            Assert.That(RC05ThirdSquadView.SameRoofAfterward(
+                Reader(Seed(RC02Resolution.ExposeImpostor, RC05Resolution.CivilianPardon, true)), true), Is.Empty);
+            Assert.That(RC05ThirdSquadView.SameRoofAfterward(null, true), Is.Empty);
         }
 
         [Test]

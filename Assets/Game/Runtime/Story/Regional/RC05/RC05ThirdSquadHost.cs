@@ -109,7 +109,8 @@ namespace Rpg.Runtime
                 SkirmishEvidence,
                 HandleResolutionSubmitted,
                 StartSkirmish,
-                HeardShiLengRoof);
+                HeardShiLengRoof,
+                getInt);
             return true;
         }
 

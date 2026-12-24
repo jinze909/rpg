@@ -31,6 +31,7 @@ namespace Rpg.Runtime
         // RC-02 was settled, so Shi Leng's roof confession was heard: Zheng
         // Yuan has heard of the man looking after his mother (RC-05 三).
         private readonly Func<bool> heardShiLengRoof;
+        private readonly Func<string, int> readFacts;
         private IDisposable activeSkirmish;
         // The morning both parties reach the mill and hands go to blades.
         private bool standoff;
@@ -101,10 +102,12 @@ namespace Rpg.Runtime
             Func<bool> skirmishTriggered,
             Action<RC05Resolution> onResolutionSubmitted,
             Func<Action<bool>, IDisposable> startSkirmish,
-            Func<bool> heardShiLengRoof = null)
+            Func<bool> heardShiLengRoof = null,
+            Func<string, int> readFacts = null)
         {
             this.startSkirmish = startSkirmish;
             this.heardShiLengRoof = heardShiLengRoof;
+            this.readFacts = readFacts;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.boatmanCountMatched = boatmanCountMatched ??
@@ -369,7 +372,7 @@ namespace Rpg.Runtime
                     }
                     else
                     {
-                        body.text = Copy("rc05.third_squad.ending.pardon", zh);
+                        body.text = Copy("rc05.third_squad.ending.pardon", zh) + SameRoofAfterward(readFacts, zh);
                     }
                     if (LeaveAfterReading != null)
                     {
@@ -381,6 +384,26 @@ namespace Rpg.Runtime
             SyncPagerPreservingFinishedState(preserveFinishedPager: false);
             if (shouldFocus)
                 FocusFirstInteractable();
+        }
+
+        /// <summary>
+        /// SCENE_SCRIPT_RC02 五, when RC-02 was settled before this case
+        /// (provisional, 暂定待 John 确认): the shack on the Jingwan quay is
+        /// behind the player by now, so the homecoming follows the pardon
+        /// here, in the script's own words ("后来……你陪他渡海，回到镜湾"),
+        /// before the anniversary roll call where Zheng Yuan answers. Empty
+        /// when RC-02 is still open (the shack plays it then) or the scene
+        /// is not due.
+        /// </summary>
+        internal static string SameRoofAfterward(Func<string, int> readFacts, bool zh)
+        {
+            string[] keys = RC02JingwanIntakeVisit.SameRoofBodyKeys(readFacts);
+            if (keys.Length == 0)
+                return string.Empty;
+            var lines = new string[keys.Length];
+            for (int i = 0; i < keys.Length; i++)
+                lines[i] = Copy(keys[i], zh);
+            return "\n" + string.Join("\n", lines);
         }
 
         private string MillMeetingScene(bool zh)
