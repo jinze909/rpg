@@ -54,6 +54,8 @@ namespace Rpg.Runtime
         private float lastViewAspect = -1f;
         // The phone aspect the HUD is laid out for, or 0 for the authored layout.
         private float phoneAspect;
+        // The shape the pause card was last laid out for (0 until laid out).
+        private float pauseAspect;
         private int shownChoiceRows = 4;
         private Image playerImage;
         private RpgPixelArtManifest artManifest;
@@ -556,6 +558,7 @@ namespace Rpg.Runtime
         {
             bool phone = NarrowPortrait(aspect);
             phoneAspect = phone ? aspect : 0f;
+            pauseAspect = aspect;
             PhoneHud hud = phone ? NarrowPortraitHud(aspect) : default;
             int text = NarrowPortraitTextSize;
 
@@ -772,10 +775,21 @@ namespace Rpg.Runtime
         public const float PhonePauseRowGap = 18f;
         public const float PhonePauseCardWidth = 820f;
 
+        // Between a phone and a square (a tablet held upright, a tall
+        // desktop window) the canvas is 960 units wide, so a 768-wide
+        // tablet draws a unit at 0.8 px and the 46-unit rows came out about
+        // 37 px tall. The 16:9 card, a quarter larger, keeps its look and
+        // gives 57-unit rows: 46 px there.
+        public const float TabletPauseScale = 1.25f;
+
+        public static bool TabletPortrait(float aspect) =>
+            aspect > NarrowPortraitAspect && aspect < 1f;
+
         /// <summary>
         /// The pause card for a screen shape. A phone held upright
-        /// (NarrowPortrait) gets M00's phone type and full-height rows; any
-        /// other shape gets the 480x388 card used on 16:9.
+        /// (NarrowPortrait) gets M00's phone type and full-height rows; an
+        /// upright tablet or tall window (TabletPortrait) gets the 16:9 card
+        /// a quarter larger; any wider shape gets the 480x388 card used on 16:9.
         /// </summary>
         public static PauseLayout NarrowPortraitPause(float aspect, bool confirming = false)
         {
@@ -783,15 +797,16 @@ namespace Rpg.Runtime
             var layout = new PauseLayout { Rows = new Rect[count] };
             if (!NarrowPortrait(aspect))
             {
-                layout.Card = Centered(Vector2.zero, new Vector2(480f, 388f));
-                layout.Heading = Centered(new Vector2(0f, 124f), new Vector2(426f, 42f));
-                layout.Message = Centered(new Vector2(0f, 70f), new Vector2(426f, 46f));
+                float k = TabletPortrait(aspect) ? TabletPauseScale : 1f;
+                layout.Card = Centered(Vector2.zero, k * new Vector2(480f, 388f));
+                layout.Heading = Centered(k * new Vector2(0f, 124f), k * new Vector2(426f, 42f));
+                layout.Message = Centered(k * new Vector2(0f, 70f), k * new Vector2(426f, 46f));
                 float[] ys = confirming ? new[] { 3f, -57f } : new[] { 3f, -52f, -107f, -162f };
                 for (int i = 0; i < count; i++)
-                    layout.Rows[i] = Centered(new Vector2(0f, ys[i]), new Vector2(326f, 46f));
-                layout.HeadingSize = 29;
-                layout.MessageSize = 19;
-                layout.RowTextSize = 21;
+                    layout.Rows[i] = Centered(k * new Vector2(0f, ys[i]), k * new Vector2(326f, 46f));
+                layout.HeadingSize = Mathf.RoundToInt(29 * k);
+                layout.MessageSize = Mathf.RoundToInt(19 * k);
+                layout.RowTextSize = Mathf.RoundToInt(21 * k);
                 return layout;
             }
 
@@ -1198,7 +1213,7 @@ namespace Rpg.Runtime
             if (pauseCard == null)
                 return;
             bool phone = phoneAspect > 0f;
-            float aspect = phone ? phoneAspect : 16f / 9f;
+            float aspect = phone ? phoneAspect : pauseAspect > 0f ? pauseAspect : 16f / 9f;
             PauseLayout layout = NarrowPortraitPause(aspect, exitConfirmArmed);
             PauseLayout full = exitConfirmArmed ? NarrowPortraitPause(aspect, false) : layout;
             pauseCard.anchoredPosition = layout.Card.center;
