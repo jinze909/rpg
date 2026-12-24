@@ -53,7 +53,15 @@ namespace Rpg.Runtime
         // argued over, then Qi Que taking the pencil, then (二) sorting the
         // names into the beds. Read a page at a time.
         private int openingPage;
-        public const int OpeningPageCount = 4;
+        /// <summary>
+        /// The twenty-three names, one small line each (age, wounds, who
+        /// they will or won't share a cabin with), read between Qi Que's
+        /// pencil and the sorting. Provisional (暂定，待 John 确认).
+        /// </summary>
+        public const int ListPageCount = 5;
+        public const int FirstListPage = 3;
+        public const int SortingPage = FirstListPage + ListPageCount;
+        public const int OpeningPageCount = SortingPage + 1;
         private bool portraitLayout;
         private bool compactPortraitLayout;
         private bool settling;
@@ -399,7 +407,8 @@ namespace Rpg.Runtime
             {
                 // The host records this notice on successful open. Show it
                 // even if the player closes the panel without pressing Continue.
-                summary.text = OpeningPageText(openingPage, session.BaseBerths, session.CurrentShortfall, zh) +
+                summary.text = OpeningPageText(openingPage, session.BaseBerths, session.CurrentShortfall,
+                        session.PendingNames, zh) +
                     (openingPage == 0 && showSecondWorldNotice ? "\n\n" + secondWorldNotice : string.Empty);
                 openingContinueLabel.text = Copy(openingPage < OpeningPageCount - 1
                     ? "m09.berth_table.opening_next"
@@ -576,8 +585,13 @@ namespace Rpg.Runtime
         internal static string OpeningPageText(int page, int baseBerths, bool zh) =>
             OpeningPageText(page, baseBerths, 0, zh);
 
-        internal static string OpeningPageText(int page, int baseBerths, int shortfall, bool zh)
+        internal static string OpeningPageText(int page, int baseBerths, int shortfall, bool zh) =>
+            OpeningPageText(page, baseBerths, shortfall, M09WaitingList.AuthoredBaseRows, zh);
+
+        internal static string OpeningPageText(int page, int baseBerths, int shortfall, int pendingNames, bool zh)
         {
+            if (page >= FirstListPage && page < SortingPage)
+                return ListPageText(page - FirstListPage, pendingNames, zh);
             switch (page)
             {
                 case 0:
@@ -597,6 +611,19 @@ namespace Rpg.Runtime
                                 CountWord(shortfall, zh))
                             : string.Empty);
             }
+        }
+
+        /// <summary>
+        /// One page of the waiting list. Lan Ruo's line follows the last
+        /// page when RC-03 queued her for this run (one more name waiting).
+        /// </summary>
+        internal static string ListPageText(int listPage, int pendingNames, bool zh)
+        {
+            string text = Copy("m09.berth_table.list.page" + (listPage + 1), zh);
+            if (listPage == ListPageCount - 1 &&
+                pendingNames >= M09WaitingList.AuthoredBaseRows + M09WaitingList.LanRuoRows)
+                text += "\n" + Copy("m09.berth_table.list.lan_ruo", zh);
+            return text;
         }
 
         // Small counts read as words in Chinese prose ("差五张床"); the

@@ -13602,6 +13602,30 @@ MonoBehaviour:
     m_Localized: "Shen Li checks the ship's manifest at the other end. \"A manifest knows berths, not people.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 6789468741145323
+    m_Localized: "At the top of the list, the old company, who queued longest on the Red Salt dock:\nPang Shouyi, 47. Old wound in the left leg, walks with a stick; no top bunk. Wrote \"with my squad\".\nLuo Qing, 35. Two fingers gone from the right hand. Wrote \"with Pang Shouyi\".\nWei Changgen, 42. Coughs at night. Wrote \"by the door, so I keep nobody up\".\nZhong Er, 39. Not hurt. Any cabin.\nMiao Dachuan, 51. Poor eyes. Wrote \"not in Meng Tie's cabin\"."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5874450349992765
+    m_Localized: "The next lines are the ones Shen Li promised that night at Red Salt, \"I'll come for you on the next run\":\nMeng Tie, 44, a furnace hand at the mine. Burns on his back; sleeps on his side. Wrote \"not in Miao Dachuan's cabin\".\nXu Aman, 29. Not hurt. Travels with her daughter.\nXiaozao, Xu Aman's daughter, 6. Next to her mother.\nGranny Ge, 63. Bad legs; no ladders, no top bunk.\nBu Changshun, 38, a blasting hand. Deafened; speak to him face to face."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5181082513307357
+    m_Localized: "Ruiya's family takes one line. They are on the east shore, to be asked when the night run puts in:\nRuiya, Olin's sister, 30, bookkeeper at the east-shore fish market. Not hurt. Wrote \"one cabin for the family\".\nKaso, her husband, 34, a fisherman. Has dislocated his right shoulder before.\nTutu, their son, 7. Next to his mother."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4514726128334244
+    m_Localized: "Further down, the ones found later, one at a time:\nMrs. Qin, 31. Not hurt. Travels with twins.\nQin Dabao and Qin Erbao, 5. Next to their mother.\nNing Yuan, 19, a mine apprentice. Left arm just set, in a sling. Wrote \"with Shitou\".\nShitou, 17. Can't speak; can write. Wrote \"with Ning Yuan\"."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7078716830274907
+    m_Localized: "Feng Laoshuan, 58. Hard of hearing. Any cabin.\nBao San, 26. Not hurt. Wrote \"I'll take a top bunk; leave the bottom ones for the badly hurt\".\nHe Jingzhi, 45, once kept the mine's books. Poor eyes; wants to be near a lamp.\nYu Mancang, 33. Lost two toes on his left foot to frostbite; no ladders.\nGranny Zhuang, 70, the oldest on the list. She wrote two words: \"by the window\"."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8179963861125201
+    m_Localized: "Lan Ruo, early twenties, a Baiji mine worker, added once her roster case closed. Not hurt. Wrote \"father: whereabouts unknown\"."
+    m_Metadata:
+      m_Items: []
   - m_Id: 5470655871362539
     m_Localized: "While the contract is signed, people in the hall pass on news from the roads you took:"
     m_Metadata:
