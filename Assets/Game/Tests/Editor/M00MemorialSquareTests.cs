@@ -1029,10 +1029,49 @@ namespace Rpg.Tests.Editor
                 Assert.That(Mathf.Min(layout.MessageSize, layout.RowTextSize),
                     Is.GreaterThanOrEqualTo(M00MemorialSquare.NarrowPortraitTextSize));
             }
-            // 16:9 (and every shape wider than a phone) keeps today's card.
-            M00MemorialSquare.PauseLayout landscape = M00MemorialSquare.NarrowPortraitPause(16f / 9f);
-            Assert.That(landscape.Phone, Is.False);
-            Assert.That(landscape.Card.size, Is.EqualTo(new Vector2(480f, 388f)));
+            // 16:9 (and every shape from square to wider) keeps today's card.
+            foreach (float aspect in new[] { 16f / 9f, 4f / 3f, 1f })
+            {
+                M00MemorialSquare.PauseLayout landscape = M00MemorialSquare.NarrowPortraitPause(aspect);
+                Assert.That(landscape.Phone, Is.False);
+                Assert.That(landscape.Card.size, Is.EqualTo(new Vector2(480f, 388f)), aspect.ToString());
+            }
+        }
+
+        // An upright tablet (768x1024) or tall window: the canvas is 960
+        // units wide, so a unit is 0.8 px; the 16:9 card a quarter larger
+        // gives rows of 44 px or more, inside the screen, nothing overlapping.
+        [Test]
+        public void TabletPauseIsTheLandscapeCardAQuarterLarger()
+        {
+            Assert.That(57.5f * 768f / RpgUiTheme.LogicalCanvasSize(768f / 1024f).x, Is.GreaterThanOrEqualTo(44f));
+            foreach (float aspect in new[] { 0.61f, 768f / 1024f, 834f / 1194f, 0.95f })
+            foreach (bool confirming in new[] { false, true })
+            {
+                string at = aspect + (confirming ? " confirming" : "");
+                Assert.That(M00MemorialSquare.TabletPortrait(aspect), Is.True, at);
+                M00MemorialSquare.PauseLayout layout = M00MemorialSquare.NarrowPortraitPause(aspect, confirming);
+                Assert.That(layout.Phone, Is.False, at);
+                Assert.That(layout.Card.size, Is.EqualTo(new Vector2(600f, 485f)), at);
+                Assert.That(layout.HeadingSize, Is.EqualTo(36), at);
+                Assert.That(layout.MessageSize, Is.EqualTo(24), at);
+                Assert.That(layout.RowTextSize, Is.EqualTo(26), at);
+                Vector2 half = 0.5f * RpgUiTheme.LogicalCanvasSize(aspect);
+                Rect card = layout.Card;
+                Assert.That(Mathf.Min(card.xMin + half.x, half.x - card.xMax, card.yMin + half.y, half.y - card.yMax),
+                    Is.GreaterThanOrEqualTo(24f), at);
+                Rect[] parts = new[] { layout.Heading, layout.Message }.Concat(layout.Rows).ToArray();
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    Assert.That(Inside(card, parts[i]), Is.True, "Part " + i + " inside the card at " + at);
+                    for (int j = i + 1; j < parts.Length; j++)
+                        Assert.That(parts[i].Overlaps(parts[j]), Is.False, "Parts " + i + "/" + j + " at " + at);
+                }
+                foreach (Rect row in layout.Rows)
+                    Assert.That(row.height, Is.EqualTo(57.5f).Within(0.01f), at);
+            }
+            Assert.That(M00MemorialSquare.TabletPortrait(PhoneAspect), Is.False);
+            Assert.That(M00MemorialSquare.TabletPortrait(1f), Is.False);
         }
 
         private static RectTransform PauseShield(M00MemorialSquare memorial)
@@ -1175,11 +1214,18 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(selected));
             AssertLandscapePauseUnchanged(memorial);
-            foreach (float aspect in new[] { 16f / 9f, PhoneAspect, 16f / 9f, PhoneAspect })
+            foreach (float aspect in new[] { 16f / 9f, PhoneAspect, 3f / 4f, 16f / 9f, PhoneAspect })
             {
                 memorial.LayoutForViewportAspect(aspect);
                 if (M00MemorialSquare.NarrowPortrait(aspect))
                     AssertPhonePause(memorial, aspect);
+                else if (M00MemorialSquare.TabletPortrait(aspect))
+                {
+                    var tablet = (RectTransform)PauseShield(memorial).Find("M00 pause card");
+                    Assert.That(tablet.sizeDelta, Is.EqualTo(new Vector2(600f, 485f)), "The card follows a tablet turn.");
+                    Assert.That(((RectTransform)PauseRow(tablet, "M00 pause resume").transform).sizeDelta.y,
+                        Is.EqualTo(57.5f).Within(0.01f));
+                }
                 else
                     AssertLandscapePauseUnchanged(memorial);
                 var card = (RectTransform)PauseShield(memorial).Find("M00 pause card");
