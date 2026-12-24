@@ -1411,6 +1411,12 @@ namespace Rpg.Tests.Editor
             "m08.world_notice.acknowledge",
             "m08.world_notice.evening_heading",
             "m08.world_notice.evening",
+            "m08.world_notice.evening_open",
+            "m08.world_notice.liang_question",
+            "m08.world_notice.ask_liang",
+            "m08.world_notice.keep_liang",
+            "m08.world_notice.asked_liang",
+            "m08.world_notice.split",
             "m08.world_notice.read_on",
             // tools/localization/strings/m09_berth_table.json
             "m09.berth_table.heading",

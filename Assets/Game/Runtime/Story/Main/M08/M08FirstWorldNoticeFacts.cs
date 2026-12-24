@@ -15,7 +15,7 @@ namespace Rpg.Runtime
         Unset = 0,
         /// <summary>The standard path: "这一趟，我还跟你走。" She is at the M09 table.</summary>
         ContinueTogether = 1,
-        /// <summary>Reserved for her choice to split up; nothing writes it yet.</summary>
+        /// <summary>She goes her own way (provisional trigger: the M08 evening, after a forced M07 boarding).</summary>
         SplitPaths = 2
     }
 
@@ -35,9 +35,10 @@ namespace Rpg.Runtime
         /// </summary>
         public const string ShenDivisionKey = "rpg.story.m08.shen-division";
         /// <summary>
-        /// The only division the notice records: the script's standard path
-        /// (SCENE_SCRIPT_M08.md "四·分工 | 标准路径：继续同船"). SplitPaths is
-        /// reserved until a scene lets her decide to split up.
+        /// The script's standard path (SCENE_SCRIPT_M08.md "四·分工 | 标准路径：
+        /// 继续同船"). She splits up only on the evening page, after the M07
+        /// forced boarding, when you answer her question about Uncle Liang
+        /// by keeping him aboard (provisional, 暂定待 John 确认).
         /// </summary>
         public const M08ShenDivision DivisionOnNotice = M08ShenDivision.ContinueTogether;
         public const int FirstCase = 1;
@@ -94,7 +95,37 @@ namespace Rpg.Runtime
             if (getInt == null)
                 return true;
             int raw = getInt(ShenDivisionKey);
-            return raw != 0 && raw != (int)DivisionOnNotice;
+            if (raw == 0 || raw == (int)M08ShenDivision.ContinueTogether)
+                return false;
+            // A split stands only where its trigger does: Uncle Liang forced aboard in M07.
+            return raw != (int)M08ShenDivision.SplitPaths || !SplitPossible(getInt);
+        }
+
+        /// <summary>
+        /// Provisional (暂定，待 John 确认): Shen Li can go her own way only
+        /// after the M07 roll call forced Uncle Liang aboard over her
+        /// objection (survivor_liang = 被强带, SCENE_SCRIPT_M08 四·梁伯).
+        /// </summary>
+        public static bool SplitPossible(Func<string, int> getInt) =>
+            getInt != null &&
+            M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) && m07.HasValue &&
+            m07.Value.LiangChoice == M07LiangChoice.ForcedToBoard;
+
+        /// <summary>
+        /// A division already written for this notice by an interrupted
+        /// confirmation (written first, before the notice): the retry must
+        /// show and record that same division. Unset when none is saved.
+        /// </summary>
+        public static M08ShenDivision PendingDivision(Func<string, int> getInt)
+        {
+            if (getInt == null)
+                return M08ShenDivision.Unset;
+            switch (getInt(ShenDivisionKey))
+            {
+                case (int)M08ShenDivision.ContinueTogether: return M08ShenDivision.ContinueTogether;
+                case (int)M08ShenDivision.SplitPaths: return M08ShenDivision.SplitPaths;
+                default: return M08ShenDivision.Unset;
+            }
         }
 
         /// <summary>
@@ -176,8 +207,16 @@ namespace Rpg.Runtime
         public static bool TryRecord(
             bool realDaybreakObserved,
             Func<string, int> getInt,
-            Action<string, int> setInt)
+            Action<string, int> setInt,
+            M08ShenDivision division = DivisionOnNotice)
         {
+            if (division != M08ShenDivision.ContinueTogether && division != M08ShenDivision.SplitPaths)
+                return false;
+            if (division == M08ShenDivision.SplitPaths && !SplitPossible(getInt))
+                return false;
+            if (getInt != null && getInt(ShenDivisionKey) != 0 &&
+                getInt(ShenDivisionKey) != (int)division)
+                return false;
             if (!realDaybreakObserved || getInt == null || setInt == null ||
                 getInt(ConfirmedKey) != 0 ||
                 HasOrphanedRosterCaseFacts(getInt) ||
@@ -190,7 +229,7 @@ namespace Rpg.Runtime
             // Shen Li's division is settled the evening before the notice
             // (SCENE_SCRIPT_M08.md section four): written first, so the
             // confirmed notice never stands without it.
-            setInt(ShenDivisionKey, (int)DivisionOnNotice);
+            setInt(ShenDivisionKey, (int)division);
             // Only the M08 Huilan toll notice is recorded. Never create
             // the later ship-requisition or conscription notices here.
             setInt(ConfirmedKey, 1);

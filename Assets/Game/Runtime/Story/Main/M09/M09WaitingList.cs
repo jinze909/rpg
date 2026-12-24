@@ -30,11 +30,38 @@ namespace Rpg.Runtime
 
         /// <summary>
         /// The berths this boat has before any exchange: the script's
-        /// standard eighteen (M09BerthTableFacts.DefaultBaseBerths), or 0
+        /// standard eighteen (M09BerthTableFacts.DefaultBaseBerths) less the
+        /// berths the M07 route costs take (SCENE_SCRIPT_M09.md
+        /// "二·上一章代价", amounts provisional, 暂定待 John 确认), or 0
         /// without the verified M07 record and voyage home.
         /// </summary>
-        public static int DeriveBaseBerths(Func<string, int> read) =>
-            HasVerifiedFirstBatch(read) ? M09BerthTableFacts.DefaultBaseBerths : 0;
+        public static int DeriveBaseBerths(Func<string, int> read)
+        {
+            if (!HasVerifiedFirstBatch(read) ||
+                !M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? m07) || !m07.HasValue)
+                return 0;
+            return Math.Max(1, M09BerthTableFacts.DefaultBaseBerths - RouteCostBerths(m07.Value.RouteCosts));
+        }
+
+        /// <summary>
+        /// Provisional (2026-12-24, 暂定，待 John 确认): what each M07 route
+        /// cost takes from this boat. Lost freight is owed cargo that rides
+        /// in the hold this run (2 berths); the pier fight's wounded need a
+        /// bunk to lie on (1 berth). The harbor supply debt, the pump
+        /// overhaul and shift wages, and the switch to batched handover are
+        /// paid in rations and money, not berths. The standard path (pump
+        /// overhaul) keeps the script's eighteen.
+        /// </summary>
+        public static int RouteCostBerths(M07RouteCostFlags costs)
+        {
+            int berths = 0;
+            if ((costs & M07RouteCostFlags.FreightCapacityLoss) != 0) berths += FreightLossBerths;
+            if ((costs & M07RouteCostFlags.PierRepairAndInjuryCost) != 0) berths += WoundedBerths;
+            return berths;
+        }
+
+        public const int FreightLossBerths = 2;
+        public const int WoundedBerths = 1;
 
         /// <summary>
         /// The names waiting for the second batch. 0 (the table stays

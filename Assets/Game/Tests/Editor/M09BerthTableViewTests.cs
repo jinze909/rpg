@@ -711,11 +711,11 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(M09BerthTableView.RouteCostRow(
                     M07RouteCostFlags.HarborSupplyDebt | M07RouteCostFlags.FallbackTransferCost, true),
-                Is.EqualTo("赤盐那夜的账，从这一趟的货舱和口粮里扣：停港补给债；转分批移交的另一笔"));
+                Is.EqualTo("赤盐那夜的账，从这一趟的货舱和口粮里扣：停港补给债（三天口粮）；转分批移交的另一笔（一天口粮）"));
             Assert.That(M09BerthTableView.RouteCostRow(
                     M07RouteCostFlags.PierRepairAndInjuryCost | M07RouteCostFlags.FallbackTransferCost, false),
                 Is.EqualTo("Red Salt's bill, taken from this run's hold and rations: " +
-                    "pier repairs and care for the wounded; the extra cost of switching to batched handover"));
+                    "pier repairs, the wounded (1 berth); batched handover (1 day's food)"));
 
             int all = 0;
             foreach (var (flag, _) in RouteCostKeys) all |= (int)flag;
@@ -740,8 +740,12 @@ namespace Rpg.Tests.Editor
                         RpgUiLocalization.Get("m09.berth_table.route_costs.heading", language),
                         string.Join(separator, expected))), costs.ToString());
                     Assert.That(row, Does.Not.Contain("\n"), "One ledger row.");
-                    Assert.That(System.Text.RegularExpressions.Regex.IsMatch(row, "[0-9０-９]"), Is.False,
-                        "The ledger names costs; it invents no numbers.");
+                    // Amounts appear only in each cost's own bracket (provisional
+                    // berths and rations, SCENE_SCRIPT_M09 暂定细节).
+                    string outsideAmounts = System.Text.RegularExpressions.Regex.Replace(
+                        row, @"\([^)]*\)|（[^）]*）", string.Empty);
+                    Assert.That(System.Text.RegularExpressions.Regex.IsMatch(outsideAmounts, "[0-9０-９]"), Is.False,
+                        "The ledger invents no numbers outside each cost's amount.");
                 }
                 Assert.That(M09BerthTableView.RouteCostRow((M07RouteCostFlags)(1 << 5), zh), Is.Empty,
                     "Unknown bits are not a cost the table can name.");

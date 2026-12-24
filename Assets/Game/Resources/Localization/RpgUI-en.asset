@@ -12435,23 +12435,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270443
-    m_Localized: "harbor supply debt"
+    m_Localized: "supply debt (3 days' food)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270444
-    m_Localized: "lost freight and cargo space"
+    m_Localized: "lost freight (2 berths)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270445
-    m_Localized: "pump overhaul and shift wages"
+    m_Localized: "pump overhaul and wages (2 days' food)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270446
-    m_Localized: "pier repairs and care for the wounded"
+    m_Localized: "pier repairs, the wounded (1 berth)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270447
-    m_Localized: "the extra cost of switching to batched handover"
+    m_Localized: "batched handover (1 day's food)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270448
@@ -13540,6 +13540,30 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 8305431582631498
     m_Localized: "He turns to look at another young man in the crowd, then at the old woman leaning on her cane, and says nothing.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8373298383156713
+    m_Localized: "The first round of homecomings ends here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6370289059620516
+    m_Localized: "Before she lays out the next boat's plan, Shen Li turns to Uncle Liang's line and keeps her finger on it.\nShen Li: \"Once we were ashore, did you ask him where he wants to go?\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5940521430724655
+    m_Localized: "I'll go and ask him now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8494229588463263
+    m_Localized: "He's aboard. He's safe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6599749652544598
+    m_Localized: "You find Uncle Liang on the quay, sitting on a bollard. You sit down beside him and ask where he wants to go. He talks for a long time, and you write it into the book line by line. The line where you took him aboard by force stays in the book too."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6920659714752127
+    m_Localized: "Shen Li looks at you for a while, then lays out the next boat's plan and points to the line for Olin's family.\nShen Li: \"I promised Olin back in Chiyan. Every name is written out here, line by line. Qi Que and Olin will fetch them by this list, and nobody gets left behind.\"\nShe pushes the book across to you, her hand still flat on it.\nShen Li: \"I'm not going with you next run. I'm going back to the workshop. The day you ask a person where they want to go before you take them, come and find me.\""
     m_Metadata:
       m_Items: []
   references:
