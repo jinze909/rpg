@@ -740,8 +740,12 @@ namespace Rpg.Tests.Editor
                         RpgUiLocalization.Get("m09.berth_table.route_costs.heading", language),
                         string.Join(separator, expected))), costs.ToString());
                     Assert.That(row, Does.Not.Contain("\n"), "One ledger row.");
-                    Assert.That(System.Text.RegularExpressions.Regex.IsMatch(row, "[0-9０-９]"), Is.False,
-                        "The ledger names costs; it invents no numbers.");
+                    // Amounts appear only in each cost's own bracket (provisional
+                    // berths and rations, SCENE_SCRIPT_M09 暂定细节).
+                    string outsideAmounts = System.Text.RegularExpressions.Regex.Replace(
+                        row, @"\([^)]*\)|（[^）]*）", string.Empty);
+                    Assert.That(System.Text.RegularExpressions.Regex.IsMatch(outsideAmounts, "[0-9０-９]"), Is.False,
+                        "The ledger invents no numbers outside each cost's amount.");
                 }
                 Assert.That(M09BerthTableView.RouteCostRow((M07RouteCostFlags)(1 << 5), zh), Is.Empty,
                     "Unknown bits are not a cost the table can name.");
