@@ -411,7 +411,7 @@ namespace Rpg.Tests.Editor
                                     Assert.That(labels[i].preferredHeight,
                                         Is.LessThanOrEqualTo(labels[i].rectTransform.rect.height + 0.5f), at);
                             }
-                            if (lang == RpgUiLocalization.Chinese && aspect < 0.5f && aspect > 0.45f &&
+                            if (lang == RpgUiLocalization.Chinese && aspect < 0.5f &&
                                 tab == ReturnStoryLedgerTab.MainStory)
                             {
                                 RpgFrameCapture.CaptureOverlayCanvasAt(landing.Summary.GetComponentInParent<Canvas>(),
