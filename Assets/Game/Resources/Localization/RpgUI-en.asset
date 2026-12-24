@@ -13603,19 +13603,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5177829478024608
-    m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"I picked a name for myself.\"\nXiaoqi: \"My name is Qing. The sky has no lid. When it isn't raining, it's qing. Clear.\"\nHe bends down and puts the wrench away in his tool bag. The name is one he chose himself."
+    m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"I picked a name for myself.\""
     m_Metadata:
       m_Items: []
   - m_Id: 4717124868768163
-    m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"I said all the words you gave me out loud. None of them was mine.\"\nXiaoqi: \"My name is Qing. The sky has no lid. When it isn't raining, it's qing. Clear.\"\nHe bends down and puts the wrench away in his tool bag. The name is one he chose himself."
+    m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"I said all the words you gave me out loud. None of them was mine.\""
     m_Metadata:
       m_Items: []
   - m_Id: 8820482443533261
-    m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"You said to tell you once I'd decided. I've decided.\"\nXiaoqi: \"My name is Qing. The sky has no lid. When it isn't raining, it's qing. Clear.\"\nHe bends down and puts the wrench away in his tool bag. The name is one he chose himself."
+    m_Localized: "Out of the yard there is no roof over anyone's head. Xiaoqi straightens up and looks at the sky for a long while, then turns to you.\nXiaoqi: \"You said to tell you once I'd decided. I've decided.\""
     m_Metadata:
       m_Items: []
   - m_Id: 4987959716414447
     m_Localized: "Qing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6622694043527187
+    m_Localized: "Xiaoqi: \"My name is Qing. The sky has no lid. When it isn't raining, it's qing. Clear.\"\nHe bends down and puts the wrench away in his tool bag. The name is one he chose himself."
     m_Metadata:
       m_Items: []
   references:

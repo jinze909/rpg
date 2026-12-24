@@ -22,7 +22,7 @@ namespace Rpg.Tests.Editor
             string keys = M14StraitArrival.CastOffBodyKeys(Reader(values));
             Assert.That(keys, Is.EqualTo(RpgStoryChoiceCardView.JoinBodyKeys(
                 M14StraitArrival.AyuanHumsKey, M14StraitArrival.XiaoqiPumpKey,
-                M14StraitArrival.XiaoqiNamesHimselfKey)));
+                M14StraitArrival.XiaoqiNamesHimselfKey, M14StraitArrival.XiaoqiSaysTheNameKey)));
 
             string zh = RpgUiLocalization.Get(M14StraitArrival.AyuanHumsKey, RpgUiLocalization.Chinese) +
                 RpgUiLocalization.Get(M14StraitArrival.XiaoqiPumpKey, RpgUiLocalization.Chinese);
@@ -67,7 +67,9 @@ namespace Rpg.Tests.Editor
             StringAssert.Contains("我想好了。", RpgUiLocalization.Get(
                 M14StraitArrival.XiaoqiNamesHimselfAfterNoRushKey, RpgUiLocalization.Chinese));
             StringAssert.Contains("名字是他自己起的。", RpgUiLocalization.Get(
-                M14StraitArrival.XiaoqiNamesHimselfKey, RpgUiLocalization.Chinese));
+                M14StraitArrival.XiaoqiSaysTheNameKey, RpgUiLocalization.Chinese));
+            Assert.That(M14StraitArrival.CastOffPages(Reader(values))[3],
+                Is.EqualTo(M14StraitArrival.XiaoqiSaysTheNameKey));
 
             var noShen = M13DepartureRiskHostTests.CompanionFacts(1, 0, 1, (int)M09RuiyaOutcome.Rescued);
             M14FinalPassageTests.SeedM13Departure(noShen, M13ApproachRoute.RouteASupervisedCivilian, safetyPrepComplete: true);
@@ -87,7 +89,7 @@ namespace Rpg.Tests.Editor
             Assert.That(M14StraitArrival.CastOffPages(Reader(values)), Is.EqualTo(new[]
             {
                 M14StraitArrival.AyuanHumsKey, M14StraitArrival.XiaoqiPumpKey,
-                M14StraitArrival.XiaoqiNamesHimselfKey
+                M14StraitArrival.XiaoqiNamesHimselfKey, M14StraitArrival.XiaoqiSaysTheNameKey
             }));
             Assert.That(M14StraitArrival.CastOffPages(null), Is.Empty);
         }
@@ -109,7 +111,8 @@ namespace Rpg.Tests.Editor
                     foreach (var (key, page) in new[]
                              {
                                  (M14StraitArrival.AyuanHumsKey, "ayuan"), (M14StraitArrival.XiaoqiPumpKey, "xiaoqi"),
-                                 (M14StraitArrival.XiaoqiNamesHimselfAfterAdviceKey, "xiaoqi-name")
+                                 (M14StraitArrival.XiaoqiNamesHimselfAfterAdviceKey, "xiaoqi-name"),
+                                 (M14StraitArrival.XiaoqiSaysTheNameKey, "xiaoqi-qing")
                              })
                     {
                         card = new RpgStoryChoiceCardView(root.transform, "m14.landing.heading", key,

@@ -660,7 +660,7 @@ namespace Rpg.Tests.Editor
         internal static void SailOutOfTheYard(RpgStoryChoiceCardView card)
         {
             // One page per yard line, then the approach on the same card.
-            for (int page = 0; page < 3; page++)
+            for (int page = 0; page < 4; page++)
             {
                 if (card.BodyKey != M14StraitArrival.AyuanHumsKey &&
                     card.BodyKey != M14StraitArrival.XiaoqiPumpKey &&

@@ -54,6 +54,7 @@ namespace Rpg.Runtime
         public const string XiaoqiNamesHimselfAfterAdviceKey = "m14.landing.xiaoqi_name.after_advice";
         public const string XiaoqiNamesHimselfAfterNoRushKey = "m14.landing.xiaoqi_name.after_no_rush";
         public const string XiaoqiNameWordKey = "m14.landing.xiaoqi_name.word";
+        public const string XiaoqiSaysTheNameKey = "m14.landing.xiaoqi_name.qing";
 
         /// <summary>
         /// The name Xiaoqi chose for himself (provisional, 暂定待 John 确认),
@@ -88,6 +89,7 @@ namespace Rpg.Runtime
             {
                 keys.Add(XiaoqiPumpKey);
                 keys.Add(XiaoqiNamePageKey(read));
+                keys.Add(XiaoqiSaysTheNameKey);
             }
             return keys.ToArray();
         }
