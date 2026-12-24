@@ -12903,7 +12903,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6700193260171973
-    m_Localized: "下一行是第三旅一营三班，班长郝烈等十二人。\n郝烈从人群里站出来，没有等念第二遍。\n郝烈：“第三班，报数！”\n十二个声音一个接一个报上来。\n报数的人里，有一个是郑沅。\n郝烈：“到齐。”\n"
+    m_Localized: "报数的人里有一个是郑沅，他用的是自己的本名。\n"
     m_Metadata:
       m_Items: []
   - m_Id: 5986752099760320
@@ -13528,6 +13528,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7263320133258768
     m_Localized: "沈砾拍了拍二号泵的机壳。\n沈砾：“图纸都在这儿，结构不难。”\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7822028247634207
+    m_Localized: "最前排坐着一位老妇人，就是那个每月都来用袖子擦碑的人。她没有站起来，她把手按在膝盖上，按了很久。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8305431582631498
+    m_Localized: "他转头去看人群里的另一个年轻人，又看看那位拄着拐的老妇人，一个字也没有说。\n"
     m_Metadata:
       m_Items: []
   references:

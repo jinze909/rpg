@@ -30,13 +30,29 @@ namespace Rpg.Tests.Editor
         public void PardonedSquadCountsOffAllPresent()
         {
             AssertScene(RC05Resolution.CivilianPardon, true,
-                rollCall: new[] { "郝烈：“第三班，报数！”", "报数的人里，有一个是郑沅。", "郝烈：“到齐。”" },
-                absent: new[] { "仍在山中" },
+                rollCall: new[] { "郝烈：“第三班，报数！”", "郝烈：“到齐。”",
+                    "她没有站起来，她把手按在膝盖上，按了很久。", "报数的人里有一个是郑沅，他用的是自己的本名。" },
+                absent: new[] { "仍在山中", "拄着拐的老妇人，一个字也没有说" },
                 stele: "郝烈蹲在她旁边", capture: "m15-third-squad");
             AssertScene(RC05Resolution.CivilianPardon, false,
-                rollCall: new[] { "郝烈：“到齐。”" },
+                rollCall: new[] { "郝烈：“到齐。”", "按了很久" },
                 absent: new[] { "郑沅", "仍在山中" },
                 stele: "郝烈蹲在她旁边", capture: null);
+        }
+
+        [Test]
+        public void ZhengYuanLooksAtShiLengAndTheOldWomanWhenRc02AdoptedHim()
+        {
+            AssertScene(RC05Resolution.CivilianPardon, true,
+                rollCall: new[] { "报数的人里有一个是郑沅，他用的是自己的本名。",
+                    "他转头去看人群里的另一个年轻人，又看看那位拄着拐的老妇人，一个字也没有说。",
+                    "石棱：“在。”" },
+                absent: new[] { "仍在山中" },
+                stele: "郝烈蹲在她旁边", capture: null, shiLeng: RC02Resolution.AdoptAsShiLeng);
+            AssertScene(RC05Resolution.CivilianPardon, false,
+                rollCall: new[] { "石棱：“在。”" },
+                absent: new[] { "郑沅" },
+                stele: "郝烈蹲在她旁边", capture: null, shiLeng: RC02Resolution.AdoptAsShiLeng);
         }
 
         [Test]
@@ -44,7 +60,7 @@ namespace Rpg.Tests.Editor
         {
             AssertScene(RC05Resolution.ContinueSmuggling, true,
                 rollCall: new[] { "仍在山中" },
-                absent: new[] { "到齐", "报数", "郑沅" },
+                absent: new[] { "到齐", "报数", "郑沅", "按了很久" },
                 stele: "每个月都来擦一次", capture: null);
             AssertScene(RC05Resolution.EnlistUnderLuJun, false,
                 rollCall: new string[0],
@@ -53,7 +69,7 @@ namespace Rpg.Tests.Editor
         }
 
         private static void AssertScene(RC05Resolution? resolution, bool zhengYuan, string[] rollCall,
-            string[] absent, string stele, string capture)
+            string[] absent, string stele, string capture, RC02Resolution? shiLeng = null)
         {
             var root = new GameObject("M15 third squad");
             string language = RpgUiLocalization.Language;
@@ -62,7 +78,8 @@ namespace Rpg.Tests.Editor
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 var session = new M15FinalRollCallSession(
-                    false, 2, null, 0, null, false, false, resolution, zhengYuan);
+                    false, 2, null, 0, null, false, false, resolution, zhengYuan,
+                    shiLengResolution: shiLeng);
                 view = new M15FinalRollCallView(root.transform, session, (r, i, s) => { });
                 view.HanQiaoReaderButton.onClick.Invoke();
                 string zh = view.Pager.FullText;
@@ -70,6 +87,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(zh, Does.Contain(line), resolution?.ToString());
                 foreach (string line in absent)
                     Assert.That(zh, Does.Not.Contain(line), resolution?.ToString());
+                // Script order: all present, then his mother, then Zheng Yuan.
+                for (int i = 1; i < rollCall.Length; i++)
+                    Assert.That(zh.IndexOf(rollCall[i - 1], StringComparison.Ordinal),
+                        Is.LessThan(zh.IndexOf(rollCall[i], StringComparison.Ordinal)), rollCall[i]);
                 if (resolution == RC05Resolution.CivilianPardon)
                     Assert.That(zh.IndexOf("到齐", StringComparison.Ordinal),
                         Is.LessThan(zh.IndexOf("下次", StringComparison.Ordinal)));
@@ -86,6 +107,7 @@ namespace Rpg.Tests.Editor
                     RpgFrameCapture.CaptureStoryCanvas(canvas, capture + "-zh");
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                     Assert.That(view.Pager.FullText, Does.Contain("Hao Lie: \"All present.\""));
+                    Assert.That(view.Pager.FullText, Does.Contain("answering to his own name"));
                     while (view.Pager.HasMorePages && !view.Pager.CurrentPage.Contains("All present"))
                     {
                         view.Pager.RevealPage();

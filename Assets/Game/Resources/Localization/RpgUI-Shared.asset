@@ -13531,6 +13531,14 @@ MonoBehaviour:
     m_Key: rc03.baiji_mine.step.shen_li_drawings
     m_Metadata:
       m_Items: []
+  - m_Id: 7822028247634207
+    m_Key: m15.final_roll_call.rollcall.third_squad_mother
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8305431582631498
+    m_Key: m15.final_roll_call.rollcall.third_squad_zheng_yuan_looks
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -490,12 +490,26 @@ namespace Rpg.Runtime
         // RC-05: the third squad's line comes up on the roster. All twelve
         // answer only when they actually came down; those who stayed on the
         // mountain cannot shout across it, so their line is noted instead.
+        // SCENE_SCRIPT_M15 三: after "all present", Hao Lie's mother in the
+        // front row; then Zheng Yuan, verified, among them under his own name
+        // (RC-02 六·M15: he answers once, inside the count, and is not read
+        // again). When RC-02 adopted Shi Leng, Zheng Yuan looks at him and at
+        // the old woman with the cane, and says nothing.
         private string ThirdSquadRollCallLine(bool zh)
         {
             if (session.ThirdSquadPresent)
-                return Copy(session.ZhengYuanVerified
-                    ? "m15.final_roll_call.rollcall.third_squad_zheng_yuan"
-                    : "m15.final_roll_call.rollcall.third_squad", zh);
+            {
+                string text = Copy("m15.final_roll_call.rollcall.third_squad", zh);
+                if (session.KnowsHaoLiesMother)
+                    text += Copy("m15.final_roll_call.rollcall.third_squad_mother", zh);
+                if (session.ZhengYuanVerified)
+                {
+                    text += Copy("m15.final_roll_call.rollcall.third_squad_zheng_yuan", zh);
+                    if (session.ShiLengResolution == RC02Resolution.AdoptAsShiLeng)
+                        text += Copy("m15.final_roll_call.rollcall.third_squad_zheng_yuan_looks", zh);
+                }
+                return text;
+            }
             if (session.ThirdSquadResolution == RC05Resolution.ContinueSmuggling)
                 return Copy("m15.final_roll_call.rollcall.third_squad_mountain", zh);
             return string.Empty;
