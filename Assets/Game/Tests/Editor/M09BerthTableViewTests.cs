@@ -711,11 +711,11 @@ namespace Rpg.Tests.Editor
         {
             Assert.That(M09BerthTableView.RouteCostRow(
                     M07RouteCostFlags.HarborSupplyDebt | M07RouteCostFlags.FallbackTransferCost, true),
-                Is.EqualTo("赤盐那夜的账，从这一趟的货舱和口粮里扣：停港补给债；转分批移交的另一笔"));
+                Is.EqualTo("赤盐那夜的账，从这一趟的货舱和口粮里扣：停港补给债（三天口粮）；转分批移交的另一笔（一天口粮）"));
             Assert.That(M09BerthTableView.RouteCostRow(
                     M07RouteCostFlags.PierRepairAndInjuryCost | M07RouteCostFlags.FallbackTransferCost, false),
                 Is.EqualTo("Red Salt's bill, taken from this run's hold and rations: " +
-                    "pier repairs and care for the wounded; the extra cost of switching to batched handover"));
+                    "pier repairs, the wounded (1 berth); batched handover (1 day's food)"));
 
             int all = 0;
             foreach (var (flag, _) in RouteCostKeys) all |= (int)flag;
