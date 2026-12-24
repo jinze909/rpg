@@ -352,6 +352,93 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void LandingReportNightCardAndLedgerGrowWhereTheyFit()
+        {
+            var root = new GameObject("text size scene panels test");
+            string language = RpgUiLocalization.Language;
+            var views = new List<IDisposable>();
+            int grew = 0;
+            using (new TextSizeSetting(false))
+            {
+                try
+                {
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(lang);
+                        foreach (IDisposable old in views)
+                            old.Dispose();
+                        views.Clear();
+                        var landing = new M05LandingCheckView(root.transform,
+                            new M05LandingReport(3, 8, true, true), _ => { });
+                        var night = new M08NightTownCardView(root.transform,
+                            M08LinchaoNightTown.RestTitleKey, M08LinchaoNightTown.RestBodyKey, () => { });
+                        var values = new Dictionary<string, int>();
+                        Assert.That(ReturnStoryLedger.TryBuildSnapshot(
+                            k => values.TryGetValue(k, out int v) ? v : 0,
+                            out ReturnStoryProgressSnapshot snapshot), Is.True);
+                        var ledger = new ReturnStoryLedgerView(root.transform, snapshot);
+                        views.Add(landing);
+                        views.Add(night);
+                        views.Add(ledger);
+
+                        foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
+                        foreach (ReturnStoryLedgerTab tab in Enum.GetValues(typeof(ReturnStoryLedgerTab)))
+                        {
+                            landing.LayoutForViewportAspect(aspect);
+                            night.LayoutForViewportAspect(aspect);
+                            ledger.LayoutForViewportAspect(aspect);
+                            ledger.SelectTab(tab);
+                            Canvas.ForceUpdateCanvases();
+                            var labels = new[] { landing.Summary, night.Body, ledger.Body };
+                            int[] standard = labels.Select(DrawnSize).ToArray();
+
+                            RpgTextSize.SetLarge(true);
+                            Canvas.ForceUpdateCanvases();
+                            for (int i = 0; i < labels.Length; i++)
+                            {
+                                string at = lang + " " + aspect + " " + tab + " label " + i;
+                                var cjk = (RpgCjkText)labels[i];
+                                Assert.That(cjk.FollowsTextSize, Is.True, at);
+                                int large = DrawnSize(labels[i]);
+                                Assert.That(large, Is.GreaterThanOrEqualTo(standard[i]), at);
+                                Assert.That(large, Is.LessThanOrEqualTo(RpgTextSize.Scale(standard[i]) + 1), at);
+                                if (large > standard[i])
+                                    grew++;
+                                Assert.That(cjk.DrawnText.Replace("\n", string.Empty),
+                                    Is.EqualTo(labels[i].text.Replace("\n", string.Empty)), at);
+                                if (!labels[i].resizeTextForBestFit)
+                                    Assert.That(labels[i].preferredHeight,
+                                        Is.LessThanOrEqualTo(labels[i].rectTransform.rect.height + 0.5f), at);
+                            }
+                            if (lang == RpgUiLocalization.Chinese && aspect < 0.5f &&
+                                tab == ReturnStoryLedgerTab.MainStory)
+                            {
+                                RpgFrameCapture.CaptureOverlayCanvasAt(landing.Summary.GetComponentInParent<Canvas>(),
+                                    "m05-landing-text-size-large-zh-320x800", 320, 800);
+                                RpgFrameCapture.CaptureOverlayCanvasAt(ledger.Body.GetComponentInParent<Canvas>(),
+                                    "story-ledger-text-size-large-zh-320x800", 320, 800);
+                            }
+
+                            RpgTextSize.SetLarge(false);
+                            Canvas.ForceUpdateCanvases();
+                            for (int i = 0; i < labels.Length; i++)
+                                Assert.That(DrawnSize(labels[i]), Is.EqualTo(standard[i]),
+                                    "Back at " + lang + " " + aspect + " " + tab + " label " + i);
+                        }
+                    }
+                    Assert.That(grew, Is.GreaterThan(0), "Large text grows the panels that have room.");
+                }
+                finally
+                {
+                    foreach (IDisposable view in views)
+                        view.Dispose();
+                    RpgUiLocalization.SetLanguage(language);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         // The size a label is drawn at: best fit's choice, else its font size.
         private static int DrawnSize(Text label)
         {

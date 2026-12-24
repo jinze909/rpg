@@ -72,6 +72,8 @@ namespace Rpg.Runtime
             body = RpgUiTheme.CreateLabel(panel, 16, Vector2.zero, Vector2.zero, ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // The player's large text size grows the card where it fits.
+            RpgCjkText.FollowTextSize(body);
             // Best fit treats an unbroken run of Chinese as one word and
             // shrinks it onto a single line; the body wraps at its set size.
             body.resizeTextForBestFit = false;
