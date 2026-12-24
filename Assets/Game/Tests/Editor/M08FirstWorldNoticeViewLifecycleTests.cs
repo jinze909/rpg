@@ -354,6 +354,106 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // Provisional (暂定，待 John 确认): the evening page after a forced
+        // M07 boarding. Shen Li's question about Uncle Liang with its two
+        // answers, her parting words, and the visit to Uncle Liang must read
+        // whole, above their buttons, in every layout and both languages.
+        [Test]
+        public void LiangEveningPagesReadWholeAboveTheirButtonsInEnglish() => AssertLiangEveningLayouts(false);
+
+        [Test]
+        public void LiangEveningPagesReadWholeAboveTheirButtonsInChinese() => AssertLiangEveningLayouts(true);
+
+        private static void AssertLiangEveningLayouts(bool chinese)
+        {
+            string savedLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+                string suffix = chinese ? "-zh" : "-en";
+                foreach (string state in new[] { "question", "split", "asked" })
+                {
+                    var root = new GameObject("M08 Liang evening " + state);
+                    M08FirstWorldNoticeView view = null;
+                    try
+                    {
+                        view = new M08FirstWorldNoticeView(root.transform, () => true,
+                            shenContinuesTogether: true, askAboutLiang: true);
+                        if (state == "split")
+                            view.KeepAboardButton.onClick.Invoke();
+                        else if (state == "asked")
+                            view.AskLiangButton.onClick.Invoke();
+                        Assert.That(view.EveningPending, Is.True, state);
+                        Assert.That(view.LiangQuestionPending, Is.EqualTo(state == "question"), state);
+                        Canvas canvas = view.Heading.GetComponentInParent<Canvas>();
+                        Text askLabel = view.AskLiangButton.GetComponentInChildren<Text>();
+                        Text keepLabel = view.KeepAboardButton.GetComponentInChildren<Text>();
+                        Button[] buttons = state == "question"
+                            ? new[] { view.AskLiangButton, view.KeepAboardButton }
+                            : new[] { view.AskLiangButton };
+
+                        foreach (var (width, height, layout) in new[]
+                                 {
+                                     (320, 800, "portrait"), (320, 568, "short-portrait"), (960, 540, "legacy-layout")
+                                 })
+                        {
+                            view.LayoutForViewportAspect((float)width / height);
+                            Canvas.ForceUpdateCanvases();
+                            string context = state + " " + layout + suffix;
+                            Assert.That(view.KeepAboardButton.gameObject.activeSelf,
+                                Is.EqualTo(state == "question"), context);
+
+                            // The page's own words end above every button, and the
+                            // two answers never overlap each other.
+                            RectTransform eveningRect = view.Evening.rectTransform;
+                            float eveningTop = eveningRect.anchoredPosition.y + eveningRect.rect.height / 2f;
+                            float textBottom = view.Evening.resizeTextForBestFit
+                                ? eveningRect.anchoredPosition.y - eveningRect.rect.height / 2f
+                                : eveningTop - view.Evening.preferredHeight;
+                            Assert.That(view.Evening.resizeTextForBestFit ||
+                                view.Evening.preferredHeight <= eveningRect.rect.height, Is.True,
+                                context + ": the page fits its text box at full size.");
+                            var boxes = new List<Rect>();
+                            foreach (Button button in buttons)
+                            {
+                                var rect = (RectTransform)button.transform;
+                                float top = rect.anchoredPosition.y + rect.rect.height / 2f;
+                                Assert.That(top, Is.LessThan(textBottom), context + ": " + button.name);
+                                Assert.That(rect.anchoredPosition.y - rect.rect.height / 2f,
+                                    Is.GreaterThan(-view.Panel.rect.height / 2f), context + ": " + button.name);
+                                boxes.Add(new Rect(rect.anchoredPosition - rect.rect.size / 2f, rect.rect.size));
+                            }
+                            if (boxes.Count == 2)
+                                Assert.That(boxes[0].Overlaps(boxes[1]), Is.False, context + ": the answers overlap.");
+
+                            var labels = new List<(Text, int, string)>
+                            {
+                                (view.Heading, layout == "legacy-layout" ? 7 : 9, "Heading"),
+                                (view.Evening, layout == "legacy-layout" ? 7 : 8, "Evening"),
+                                (askLabel, layout == "legacy-layout" ? 6 : 8, "AskLiangLabel")
+                            };
+                            if (state == "question")
+                                labels.Add((keepLabel, layout == "legacy-layout" ? 6 : 8, "KeepAboardLabel"));
+                            AssertNativePortraitRender(canvas, buttons, labels.ToArray(),
+                                viewportWidth: width, viewportHeight: height,
+                                minTouchPx: layout == "short-portrait" ? 43.5f : 2f);
+                            RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                "m08-liang-" + state + "-" + layout + suffix, width, height);
+                        }
+                    }
+                    finally
+                    {
+                        view?.Dispose();
+                        UnityEngine.Object.DestroyImmediate(root);
+                    }
+                }
+            }
+            finally
+            {
+                RpgUiLocalization.SetLanguage(savedLanguage);
+            }
+        }
+
         private static void AssertNativePortraitRender(
             Canvas canvas,
             Button[] controls,
