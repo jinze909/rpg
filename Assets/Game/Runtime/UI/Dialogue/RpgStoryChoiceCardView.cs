@@ -334,6 +334,92 @@ namespace Rpg.Runtime
         /// </summary>
         public const char BodyKeySeparator = '|';
 
+        /// <summary>The label of the button that turns to the next page.</summary>
+        public const string NextPageLabelKey = "ui.story_card.next_page";
+
+        // Every layout the card takes: landscape and portrait (tall and
+        // short portrait share the portrait body box).
+        private static readonly float[] PageFitAspects = { 16f / 9f, 320f / 800f, 320f / 568f };
+
+        /// <summary>
+        /// Groups body keys, in order, into as few pages as fit whole in every
+        /// layout this card takes, so a long composed body (several
+        /// side stories' lines on one card) is turned through rather than cut
+        /// off. A key that alone does not fit still gets a page of its own.
+        /// </summary>
+        public string[] PackBodyPages(params string[] keys)
+        {
+            if (keys == null || keys.Length == 0)
+                return Array.Empty<string>();
+            if (disposed || IsDestroyedExternally() || body.font == null)
+                return new[] { JoinBodyKeys(keys) };
+            float restore = layoutAspect > 0f ? layoutAspect
+                : (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height);
+            var pages = new System.Collections.Generic.List<string>();
+            var current = new System.Collections.Generic.List<string>();
+            try
+            {
+                foreach (string key in keys)
+                {
+                    current.Add(key);
+                    if (current.Count > 1 && !FitsEveryLayout(JoinBodyKeys(current.ToArray())))
+                    {
+                        current.RemoveAt(current.Count - 1);
+                        pages.Add(JoinBodyKeys(current.ToArray()));
+                        current.Clear();
+                        current.Add(key);
+                    }
+                }
+                pages.Add(JoinBodyKeys(current.ToArray()));
+            }
+            finally
+            {
+                portraitLayout = null;
+                LayoutPanel(restore);
+                ApplyBodyText();
+            }
+            return pages.ToArray();
+        }
+
+        private bool FitsEveryLayout(string composedKey)
+        {
+            string raw = BodyCopy(composedKey);
+            foreach (float aspect in PageFitAspects)
+            {
+                portraitLayout = null;
+                LayoutPanel(aspect);
+                Vector2 size = body.rectTransform.rect.size;
+                var generator = new TextGenerator();
+                string wrapped = RpgDialoguePager.WrapChineseKinsoku(raw, generator,
+                    body.GetGenerationSettings(size));
+                float height = generator.GetPreferredHeight(wrapped,
+                    body.GetGenerationSettings(new Vector2(size.x, 0f))) / Mathf.Max(0.0001f, body.pixelsPerUnit);
+                if (height > size.y + 0.5f)
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Shows the pages one after another on this card, each turned with a
+        /// "Go on" button; the last page carries the given choice.
+        /// </summary>
+        public void ShowPages(string[] pages, string lastLabelKey, Action lastAct)
+        {
+            if (pages == null || pages.Length == 0 || string.IsNullOrEmpty(lastLabelKey) || lastAct == null)
+                return;
+            ShowPage(pages, 0, lastLabelKey, lastAct);
+        }
+
+        private void ShowPage(string[] pages, int index, string lastLabelKey, Action lastAct)
+        {
+            if (index >= pages.Length - 1)
+                ShowOutcome(pages[pages.Length - 1], lastLabelKey, lastAct);
+            else
+                ShowOutcome(pages[index], NextPageLabelKey,
+                    () => ShowPage(pages, index + 1, lastLabelKey, lastAct));
+        }
+
         public static string JoinBodyKeys(params string[] keys) =>
             string.Join(BodyKeySeparator.ToString(), keys);
 

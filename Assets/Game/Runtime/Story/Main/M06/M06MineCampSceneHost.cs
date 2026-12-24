@@ -668,8 +668,13 @@ namespace Rpg.Runtime
                 dockEveCard = new RpgStoryChoiceCardView(parent, "m13.dock_eve.heading",
                     M12BridgeTruthAftermath.BodyKeys(getInt), true,
                     ("m13.dock_eve.continue", () => ShowDockEveCall(visit)));
-                // Several lines after the willing-knowers ledger.
+                // Several lines after the willing-knowers ledger, turned
+                // through in pages when together they would not fit.
                 dockEveCard.Tall = dockEveCard.BodyKey.IndexOf(RpgStoryChoiceCardView.BodyKeySeparator) >= 0;
+                string[] evePages = dockEveCard.PackBodyPages(
+                    dockEveCard.BodyKey.Split(RpgStoryChoiceCardView.BodyKeySeparator));
+                if (evePages.Length > 1)
+                    dockEveCard.ShowPages(evePages, "m13.dock_eve.continue", () => ShowDockEveCall(visit));
                 RpgInputAdapter.SetUiContext();
                 return true;
             }
@@ -958,8 +963,14 @@ namespace Rpg.Runtime
                 banquetSeating = true;
                 banquetCard = new RpgStoryChoiceCardView(parent, "m15.banquet.heading",
                     M15BanquetGuests.BodyKey(getInt), (M15BanquetGuests.SeatLabelKey, () => TakeBanquetSeat()));
-                // Up to four lines of guests (ST-05, the ticket, Tao Ji).
+                // Up to five lines of guests (ST-05, the ticket or playbill,
+                // the lamps, the bathhouse, Tao Ji): turned through in pages
+                // when together they would not fit the card.
                 banquetCard.Tall = true;
+                string[] guestPages = banquetCard.PackBodyPages(
+                    banquetCard.BodyKey.Split(RpgStoryChoiceCardView.BodyKeySeparator));
+                if (guestPages.Length > 1)
+                    banquetCard.ShowPages(guestPages, M15BanquetGuests.SeatLabelKey, () => TakeBanquetSeat());
                 RpgInputAdapter.SetUiContext();
                 return true;
             }

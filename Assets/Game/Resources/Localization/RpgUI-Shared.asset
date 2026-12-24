@@ -13563,6 +13563,10 @@ MonoBehaviour:
     m_Key: m08.world_notice.split
     m_Metadata:
       m_Items: []
+  - m_Id: 6054904563525740
+    m_Key: ui.story_card.next_page
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

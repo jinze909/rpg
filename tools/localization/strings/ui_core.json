@@ -25,6 +25,7 @@
   "ui.title.checkpoint.none": {"en": "No saved checkpoint", "zh": "暂无存档"},
   "ui.title.checkpoint.confirm_load": {"en": "Confirm load", "zh": "确认读取存档"},
   "ui.title.checkpoint.load": {"en": "Load checkpoint", "zh": "读取检查点"},
+  "ui.story_card.next_page": {"en": "Go on", "zh": "继续"},
   "ui.title.continue": {"en": "Continue", "zh": "继续"},
   "ui.title.continue_finished": {"en": "Revisit the voyage", "zh": "回看旅程"},
   "ui.title.start_over.message": {"en": "Your previous voyage progress is cleared now; your saved checkpoint is kept. Start over?", "zh": "旧航次进度会立即清除，已存的检查点保留。仍要从头开始吗？"},

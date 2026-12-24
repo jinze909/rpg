@@ -13566,6 +13566,10 @@ MonoBehaviour:
     m_Localized: "Shen Li looks at you for a while, then lays out the next boat's plan and points to the line for Olin's family.\nShen Li: \"I promised Olin back in Chiyan. Every name is written out here, line by line. Qi Que and Olin will fetch them by this list, and nobody gets left behind.\"\nShe pushes the book across to you, her hand still flat on it.\nShen Li: \"I'm not going with you next run. I'm going back to the workshop. The day you ask a person where they want to go before you take them, come and find me.\""
     m_Metadata:
       m_Items: []
+  - m_Id: 6054904563525740
+    m_Localized: "Go on"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

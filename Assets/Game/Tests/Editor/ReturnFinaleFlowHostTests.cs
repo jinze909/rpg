@@ -477,7 +477,7 @@ namespace Rpg.Tests.Editor
                     ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out resumed), Is.True);
                 var card = resumed.ActiveDockEveCard;
                 Assert.That(card, Is.Not.Null);
-                card.Choice(0).onClick.Invoke(); // after the bell tower: continue
+                TurnToDockEveCall(card); // after the bell tower: continue, page by page
                 card.Choice(0).onClick.Invoke(); // call everyone to the boatyard
                 var m13 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM13Host;
                 var view = m13?.ActiveView;
@@ -562,13 +562,14 @@ namespace Rpg.Tests.Editor
                 Assert.That(card, Is.Not.Null, "After the bell tower the story goes on to the boatyard, not to the ledger.");
                 Assert.That(card.Heading.text, Does.Contain("出发前夜"));
                 // The willing-knowers ledger: what the table did after the choice.
-                string after = card.Body.text.Replace("\n", "");
+                // Read across the pages the card turns through when the lines
+                // do not fit together.
+                string after = TurnToDockEveCall(card);
                 Assert.That(after, Does.Contain("在页眉写上日期"));
                 Assert.That(after, Does.Contain("围裙的那只手，慢慢松开了"));
                 Assert.That(after.Contains("又回去守船了"), Is.EqualTo(shenCame));
                 Assert.That(after, Does.Contain("天亮以前"));
                 Assert.That(after, Does.Not.Contain("船坞"));
-                card.Choice(0).onClick.Invoke();
                 Assert.That(resumed.ActiveDockEveCard, Is.SameAs(card));
                 Assert.That(card.Body.text.Replace("\n", ""), Does.Contain("船坞"));
                 Assert.That(resumed.ActiveCampaignEntry.TryOpenNextMainStoryStage(), Is.False,
@@ -640,6 +641,22 @@ namespace Rpg.Tests.Editor
         // SCENE_SCRIPT_M13 三: when A Yuan or Xiaoqi has a line as the boats
         // leave the yard, the weigh-anchor card shows it first; Go On turns
         // the same card to the approach.
+        // Presses through the after-the-bell-tower pages to the boatyard call
+        // and returns what those pages said.
+        internal static string TurnToDockEveCall(RpgStoryChoiceCardView card)
+        {
+            string read = string.Empty;
+            for (int page = 0; page < 6 && card.BodyKey != "m13.dock_eve.body"; page++)
+            {
+                read += card.Body.text.Replace("\n", "");
+                Assert.That(card.Choice(0).IsInteractable(), Is.True);
+                card.Choice(0).onClick.Invoke();
+                Assert.That(card.IsDisposed, Is.False, "The same card turns to the boatyard call.");
+            }
+            Assert.That(card.BodyKey, Is.EqualTo("m13.dock_eve.body"));
+            return read;
+        }
+
         internal static void SailOutOfTheYard(RpgStoryChoiceCardView card)
         {
             // One page per yard line, then the approach on the same card.

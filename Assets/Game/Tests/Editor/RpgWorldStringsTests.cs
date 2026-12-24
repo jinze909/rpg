@@ -2294,6 +2294,7 @@ namespace Rpg.Tests.Editor
             "ui.title.checkpoint.none",
             "ui.title.checkpoint.confirm_load",
             "ui.title.checkpoint.load",
+            "ui.story_card.next_page",
             "ui.title.continue",
             "ui.title.start_over.message",
             "ui.title.start_over.confirm",
