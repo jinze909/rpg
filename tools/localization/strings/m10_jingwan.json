@@ -159,6 +159,14 @@
     "en": "It matches. Yi Lei picks up her seal.\nMiner: \"That line on the roll. Could you change it too?\"\nYi Lei: \"I can't change that line. I can write down that you arrived today.\"",
     "zh": "对上了。伊蕾拿起印章。\n矿工：“名册上那一行，劳驾也改一改。”\n伊蕾：“那一行我改不了。我只能写下你今天到了。”"
   },
+  "m10.jingwan.bench.oulin_tag": {
+    "en": "Oulin picks up the tag plate and turns it over to look at the wear. \"That's a Red Salt tag.\"",
+    "zh": "欧林拿起那块工号牌，翻到背面看了看磨痕：“是赤盐的牌子。”"
+  },
+  "m10.jingwan.bench.shen_manifest": {
+    "en": "Shen Li checks the ship's manifest at the other end. \"A manifest knows berths, not people.\"",
+    "zh": "沈砾在另一头对船单：“船单只认铺位，不认人。”"
+  },
   "m10.jingwan.hall.locked": {
     "en": "Yi Lei: \"The name isn't matched yet. You'd walk in empty-handed.\"",
     "zh": "伊蕾：“名字还没对上，进去也是空手。”"

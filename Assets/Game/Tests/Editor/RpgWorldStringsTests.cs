@@ -554,6 +554,8 @@ namespace Rpg.Tests.Editor
             "m10.jingwan.bench.camp_tag",
             "m10.jingwan.bench.miner_mismatch",
             "m10.jingwan.bench.miner_matched",
+            "m10.jingwan.bench.oulin_tag",
+            "m10.jingwan.bench.shen_manifest",
             "m10.jingwan.hall.locked",
             "m10.jingwan.hall.intake_open",
             "m10.jingwan.hall.theater_open",
