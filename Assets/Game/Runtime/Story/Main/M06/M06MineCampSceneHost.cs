@@ -465,6 +465,8 @@ namespace Rpg.Runtime
                 M14LuJunPresentAtPass = () => strait?.LuJunPresentAtPass == true,
                 // M15 opens only once the fleet is home at Linchao.
                 CeremonyReady = () => homecoming?.CeremonyReady == true,
+                // Xiaoqi's own name, told on deck as the boats left the yard.
+                XiaoqiCustomName = () => M14StraitArrival.ChosenXiaoqiName(getInt),
                 // M16 opens once the player stays in Linchao and steps out;
                 // Shen Li and the closing line come from saved choices.
                 AtLinchaoAfternoon = () => afternoon?.AtLinchaoAfternoon == true,

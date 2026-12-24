@@ -242,7 +242,7 @@ namespace Rpg.Runtime
         public string FormatXiaoqiRollCallEntry(bool zh)
         {
             if (XiaoqiHasCustomName)
-                return XiaoqiCustomName;
+                return M14StraitArrival.XiaoqiNameIn(XiaoqiCustomName, zh);
             return zh ? "七十二（未起名）" : "#72 (unnamed)";
         }
 
