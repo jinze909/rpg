@@ -13519,6 +13519,18 @@ MonoBehaviour:
     m_Key: m14.landing.cast_off_go
     m_Metadata:
       m_Items: []
+  - m_Id: 8878292460971153
+    m_Key: m09.east_shore.before.shipwright_shen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8306886206112337
+    m_Key: m09.east_shore.before.shipwright_paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7263320133258768
+    m_Key: rc03.baiji_mine.step.shen_li_drawings
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

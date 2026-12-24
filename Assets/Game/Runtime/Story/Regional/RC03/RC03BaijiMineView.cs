@@ -58,14 +58,21 @@ namespace Rpg.Runtime
         public Button StayOneYearButton => bottomButtons[2];
         public bool IsDisposed => disposed || CanvasDestroyed();
 
+        // SCENE_SCRIPT_RC03 四·改会章: Shen Li pats the pump's casing
+        // ("the drawings are all here") only while she still travels with
+        // you (M08 division: continuing together).
+        private readonly bool shenLiAlongside;
+
         public RC03BaijiMineView(
             Transform parent,
             RC03BaijiMineSession session,
             Func<bool> diagramMatchedAtPumpTwo,
             Func<bool> successorTrainingConfirmed,
             Func<bool> lanRuoWillingToStayOneYear,
-            Action<RC03Resolution> onResolutionSubmitted)
+            Action<RC03Resolution> onResolutionSubmitted,
+            bool shenLiAlongside = false)
         {
+            this.shenLiAlongside = shenLiAlongside;
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.diagramMatchedAtPumpTwo = diagramMatchedAtPumpTwo ??
@@ -362,15 +369,19 @@ namespace Rpg.Runtime
                         ? Copy("rc03.baiji_mine.step.diagram_copy", zh)
                         : Copy("rc03.baiji_mine.step.diagram_old", zh);
                 case 1:
-                    return worked
-                        ? Copy("rc03.baiji_mine.step.train_worked", zh)
-                        : Copy("rc03.baiji_mine.step.train_failed", zh);
+                    return TrainingStepText(worked, shenLiAlongside, zh);
                 default:
                     return worked
                         ? Copy("rc03.baiji_mine.step.stay_agreed", zh)
                         : Copy("rc03.baiji_mine.step.stay_declined", zh);
             }
         }
+
+        internal static string TrainingStepText(bool worked, bool shenLiAlongside, bool zh) =>
+            worked
+                ? (shenLiAlongside ? Copy("rc03.baiji_mine.step.shen_li_drawings", zh) : string.Empty) +
+                    Copy("rc03.baiji_mine.step.train_worked", zh)
+                : Copy("rc03.baiji_mine.step.train_failed", zh);
 
         private static void Show(Button button, Text label, string text, bool interactable)
         {

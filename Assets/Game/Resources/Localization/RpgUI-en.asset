@@ -13522,6 +13522,18 @@ MonoBehaviour:
     m_Localized: "Go on"
     m_Metadata:
       m_Items: []
+  - m_Id: 8878292460971153
+    m_Localized: "First you went to the shipwright, a man with a big voice. Shen Li had sent you to him. He took one look at the hold and asked for a free overhaul. Shen Li did not even stop to think.\nShen Li: \"I'll stay two days and teach your apprentice. That covers the overhaul.\"\nThe shipwright clapped her on the shoulder, and the next day he came aboard with timber. A few narrow bunks appeared along both sides of the hold.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8306886206112337
+    m_Localized: "First you went to the shipwright, a man with a big voice. He took one look at the hold and quoted his yard's rate, and you paid it in full.\nThe next day he came aboard with timber. A few narrow bunks appeared along both sides of the hold.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7263320133258768
+    m_Localized: "Shen Li pats the casing of pump two.\nShen Li: \"The drawings are all here. It's not a hard build.\"\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

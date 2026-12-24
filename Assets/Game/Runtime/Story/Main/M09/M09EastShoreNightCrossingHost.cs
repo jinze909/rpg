@@ -135,6 +135,10 @@ namespace Rpg.Runtime
             bool qiQueGaveUpCargoRun =
                 M09BerthTableFacts.TryRead(getInt, out M09BerthTableRecord? table) && table.HasValue &&
                 (table.Value.Exchanges & M09BerthExchangeFlags.QiQueCargoVoyage) != 0;
+            M09ShipwrightRecap shipwrightRecap = table.HasValue &&
+                (table.Value.Exchanges & M09BerthExchangeFlags.ShipwrightExtraBerths) != 0
+                    ? (table.Value.ShipwrightFeePaid ? M09ShipwrightRecap.FeePaid : M09ShipwrightRecap.ShenLiTaught)
+                    : M09ShipwrightRecap.None;
             openedArrivalSequence = arrivalSequence;
             openedAvailableBerths = berths;
             openedHouseholdSize = household;
@@ -146,7 +150,8 @@ namespace Rpg.Runtime
                 TryVerifyActualBoarding,
                 HandleCompleted,
                 shenLiPresent,
-                qiQueGaveUpCargoRun);
+                qiQueGaveUpCargoRun,
+                shipwrightRecap);
             return true;
         }
 

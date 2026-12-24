@@ -4,6 +4,14 @@ using UnityEngine.UI;
 
 namespace Rpg.Runtime
 {
+    /// <summary>How the shipwright's extra berths were paid for, if taken.</summary>
+    public enum M09ShipwrightRecap
+    {
+        None = 0,
+        ShenLiTaught = 1,
+        FeePaid = 2
+    }
+
     /// <summary>
     /// Bottom-safe UGUI interaction for the authored M09 night approach.
     /// The host supplies the household size observed at roll call and an
@@ -30,6 +38,11 @@ namespace Rpg.Runtime
         // the pastry, why she kept quiet and the afternoon on the quay with
         // the crew open the night run when her cargo voyage was given up.
         private readonly bool qiQueGaveUpCargoRun;
+        // SCENE_SCRIPT_M09 二·修船匠加铺: when the berth table took the
+        // shipwright's extra berths, the night run first recalls how they
+        // were paid for: Shen Li staying two days to teach his apprentice,
+        // or, when she had gone her own way, his fee paid at the yard's rate.
+        private readonly M09ShipwrightRecap shipwrightRecap;
         private readonly Func<int, bool> confirmActuallyBoarded;
         private Action<M09EastShoreNightCrossingSession> onCompleted;
         private bool portraitLayout;
@@ -53,6 +66,13 @@ namespace Rpg.Runtime
         public Button FinishButton => finishButton;
         public bool IsDisposed => disposed || CanvasDestroyed();
 
+        internal static string ShipwrightRecapText(M09ShipwrightRecap recap, bool zh) =>
+            recap == M09ShipwrightRecap.ShenLiTaught
+                ? Copy("m09.east_shore.before.shipwright_shen", zh)
+                : recap == M09ShipwrightRecap.FeePaid
+                    ? Copy("m09.east_shore.before.shipwright_paid", zh)
+                    : string.Empty;
+
         public M09EastShoreNightCrossingView(
             Transform parent,
             M09EastShoreNightCrossingSession session,
@@ -60,7 +80,8 @@ namespace Rpg.Runtime
             Func<int, bool> confirmActuallyBoarded,
             Action<M09EastShoreNightCrossingSession> onCompleted,
             bool shenLiPresentAtJetty = false,
-            bool qiQueGaveUpCargoRun = false)
+            bool qiQueGaveUpCargoRun = false,
+            M09ShipwrightRecap shipwrightRecap = M09ShipwrightRecap.None)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -72,6 +93,7 @@ namespace Rpg.Runtime
             this.observedHouseholdSize = observedHouseholdSize;
             this.shenLiPresentAtJetty = shenLiPresentAtJetty;
             this.qiQueGaveUpCargoRun = qiQueGaveUpCargoRun;
+            this.shipwrightRecap = shipwrightRecap;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M09 east shore night ferry canvas", 139).gameObject;
 
@@ -277,7 +299,8 @@ namespace Rpg.Runtime
             switch (session.Stage)
             {
                 case M09NightCrossingStage.FogApproach:
-                    body.text = (qiQueGaveUpCargoRun
+                    body.text = ShipwrightRecapText(shipwrightRecap, zh) +
+                        (qiQueGaveUpCargoRun
                             ? Copy("m09.east_shore.before.qi_que", zh) : string.Empty) +
                         Copy("m09.east_shore.fog.body", zh) +
                         // BANTER_LINES 航行与雾·夜航: only on her own boat.
