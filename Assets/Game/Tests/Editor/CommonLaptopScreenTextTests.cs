@@ -118,6 +118,82 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // Scene pages are drawn by the dialogue pager: the M15 final roll
+        // call opens on the most crowded pages (#3401). Every page of its
+        // opening is drawn at the laptop scales with no closing mark opening
+        // a line, every character kept and the page inside its box.
+        [Test]
+        public void TheFinalRollCallPagesKeepClosingMarksOffLineStartsOnLaptopScreens()
+        {
+            string language = RpgUiLocalization.Language;
+            float speed = RpgDialoguePager.CharactersPerSecond;
+            var root = new GameObject("Laptop screen pager fixture");
+            M15FinalRollCallView view = null;
+            try
+            {
+                RpgDialoguePager.CharactersPerSecond = 0f;
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    view?.Dispose();
+                    var session = new M15FinalRollCallSession(false, consentedVerifiedNamesCount: 4);
+                    view = new M15FinalRollCallView(root.transform, session, (_, __, ___) => { });
+                    view.LayoutForViewportAspect(16f / 9f);
+                    Canvas canvas = view.Panel.GetComponentInParent<Canvas>();
+                    RpgDialoguePager pager = view.Pager;
+                    pager.RevealPage();
+                    int pages = pager.PageCount;
+                    Assert.That(pages, Is.GreaterThan(0));
+                    for (int page = 0; page < pages; page++)
+                    {
+                        Assert.That(pager.PageIndex, Is.EqualTo(page));
+                        foreach (var (width, height) in Screens)
+                        {
+                            float scale = Mathf.Min(width / (float)RpgUiTheme.ReferenceWidth,
+                                height / (float)RpgUiTheme.ReferenceHeight);
+                            float previous = canvas.scaleFactor;
+                            SetScaleAndRedraw(canvas, scale);
+                            pager.RevealPage();
+                            Canvas.ForceUpdateCanvases();
+                            string context = $"{suffix} page {page + 1}/{pages} {width}x{height} (scale {scale:0.###})";
+                            Text pageText = pager.PageText;
+                            string drawn = pageText.text;
+                            Assert.That(drawn.Replace("\n", string.Empty),
+                                Is.EqualTo(pager.CurrentPage.Replace("\n", string.Empty)), context);
+                            TextGenerator lines = pageText.cachedTextGenerator;
+                            for (int i = 1; i < lines.lineCount; i++)
+                            {
+                                int start = lines.lines[i].startCharIdx;
+                                if (start <= 0 || start >= drawn.Length || drawn[start - 1] == '\n')
+                                    continue;
+                                Assert.That(Closing.IndexOf(drawn[start]), Is.LessThan(0),
+                                    $"{context} line {i} opens with '{drawn[start]}': {drawn}");
+                            }
+                            Assert.That(pageText.preferredHeight,
+                                Is.LessThanOrEqualTo(pageText.rectTransform.rect.height + 0.5f), context);
+                            SetScaleAndRedraw(canvas, previous);
+                            if (page == 0 && (width == 1366 || width == 1536))
+                                RpgFrameCapture.CaptureOverlayCanvasAt(canvas,
+                                    $"laptop-m15-roll-call-p1-{suffix}-{width}x{height}", width, height);
+                        }
+                        if (page + 1 < pages)
+                        {
+                            pager.Continue();
+                            pager.RevealPage();
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                view?.Dispose();
+                Object.DestroyImmediate(root);
+                RpgDialoguePager.CharactersPerSecond = speed;
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
         // Setting the scale alone leaves the labels' last meshes (from the
         // previous scale or capture) in place in an edit-mode test; redraw
         // every graphic so each label's lines are the ones at this scale.
