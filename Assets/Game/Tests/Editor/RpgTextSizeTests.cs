@@ -533,6 +533,114 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void LargeTextKeepsClosingMarksOffLineStartsAndFitsOnLaptopScreens()
+        {
+            const string closing = "，。！？、；：）】》〉」』〕］｝”’…—";
+            var screens = new[] { (1280, 720), (1366, 768), (1536, 864), (1600, 900) };
+            var root = new GameObject("Large text laptop scales fixture");
+            string language = RpgUiLocalization.Language;
+            var views = new List<IDisposable>();
+            using (new TextSizeSetting(true))
+            {
+                try
+                {
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(lang);
+                        string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                        foreach (IDisposable old in views)
+                            old.Dispose();
+                        views.Clear();
+
+                        var m10 = new M10WorldNoticeThreeView(root.transform, () => true);
+                        var m08 = new M08FirstWorldNoticeView(root.transform, () => true);
+                        var berth = new M09BerthTableView(root.transform,
+                            new M09BerthTableSession(shenLiPresent: true, officialRegistrationEffective: false), _ => { });
+                        var landing = new M05LandingCheckView(root.transform,
+                            new M05LandingReport(3, 8, true, true), _ => { });
+                        views.Add(m10);
+                        views.Add(m08);
+                        views.Add(berth);
+                        views.Add(landing);
+                        m10.LayoutForViewportAspect(16f / 9f);
+                        m08.LayoutForViewportAspect(16f / 9f);
+                        berth.LayoutForViewportAspect(16f / 9f);
+                        landing.LayoutForViewportAspect(16f / 9f);
+
+                        var canvases = new[]
+                        {
+                            m10.Notice.GetComponentInParent<Canvas>(),
+                            m08.Notice.GetComponentInParent<Canvas>(),
+                            berth.Summary.GetComponentInParent<Canvas>(),
+                            landing.Summary.GetComponentInParent<Canvas>()
+                        };
+
+                        foreach (Canvas canvas in canvases)
+                        {
+                            float previous = canvas.scaleFactor;
+                            SetScaleAndRedraw(canvas, 1f);
+                            var fitsAtReference = new List<RpgCjkText>();
+                            foreach (RpgCjkText label in canvas.GetComponentsInChildren<RpgCjkText>())
+                            {
+                                if (!string.IsNullOrEmpty(label.text) && label.FollowsTextSize &&
+                                    !label.resizeTextForBestFit &&
+                                    label.horizontalOverflow == HorizontalWrapMode.Wrap &&
+                                    label.preferredHeight <= label.rectTransform.rect.height + 0.5f)
+                                    fitsAtReference.Add(label);
+                            }
+
+                            foreach (var (width, height) in screens)
+                            {
+                                float scale = Mathf.Min(width / (float)RpgUiTheme.ReferenceWidth,
+                                    height / (float)RpgUiTheme.ReferenceHeight);
+                                SetScaleAndRedraw(canvas, scale);
+                                string context = $"{suffix} large {canvas.name} {width}x{height} (scale {scale:0.###})";
+                                foreach (RpgCjkText label in canvas.GetComponentsInChildren<RpgCjkText>())
+                                {
+                                    if (string.IsNullOrEmpty(label.text) || !label.FollowsTextSize)
+                                        continue;
+                                    string drawn = label.DrawnText;
+                                    Assert.That(drawn.Replace("\n", string.Empty),
+                                        Is.EqualTo(label.text.Replace("\n", string.Empty)), context + " " + label.name);
+                                    TextGenerator lines = label.cachedTextGenerator;
+                                    for (int i = 1; i < lines.lineCount; i++)
+                                    {
+                                        int start = lines.lines[i].startCharIdx;
+                                        if (start <= 0 || start >= drawn.Length || drawn[start - 1] == '\n')
+                                            continue;
+                                        Assert.That(closing.IndexOf(drawn[start]), Is.LessThan(0),
+                                            $"{context} {label.name} line {i} opens with '{drawn[start]}': {drawn}");
+                                    }
+                                }
+                                foreach (RpgCjkText label in fitsAtReference)
+                                    Assert.That(label.preferredHeight,
+                                        Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                                        $"{context} '{label.text.Substring(0, Mathf.Min(24, label.text.Length))}'");
+                            }
+                            SetScaleAndRedraw(canvas, previous);
+                        }
+                    }
+                }
+                finally
+                {
+                    foreach (IDisposable view in views)
+                        view.Dispose();
+                    RpgUiLocalization.SetLanguage(language);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        private static void SetScaleAndRedraw(Canvas canvas, float scale)
+        {
+            canvas.scaleFactor = scale;
+            Canvas.ForceUpdateCanvases();
+            foreach (Graphic graphic in canvas.GetComponentsInChildren<Graphic>())
+                graphic.SetAllDirty();
+            Canvas.ForceUpdateCanvases();
+        }
+
         // The size a label is drawn at: best fit's choice, else its font size.
         private static int DrawnSize(Text label)
         {
