@@ -51,21 +51,47 @@ namespace Rpg.Tests.Editor
                     {
                         hud.LayoutForViewportAspect(aspect);
                         int expectedBase = aspect <= 0.60f ? 44 : 18;
+                        int expectedMin = aspect <= 0.60f ? 36 : 12;
                         int expectedLarge = RpgTextSize.Scale(expectedBase);
 
                         RpgTextSize.SetLarge(false);
                         Canvas.ForceUpdateCanvases();
-                        Assert.That(envLabel.DrawnFontSize, Is.EqualTo(expectedBase),
-                            $"EnvironmentLabel standard size ({lang}, aspect={aspect:F2}).");
-                        Assert.That(wpLabel.DrawnFontSize, Is.EqualTo(expectedBase),
-                            $"WaypointEconomyLabel standard size ({lang}, aspect={aspect:F2}).");
+                        int envStandard = envLabel.DrawnFontSize;
+                        int wpStandard = wpLabel.DrawnFontSize;
+                        if (lang == RpgUiLocalization.English)
+                        {
+                            Assert.That(envStandard, Is.EqualTo(expectedBase),
+                                $"EnvironmentLabel standard size ({lang}, aspect={aspect:F2}).");
+                            Assert.That(wpStandard, Is.EqualTo(expectedBase),
+                                $"WaypointEconomyLabel standard size ({lang}, aspect={aspect:F2}).");
+                        }
+                        else
+                        {
+                            // CJK punctuation hanging may lock a best-fit label to its fitted size within [min, max].
+                            Assert.That(envStandard, Is.InRange(expectedMin, expectedBase),
+                                $"EnvironmentLabel standard size ({lang}, aspect={aspect:F2}).");
+                            Assert.That(wpStandard, Is.InRange(expectedMin, expectedBase),
+                                $"WaypointEconomyLabel standard size ({lang}, aspect={aspect:F2}).");
+                        }
 
                         RpgTextSize.SetLarge(true);
                         Canvas.ForceUpdateCanvases();
-                        Assert.That(envLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
-                            $"EnvironmentLabel large size ({lang}, aspect={aspect:F2}).");
-                        Assert.That(wpLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
-                            $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
+                        int envLarge = envLabel.DrawnFontSize;
+                        int wpLarge = wpLabel.DrawnFontSize;
+                        if (lang == RpgUiLocalization.English)
+                        {
+                            Assert.That(envLarge, Is.EqualTo(expectedLarge),
+                                $"EnvironmentLabel large size ({lang}, aspect={aspect:F2}).");
+                            Assert.That(wpLarge, Is.EqualTo(expectedLarge),
+                                $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
+                        }
+                        else
+                        {
+                            Assert.That(envLarge, Is.InRange(envStandard, expectedLarge),
+                                $"EnvironmentLabel large size ({lang}, aspect={aspect:F2}).");
+                            Assert.That(wpLarge, Is.InRange(wpStandard, expectedLarge),
+                                $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
+                        }
 
                         foreach (var label in new[] { envLabel, wpLabel })
                         {
@@ -91,21 +117,22 @@ namespace Rpg.Tests.Editor
         {
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
             if (settings.resizeTextForBestFit)
-                settings.resizeTextMaxSize = label.DrawnFontSize;
+                settings.resizeTextMaxSize = RpgTextSize.Scale(label.resizeTextMaxSize);
             else
                 settings.fontSize = label.DrawnFontSize;
 
-            string drawn = RpgCjkText.DrawnTextOf(label);
-            Assert.That(label.cachedTextGenerator.Populate(drawn, settings), Is.True,
+            TextGenerator probe = null;
+            string drawn = RpgCjkText.ResolveDrawnText(label.text, settings, ref probe, out TextGenerationSettings drawnSettings);
+            Assert.That(label.cachedTextGenerator.Populate(drawn, drawnSettings), Is.True,
                 $"{label.name} must populate in large text ({lang}, aspect={aspect:F2}).");
 
             var actual = label.cachedTextGenerator;
-            var fullSettings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            var fullSettings = drawnSettings;
             float scale = fullSettings.scaleFactor > 0f ? fullSettings.scaleFactor : 1f;
             fullSettings.resizeTextForBestFit = false;
             fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
                 ? Mathf.Max(1, Mathf.RoundToInt(actual.fontSizeUsedForBestFit / scale))
-                : label.DrawnFontSize;
+                : drawnSettings.fontSize;
             fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var full = new TextGenerator())
             {
