@@ -90,7 +90,8 @@ namespace Rpg.Tests.Editor
         private static void RequireFullVisibleText(RpgCjkText label, string lang, float aspect)
         {
             var baseSettings = label.GetGenerationSettings(label.rectTransform.rect.size);
-            string drawn = RpgCjkText.ResolveDrawnText(label.text, baseSettings, out var drawnSettings);
+            TextGenerator probe = null;
+            string drawn = RpgCjkText.ResolveDrawnText(label.text, baseSettings, ref probe, out var drawnSettings);
             Assert.That(label.cachedTextGenerator.Populate(drawn, drawnSettings), Is.True,
                 $"{label.name} must populate in large text ({lang}, aspect={aspect:F2}).");
 
