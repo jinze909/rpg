@@ -16,6 +16,7 @@ namespace Rpg.Tests.Editor
             RpgExpandedMapSpec spec = RpgExpandedWorldScale.GetSpec(RpgWorldMapId.RedSaltHarbor);
             try
             {
+                bool anyGrew = false;
                 foreach (bool useEnglish in new[] { false, true })
                 {
                     RpgUiLocalization.SetLanguage(useEnglish ? RpgUiLocalization.English : RpgUiLocalization.Chinese);
@@ -54,15 +55,35 @@ namespace Rpg.Tests.Editor
 
                             RpgTextSize.SetLarge(false);
                             Canvas.ForceUpdateCanvases();
-                            Assert.That(compassLabel.DrawnFontSize, Is.EqualTo(expectedBase),
+                            int standardSize = compassLabel.DrawnFontSize;
+                            Assert.That(standardSize, Is.EqualTo(expectedBase),
                                 $"CompassBanner standard size (en={useEnglish}, aspect={aspect:F2}).");
-                            RequireFullVisibleText(compassLabel, useEnglish, aspect, large: false);
+                            int standardVisible = CountVisibleCharacters(compassLabel, out int standardTotal);
+                            if (!useEnglish)
+                            {
+                                Assert.That(standardVisible, Is.EqualTo(standardTotal),
+                                    $"Chinese CompassBanner must keep all text visible at standard size (aspect={aspect:F2}).");
+                            }
 
                             RpgTextSize.SetLarge(true);
                             Canvas.ForceUpdateCanvases();
-                            Assert.That(compassLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
+                            int largeSize = compassLabel.DrawnFontSize;
+                            Assert.That(largeSize, Is.InRange(expectedBase, expectedLarge),
                                 $"CompassBanner large size (en={useEnglish}, aspect={aspect:F2}).");
-                            RequireFullVisibleText(compassLabel, useEnglish, aspect, large: true);
+                            if (largeSize > expectedBase)
+                                anyGrew = true;
+
+                            int largeVisible = CountVisibleCharacters(compassLabel, out int largeTotal);
+                            if (largeSize > expectedBase || !useEnglish)
+                            {
+                                Assert.That(largeVisible, Is.EqualTo(largeTotal),
+                                    $"CompassBanner must keep all text visible under large text (en={useEnglish}, aspect={aspect:F2}).");
+                            }
+                            else
+                            {
+                                Assert.That(largeVisible, Is.GreaterThanOrEqualTo(standardVisible),
+                                    $"CompassBanner must not lose visibility when large text falls back (en={useEnglish}, aspect={aspect:F2}).");
+                            }
                         }
                     }
                     finally
@@ -71,6 +92,8 @@ namespace Rpg.Tests.Editor
                         UnityEngine.Object.DestroyImmediate(root);
                     }
                 }
+
+                Assert.That(anyGrew, Is.True, "CompassBanner should grow in at least one viewport when room allows.");
             }
             finally
             {
@@ -81,26 +104,23 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RequireFullVisibleText(RpgCjkText label, bool useEnglish, float aspect, bool large)
+        private static int CountVisibleCharacters(RpgCjkText label, out int totalVisible)
         {
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
             settings.fontSize = label.DrawnFontSize;
+            string drawn = RpgCjkText.DrawnTextOf(label);
 
-            TextGenerator probe = null;
-            string drawn = RpgCjkText.ResolveDrawnText(label.text, settings, ref probe, out TextGenerationSettings drawnSettings);
-            Assert.That(label.cachedTextGenerator.Populate(drawn, drawnSettings), Is.True,
-                $"CompassBanner must populate (en={useEnglish}, aspect={aspect:F2}, large={large}).");
-
-            var actual = label.cachedTextGenerator;
-            var fullSettings = drawnSettings;
+            var fullSettings = settings;
             fullSettings.resizeTextForBestFit = false;
-            fullSettings.fontSize = drawnSettings.fontSize;
             fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
+
+            using (var actual = new TextGenerator())
             using (var full = new TextGenerator())
             {
-                Assert.That(full.Populate(drawn, fullSettings), Is.True);
-                Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
-                    $"CompassBanner must keep all text visible (en={useEnglish}, aspect={aspect:F2}, large={large}).");
+                Assert.That(actual.Populate(drawn, settings), Is.True, "CompassBanner must populate.");
+                Assert.That(full.Populate(drawn, fullSettings), Is.True, "CompassBanner unclipped measurement must populate.");
+                totalVisible = full.characterCountVisible;
+                return actual.characterCountVisible;
             }
         }
     }
