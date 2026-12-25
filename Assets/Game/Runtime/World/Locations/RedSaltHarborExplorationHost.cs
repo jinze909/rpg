@@ -175,6 +175,7 @@ namespace Rpg.Runtime
                 new Vector2(236f, 30f), new Color(0.06f, 0.08f, 0.11f, 0.90f)).rectTransform;
             districtLabel = RpgUiTheme.CreateLabel(badgeRect, LandscapeHudTextSize,
                 Vector2.zero, new Vector2(224f, 24f), new Color(0.94f, 0.90f, 0.82f, 1f));
+            RpgCjkText.FollowTextSize(districtLabel);
             districtLabel.alignment = TextAnchor.MiddleCenter;
 
             // The shortcut chord and the location are separate lines so
@@ -182,6 +183,7 @@ namespace Rpg.Runtime
             promptLabel = RpgUiTheme.CreateHudPlate((RectTransform)hudCanvas.transform, "Interact prompt",
                 new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(400f, 44f), LandscapeHudTextSize,
                 RpgUiTheme.CardAccentColor, out promptBox);
+            RpgCjkText.FollowTextSize(promptLabel);
             promptRect = (RectTransform)promptBox.transform;
             promptLabel.resizeTextMinSize = 12;
 
