@@ -453,6 +453,7 @@
 - 普通文本框（#3406，2026-12-22 合入 e3fde912，候选 fa4ef73d 的 Unity ORK P0 通过）：剧情面板以外，`RpgUiTheme.CreateLabel`／`RpgUiLabels.AddLabel` 建的所有标签（告示、床位表、码头卡、HUD 等）原先只靠 UGUI 换行，按 RpgCjk 字宽估算约七分之一的中文换行以收尾标点开头。现在这些标签是 `RpgCjkText`：绘制时按实际缩放做同样的断行（不缩字、不超高时带一个字下去，否则悬挂，都不行就照旧），`Text.text` 不变。测试里按可见字数核“没有被截”的检查改为量 `RpgCjkText.DrawnTextOf(label)`。截图核对：`m01-dock-briefing-portrait-routes-zh` 原先单独一行的“””已消失。直接 `new GameObject(..., typeof(Text))` 建的四十来处文本不在此列。
 - 开引号在行末不再让整页放弃悬挂（#3411，2026-12-23 合入 f6111316，同 SHA 候选 da837224 Unity ORK P0 通过）：原先挤满的页里只要有一行以开引号或开括号结尾，`HangChineseClosingPunctuation` 就整页不处理，逗号也照样落到行首；现在那一处断行保持原样，其余收尾标点照常悬挂。测试 `RpgDialogueKinsokuTests.AnOpeningMarkAtALineEndDoesNotStopTheCommasHanging`。
 - 行末开引号挪到下一行（#3433，2026-12-23 合入 99ea7a9f，候选 e690226f Unity ORK P0 通过）：挤满的页里一行以开引号或开括号结尾时，若下一行放得下这个标点（如段末短行），就把它挪下去；下一行也满时仍保持原样。测试 `RpgDialogueKinsokuTests.AnOpeningMarkAtALineEndMovesDownWhenTheNextLineHasRoom`。
+- 挤满的剧情卡在常见笔记本分辨率下（2026-12-24，分支 `codex/pending/laptop-story-card`）：`CommonLaptopScreenTextTests.ACrowdedStoryCardKeepsClosingMarksOffLineStartsOnLaptopScreens` 把 RC-02“坡上的棚屋”这张高卡（16:9 下中文一页九行）的每一页放到 1280×720、1366×768、1536×864、1600×900 的画布缩放下，中英文核：无行以收尾标点开头、无丢字、正文不超框；截图 `laptop-rc02-same-roof-p{1,2}-{zh,en}-{1366x768,1536x864}`。由翻页器 `RpgDialoguePager` 画的挤满场景页仍只有 #3401 的单元测试覆盖。
 
 ## M07-PIERBATTLE-001 · M07 强行突围栈桥之战，未验证项与占位（2026-12-19）
 
