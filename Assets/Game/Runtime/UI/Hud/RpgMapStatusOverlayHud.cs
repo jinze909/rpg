@@ -355,6 +355,7 @@ namespace Rpg.Runtime
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.raycastTarget = false;
+            RpgCjkText.FollowTextSize(text);
             return text;
         }
     }
