@@ -54,6 +54,7 @@ namespace Rpg.Runtime
                 new Vector2(-306f, 225f), new Vector2(276f, 40f));
             districtLabel = RpgUiTheme.CreateLabel(districtPlate.transform, 18,
                 Vector2.zero, new Vector2(252f, 32f), RpgUiTheme.NameplateTextColor);
+            RpgCjkText.FollowTextSize(districtLabel);
             districtLabel.alignment = TextAnchor.MiddleCenter;
             districtPlate.gameObject.SetActive(false);
         }
