@@ -292,9 +292,55 @@ namespace Rpg.Runtime
                             }
                         }
                     }
+                    // Glyph widths round differently at other scales, so the
+                    // page's own wrap can need one more line than it was
+                    // paged for (English at 1280x720, for one). Keep the
+                    // reference line breaks then, drawn unwrapped, so no line
+                    // falls below the page.
+                    if (!renderedHangs &&
+                        renderGenerator.GetPreferredHeight(renderedText, actual) / scale > pagedSize.y + 0.5f)
+                    {
+                        string locked = BreakWhereWrapped(renderedText, renderGenerator, reference);
+                        if (locked != null)
+                        {
+                            renderedText = locked;
+                            renderedHangs = true;
+                        }
+                    }
                 }
                 return renderedText;
             }
+        }
+
+        /// <summary>
+        /// <paramref name="text"/> with a line break wherever UGUI wraps it
+        /// under <paramref name="settings"/>, to be drawn without wrapping so
+        /// it keeps those lines at any scale. Null when it is one line.
+        /// </summary>
+        internal static string BreakWhereWrapped(string text, TextGenerator generator, TextGenerationSettings settings)
+        {
+            if (string.IsNullOrEmpty(text) || generator == null || settings.generationExtents.x <= 1f)
+                return null;
+            settings.horizontalOverflow = HorizontalWrapMode.Wrap;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            generator.Populate(text, settings);
+            IList<UILineInfo> lines = generator.lines;
+            if (lines == null || lines.Count <= 1)
+                return null;
+            var result = new StringBuilder(text.Length + lines.Count);
+            int from = 0;
+            for (int i = 1; i < lines.Count; i++)
+            {
+                int start = lines[i].startCharIdx;
+                if (start <= from || start >= text.Length || text[start - 1] == '\n' || text[start - 1] == '\r')
+                    continue;
+                // A wrap at a space keeps the space at the line end, as UGUI
+                // draws it, so every character of the page is still there.
+                result.Append(text, from, start - from).Append('\n');
+                from = start;
+            }
+            result.Append(text, from, text.Length - from);
+            return result.ToString();
         }
 
         private static bool FitsRenderedPage(string candidate, TextGenerator generator,
