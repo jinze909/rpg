@@ -28,14 +28,18 @@ namespace Rpg.Tests.Editor
                 hud = new RpgMapStatusOverlayHud(root.transform);
                 Assert.IsTrue(hud.SyncFromDriver(driver));
 
-                var allLabels = root.GetComponentsInChildren<RpgCjkText>(true);
+                // The real map driver also creates canvases under this test root;
+                // scope assertions to MapStatusOverlayHud specifically.
+                Transform statusRoot = root.transform.Find("MapStatusOverlayHud");
+                Assert.IsNotNull(statusRoot, "MapStatusOverlayHud root must exist.");
+
+                var allLabels = statusRoot.GetComponentsInChildren<RpgCjkText>(true);
                 Assert.That(allLabels.Length, Is.EqualTo(3));
                 foreach (var label in allLabels)
                     Assert.That(label.FollowsTextSize, Is.True, label.name + " must follow RpgTextSize.");
 
-                var canvas = root.GetComponentInChildren<Canvas>();
-                var envLabel = canvas.transform.Find("EnvironmentStatusPanel").GetComponentInChildren<RpgCjkText>();
-                var wpLabel = canvas.transform.Find("WaypointEconomyPanel").GetComponentInChildren<RpgCjkText>();
+                var envLabel = statusRoot.Find("EnvironmentStatusPanel").GetComponentInChildren<RpgCjkText>();
+                var wpLabel = statusRoot.Find("WaypointEconomyPanel").GetComponentInChildren<RpgCjkText>();
                 Assert.IsNotNull(envLabel);
                 Assert.IsNotNull(wpLabel);
 
@@ -91,8 +95,11 @@ namespace Rpg.Tests.Editor
         {
             var actual = label.cachedTextGenerator;
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            float scale = settings.scaleFactor > 0f ? settings.scaleFactor : 1f;
             settings.resizeTextForBestFit = false;
-            settings.fontSize = actual.fontSizeUsedForBestFit > 0 ? actual.fontSizeUsedForBestFit : label.fontSize;
+            settings.fontSize = actual.fontSizeUsedForBestFit > 0
+                ? Mathf.Max(1, Mathf.RoundToInt(actual.fontSizeUsedForBestFit / scale))
+                : label.fontSize;
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var full = new TextGenerator())
             {
