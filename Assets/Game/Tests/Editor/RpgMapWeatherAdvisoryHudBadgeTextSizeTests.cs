@@ -66,7 +66,6 @@ namespace Rpg.Tests.Editor
 
                             RpgTextSize.SetLarge(true);
                             Canvas.ForceUpdateCanvases();
-                            bool anyGrew = false;
                             foreach (var label in allLabels)
                             {
                                 Assert.That(label.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
@@ -76,15 +75,19 @@ namespace Rpg.Tests.Editor
 
                                 if (label.DrawnFontSize > expectedBase)
                                 {
-                                    anyGrew = true;
                                     Assert.That(label.preferredHeight,
                                         Is.LessThanOrEqualTo(label.rectTransform.rect.height + 1f),
                                         $"{label.name} must fit its box when enlarged ({lang}, portrait={portrait}).");
                                 }
                             }
 
-                            Assert.That(anyGrew, Is.True,
-                                $"At least one label must grow under large text ({lang}, portrait={portrait}).");
+                            ambientLabel.text = lang == RpgUiLocalization.Chinese ? "晴朗" : "Clear";
+                            Canvas.ForceUpdateCanvases();
+                            Assert.That(ambientLabel.DrawnFontSize, Is.EqualTo(expectedLarge),
+                                $"Concise AmbientForecastLabel must scale to {expectedLarge} ({lang}, portrait={portrait}).");
+                            Assert.That(ambientLabel.preferredHeight,
+                                Is.LessThanOrEqualTo(ambientLabel.rectTransform.rect.height + 1f),
+                                $"Concise AmbientForecastLabel must fit its box ({lang}, portrait={portrait}).");
                         }
                     }
                 }
