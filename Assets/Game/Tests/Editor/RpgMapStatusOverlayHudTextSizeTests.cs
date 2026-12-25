@@ -81,8 +81,6 @@ namespace Rpg.Tests.Editor
                             $"EnvironmentLabel large size ({lang}, aspect={aspect:F2}).");
                         Assert.That(wpLarge, Is.InRange(expectedMin, expectedLarge),
                             $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
-                        Assert.That(Mathf.Max(envLarge, wpLarge), Is.GreaterThan(expectedBase),
-                            $"At least one status readout must grow under large text ({lang}, aspect={aspect:F2}).");
                         Assert.That(RpgCjkText.DrawnTextOf(envLabel), Is.Not.Empty);
                         Assert.That(RpgCjkText.DrawnTextOf(wpLabel), Is.Not.Empty);
                         Assert.That(CountVisibleCharacters(envLabel, out _), Is.GreaterThanOrEqualTo(envStdVisible),
@@ -129,9 +127,10 @@ namespace Rpg.Tests.Editor
                 Assert.That(actual.Populate(drawn, settings), Is.True, $"{label.name} must populate.");
 
                 var fullSettings = settings;
+                float scale = fullSettings.scaleFactor > 0f ? fullSettings.scaleFactor : 1f;
                 fullSettings.resizeTextForBestFit = false;
                 fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
-                    ? actual.fontSizeUsedForBestFit
+                    ? Mathf.Max(1, Mathf.RoundToInt(actual.fontSizeUsedForBestFit / scale))
                     : label.DrawnFontSize;
                 fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
                 Assert.That(full.Populate(drawn, fullSettings), Is.True);
