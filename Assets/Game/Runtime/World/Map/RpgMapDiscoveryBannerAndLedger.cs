@@ -248,23 +248,25 @@ namespace Rpg.Runtime
                 // Use the same bundled Chinese glyphs as the story, dock and weather HUD.
                 Font font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
 
-                var hObj = new GameObject("Headline", typeof(RectTransform), typeof(Text));
+                var hObj = new GameObject("Headline", typeof(RectTransform), typeof(RpgCjkText));
                 hObj.transform.SetParent(bannerPanel.transform, false);
-                headlineText = hObj.GetComponent<Text>();
+                headlineText = hObj.GetComponent<RpgCjkText>();
                 SetBannerTextRow(headlineText, 0.5f, 1f);
                 headlineText.font = font;
                 headlineText.fontSize = 15;
                 headlineText.alignment = TextAnchor.MiddleCenter;
                 headlineText.color = new Color(1.0f, 0.88f, 0.54f, 1f);
+                RpgCjkText.FollowTextSize(headlineText);
 
-                var sObj = new GameObject("Subtitle", typeof(RectTransform), typeof(Text));
+                var sObj = new GameObject("Subtitle", typeof(RectTransform), typeof(RpgCjkText));
                 sObj.transform.SetParent(bannerPanel.transform, false);
-                subtitleText = sObj.GetComponent<Text>();
+                subtitleText = sObj.GetComponent<RpgCjkText>();
                 SetBannerTextRow(subtitleText, 0f, 0.5f);
                 subtitleText.font = font;
                 subtitleText.fontSize = 12;
                 subtitleText.alignment = TextAnchor.MiddleCenter;
                 subtitleText.color = new Color(0.86f, 0.90f, 0.95f, 1f);
+                RpgCjkText.FollowTextSize(subtitleText);
 
                 bannerPanel.SetActive(false);
 
