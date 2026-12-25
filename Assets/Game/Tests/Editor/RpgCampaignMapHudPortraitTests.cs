@@ -90,9 +90,11 @@ namespace Rpg.Tests.Editor
         public void HudLabelsGrowWithLargeTextSizeAndStayInsideBounds()
         {
             string previousLang = RpgUiLocalization.Language;
-            RpgTextSize.Level previousSize = RpgTextSize.Current;
+            bool hadPref = PlayerPrefs.HasKey(RpgTextSize.PreferenceKey);
+            int savedPref = PlayerPrefs.GetInt(RpgTextSize.PreferenceKey, 0);
             try
             {
+                RpgTextSize.SetLarge(false);
                 using (var route = new RpgCampaignRoute(root.transform, 0, () => { }))
                 {
                     RpgCampaignMapHud hud = route.Hud;
@@ -107,7 +109,7 @@ namespace Rpg.Tests.Editor
                                 hud.LayoutForViewportAspect(aspect);
                                 int grew = 0;
 
-                                RpgTextSize.Set(RpgTextSize.Level.Standard);
+                                RpgTextSize.SetLarge(false);
                                 Canvas.ForceUpdateCanvases();
                                 var labels = hud.Canvas.GetComponentsInChildren<RpgCjkText>(false);
                                 Assert.That(labels.Length, Is.GreaterThanOrEqualTo(4),
@@ -120,7 +122,7 @@ namespace Rpg.Tests.Editor
                                     standard[i] = DrawnSize(labels[i]);
                                 }
 
-                                RpgTextSize.Set(RpgTextSize.Level.Large);
+                                RpgTextSize.SetLarge(true);
                                 Canvas.ForceUpdateCanvases();
                                 for (int i = 0; i < labels.Length; i++)
                                 {
@@ -132,6 +134,14 @@ namespace Rpg.Tests.Editor
 
                                 Assert.That(grew, Is.GreaterThan(0),
                                     $"At least one campaign map HUD label must grow in Large text size ({lang}, aspect={aspect:F2}, stop={offerStop}).");
+
+                                RpgTextSize.SetLarge(false);
+                                Canvas.ForceUpdateCanvases();
+                                for (int i = 0; i < labels.Length; i++)
+                                {
+                                    Assert.That(DrawnSize(labels[i]), Is.EqualTo(standard[i]),
+                                        $"{labels[i].name} ({lang}, aspect={aspect:F2}) must restore Standard size.");
+                                }
                             }
                         }
                     }
@@ -139,7 +149,8 @@ namespace Rpg.Tests.Editor
             }
             finally
             {
-                RpgTextSize.Set(previousSize);
+                if (hadPref) PlayerPrefs.SetInt(RpgTextSize.PreferenceKey, savedPref);
+                else PlayerPrefs.DeleteKey(RpgTextSize.PreferenceKey);
                 RpgUiLocalization.SetLanguage(previousLang);
             }
         }
@@ -149,8 +160,8 @@ namespace Rpg.Tests.Editor
             if (!label.resizeTextForBestFit) return label.DrawnFontSize;
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
             settings.resizeTextMaxSize = label.DrawnFontSize;
-            label.cachedTextGenerator.Populate(label.text, settings);
-            return label.cachedTextGenerator.fontSizeUsedForBestFit;
+            label.cachedTextGenerator.Populate(RpgCjkText.DrawnTextOf(label), settings);
+            return Mathf.RoundToInt(label.cachedTextGenerator.fontSizeUsedForBestFit / Mathf.Max(0.0001f, label.pixelsPerUnit));
         }
     }
 }
