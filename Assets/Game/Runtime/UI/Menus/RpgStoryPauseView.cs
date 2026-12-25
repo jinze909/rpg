@@ -620,7 +620,7 @@ namespace Rpg.Runtime
 
         private void OnTextSizeChanged()
         {
-            if (disposed)
+            if (disposed || logBody == null)
                 return;
             ApplyLogBodyFontSize();
             if (!IsLogOpen)

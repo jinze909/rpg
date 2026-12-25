@@ -439,6 +439,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
+
         [Test]
         public void DialogueLogFollowsTextSizeAndRepagesWithoutLosingALine()
         {
@@ -454,9 +455,9 @@ namespace Rpg.Tests.Editor
                     RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                     RpgDialogueLog.Clear();
                     var expectedLines = new List<string>();
-                    for (int i = 0; i < 12; i++)
+                    for (int i = 0; i < 24; i++)
                     {
-                        string line = "第" + (i + 1) + "条记录：外港堤岸边上的盐块堆成小山，等信的家属蹲在码头边张望。";
+                        string line = "第" + (i + 1) + "条记录：外港堤岸边上的盐块堆成小山，等信的家属蹲在码头边张望，雾灯在潮水里一明一暗地晃。";
                         expectedLines.Add(line);
                         RpgDialogueLog.Record("祁雀", line);
                     }
@@ -470,7 +471,9 @@ namespace Rpg.Tests.Editor
                     var logBody = (Text)pauseType.GetProperty("LogBody", instance).GetValue(view);
                     var layout = pauseType.GetMethod("LayoutForViewportAspect", instance);
 
+                    Canvas.ForceUpdateCanvases();
                     Find("dialogue log").onClick.Invoke();
+                    Canvas.ForceUpdateCanvases();
                     Assert.That(logBody.fontSize, Is.EqualTo(16));
                     Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(16));
 
