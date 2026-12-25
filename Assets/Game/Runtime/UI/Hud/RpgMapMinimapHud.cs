@@ -156,18 +156,22 @@ namespace Rpg.Runtime
                 compassClip = boundsObject.AddComponent<RectMask2D>();
                 compassClip.enabled = false;
 
-                var compassObj = new GameObject("CompassBanner", typeof(RectTransform), typeof(Text));
+                var compassObj = new GameObject("CompassBanner", typeof(RectTransform), typeof(RpgCjkText));
                 compassObj.transform.SetParent(compassBounds, false);
                 var compassRect = compassObj.GetComponent<RectTransform>();
                 compassRect.anchorMin = Vector2.zero;
                 compassRect.anchorMax = Vector2.one;
                 compassRect.pivot = Vector2.one;
                 compassRect.offsetMin = compassRect.offsetMax = Vector2.zero;
-                compassText = compassObj.GetComponent<Text>();
+                compassText = compassObj.GetComponent<RpgCjkText>();
                 compassText.font = RpgUiLocalization.ResolveUiTextFontOrBuiltin();
                 compassText.fontSize = 16;
+                compassText.resizeTextForBestFit = true;
+                compassText.resizeTextMinSize = 10;
+                compassText.resizeTextMaxSize = 16;
                 compassText.alignment = TextAnchor.UpperRight;
                 compassText.color = new Color(0.95f, 0.93f, 0.86f, 1f);
+                RpgCjkText.FollowTextSize(compassText);
 
                 ApplyLiveCompassLayout();
                 RefreshLandmarkPins();
@@ -248,6 +252,8 @@ namespace Rpg.Runtime
 
             portraitCompass = portrait;
             compassText.fontSize = portrait ? 44 : 16;
+            compassText.resizeTextMinSize = portrait ? 24 : 10;
+            compassText.resizeTextMaxSize = portrait ? 44 : 16;
             compassBounds.sizeDelta = portrait ? new Vector2(464f, 244f) : new Vector2(420f, 54f);
             compassClip.enabled = portrait;
         }
