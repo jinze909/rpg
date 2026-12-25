@@ -133,9 +133,10 @@ namespace Rpg.Runtime
             if (_advisoryText.fontSize == fontSize)
                 return;
 
-            _riskPillText.fontSize = fontSize;
-            _advisoryText.fontSize = fontSize;
-            _ambientForecastText.fontSize = fontSize;
+            int minFontSize = portrait ? 36 : 10;
+            SetBestFitFontSize(_riskPillText, fontSize, minFontSize);
+            SetBestFitFontSize(_advisoryText, fontSize, minFontSize);
+            SetBestFitFontSize(_ambientForecastText, fontSize, minFontSize);
             // In portrait, stack the risk, advisory and forecast in separate rows.
             // Long localized advisories must not share a narrow column with the pill.
             // Reserve 162.4 logical units for the forecast (128 required by the
@@ -346,11 +347,21 @@ namespace Rpg.Runtime
             var text = go.GetComponent<RpgCjkText>();
             text.font = font;
             text.fontSize = fontSize;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 10;
+            text.resizeTextMaxSize = fontSize;
             text.alignment = alignment;
             text.color = color;
             text.raycastTarget = false;
             RpgCjkText.FollowTextSize(text);
             return text;
+        }
+
+        private static void SetBestFitFontSize(Text label, int fontSize, int minFontSize)
+        {
+            label.fontSize = fontSize;
+            label.resizeTextMinSize = minFontSize;
+            label.resizeTextMaxSize = fontSize;
         }
     }
 }
