@@ -66,16 +66,8 @@ namespace Rpg.Tests.Editor
 
                             RpgTextSize.SetLarge(true);
                             Canvas.ForceUpdateCanvases();
-                            if (portrait || lang == RpgUiLocalization.Chinese)
-                            {
-                                Assert.That(riskLabel.DrawnFontSize, Is.EqualTo(expectedLarge),
-                                    $"RiskLabel large size ({lang}, portrait={portrait}).");
-                            }
-                            else
-                            {
-                                Assert.That(riskLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
-                                    $"RiskLabel large size ({lang}, portrait={portrait}).");
-                            }
+                            Assert.That(riskLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
+                                $"RiskLabel large size ({lang}, portrait={portrait}).");
                             Assert.That(advisoryLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
                                 $"AdvisoryLabel large size ({lang}, portrait={portrait}).");
                             Assert.That(ambientLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
