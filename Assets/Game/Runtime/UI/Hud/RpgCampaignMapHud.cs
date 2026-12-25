@@ -67,6 +67,11 @@ namespace Rpg.Runtime
                 Vector2.zero, new Vector2(216, 38), 17, out returnText);
             InvestigateButton = RpgUiTheme.CreateButton(root, "Campaign stop",
                 Vector2.zero, new Vector2(260, 38), 17, out investigateText);
+            RpgCjkText.FollowTextSize(place);
+            RpgCjkText.FollowTextSize(direction);
+            RpgCjkText.FollowTextSize(controls);
+            RpgCjkText.FollowTextSize(returnText);
+            RpgCjkText.FollowTextSize(investigateText);
             InvestigateButton.navigation = new Navigation { mode = Navigation.Mode.None };
             InvestigateButton.gameObject.SetActive(false);
             ReturnButton.navigation = new Navigation { mode = Navigation.Mode.None };
