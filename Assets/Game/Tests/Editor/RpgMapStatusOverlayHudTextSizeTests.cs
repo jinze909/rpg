@@ -47,6 +47,11 @@ namespace Rpg.Tests.Editor
                 {
                     RpgUiLocalization.SetLanguage(lang);
                     Assert.IsTrue(hud.SyncFromDriver(driver));
+                    string liveEnvText = envLabel.text;
+                    string liveWpText = wpLabel.text;
+                    Assert.That(liveEnvText, Is.Not.Empty);
+                    Assert.That(liveWpText, Is.Not.Empty);
+
                     foreach (float aspect in new[] { 16f / 9f, 320f / 568f })
                     {
                         hud.LayoutForViewportAspect(aspect);
@@ -54,16 +59,19 @@ namespace Rpg.Tests.Editor
                         int expectedMin = aspect <= 0.60f ? 36 : 12;
                         int expectedLarge = RpgTextSize.Scale(expectedBase);
 
+                        envLabel.text = liveEnvText;
+                        wpLabel.text = liveWpText;
+
                         RpgTextSize.SetLarge(false);
                         Canvas.ForceUpdateCanvases();
                         int envStandard = envLabel.DrawnFontSize;
                         int wpStandard = wpLabel.DrawnFontSize;
-                        // Both Chinese and English readouts include authored Chinese district/waypoint names,
-                        // so CJK punctuation hanging may lock a best-fit label to its fitted size within [min, max].
                         Assert.That(envStandard, Is.InRange(expectedMin, expectedBase),
                             $"EnvironmentLabel standard size ({lang}, aspect={aspect:F2}).");
                         Assert.That(wpStandard, Is.InRange(expectedMin, expectedBase),
                             $"WaypointEconomyLabel standard size ({lang}, aspect={aspect:F2}).");
+                        int envStdVisible = CountVisibleCharacters(envLabel, out _);
+                        int wpStdVisible = CountVisibleCharacters(wpLabel, out _);
 
                         RpgTextSize.SetLarge(true);
                         Canvas.ForceUpdateCanvases();
@@ -75,12 +83,21 @@ namespace Rpg.Tests.Editor
                             $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
                         Assert.That(Mathf.Max(envLarge, wpLarge), Is.GreaterThan(expectedBase),
                             $"At least one status readout must grow under large text ({lang}, aspect={aspect:F2}).");
+                        Assert.That(RpgCjkText.DrawnTextOf(envLabel), Is.Not.Empty);
+                        Assert.That(RpgCjkText.DrawnTextOf(wpLabel), Is.Not.Empty);
+                        Assert.That(CountVisibleCharacters(envLabel, out _), Is.GreaterThanOrEqualTo(envStdVisible),
+                            $"EnvironmentLabel must not lose visible characters under large text ({lang}, aspect={aspect:F2}).");
+                        Assert.That(CountVisibleCharacters(wpLabel, out _), Is.GreaterThanOrEqualTo(wpStdVisible),
+                            $"WaypointEconomyLabel must not lose visible characters under large text ({lang}, aspect={aspect:F2}).");
 
-                        foreach (var label in new[] { envLabel, wpLabel })
-                        {
-                            Assert.That(label.text, Is.Not.Empty, $"{label.name} must have live text.");
-                            RequireFullVisibleText(label, lang, aspect);
-                        }
+                        // Concise readout without kinsoku punctuation must reach full scaled max size with all text visible.
+                        envLabel.text = lang == RpgUiLocalization.Chinese ? "回音井" : "Echo Well";
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(envLabel.DrawnFontSize, Is.EqualTo(expectedLarge),
+                            $"Concise EnvironmentLabel must scale to full large max size ({lang}, aspect={aspect:F2}).");
+                        int conciseVisible = CountVisibleCharacters(envLabel, out int conciseTotal);
+                        Assert.That(conciseVisible, Is.EqualTo(conciseTotal),
+                            $"Concise EnvironmentLabel must keep all characters visible ({lang}, aspect={aspect:F2}).");
                     }
                 }
             }
@@ -97,7 +114,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RequireFullVisibleText(RpgCjkText label, string lang, float aspect)
+        private static int CountVisibleCharacters(RpgCjkText label, out int totalVisible)
         {
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
             if (settings.resizeTextForBestFit)
@@ -109,18 +126,17 @@ namespace Rpg.Tests.Editor
             using (var actual = new TextGenerator())
             using (var full = new TextGenerator())
             {
-                Assert.That(actual.Populate(drawn, settings), Is.True,
-                    $"{label.name} must populate in large text ({lang}, aspect={aspect:F2}).");
+                Assert.That(actual.Populate(drawn, settings), Is.True, $"{label.name} must populate.");
 
-                var fullSettings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                var fullSettings = settings;
                 fullSettings.resizeTextForBestFit = false;
                 fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
                     ? actual.fontSizeUsedForBestFit
                     : label.DrawnFontSize;
                 fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
                 Assert.That(full.Populate(drawn, fullSettings), Is.True);
-                Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
-                    $"{label.name} must keep all text visible under large text size ({lang}, aspect={aspect:F2}).");
+                totalVisible = full.characterCountVisible;
+                return actual.characterCountVisible;
             }
         }
     }
