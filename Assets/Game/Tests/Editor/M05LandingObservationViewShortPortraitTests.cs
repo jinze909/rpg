@@ -65,6 +65,81 @@ namespace Rpg.Tests.Editor
             VerifyShortPortraitLayout(RpgUiLocalization.English);
         }
 
+        [Test]
+        public void InstructionsAndStatusFollowPlayerTextSizeAndRestoreStandard()
+        {
+            bool hadPref = PlayerPrefs.HasKey(RpgTextSize.PreferenceKey);
+            int savedPref = PlayerPrefs.GetInt(RpgTextSize.PreferenceKey, 0);
+            string savedLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("M05 landing observation text size");
+            var values = new Dictionary<string, int>();
+            M04DepartureRecord departure = SeedCompletedCrossing(values);
+            M05LandingObservationView view = null;
+            try
+            {
+                RpgTextSize.SetLarge(false);
+                int grew = 0;
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    view?.Dispose();
+                    view = new M05LandingObservationView(
+                        root.transform, departure, Reader(values), _ => { });
+                    var instructions = (RpgCjkText)view.Instructions;
+                    var status = (RpgCjkText)view.Status;
+                    Assert.That(instructions.FollowsTextSize, Is.True, lang);
+                    Assert.That(status.FollowsTextSize, Is.True, lang);
+
+                    foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
+                    {
+                        string at = lang + " " + aspect;
+                        view.LayoutForViewportAspect(aspect);
+                        Canvas.ForceUpdateCanvases();
+                        int instrStandard = DrawnSize(instructions);
+                        int statusStandard = DrawnSize(status);
+
+                        RpgTextSize.SetLarge(true);
+                        Canvas.ForceUpdateCanvases();
+                        int instrLarge = DrawnSize(instructions);
+                        int statusLarge = DrawnSize(status);
+                        Assert.That(instrLarge, Is.GreaterThanOrEqualTo(instrStandard), "instructions " + at);
+                        Assert.That(instrLarge, Is.LessThanOrEqualTo(RpgTextSize.Scale(instrStandard) + 1), "instructions " + at);
+                        Assert.That(statusLarge, Is.GreaterThanOrEqualTo(statusStandard), "status " + at);
+                        Assert.That(statusLarge, Is.LessThanOrEqualTo(RpgTextSize.Scale(statusStandard) + 1), "status " + at);
+                        if (instrLarge > instrStandard || statusLarge > statusStandard)
+                            grew++;
+                        Assert.That(instructions.DrawnText.Replace("\n", string.Empty),
+                            Is.EqualTo(instructions.text.Replace("\n", string.Empty)), "instructions " + at);
+                        Assert.That(status.DrawnText.Replace("\n", string.Empty),
+                            Is.EqualTo(status.text.Replace("\n", string.Empty)), "status " + at);
+
+                        RpgTextSize.SetLarge(false);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(DrawnSize(instructions), Is.EqualTo(instrStandard), "instructions back " + at);
+                        Assert.That(DrawnSize(status), Is.EqualTo(statusStandard), "status back " + at);
+                    }
+                }
+                Assert.That(grew, Is.GreaterThan(0), "Large text grows landing observation copy where it has room.");
+            }
+            finally
+            {
+                view?.Dispose();
+                if (hadPref) PlayerPrefs.SetInt(RpgTextSize.PreferenceKey, savedPref);
+                else PlayerPrefs.DeleteKey(RpgTextSize.PreferenceKey);
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static int DrawnSize(Text label)
+        {
+            if (!label.resizeTextForBestFit)
+                return ((RpgCjkText)label).DrawnFontSize;
+            label.cachedTextGenerator.Populate(RpgCjkText.DrawnTextOf(label),
+                label.GetGenerationSettings(label.rectTransform.rect.size));
+            return Mathf.RoundToInt(label.cachedTextGenerator.fontSizeUsedForBestFit / Mathf.Max(0.0001f, label.pixelsPerUnit));
+        }
+
         private static void VerifyShortPortraitLayout(string language)
         {
             string savedLanguage = RpgUiLocalization.Language;
