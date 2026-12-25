@@ -265,6 +265,62 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void StoryLedgerTabsKeepClosingMarksOffLineStartsAndFitOnLaptopScreens()
+        {
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("Laptop screen story ledger fixture");
+            ReturnStoryLedgerView ledger = null;
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    ledger?.Dispose();
+                    ledger = new ReturnStoryLedgerView(root.transform, default);
+                    ledger.LayoutForViewportAspect(16f / 9f);
+                    Canvas canvas = ledger.Body.GetComponentInParent<Canvas>();
+                    foreach (ReturnStoryLedgerTab tab in new[]
+                    {
+                        ReturnStoryLedgerTab.MainStory,
+                        ReturnStoryLedgerTab.RosterCases,
+                        ReturnStoryLedgerTab.RegionalTales
+                    })
+                    {
+                        ledger.SelectTab(tab);
+                        float previous = canvas.scaleFactor;
+                        SetScaleAndRedraw(canvas, 1f);
+                        var fitsAtReference = new System.Collections.Generic.List<RpgCjkText>();
+                        foreach (RpgCjkText label in canvas.GetComponentsInChildren<RpgCjkText>())
+                            if (!string.IsNullOrEmpty(label.text) && !label.resizeTextForBestFit &&
+                                label.horizontalOverflow == HorizontalWrapMode.Wrap &&
+                                label.preferredHeight <= label.rectTransform.rect.height + 0.5f)
+                                fitsAtReference.Add(label);
+                        foreach (var (width, height) in Screens)
+                        {
+                            float scale = Mathf.Min(width / (float)RpgUiTheme.ReferenceWidth,
+                                height / (float)RpgUiTheme.ReferenceHeight);
+                            SetScaleAndRedraw(canvas, scale);
+                            string context = $"{suffix} ledger {tab} {width}x{height} (scale {scale:0.###})";
+                            AssertSharedLabelsKeepClosingMarksOffLineStarts(canvas, context);
+                            foreach (RpgCjkText label in fitsAtReference)
+                                Assert.That(label.preferredHeight,
+                                    Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                                    $"{context} '{label.text.Substring(0, Mathf.Min(24, label.text.Length))}'");
+                        }
+                        SetScaleAndRedraw(canvas, previous);
+                    }
+                }
+            }
+            finally
+            {
+                ledger?.Dispose();
+                Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
         // Setting the scale alone leaves the labels' last meshes (from the
         // previous scale or capture) in place in an edit-mode test; redraw
         // every graphic so each label's lines are the ones at this scale.
