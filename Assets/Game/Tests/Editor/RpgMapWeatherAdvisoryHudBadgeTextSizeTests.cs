@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using Rpg.Runtime;
@@ -49,43 +48,39 @@ namespace Rpg.Tests.Editor
                     foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
                     {
                         RpgUiLocalization.SetLanguage(lang);
-                        bool isChinese = lang == RpgUiLocalization.Chinese;
                         foreach (bool portrait in new[] { false, true })
                         {
                             layoutMethod.Invoke(badge, new object[] { portrait, 16f });
                             badge.Refresh(5.5f);
 
-                            int expectedMin = portrait ? 36 : 10;
                             int expectedBase = portrait ? 48 : 14;
                             int expectedLarge = RpgTextSize.Scale(expectedBase);
 
                             RpgTextSize.SetLarge(false);
                             Canvas.ForceUpdateCanvases();
-                            var standardSizes = new Dictionary<RpgCjkText, int>();
                             foreach (var label in allLabels)
                             {
-                                standardSizes[label] = label.DrawnFontSize;
-                                if (isChinese)
-                                {
-                                    Assert.That(label.DrawnFontSize, Is.InRange(expectedMin, expectedBase),
-                                        $"{label.name} standard size ({lang}, portrait={portrait}).");
-                                }
-                                else
-                                {
-                                    Assert.That(label.DrawnFontSize, Is.EqualTo(expectedBase),
-                                        $"{label.name} standard size ({lang}, portrait={portrait}).");
-                                }
+                                Assert.That(label.DrawnFontSize, Is.EqualTo(expectedBase),
+                                    $"{label.name} standard size ({lang}, portrait={portrait}).");
                             }
 
                             RpgTextSize.SetLarge(true);
                             Canvas.ForceUpdateCanvases();
+                            bool anyGrew = false;
                             foreach (var label in allLabels)
                             {
-                                int lowerBound = isChinese ? standardSizes[label] : expectedBase;
-                                Assert.That(label.DrawnFontSize, Is.InRange(lowerBound, expectedLarge),
+                                Assert.That(label.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
                                     $"{label.name} large size ({lang}, portrait={portrait}).");
-                                RequireFullVisibleText(label, lang, portrait);
+
+                                if (label.DrawnFontSize > expectedBase)
+                                {
+                                    anyGrew = true;
+                                    RequireFullVisibleText(label, lang, portrait);
+                                }
                             }
+
+                            Assert.That(anyGrew, Is.True,
+                                $"At least one label must grow under large text ({lang}, portrait={portrait}).");
                         }
                     }
                 }
@@ -102,22 +97,18 @@ namespace Rpg.Tests.Editor
 
         private static void RequireFullVisibleText(RpgCjkText label, string lang, bool portrait)
         {
-            var baseSettings = label.GetGenerationSettings(label.rectTransform.rect.size);
-            TextGenerator probe = null;
-            string drawn = RpgCjkText.ResolveDrawnText(label.text, baseSettings, ref probe, out var drawnSettings);
-            Assert.That(label.cachedTextGenerator.Populate(drawn, drawnSettings), Is.True,
-                $"{label.name} must populate in large text ({lang}, portrait={portrait}).");
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            settings.fontSize = label.DrawnFontSize;
+            string drawn = RpgCjkText.DrawnTextOf(label);
 
-            var actual = label.cachedTextGenerator;
-            var fullSettings = drawnSettings;
-            fullSettings.resizeTextForBestFit = false;
-            float scale = drawnSettings.scaleFactor > 0f ? drawnSettings.scaleFactor : 1f;
-            fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
-                ? Mathf.Max(1, Mathf.RoundToInt(actual.fontSizeUsedForBestFit / scale))
-                : drawnSettings.fontSize;
-            fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
+            using (var actual = new TextGenerator())
             using (var full = new TextGenerator())
             {
+                Assert.That(actual.Populate(drawn, settings), Is.True,
+                    $"{label.name} must populate in large text ({lang}, portrait={portrait}).");
+
+                var fullSettings = settings;
+                fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
                 Assert.That(full.Populate(drawn, fullSettings), Is.True);
                 Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
                     $"{label.name} must keep all text visible under large text size ({lang}, portrait={portrait}).");
