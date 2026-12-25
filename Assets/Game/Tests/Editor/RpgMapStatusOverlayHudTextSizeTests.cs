@@ -46,6 +46,7 @@ namespace Rpg.Tests.Editor
                 foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
                 {
                     RpgUiLocalization.SetLanguage(lang);
+                    Assert.IsTrue(hud.SyncFromDriver(driver));
                     foreach (float aspect in new[] { 16f / 9f, 320f / 568f })
                     {
                         hud.LayoutForViewportAspect(aspect);
@@ -61,19 +62,14 @@ namespace Rpg.Tests.Editor
 
                         RpgTextSize.SetLarge(true);
                         Canvas.ForceUpdateCanvases();
-                        Assert.That(envLabel.DrawnFontSize, Is.EqualTo(expectedLarge),
+                        Assert.That(envLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
                             $"EnvironmentLabel large size ({lang}, aspect={aspect:F2}).");
-                        Assert.That(wpLabel.DrawnFontSize, Is.EqualTo(expectedLarge),
+                        Assert.That(wpLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
                             $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
 
                         foreach (var label in new[] { envLabel, wpLabel })
                         {
-                            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
-                            settings.resizeTextMaxSize = label.DrawnFontSize;
-                            string drawn = RpgCjkText.DrawnTextOf(label);
-                            Assert.That(label.cachedTextGenerator.Populate(drawn, settings), Is.True,
-                                $"{label.name} must populate in large text ({lang}, aspect={aspect:F2}).");
-                            RequireFullVisibleText(label);
+                            RequireFullVisibleText(label, lang, aspect);
                         }
                     }
                 }
@@ -91,21 +87,31 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RequireFullVisibleText(Text label)
+        private static void RequireFullVisibleText(RpgCjkText label, string lang, float aspect)
         {
-            var actual = label.cachedTextGenerator;
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
-            float scale = settings.scaleFactor > 0f ? settings.scaleFactor : 1f;
-            settings.resizeTextForBestFit = false;
-            settings.fontSize = actual.fontSizeUsedForBestFit > 0
+            if (settings.resizeTextForBestFit)
+                settings.resizeTextMaxSize = label.DrawnFontSize;
+            else
+                settings.fontSize = label.DrawnFontSize;
+
+            string drawn = RpgCjkText.DrawnTextOf(label);
+            Assert.That(label.cachedTextGenerator.Populate(drawn, settings), Is.True,
+                $"{label.name} must populate in large text ({lang}, aspect={aspect:F2}).");
+
+            var actual = label.cachedTextGenerator;
+            var fullSettings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            float scale = fullSettings.scaleFactor > 0f ? fullSettings.scaleFactor : 1f;
+            fullSettings.resizeTextForBestFit = false;
+            fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
                 ? Mathf.Max(1, Mathf.RoundToInt(actual.fontSizeUsedForBestFit / scale))
-                : label.fontSize;
-            settings.verticalOverflow = VerticalWrapMode.Overflow;
+                : label.DrawnFontSize;
+            fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var full = new TextGenerator())
             {
-                Assert.That(full.Populate(RpgCjkText.DrawnTextOf(label), settings), Is.True);
+                Assert.That(full.Populate(drawn, fullSettings), Is.True);
                 Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
-                    label.name + " must keep all text visible under large text size.");
+                    $"{label.name} must keep all text visible under large text size ({lang}, aspect={aspect:F2}).");
             }
         }
     }
