@@ -194,6 +194,77 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // Fixed-size panel text (notices, the berth table, the landing
+        // report) is laid out by its own box, not paged. A label that fits
+        // its box on the reference 960x540 canvas still fits it, with every
+        // character and no closing mark at a line start, at the laptop
+        // scales, where glyph widths round differently.
+        [Test]
+        public void PanelTextThatFitsAtTheReferenceScaleFitsOnLaptopScreens()
+        {
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("Laptop screen panel fixture");
+            var views = new System.Collections.Generic.List<System.IDisposable>();
+            try
+            {
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                    foreach (System.IDisposable old in views)
+                        old.Dispose();
+                    views.Clear();
+                    var notice = new M08FirstWorldNoticeView(root.transform, () => true);
+                    var berth = new M09BerthTableView(root.transform,
+                        new M09BerthTableSession(shenLiPresent: true, officialRegistrationEffective: false), _ => { });
+                    var landing = new M05LandingCheckView(root.transform,
+                        new M05LandingReport(3, 8, true, true), _ => { });
+                    views.Add(notice);
+                    views.Add(berth);
+                    views.Add(landing);
+                    notice.LayoutForViewportAspect(16f / 9f);
+                    berth.LayoutForViewportAspect(16f / 9f);
+                    landing.LayoutForViewportAspect(16f / 9f);
+                    var canvases = new[]
+                    {
+                        notice.Notice.GetComponentInParent<Canvas>(), berth.Summary.GetComponentInParent<Canvas>(),
+                        landing.Summary.GetComponentInParent<Canvas>()
+                    };
+                    foreach (Canvas canvas in canvases)
+                    {
+                        float previous = canvas.scaleFactor;
+                        SetScaleAndRedraw(canvas, 1f);
+                        var fitsAtReference = new System.Collections.Generic.List<RpgCjkText>();
+                        foreach (RpgCjkText label in canvas.GetComponentsInChildren<RpgCjkText>())
+                            if (!string.IsNullOrEmpty(label.text) && !label.resizeTextForBestFit &&
+                                label.horizontalOverflow == HorizontalWrapMode.Wrap &&
+                                label.preferredHeight <= label.rectTransform.rect.height + 0.5f)
+                                fitsAtReference.Add(label);
+                        foreach (var (width, height) in Screens)
+                        {
+                            float scale = Mathf.Min(width / (float)RpgUiTheme.ReferenceWidth,
+                                height / (float)RpgUiTheme.ReferenceHeight);
+                            SetScaleAndRedraw(canvas, scale);
+                            string context = $"{suffix} {canvas.name} {width}x{height} (scale {scale:0.###})";
+                            AssertSharedLabelsKeepClosingMarksOffLineStarts(canvas, context);
+                            foreach (RpgCjkText label in fitsAtReference)
+                                Assert.That(label.preferredHeight,
+                                    Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                                    $"{context} '{label.text.Substring(0, Mathf.Min(24, label.text.Length))}'");
+                        }
+                        SetScaleAndRedraw(canvas, previous);
+                    }
+                }
+            }
+            finally
+            {
+                foreach (System.IDisposable view in views)
+                    view.Dispose();
+                Object.DestroyImmediate(root);
+                RpgUiLocalization.SetLanguage(language);
+            }
+        }
+
         // Setting the scale alone leaves the labels' last meshes (from the
         // previous scale or capture) in place in an edit-mode test; redraw
         // every graphic so each label's lines are the ones at this scale.
