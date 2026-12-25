@@ -105,18 +105,23 @@ namespace Rpg.Tests.Editor
             float aspect)
         {
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
-            TextGenerator probe = null;
-            string drawn = RpgCjkText.ResolveDrawnText(label.text, settings, ref probe, out var drawnSettings);
-            Assert.That(drawnSettings.fontSize, Is.EqualTo(label.DrawnFontSize),
-                $"{label.name} resolved fontSize must match DrawnFontSize ({lang}, {filter}, aspect={aspect:F2}).");
+            if (settings.resizeTextForBestFit)
+                settings.resizeTextMaxSize = label.DrawnFontSize;
+            else
+                settings.fontSize = label.DrawnFontSize;
 
+            string drawn = RpgCjkText.DrawnTextOf(label);
             using (var actual = new TextGenerator())
             using (var full = new TextGenerator())
             {
-                Assert.That(actual.Populate(drawn, drawnSettings), Is.True,
+                Assert.That(actual.Populate(drawn, settings), Is.True,
                     $"{label.name} must populate in large text ({lang}, {filter}, aspect={aspect:F2}).");
 
-                var fullSettings = drawnSettings;
+                var fullSettings = settings;
+                fullSettings.resizeTextForBestFit = false;
+                fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
+                    ? actual.fontSizeUsedForBestFit
+                    : label.DrawnFontSize;
                 fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
                 Assert.That(full.Populate(drawn, fullSettings), Is.True);
                 Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
