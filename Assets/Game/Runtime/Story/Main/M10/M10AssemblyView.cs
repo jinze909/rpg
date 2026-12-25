@@ -324,8 +324,14 @@ namespace Rpg.Runtime
                     heading.text = Copy("m10.assembly.title.bell_tower", zh);
                     if (!session.BellTowerSeizureHeard)
                     {
-                        body.text = RegionalEchoes(readFacts, zh) +
-                            Copy("m10.assembly.bell_tower.sailor_arrives", zh);
+                        string echoes = RegionalEchoes(readFacts, zh);
+                        // The news from the roads comes in at the contract
+                        // table, not from Huilan: keep the table's heading
+                        // over it, and over the sailor who bursts in while
+                        // the ink is still wet.
+                        if (echoes.Length > 0)
+                            heading.text = Copy("m10.assembly.title.supply_contract", zh);
+                        body.text = echoes + Copy("m10.assembly.bell_tower.sailor_arrives", zh);
                         ShowChoice(0, Copy("m10.assembly.choice.slow_down", zh));
                         shouldFocus = true;
                     }

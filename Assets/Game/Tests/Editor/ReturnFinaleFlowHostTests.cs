@@ -1209,15 +1209,15 @@ namespace Rpg.Tests.Editor
         }
 
         // Through the saved M14 passage: the fleet is due home to Linchao.
-        internal static Dictionary<string, int> SeedThroughM14()
+        internal static Dictionary<string, int> SeedThroughM14(bool shenCame = true)
         {
             var facts = new Dictionary<string, int>();
             SeedThroughM09(facts);
             Func<string, int> read = Reader(facts);
             Action<string, int> write = (key, value) => facts[key] = value;
             WriteM03Camp(write, M03LuConfession.NotAsked, M03SecrecyAnswer.NotTriggered);
-            RecordM10AndM11(read, write, true);
-            RecordM12(read, write, true);
+            RecordM10AndM11(read, write, shenCame);
+            RecordM12(read, write, shenCame);
             RecordM13RouteA(read, write);
             RecordM14RouteA(read, write);
             return facts;
