@@ -118,6 +118,7 @@ namespace Rpg.Runtime
             instructions = RpgUiTheme.CreateLabel(authored, 16,
                 new Vector2(0f, 163f), new Vector2(840f, 52f));
             instructions.alignment = TextAnchor.MiddleCenter;
+            RpgCjkText.FollowTextSize(instructions);
 
             crewLabel = RpgUiTheme.CreateLabel(authored, 18,
                 new Vector2(-285f, 91f), new Vector2(310f, 38f));
@@ -162,6 +163,7 @@ namespace Rpg.Runtime
             status = RpgUiTheme.CreateLabel(authored, 15,
                 new Vector2(0f, -145f), new Vector2(840f, 34f));
             status.alignment = TextAnchor.MiddleCenter;
+            RpgCjkText.FollowTextSize(status);
             confirmButton = RpgUiTheme.CreateButton(authored,
                 "M05 confirm actual arrival", new Vector2(0f, -207f),
                 new Vector2(300f, 44f), 18, out confirmLabel);
