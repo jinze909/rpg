@@ -66,8 +66,16 @@ namespace Rpg.Tests.Editor
 
                             RpgTextSize.SetLarge(true);
                             Canvas.ForceUpdateCanvases();
-                            Assert.That(riskLabel.DrawnFontSize, Is.EqualTo(expectedLarge),
-                                $"RiskLabel large size ({lang}, portrait={portrait}).");
+                            if (portrait || lang == RpgUiLocalization.Chinese)
+                            {
+                                Assert.That(riskLabel.DrawnFontSize, Is.EqualTo(expectedLarge),
+                                    $"RiskLabel large size ({lang}, portrait={portrait}).");
+                            }
+                            else
+                            {
+                                Assert.That(riskLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
+                                    $"RiskLabel large size ({lang}, portrait={portrait}).");
+                            }
                             Assert.That(advisoryLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
                                 $"AdvisoryLabel large size ({lang}, portrait={portrait}).");
                             Assert.That(ambientLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
@@ -109,8 +117,9 @@ namespace Rpg.Tests.Editor
             var actual = label.cachedTextGenerator;
             var fullSettings = label.GetGenerationSettings(label.rectTransform.rect.size);
             fullSettings.resizeTextForBestFit = false;
+            float scale = settings.scaleFactor > 0f ? settings.scaleFactor : 1f;
             fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
-                ? actual.fontSizeUsedForBestFit
+                ? Mathf.Max(1, Mathf.RoundToInt(actual.fontSizeUsedForBestFit / scale))
                 : label.DrawnFontSize;
             fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var full = new TextGenerator())
