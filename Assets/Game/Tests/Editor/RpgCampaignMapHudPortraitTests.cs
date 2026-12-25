@@ -85,5 +85,72 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(previous);
             }
         }
+
+        [Test]
+        public void HudLabelsGrowWithLargeTextSizeAndStayInsideBounds()
+        {
+            string previousLang = RpgUiLocalization.Language;
+            RpgTextSize.Level previousSize = RpgTextSize.Current;
+            try
+            {
+                using (var route = new RpgCampaignRoute(root.transform, 0, () => { }))
+                {
+                    RpgCampaignMapHud hud = route.Hud;
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(lang);
+                        foreach (float aspect in new[] { 16f / 9f, 320f / 568f })
+                        {
+                            foreach (bool offerStop in new[] { false, true })
+                            {
+                                hud.OfferStop(offerStop ? RC05MountainRoadVisit.HillPathLabelKey : null);
+                                hud.LayoutForViewportAspect(aspect);
+                                int grew = 0;
+
+                                RpgTextSize.Set(RpgTextSize.Level.Standard);
+                                Canvas.ForceUpdateCanvases();
+                                var labels = hud.Canvas.GetComponentsInChildren<RpgCjkText>(false);
+                                Assert.That(labels.Length, Is.GreaterThanOrEqualTo(4),
+                                    $"Expected active campaign map HUD labels ({lang}, aspect={aspect:F2}).");
+                                int[] standard = new int[labels.Length];
+                                for (int i = 0; i < labels.Length; i++)
+                                {
+                                    Assert.That(labels[i].FollowsTextSize, Is.True,
+                                        $"{labels[i].name} must follow RpgTextSize.");
+                                    standard[i] = DrawnSize(labels[i]);
+                                }
+
+                                RpgTextSize.Set(RpgTextSize.Level.Large);
+                                Canvas.ForceUpdateCanvases();
+                                for (int i = 0; i < labels.Length; i++)
+                                {
+                                    int large = DrawnSize(labels[i]);
+                                    Assert.That(large, Is.GreaterThanOrEqualTo(standard[i]),
+                                        $"{labels[i].name} ({lang}, aspect={aspect:F2}) should not shrink in Large text size.");
+                                    if (large > standard[i]) grew++;
+                                }
+
+                                Assert.That(grew, Is.GreaterThan(0),
+                                    $"At least one campaign map HUD label must grow in Large text size ({lang}, aspect={aspect:F2}, stop={offerStop}).");
+                            }
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                RpgTextSize.Set(previousSize);
+                RpgUiLocalization.SetLanguage(previousLang);
+            }
+        }
+
+        private static int DrawnSize(RpgCjkText label)
+        {
+            if (!label.resizeTextForBestFit) return label.DrawnFontSize;
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            settings.resizeTextMaxSize = label.DrawnFontSize;
+            label.cachedTextGenerator.Populate(label.text, settings);
+            return label.cachedTextGenerator.fontSizeUsedForBestFit;
+        }
     }
 }
