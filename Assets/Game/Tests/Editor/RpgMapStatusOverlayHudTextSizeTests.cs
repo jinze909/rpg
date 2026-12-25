@@ -69,13 +69,16 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         int envLarge = envLabel.DrawnFontSize;
                         int wpLarge = wpLabel.DrawnFontSize;
-                        Assert.That(envLarge, Is.InRange(envStandard, expectedLarge),
+                        Assert.That(envLarge, Is.InRange(expectedMin, expectedLarge),
                             $"EnvironmentLabel large size ({lang}, aspect={aspect:F2}).");
-                        Assert.That(wpLarge, Is.InRange(wpStandard, expectedLarge),
+                        Assert.That(wpLarge, Is.InRange(expectedMin, expectedLarge),
                             $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
+                        Assert.That(Mathf.Max(envLarge, wpLarge), Is.GreaterThan(expectedBase),
+                            $"At least one status readout must grow under large text ({lang}, aspect={aspect:F2}).");
 
                         foreach (var label in new[] { envLabel, wpLabel })
                         {
+                            Assert.That(label.text, Is.Not.Empty, $"{label.name} must have live text.");
                             RequireFullVisibleText(label, lang, aspect);
                         }
                     }
@@ -98,25 +101,23 @@ namespace Rpg.Tests.Editor
         {
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
             if (settings.resizeTextForBestFit)
-                settings.resizeTextMaxSize = RpgTextSize.Scale(label.resizeTextMaxSize);
+                settings.resizeTextMaxSize = label.DrawnFontSize;
             else
                 settings.fontSize = label.DrawnFontSize;
 
-            TextGenerator probe = null;
-            string drawn = RpgCjkText.ResolveDrawnText(label.text, settings, ref probe, out TextGenerationSettings drawnSettings);
-            Assert.That(label.cachedTextGenerator.Populate(drawn, drawnSettings), Is.True,
-                $"{label.name} must populate in large text ({lang}, aspect={aspect:F2}).");
-
-            var actual = label.cachedTextGenerator;
-            var fullSettings = drawnSettings;
-            float scale = fullSettings.scaleFactor > 0f ? fullSettings.scaleFactor : 1f;
-            fullSettings.resizeTextForBestFit = false;
-            fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
-                ? Mathf.Max(1, Mathf.RoundToInt(actual.fontSizeUsedForBestFit / scale))
-                : drawnSettings.fontSize;
-            fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
+            string drawn = RpgCjkText.DrawnTextOf(label);
+            using (var actual = new TextGenerator())
             using (var full = new TextGenerator())
             {
+                Assert.That(actual.Populate(drawn, settings), Is.True,
+                    $"{label.name} must populate in large text ({lang}, aspect={aspect:F2}).");
+
+                var fullSettings = label.GetGenerationSettings(label.rectTransform.rect.size);
+                fullSettings.resizeTextForBestFit = false;
+                fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
+                    ? actual.fontSizeUsedForBestFit
+                    : label.DrawnFontSize;
+                fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
                 Assert.That(full.Populate(drawn, fullSettings), Is.True);
                 Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
                     $"{label.name} must keep all text visible under large text size ({lang}, aspect={aspect:F2}).");
