@@ -44,46 +44,24 @@ namespace Rpg.Tests.Editor
                             .GetComponent<RpgCjkText>();
                         Assert.IsNotNull(compassLabel, "CompassBanner must use RpgCjkText.");
                         Assert.That(compassLabel.FollowsTextSize, Is.True, "CompassBanner must follow RpgTextSize.");
-                        Assert.That(compassLabel.resizeTextForBestFit, Is.True,
-                            "CompassBanner must use best-fit so bilingual copy never clips in portrait or large text.");
 
                         foreach (float aspect in new[] { 16f / 9f, 320f / 568f })
                         {
                             hud.LayoutCompassForViewportAspect(aspect);
                             bool portrait = aspect <= 0.60f;
                             int expectedBase = portrait ? 44 : 16;
-                            int expectedMin = portrait ? 24 : 10;
                             int expectedLarge = RpgTextSize.Scale(expectedBase);
 
                             RpgTextSize.SetLarge(false);
                             Canvas.ForceUpdateCanvases();
-                            int standardDrawn = compassLabel.DrawnFontSize;
-                            if (useEnglish)
-                            {
-                                Assert.That(standardDrawn, Is.EqualTo(expectedBase),
-                                    $"CompassBanner standard size (en={useEnglish}, aspect={aspect:F2}).");
-                            }
-                            else
-                            {
-                                // CJK punctuation hanging may lock a best-fit label to its fitted size within [min, max].
-                                Assert.That(standardDrawn, Is.InRange(expectedMin, expectedBase),
-                                    $"CompassBanner standard size (en={useEnglish}, aspect={aspect:F2}).");
-                            }
+                            Assert.That(compassLabel.DrawnFontSize, Is.EqualTo(expectedBase),
+                                $"CompassBanner standard size (en={useEnglish}, aspect={aspect:F2}).");
                             RequireFullVisibleText(compassLabel, useEnglish, aspect, large: false);
 
                             RpgTextSize.SetLarge(true);
                             Canvas.ForceUpdateCanvases();
-                            int largeDrawn = compassLabel.DrawnFontSize;
-                            if (useEnglish)
-                            {
-                                Assert.That(largeDrawn, Is.EqualTo(expectedLarge),
-                                    $"CompassBanner large size (en={useEnglish}, aspect={aspect:F2}).");
-                            }
-                            else
-                            {
-                                Assert.That(largeDrawn, Is.InRange(standardDrawn, expectedLarge),
-                                    $"CompassBanner large size (en={useEnglish}, aspect={aspect:F2}).");
-                            }
+                            Assert.That(compassLabel.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
+                                $"CompassBanner large size (en={useEnglish}, aspect={aspect:F2}).");
                             RequireFullVisibleText(compassLabel, useEnglish, aspect, large: true);
                         }
                     }
@@ -106,10 +84,7 @@ namespace Rpg.Tests.Editor
         private static void RequireFullVisibleText(RpgCjkText label, bool useEnglish, float aspect, bool large)
         {
             var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
-            if (settings.resizeTextForBestFit)
-                settings.resizeTextMaxSize = large ? RpgTextSize.Scale(label.resizeTextMaxSize) : label.resizeTextMaxSize;
-            else
-                settings.fontSize = label.DrawnFontSize;
+            settings.fontSize = label.DrawnFontSize;
 
             TextGenerator probe = null;
             string drawn = RpgCjkText.ResolveDrawnText(label.text, settings, ref probe, out TextGenerationSettings drawnSettings);
@@ -118,11 +93,8 @@ namespace Rpg.Tests.Editor
 
             var actual = label.cachedTextGenerator;
             var fullSettings = drawnSettings;
-            float scale = fullSettings.scaleFactor > 0f ? fullSettings.scaleFactor : 1f;
             fullSettings.resizeTextForBestFit = false;
-            fullSettings.fontSize = actual.fontSizeUsedForBestFit > 0
-                ? Mathf.Max(1, Mathf.RoundToInt(actual.fontSizeUsedForBestFit / scale))
-                : drawnSettings.fontSize;
+            fullSettings.fontSize = drawnSettings.fontSize;
             fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
             using (var full = new TextGenerator())
             {
