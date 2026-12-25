@@ -130,6 +130,7 @@ namespace Rpg.Runtime
             cueText.resizeTextForBestFit = true;
             cueText.resizeTextMinSize = 12;
             cueText.resizeTextMaxSize = 16;
+            RpgCjkText.FollowTextSize(cueText);
             cueAudio = new FogListeningAudioCuePlayer(canvasObject.transform);
 
             portButton = RpgUiTheme.CreateButton(authored, "Fog helm port",
