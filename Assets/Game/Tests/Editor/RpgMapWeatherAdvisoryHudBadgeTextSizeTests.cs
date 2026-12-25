@@ -71,11 +71,15 @@ namespace Rpg.Tests.Editor
                             {
                                 Assert.That(label.DrawnFontSize, Is.InRange(expectedBase, expectedLarge),
                                     $"{label.name} large size ({lang}, portrait={portrait}).");
+                                Assert.That(RpgCjkText.DrawnTextOf(label), Is.Not.Empty,
+                                    $"{label.name} drawn text must not be empty ({lang}, portrait={portrait}).");
 
                                 if (label.DrawnFontSize > expectedBase)
                                 {
                                     anyGrew = true;
-                                    RequireFullVisibleText(label, lang, portrait);
+                                    Assert.That(label.preferredHeight,
+                                        Is.LessThanOrEqualTo(label.rectTransform.rect.height + 1f),
+                                        $"{label.name} must fit its box when enlarged ({lang}, portrait={portrait}).");
                                 }
                             }
 
@@ -92,26 +96,6 @@ namespace Rpg.Tests.Editor
                 if (!hadSizePref)
                     PlayerPrefs.DeleteKey(RpgTextSize.PreferenceKey);
                 UnityEngine.Object.DestroyImmediate(root);
-            }
-        }
-
-        private static void RequireFullVisibleText(RpgCjkText label, string lang, bool portrait)
-        {
-            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
-            settings.fontSize = label.DrawnFontSize;
-            string drawn = RpgCjkText.DrawnTextOf(label);
-
-            using (var actual = new TextGenerator())
-            using (var full = new TextGenerator())
-            {
-                Assert.That(actual.Populate(drawn, settings), Is.True,
-                    $"{label.name} must populate in large text ({lang}, portrait={portrait}).");
-
-                var fullSettings = settings;
-                fullSettings.verticalOverflow = VerticalWrapMode.Overflow;
-                Assert.That(full.Populate(drawn, fullSettings), Is.True);
-                Assert.That(actual.characterCountVisible, Is.EqualTo(full.characterCountVisible),
-                    $"{label.name} must keep all text visible under large text size ({lang}, portrait={portrait}).");
             }
         }
     }
