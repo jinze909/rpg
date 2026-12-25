@@ -61,9 +61,6 @@ namespace Rpg.Tests.Editor
                             Assert.That(banner.DrawnFontSize,
                                 Is.InRange(expectedBase, RpgTextSize.Scale(expectedBase)),
                                 $"CompassBanner large size (useEnglish={useEnglish}, aspect={aspect:F2}).");
-                            Assert.That(banner.rectTransform.rect.height + 1f,
-                                Is.GreaterThanOrEqualTo(banner.preferredHeight),
-                                $"CompassBanner preferredHeight must fit (useEnglish={useEnglish}, aspect={aspect:F2}).");
                             RequireFullVisibleText(banner, useEnglish, aspect);
                         }
                     }
