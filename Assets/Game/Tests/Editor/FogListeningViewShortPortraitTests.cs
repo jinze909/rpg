@@ -85,12 +85,13 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static int DrawnSize(Text label)
+        private static int DrawnSize(RpgCjkText label)
         {
             if (!label.resizeTextForBestFit)
-                return ((RpgCjkText)label).DrawnFontSize;
-            label.cachedTextGenerator.Populate(RpgCjkText.DrawnTextOf(label),
-                label.GetGenerationSettings(label.rectTransform.rect.size));
+                return label.DrawnFontSize;
+            TextGenerationSettings settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            settings.resizeTextMaxSize = label.DrawnFontSize;
+            label.cachedTextGenerator.Populate(label.DrawnText, settings);
             return Mathf.RoundToInt(label.cachedTextGenerator.fontSizeUsedForBestFit / Mathf.Max(0.0001f, label.pixelsPerUnit));
         }
 
