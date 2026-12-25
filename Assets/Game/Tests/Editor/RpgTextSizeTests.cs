@@ -439,6 +439,100 @@ namespace Rpg.Tests.Editor
             }
         }
 
+
+        [Test]
+        public void DialogueLogFollowsTextSizeAndRepagesWithoutLosingALine()
+        {
+            const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+            var pauseType = typeof(RpgDialogueLog).Assembly.GetType("Rpg.Runtime.RpgStoryPauseView", true);
+            var root = new GameObject("Story pause log text size test");
+            string previous = RpgUiLocalization.Language;
+            IDisposable view = null;
+            using (new TextSizeSetting(false))
+            {
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    RpgDialogueLog.Clear();
+                    var expectedLines = new List<string>();
+                    for (int i = 0; i < 24; i++)
+                    {
+                        string line = "第" + (i + 1) + "条记录：外港堤岸边上的盐块堆成小山，等信的家属蹲在码头边张望，雾灯在潮水里一明一暗地晃。";
+                        expectedLines.Add(line);
+                        RpgDialogueLog.Record("祁雀", line);
+                    }
+
+                    view = (IDisposable)Activator.CreateInstance(pauseType, instance, null,
+                        new object[] { root.transform, 16f / 9f, (Action)(() => { }), (Action)(() => { }) }, null);
+                    pauseType.GetField("openedFrame", instance).SetValue(view, Time.frameCount - 1);
+
+                    Button Find(string name) => root.GetComponentsInChildren<Button>(true)
+                        .Single(b => b.name == "Story pause " + name);
+                    var logBody = (Text)pauseType.GetProperty("LogBody", instance).GetValue(view);
+                    var layout = pauseType.GetMethod("LayoutForViewportAspect", instance);
+
+                    Canvas.ForceUpdateCanvases();
+                    Find("dialogue log").onClick.Invoke();
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(logBody.fontSize, Is.EqualTo(16));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(16));
+
+                    List<string> CollectPages()
+                    {
+                        Button newer = Find("log newer");
+                        Button older = Find("log older");
+                        for (int guard = 0; newer.interactable && guard < 100; guard++)
+                            newer.onClick.Invoke();
+                        var pages = new List<string> { logBody.text };
+                        for (int guard = 0; older.interactable && guard < 100; guard++)
+                        {
+                            older.onClick.Invoke();
+                            pages.Add(logBody.text);
+                        }
+                        pages.Reverse();
+                        return pages;
+                    }
+
+                    List<string> standardPages = CollectPages();
+                    Assert.That(standardPages.Count, Is.GreaterThanOrEqualTo(1));
+
+                    RpgTextSize.SetLarge(true);
+                    Assert.That(logBody.fontSize, Is.EqualTo(20));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(20));
+                    List<string> largePages = CollectPages();
+                    Assert.That(largePages.Count, Is.GreaterThan(standardPages.Count),
+                        "Larger log text takes more pages rather than clipping.");
+                    string combinedLarge = Strip(string.Concat(largePages));
+                    foreach (string line in expectedLines)
+                        StringAssert.Contains(Strip(line), combinedLarge, "No logged line may be dropped.");
+
+                    layout.Invoke(view, new object[] { 320f / 800f });
+                    Assert.That(logBody.fontSize, Is.EqualTo(RpgTextSize.Scale(36)));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(RpgTextSize.Scale(36)));
+
+                    RpgTextSize.SetLarge(false);
+                    Assert.That(logBody.fontSize, Is.EqualTo(36));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(36));
+
+                    layout.Invoke(view, new object[] { 16f / 9f });
+                    Assert.That(logBody.fontSize, Is.EqualTo(16));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(16));
+
+                    view.Dispose();
+                    view = null;
+                    Assert.DoesNotThrow(() => RpgTextSize.SetLarge(true),
+                        "Disposed pause view must unsubscribe from RpgTextSize.Changed.");
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgDialogueLog.Clear();
+                    RpgUiLocalization.SetLanguage(previous);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
         // The size a label is drawn at: best fit's choice, else its font size.
         private static int DrawnSize(Text label)
         {
