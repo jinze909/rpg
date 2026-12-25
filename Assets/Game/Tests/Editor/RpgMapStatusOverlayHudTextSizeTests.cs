@@ -58,40 +58,21 @@ namespace Rpg.Tests.Editor
                         Canvas.ForceUpdateCanvases();
                         int envStandard = envLabel.DrawnFontSize;
                         int wpStandard = wpLabel.DrawnFontSize;
-                        if (lang == RpgUiLocalization.English)
-                        {
-                            Assert.That(envStandard, Is.EqualTo(expectedBase),
-                                $"EnvironmentLabel standard size ({lang}, aspect={aspect:F2}).");
-                            Assert.That(wpStandard, Is.EqualTo(expectedBase),
-                                $"WaypointEconomyLabel standard size ({lang}, aspect={aspect:F2}).");
-                        }
-                        else
-                        {
-                            // CJK punctuation hanging may lock a best-fit label to its fitted size within [min, max].
-                            Assert.That(envStandard, Is.InRange(expectedMin, expectedBase),
-                                $"EnvironmentLabel standard size ({lang}, aspect={aspect:F2}).");
-                            Assert.That(wpStandard, Is.InRange(expectedMin, expectedBase),
-                                $"WaypointEconomyLabel standard size ({lang}, aspect={aspect:F2}).");
-                        }
+                        // Both Chinese and English readouts include authored Chinese district/waypoint names,
+                        // so CJK punctuation hanging may lock a best-fit label to its fitted size within [min, max].
+                        Assert.That(envStandard, Is.InRange(expectedMin, expectedBase),
+                            $"EnvironmentLabel standard size ({lang}, aspect={aspect:F2}).");
+                        Assert.That(wpStandard, Is.InRange(expectedMin, expectedBase),
+                            $"WaypointEconomyLabel standard size ({lang}, aspect={aspect:F2}).");
 
                         RpgTextSize.SetLarge(true);
                         Canvas.ForceUpdateCanvases();
                         int envLarge = envLabel.DrawnFontSize;
                         int wpLarge = wpLabel.DrawnFontSize;
-                        if (lang == RpgUiLocalization.English)
-                        {
-                            Assert.That(envLarge, Is.EqualTo(expectedLarge),
-                                $"EnvironmentLabel large size ({lang}, aspect={aspect:F2}).");
-                            Assert.That(wpLarge, Is.EqualTo(expectedLarge),
-                                $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
-                        }
-                        else
-                        {
-                            Assert.That(envLarge, Is.InRange(envStandard, expectedLarge),
-                                $"EnvironmentLabel large size ({lang}, aspect={aspect:F2}).");
-                            Assert.That(wpLarge, Is.InRange(wpStandard, expectedLarge),
-                                $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
-                        }
+                        Assert.That(envLarge, Is.InRange(envStandard, expectedLarge),
+                            $"EnvironmentLabel large size ({lang}, aspect={aspect:F2}).");
+                        Assert.That(wpLarge, Is.InRange(wpStandard, expectedLarge),
+                            $"WaypointEconomyLabel large size ({lang}, aspect={aspect:F2}).");
 
                         foreach (var label in new[] { envLabel, wpLabel })
                         {
