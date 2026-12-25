@@ -326,6 +326,7 @@ namespace Rpg.Runtime
             txt.raycastTarget = false;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = Color.white;
+            RpgCjkText.FollowTextSize(txt);
             return btn;
         }
     }
