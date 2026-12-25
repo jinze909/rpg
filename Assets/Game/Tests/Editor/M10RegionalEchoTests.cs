@@ -116,6 +116,8 @@ namespace Rpg.Tests.Editor
                         }
                         Assert.That(session.Phase, Is.EqualTo(M10AssemblyPhase.BellTowerTurn));
                         StringAssert.Contains(zh ? "带来别处的消息" : "news from the roads", view.Pager.FullText);
+                        Assert.That(view.Heading.text, Is.EqualTo(RpgUiLocalization.Get("m10.assembly.title.supply_contract")),
+                            "The roads' news comes in at the contract table, not from Huilan.");
                         Canvas canvas = view.Body.GetComponentInParent<Canvas>();
                         for (int page = 0; page < view.Pager.PageCount; page++)
                         {
