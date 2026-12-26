@@ -397,7 +397,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RecordM12(Func<string, int> read, Action<string, int> write, bool shenCame)
+        internal static void RecordM12(Func<string, int> read, Action<string, int> write, bool shenCame)
         {
             Assert.That(M12BridgeTruthFacts.TryRecord(new M12BridgeTruthRecord(
                 false, false, M12LuConfrontationReply.YouTookTheirRoad, shenCame,
@@ -684,7 +684,7 @@ namespace Rpg.Tests.Editor
             Assert.That(card.BodyKey, Does.Not.StartWith(M14StraitArrival.XiaoqiNamesHimselfKey));
         }
 
-        private static void RecordM13RouteA(Func<string, int> read, Action<string, int> write)
+        internal static void RecordM13RouteA(Func<string, int> read, Action<string, int> write)
         {
             Assert.That(M13DepartureRiskFacts.TryRecordDeparture(new M13DepartureRecord(
                 M13ApproachRoute.RouteASupervisedCivilian, false, false, false, false), read, write), Is.True);
@@ -1105,7 +1105,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RecordM14RouteA(Func<string, int> read, Action<string, int> write)
+        internal static void RecordM14RouteA(Func<string, int> read, Action<string, int> write)
         {
             Assert.That(M14FinalPassageFacts.TryRecord(new M14FinalPassageRecord(
                 M13ApproachRoute.RouteASupervisedCivilian, M14PassageOutcome.RouteASupervisedCivilianEstablished,

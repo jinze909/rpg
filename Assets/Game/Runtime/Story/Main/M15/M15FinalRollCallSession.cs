@@ -109,6 +109,17 @@ namespace Rpg.Runtime
         /// </summary>
         public M07RouteCostFlags RouteCosts { get; }
 
+        /// <summary>
+        /// M11 without Shen Li: hired shipwrights got you out of Huilan for
+        /// extra pay, so that sum is yours in the ledger too.
+        /// </summary>
+        public bool HiredBoatPaid { get; }
+
+        /// <summary>True only when the saved M11 rescue was the hired boat.</summary>
+        public static bool ReadHiredBoatPaid(Func<string, int> getInt) =>
+            getInt != null && M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? m11) &&
+            m11.HasValue && m11.Value.UsedHigherCostFallback;
+
         /// <summary>The saved M14 decision, NotRouteB without an established passage.</summary>
         public static M14BorderForceAction ReadBorderForce(Func<string, int> getInt) =>
             getInt != null && M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? m14) && m14.HasValue
@@ -149,7 +160,8 @@ namespace Rpg.Runtime
             RC02Resolution? shiLengResolution = null,
             bool taoJiAway = false,
             M14BorderForceAction borderForce = M14BorderForceAction.NotRouteB,
-            M07RouteCostFlags routeCosts = M07RouteCostFlags.None)
+            M07RouteCostFlags routeCosts = M07RouteCostFlags.None,
+            bool hiredBoatPaid = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -182,6 +194,7 @@ namespace Rpg.Runtime
             TaoJiAway = taoJiAway && taoJiEarlierAnswers == 0;
             BorderForce = borderForce;
             RouteCosts = routeCosts;
+            HiredBoatPaid = hiredBoatPaid;
         }
 
         /// <summary>The settled RC-02 resolution, or null while the intake case is open.</summary>
