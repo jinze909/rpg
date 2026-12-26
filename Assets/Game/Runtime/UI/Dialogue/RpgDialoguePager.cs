@@ -461,6 +461,11 @@ namespace Rpg.Runtime
             nextButton = RpgUiTheme.CreateButton(dialogue.transform.parent, dialogue.gameObject.name + " next",
                 Vector2.zero, new Vector2(NextControlWidth, 26f), 14, out nextLabel);
             nextButton.onClick.AddListener(Continue);
+            // While pages wait there is nothing else to pick, and the player
+            // may be walking with the same stick: never let it carry focus
+            // off the page arrow onto another button (S00's "Back to entry"),
+            // where the next Pad A would press it.
+            nextButton.navigation = new Navigation { mode = Navigation.Mode.None };
             nextButton.gameObject.SetActive(false);
         }
 
