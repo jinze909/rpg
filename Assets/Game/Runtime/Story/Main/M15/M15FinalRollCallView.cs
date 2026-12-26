@@ -401,7 +401,13 @@ namespace Rpg.Runtime
             // SCENE_SCRIPT_M15 一: the craftsmen, the medical tent and the
             // settlement ledger come between the cold egg and the registration
             // table (the body's second line).
-            return InsertAfterLines(body, 2, Copy("m15.final_roll_call.harbor.dockside", zh));
+            string dockside = Copy("m15.final_roll_call.harbor.dockside", zh);
+            // 一·主结局: route B's own page of that ledger, after the common one.
+            if (session.BorderForce == M14BorderForceAction.PursueAndSeizeWarehouses)
+                dockside += "\n" + Copy("m15.final_roll_call.harbor.warehouses_seized", zh);
+            else if (session.BorderForce == M14BorderForceAction.StopAtEscort)
+                dockside += "\n" + Copy("m15.final_roll_call.harbor.warehouses_left", zh);
+            return InsertAfterLines(body, 2, dockside);
         }
 
         private string AyuanNight(bool zh)

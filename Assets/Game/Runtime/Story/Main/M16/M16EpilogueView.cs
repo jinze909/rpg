@@ -594,7 +594,10 @@ namespace Rpg.Runtime
                         FormatHarborOffice(zh);
 
                 default:
-                    return Copy("m16.epilogue.afternoon.free", zh);
+                    return Copy("m16.epilogue.afternoon.free", zh) +
+                        (session.ShoreWarehousesSeized
+                            ? "\n" + Copy("m16.epilogue.afternoon.warehouses_seized", zh)
+                            : string.Empty);
             }
         }
 
