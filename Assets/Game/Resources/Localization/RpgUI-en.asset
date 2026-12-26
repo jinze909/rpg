@@ -14210,6 +14210,106 @@ MonoBehaviour:
     m_Localized: "Hao Lie lines up his Third Squad. Twelve men step up and press their prints, one after another."
     m_Metadata:
       m_Items: []
+  - m_Id: 8069299566387153
+    m_Localized: "Han Qiao kept the bargain you struck in Jingwan. A notice went up on the harbor office door: some of those counted as dead have come home alive. The name at the bottom is his.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4573553303496957
+    m_Localized: "\nYou think of the battle report in Jingwan. You saw it, left it with Han Qiao, and never told her. Now she is sitting across from you, and you tell her.\nAunt Jiang's hand stops on her apron.\nAunt Jiang: \"So you'd already seen it.\" She doesn't scold you. \"Next time, tell me first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5109691713977171
+    m_Localized: "\nThe letter doesn't ask about the battle report in Jingwan. She doesn't know you saw it and left it with Han Qiao. You still owe her that explanation."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8964480753345816
+    m_Localized: "First, berths: how many boats Jingwan and Linchao can take, and where. On the Linchao side, Han Qiao marked out the berths early, right after the talks in Jingwan. The stamped papers are tucked under the ledger, and nobody has to queue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7446327704293325
+    m_Localized: " The notice he signed is still on the door, its corners curling: some of those counted as dead have come home alive."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8141071222085006
+    m_Localized: " The draft of that battle report is still locked in his drawer. He doesn't mention the favour you owe him, and neither do you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8506705281818742
+    m_Localized: "Two more sheds have gone up beside the medical tent. Those hurt the night the warehouses were taken lie there side by side: the men who held them, and the people you led.\nThe ledger turns to a fresh page, and this one is only the warehouses: timber for repairs, trade roads cut, a day's rations for each guard. When the reading stops, nobody speaks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7891164447435381
+    m_Localized: "A few warehouse traders come to the settlement ledger to collect their cargo slips. You didn't give chase that night, and the warehouses along the shore are still open for business."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8493416640050051
+    m_Localized: "At the far end of the dock, timber is being loaded for the shore warehouses. They have been under repair since the night you took them. Fewer ships come asking for prices than last year."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4813886668647085
+    m_Localized: "Night. You slip into the bell tower with two hands from the boatyard. The sealed weapons are stacked at the foot of the stairs.\nThree soldiers hold the steps to the top floor. The one in front levels his staff at you: he knows who has come to ring the bell."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5394918518297508
+    m_Localized: "Storm the stairs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7837648591326949
+    m_Localized: "Huilan Bell Tower"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8504503169340291
+    m_Localized: "Take the stairs; the bell is above. The lead soldier swings at whoever is going for the bell. Drive him back and the rest give way; while another soldier stands in front of him, blows on him count half."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4558392703706503
+    m_Localized: "You"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7139402012090930
+    m_Localized: "Boatman"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7757312239190732
+    m_Localized: "Lookout"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7977966411521870
+    m_Localized: "Soldier (lead)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8476293270394026
+    m_Localized: "Soldier A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6125959180624434
+    m_Localized: "Soldier B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4934599622502822
+    m_Localized: "The stairs are clear. The lead soldier drops his staff and falls back down the tower with his men."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8552502608513822
+    m_Localized: "You are driven back to the foot of the stairs. The bell has not rung yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6234347780181405
+    m_Localized: "Storm the stairs again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4717782104498382
+    m_Localized: "Call the outer-channel crew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7638943493288321
+    m_Localized: "Go on up"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4963266041797319
+    m_Localized: "With the wedges in, they come up the tower to help. Caught from both sides, the soldiers give up the stairs."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

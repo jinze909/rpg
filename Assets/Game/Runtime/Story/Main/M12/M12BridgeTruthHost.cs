@@ -164,7 +164,8 @@ namespace Rpg.Runtime
                 parent,
                 session,
                 () => M12BridgeTruthFacts.EvaluateM10HanExposedPublicly(getInt),
-                HandleDisclosureSubmitted);
+                HandleDisclosureSubmitted,
+                M10AssemblyFacts.ReadHanLedgerUse(getInt));
             return true;
         }
 

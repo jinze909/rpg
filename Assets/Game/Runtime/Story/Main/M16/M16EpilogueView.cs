@@ -594,7 +594,10 @@ namespace Rpg.Runtime
                         FormatHarborOffice(zh);
 
                 default:
-                    return Copy("m16.epilogue.afternoon.free", zh);
+                    return Copy("m16.epilogue.afternoon.free", zh) +
+                        (session.ShoreWarehousesSeized
+                            ? "\n" + Copy("m16.epilogue.afternoon.warehouses_seized", zh)
+                            : string.Empty);
             }
         }
 
@@ -609,6 +612,10 @@ namespace Rpg.Runtime
             // hearing is on, and the ransomed who were willing wait outside.
             if (session.HanQiaoLostHisSeat)
                 text += "\n" + Copy("m16.epilogue.afternoon.office_han_hearing", zh);
+            else if (session.HanLedgerUse == M10HanLedgerUse.TradeForConcessions)
+                text += Copy("m16.epilogue.afternoon.office_han_notice", zh);
+            else if (session.HanLedgerUse == M10HanLedgerUse.KeepConfidential)
+                text += Copy("m16.epilogue.afternoon.office_han_favour", zh);
             text += "\n" + Copy("m16.epilogue.afternoon.office_yi_lei_files", zh);
             switch (session.RusFate)
             {

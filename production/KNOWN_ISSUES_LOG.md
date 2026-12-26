@@ -221,6 +221,8 @@
 - M15 点名里的陈砚（2026-12-21，#3319 合入 fad9dee8）。RC-01 选保持战死后，M15 点名从不念陈砚。现在阿鸢之后念他，三遍没人答，名字没有划去。恢复在世、新名字需要他到场的记录，游戏里还没有，暂不念。蓝箬：M16 来信写她还在岛上等船，M15 不念。新增 `M15ChenYanTests`，截 `m15-chen-yan-{zh,en}`。
 - M15 钟岭的石料（2026-12-26，分支 `codex/pending/m15-quarry-stone`）。ST-04 的接单与运抵存档、M15 石碑页的钟岭石、M16 桑荆来信里的石料一句都早已写好，但运行时没有任何调用方，玩家永远看不到。现在 M14 之后上岸时，ST-04 留着可用的路就问碑石用哪里的，送去钟岭才接单、运抵；石碑页并补上孟茴抱展板那段原稿。暂定见 SCENE_SCRIPT_M15。新增 `M15QuarryStoneTests`，截 `m15-quarry-*`。未验证：孟茴和车队只有文字，广场上没有画面。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准。
 - M15 刻名的手印（2026-12-26，分支 `codex/pending/m15-stele-names`）。石碑第三项“刻上按过手印的名字”是剧本的标准路径，但同意人数在游戏里一直是 0，谁都选不了，后面石匠刻“在”和小豆问“哪一行是真的”也就看不到。现在上岸后可以拿着单子去问，人数按存档里真的带回来的人算，见 SCENE_SCRIPT_M15 暂定。新增 `M15SteleConsentTests`，截 `m15-names-*`。未验证：走夜路又没做名册案的玩家仍一个人都问不到。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准。
+- M10 战报底稿的后果（2026-12-26，分支 `codex/pending/m10-ledger-echo`）。三个选项里只有“公开”后来有人提起；“私下换取让步”和“替他保密”写明了代价，存档也记着，之后却没有任何一处读它。现在 M12 听韩峤、听姜婶，M13 泊位那一项，M16 港务署各有一句，见三份 SCENE_SCRIPT 暂定。新增 `M10LedgerEchoTests`，截 `m10-echo-*`。未验证：M12 才公开断桥真相时，M13 六项和 M14 担保仍当韩峤在任，和剧本“仍在任则去职”不一致，这次没改。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准。
+- M14 追击占仓的代价（2026-12-26，分支 `codex/pending/m14-pursuit-cost`）。M14 夜里夺下钟楼后选“追下去”还是“只守码头”，按钮写明了要付出人命、修复和往后的生意，存档也记着，但 M15、M16 从来不读，两种选择的结局一模一样。现在 M15 码头那一天和 M16 出门那一页各有后果，见两份 SCENE_SCRIPT 暂定。新增 `M14PursuitCostTests`，截 `m14-pursuit-*`。未验证：只有文字，码头上没有画面；镜湾的下午没有加。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准。
   - 恢复在世与新名字（2026-12-24，分支 `codex/pending/m15-chen-yan-returned`）。上一条“暂不念”已不成立：两种结果都要他本人同意、官署批准才会存档，现在按他当天到场算（暂定，与丁岳同一做法），恢复在世由他答“在。”，新名字照剧本正文念、不写出名字。`M15ChenYanTests` 改为覆盖三种结果，新截 `m15-chen-yan-{restored,new-name}-{zh,en}`。没有 Unity 本地运行，以同 SHA 的 Unity ORK P0 为准。
 - M15 点名里的石棱（2026-12-21，#3323 合入 9273becc）。RC-02 收养石棱后，M15 点名从不念他。现在第三班之后念他，用自己的名字答“在”，老妇人敲一下拐杖。两人是否到了临潮没有记录，按到场算（暂定）。新增 `M15ShiLengTests`，截 `m15-shi-leng-{zh,en}`。
 - M16 石棱来信末郑沅的一行（2026-12-21，#3329 合入 fa59df58）。剧本写 RC-02 收养且 RC-05 把真郑沅带到同一屋顶下时，信末有郑沅用左手添的一行字；之前没做。现在 RC-05 核验了真郑沅时加上这一行，内容暂定。新增 `M16ZhengYuanLineTests`，截 `m16-shi-leng-zheng-yuan-{zh,en}`。
@@ -474,6 +476,13 @@
 - 待叙事事实决定。战前直接选“路堵死了，转伊蕾的移交”仍记下强行突围的基础成本（码头修复与伤员）再加转移交成本，这是现有代码行为，本分支未改；“已经付出的损耗”在什么都没尝试时是否适用，需要决定。
 - 其他取舍。赢了以后的那一页以场景稿 §一 原句开头，原句已写主泵由留守工匠维持运转，所以这一页省掉原有的“主泵由留守工匠维持运转”一句以免重复。沈砾那句台词加了引号，按 M07 面板里人物说话的格式显示（字句与批准稿一致）。场景里没有可借用的 ORK 资源时战斗显示“打不了”，退回后本夜按旧流程直接提交路线，不让强行突围被卡死。战斗期间按取消键仍会打开矿营的暂停菜单（与其他剧情面板相同），未单独测。成长与奖励（重打不重复给）、固定站位与走位都未定，这场战斗不发经验。
 - 依赖。QA 文档担心的 PR #2692（`RpgSkirmish*`、`RpgStoryBattleBridge`）已在 dev 上，本分支直接复用，未改共享规则、导演、运行器与桥。QA 文档提到该 PR 的清单把沈砾列为参战；dev 上的清单已写不参战，本分支沿用，与创意总监意见一致。
+
+## M14-TOWERFIGHT-001 · M14 夜里夺钟楼的楼梯一仗，未验证项与占位（2026-12-26）
+
+- 2026-12-26（分支 `codex/pending/m14-belltower-fight`）。新类 `M14BellTowerFight` 复用共享小仗；`M14FinalPassageView` 多一个可选的开战委托，`M14FinalPassageHost`、`ReturnFinaleFlowContext` 多一个 `OfferBellTowerFight`（默认 false），只有 `M06MineCampSceneHost` 传 true。`M14FinalPassageSession` 与存档键未改。
+- 占位（ART_REVIEW_REQUIRED）。你 `S00PlayerReady`，船工 `HarborRepairer`、`OuterHarborFisher`，三名守军都是 `BridgeGuardIdle`；左边绳具 `SpareRescueRope`、`EchoWellGateLever`，右边的钟 `EchoWellCopperBell`。
+- 取舍，待叙事复核。输了叫人接应没有代价，是为了不让终局卡在一仗上；新增细节见剧情战斗清单登记。
+- 未验证。难度数字来自脚本模拟；Unity 结果以同 SHA 的 Unity ORK P0 为准；没有手柄或真机证据。
 
 ## ST04-BEASTFIGHT-001 · ST-04 泄水之后的成兽战，未验证项与占位（2026-12-19）
 

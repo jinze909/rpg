@@ -1,0 +1,66 @@
+{
+  "m14.tower_fight.stairs": {
+    "en": "Night. You slip into the bell tower with two hands from the boatyard. The sealed weapons are stacked at the foot of the stairs.\nThree soldiers hold the steps to the top floor. The one in front levels his staff at you: he knows who has come to ring the bell.",
+    "zh": "夜里。你带着两个船坞来的船工摸进钟楼，封着的军械就堆在楼梯脚下。\n三个守军堵着通往顶层的楼梯。领头的把棍子对准了你：他知道，要去敲钟的是你。"
+  },
+  "m14.tower_fight.choice.storm": {
+    "en": "Storm the stairs",
+    "zh": "冲上楼梯"
+  },
+  "m14.tower_fight.title": {
+    "en": "Huilan Bell Tower",
+    "zh": "回澜关钟楼"
+  },
+  "m14.tower_fight.objective": {
+    "en": "Take the stairs; the bell is above. The lead soldier swings at whoever is going for the bell. Drive him back and the rest give way; while another soldier stands in front of him, blows on him count half.",
+    "zh": "冲上楼梯，钟就在上面。领头的守军专打要去敲钟的人。他一退，其余的就让路；前面还有人顶着时，打他只算一半。"
+  },
+  "m14.tower_fight.unit.you": {
+    "en": "You",
+    "zh": "你"
+  },
+  "m14.tower_fight.unit.boatman": {
+    "en": "Boatman",
+    "zh": "撑船的船工"
+  },
+  "m14.tower_fight.unit.lookout": {
+    "en": "Lookout",
+    "zh": "瞭望的船工"
+  },
+  "m14.tower_fight.unit.lead": {
+    "en": "Soldier (lead)",
+    "zh": "守军（领头）"
+  },
+  "m14.tower_fight.unit.soldier_a": {
+    "en": "Soldier A",
+    "zh": "守军甲"
+  },
+  "m14.tower_fight.unit.soldier_b": {
+    "en": "Soldier B",
+    "zh": "守军乙"
+  },
+  "m14.tower_fight.won": {
+    "en": "The stairs are clear. The lead soldier drops his staff and falls back down the tower with his men.",
+    "zh": "楼梯让开了。领头的守军丢下棍子，带着人往楼下退。"
+  },
+  "m14.tower_fight.lost": {
+    "en": "You are driven back to the foot of the stairs. The bell has not rung yet.",
+    "zh": "你们被逼回楼梯脚下。钟还没有响。"
+  },
+  "m14.tower_fight.retry": {
+    "en": "Storm the stairs again",
+    "zh": "再冲一次"
+  },
+  "m14.tower_fight.relief": {
+    "en": "Call the outer-channel crew",
+    "zh": "叫水道那队人上来"
+  },
+  "m14.tower_fight.cancel": {
+    "en": "Go on up",
+    "zh": "继续上楼"
+  },
+  "m14.tower_fight.relieved": {
+    "en": "With the wedges in, they come up the tower to help. Caught from both sides, the soldiers give up the stairs.",
+    "zh": "木楔塞好，他们又赶上楼来接应。守军前后受夹，让开了楼梯。"
+  }
+}

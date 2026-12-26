@@ -51,6 +51,8 @@ namespace Rpg.Runtime
         public Func<bool> ValidSupervisionCredentials { get; set; } = () => false;
         public Func<bool> ValidPortGuarantee { get; set; } = () => false;
         public Func<bool> ThreeOpenDoorBellsRung { get; set; } = () => false;
+        /// <summary>Route B is fought for on the tower stairs before the bell (M14BellTowerFight).</summary>
+        public bool OfferBellTowerFight { get; set; }
         public Func<bool> FogRelayCompleted { get; set; } = () => false;
         public Func<bool> FogMasteryBonusAvailable { get; set; } = () => false;
         public Func<M14CivilianCounts> ReadCivilianCounts { get; set; } =
@@ -358,7 +360,10 @@ namespace Rpg.Runtime
                         context.ReadCivilianCounts,
                         context.M14YiLeiPresentWithAuthority,
                         context.M14LuJunPresentAtPass,
-                        getInt, setInt);
+                        getInt, setInt)
+                    {
+                        OfferBellTowerFight = context.OfferBellTowerFight
+                    };
                     return ActivateStage(next, host, host.TryOpen());
                 }
                 case ReturnFinaleStage.M15FinalRollCall:
