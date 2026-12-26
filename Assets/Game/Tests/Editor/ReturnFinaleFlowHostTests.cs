@@ -874,6 +874,10 @@ namespace Rpg.Tests.Editor
         private static void CheckNightPassage(M13ApproachRoute route)
         {
             bool tower = route == M13ApproachRoute.RouteBBellTowerAssault;
+            // No scene ORK assets to borrow, whatever ran before this test.
+            UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+                UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,
+                UnityEditor.SceneManagement.NewSceneMode.Single);
             var root = new GameObject("M14 night passage");
             var facts = new Dictionary<string, int>();
             SeedThroughM09(facts);
@@ -920,6 +924,21 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 800f);
                 RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
                     $"m14-{name}-portrait-zh", 320, 800);
+
+                if (tower)
+                {
+                    // The stairs are fought for first. Without scene ORK assets
+                    // the fight steps aside and the night goes on as written.
+                    Assert.That(view.OffersTowerFight, Is.True);
+                    view.Pager.FinishAll();
+                    view.StormTowerButton.onClick.Invoke();
+                    Assert.That(m14.ActiveBellTowerFight, Is.Not.Null);
+                    Assert.That(m14.ActiveBellTowerFight.Runner.Phase, Is.EqualTo(RpgSkirmishPhase.Unavailable));
+                    m14.ActiveBellTowerFight.View.Commands[0].onClick.Invoke();
+                    Assert.That(m14.ActiveBellTowerFight, Is.Null);
+                    Assert.That(view.Panel.gameObject.activeInHierarchy, Is.True);
+                    Assert.That(facts, Is.EquivalentTo(before), "The fight records nothing.");
+                }
 
                 view.Pager.FinishAll();
                 var act = tower ? view.StopAtEscortButton : view.CompleteFogRelayButton;

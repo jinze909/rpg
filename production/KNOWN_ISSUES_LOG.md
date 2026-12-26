@@ -474,6 +474,13 @@
 - 其他取舍。赢了以后的那一页以场景稿 §一 原句开头，原句已写主泵由留守工匠维持运转，所以这一页省掉原有的“主泵由留守工匠维持运转”一句以免重复。沈砾那句台词加了引号，按 M07 面板里人物说话的格式显示（字句与批准稿一致）。场景里没有可借用的 ORK 资源时战斗显示“打不了”，退回后本夜按旧流程直接提交路线，不让强行突围被卡死。战斗期间按取消键仍会打开矿营的暂停菜单（与其他剧情面板相同），未单独测。成长与奖励（重打不重复给）、固定站位与走位都未定，这场战斗不发经验。
 - 依赖。QA 文档担心的 PR #2692（`RpgSkirmish*`、`RpgStoryBattleBridge`）已在 dev 上，本分支直接复用，未改共享规则、导演、运行器与桥。QA 文档提到该 PR 的清单把沈砾列为参战；dev 上的清单已写不参战，本分支沿用，与创意总监意见一致。
 
+## M14-TOWERFIGHT-001 · M14 夜里夺钟楼的楼梯一仗，未验证项与占位（2026-12-26）
+
+- 2026-12-26（分支 `codex/pending/m14-belltower-fight`）。新类 `M14BellTowerFight` 复用共享小仗；`M14FinalPassageView` 多一个可选的开战委托，`M14FinalPassageHost`、`ReturnFinaleFlowContext` 多一个 `OfferBellTowerFight`（默认 false），只有 `M06MineCampSceneHost` 传 true。`M14FinalPassageSession` 与存档键未改。
+- 占位（ART_REVIEW_REQUIRED）。你 `S00PlayerReady`，船工 `HarborRepairer`、`OuterHarborFisher`，三名守军都是 `BridgeGuardIdle`；左边绳具 `SpareRescueRope`、`EchoWellGateLever`，右边的钟 `EchoWellCopperBell`。
+- 取舍，待叙事复核。输了叫人接应没有代价，是为了不让终局卡在一仗上；新增细节见剧情战斗清单登记。
+- 未验证。难度数字来自脚本模拟；Unity 结果以同 SHA 的 Unity ORK P0 为准；没有手柄或真机证据。
+
 ## ST04-BEASTFIGHT-001 · ST-04 泄水之后的成兽战，未验证项与占位（2026-12-19）
 
 - 2026-12-20：接通（分支 `codex/pending/st04-road-beast-fight`）。`ST04ZhonglingRoadVisit` 的 Evidence 改为只在会话已记下同一处置时报已处置，山路上进谷后三种处置都开成兽战，赢了由 `TryResolveBeasts` 记下，退回则什么都不写、三项重开。`ST04ZhonglingEchoValleyDetourTests` 的 EditMode 测试改为验证开战与退回不写；PlayMode 走路改在 Bootstrap 里跑，引回旧栖地那一仗在 ORK 里打赢后再选长路，新增截图 `st04-zhongling-beast-fight-zh-960x540`。下面"无入口"一条已不成立。Unity 结果以同 SHA 的 Unity ORK P0 为准。

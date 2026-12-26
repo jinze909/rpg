@@ -459,6 +459,7 @@ namespace Rpg.Runtime
                 // Night routes: the tower bells and the fog relay are the
                 // route's own action, run after the approach card.
                 ThreeOpenDoorBellsRung = () => strait?.ThreeOpenDoorBellsRung == true,
+                OfferBellTowerFight = true,
                 FogRelayCompleted = () => strait?.FogRelayCompleted == true,
                 FogMasteryBonusAvailable = () => strait?.FogMasteryBonusAvailable == true,
                 M14YiLeiPresentWithAuthority = () => strait?.YiLeiPresentWithAuthority == true,

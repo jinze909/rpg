@@ -14171,6 +14171,70 @@ MonoBehaviour:
     m_Key: m15.quarry.go_on
     m_Metadata:
       m_Items: []
+  - m_Id: 4813886668647085
+    m_Key: m14.tower_fight.stairs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5394918518297508
+    m_Key: m14.tower_fight.choice.storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7837648591326949
+    m_Key: m14.tower_fight.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8504503169340291
+    m_Key: m14.tower_fight.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4558392703706503
+    m_Key: m14.tower_fight.unit.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7139402012090930
+    m_Key: m14.tower_fight.unit.boatman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7757312239190732
+    m_Key: m14.tower_fight.unit.lookout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7977966411521870
+    m_Key: m14.tower_fight.unit.lead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8476293270394026
+    m_Key: m14.tower_fight.unit.soldier_a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6125959180624434
+    m_Key: m14.tower_fight.unit.soldier_b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4934599622502822
+    m_Key: m14.tower_fight.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8552502608513822
+    m_Key: m14.tower_fight.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6234347780181405
+    m_Key: m14.tower_fight.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4717782104498382
+    m_Key: m14.tower_fight.relief
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7638943493288321
+    m_Key: m14.tower_fight.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4963266041797319
+    m_Key: m14.tower_fight.relieved
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
