@@ -171,6 +171,9 @@ namespace Rpg.Tests.Editor
             float end = Time.realtimeSinceStartup + RunSeconds;
             int capture = 20;
             bool sawLuJun = false;
+            bool onLostScreen = false;
+            int warehouseLosses = 0;
+            bool letThemGo = false;
             while (true)
             {
                 if (opening == null)
@@ -248,6 +251,40 @@ namespace Rpg.Tests.Editor
                     continue;
                 }
 
+                // The M02 warehouse fight, played like a player who just
+                // presses A: it loses, retries once, loses again, then lets
+                // the thieves go. Both must lead on.
+                string lostLine = RpgUiLocalization.Get("m02.warehouse_fight.lost");
+                bool lostShown = RpgPlayPilot.ScreenText(60).Contains(lostLine);
+                if (lostShown && !onLostScreen)
+                {
+                    onLostScreen = true;
+                    warehouseLosses++;
+                    Canvas lostCanvas = RpgPlayPilot.FocusedCanvas();
+                    if (lostCanvas != null)
+                        RpgFrameCapture.CaptureStoryCanvas(lostCanvas,
+                            "playthrough-m00-m03-warehouse-lost-" + warehouseLosses);
+                    if (warehouseLosses == 1)
+                    {
+                        pilot.Log.AppendLine("  warehouse fight lost: retry");
+                        yield return pilot.TapA();
+                    }
+                    else
+                    {
+                        pilot.Log.AppendLine("  warehouse fight lost again: let them go");
+                        yield return pilot.TapDown();
+                        Assert.That(EventSystem.current.currentSelectedGameObject != null &&
+                            EventSystem.current.currentSelectedGameObject.name == "Skirmish command 1", Is.True,
+                            "D-pad down reaches 让他们走. Focus: " + RpgPlayPilot.Selected());
+                        yield return pilot.TapA();
+                        letThemGo = true;
+                    }
+                    yield return Wait(0.5f);
+                    continue;
+                }
+                if (!lostShown)
+                    onLostScreen = false;
+
                 // This round plays the main road: where a card offers a side
                 // trip, take the option that goes on (side trips get their own
                 // round). Moving focus there stands for the d-pad.
@@ -274,7 +311,10 @@ namespace Rpg.Tests.Editor
                 }
                 yield return Wait(0.3f);
             }
-            pilot.Log.AppendLine("M03 finished.");
+            pilot.Log.AppendLine("M03 finished. Warehouse fight lost " + warehouseLosses +
+                " time(s); let them go: " + letThemGo);
+            Assert.That(warehouseLosses == 0 || letThemGo, Is.True,
+                "After losing the warehouse fight the player let the thieves go and the story went on.");
             Debug.Log("PLAYTHROUGH M00-M03\n" + pilot.Log);
         }
 
