@@ -14482,6 +14482,10 @@ MonoBehaviour:
     m_Localized: "Look up: Lan Ruo is at the door"
     m_Metadata:
       m_Items: []
+  - m_Id: 6653283300427375
+    m_Localized: "Slow and sound ({0} left)"
+    m_Metadata:
+      m_Items: []
   - m_Id: 8058061930064160
     m_Localized: "The boatman keeps his voice low: \"The crates are sealed. The three inspectors will be along any minute. Don't let them pry a lid.\""
     m_Metadata:

@@ -14479,6 +14479,10 @@ MonoBehaviour:
     m_Key: m16.epilogue.letter_button.lan_ruo
     m_Metadata:
       m_Items: []
+  - m_Id: 6653283300427375
+    m_Key: m04.fog.helm.slow_left
+    m_Metadata:
+      m_Items: []
   - m_Id: 8058061930064160
     m_Key: m07.cargo_inspection.setup
     m_Metadata:
