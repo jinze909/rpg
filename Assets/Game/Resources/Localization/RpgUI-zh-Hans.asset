@@ -14346,6 +14346,22 @@ MonoBehaviour:
     m_Localized: "出航前那张催款单也在里面，折成四折。分期的格子，她已经划掉了大半。"
     m_Metadata:
       m_Items: []
+  - m_Id: 6409660995656364
+    m_Localized: "你怀里揣着渡口抄来的那行字：三更，工兵队，持总帅令。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8621789557752874
+    m_Localized: "你想着渡口库房里那截断缆。切口平直，是刀切的。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5279005158132059
+    m_Localized: "你想着守桥老人那句话：第三声钟一落，桥头那边刀就下去了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8706448912111881
+    m_Localized: "你想着港务署那份战报底稿：几处刮过纸又重写，右下角署名是韩峤。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
