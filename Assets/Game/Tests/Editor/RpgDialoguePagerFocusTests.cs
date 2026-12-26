@@ -68,10 +68,20 @@ namespace Rpg.Tests.Editor
                     events.SetSelectedGameObject(keepListening.gameObject);
                     yield return null;
                     Assert.That(events.currentSelectedGameObject, Is.SameAs(pager.NextButton.gameObject));
+                    if (pager.PageCount - pager.PageIndex == 2)
+                        break;
                     pager.NextButton.onClick.Invoke();
                     yield return null;
                 }
+                // The last turn, the way the player makes it: focus on the
+                // page arrow when it goes away.
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(pager.NextButton.gameObject));
+                pager.NextButton.onClick.Invoke();
+                yield return null;
+                yield return null;
                 Assert.That(pager.HasMorePages, Is.False);
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(keepListening.gameObject),
+                    "Turning to the last page hands focus to the choice, so Pad A goes on.");
                 events.SetSelectedGameObject(keepListening.gameObject);
                 yield return null;
                 yield return new WaitForSecondsRealtime(0.5f);
