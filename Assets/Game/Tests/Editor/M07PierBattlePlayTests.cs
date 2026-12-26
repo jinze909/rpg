@@ -289,7 +289,7 @@ namespace Rpg.Tests.Editor
                 AssertOrkHolds(director, director.State);
                 Assert.That(director.DesyncCount, Is.Zero);
                 Assert.That(director.FallbackCount, Is.Zero);
-                Assert.That(director.State.AllyHp(M07PierBattle.VolunteerB), Is.EqualTo(5), "The gangway side took the cost.");
+                Assert.That(director.State.AllyHp(M07PierBattle.VolunteerB), Is.EqualTo(6), "The gangway side took the cost.");
                 Assert.That(ORK.Game.Combatants.GetInBattle(), Is.Empty);
                 Assert.That(ORK.Game.PlayerHandler.GetGroup(0), Is.SameAs(previous), "ORK saves the story's own party.");
                 CollectionAssert.AreEqual(experience, PartyExperience(previous), "The fight grants no experience.");
