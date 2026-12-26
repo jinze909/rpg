@@ -59,6 +59,11 @@ namespace Rpg.Runtime
         /// <summary>The fleet is home and the player walked up to the stele.</summary>
         public bool CeremonyReady => atHarbor && SameSetup();
 
+        /// <summary>The stele's stone was asked about on this visit, whatever the answer.</summary>
+        public bool StoneSettled { get; private set; }
+
+        public void SettleStone() => StoneSettled = true;
+
         // Invoke only from the card's action, after the player came ashore.
         public bool TryComeAshore()
         {

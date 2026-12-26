@@ -4495,7 +4495,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268454
-    m_Localized: "清晨，钟岭采石场运抵临潮的新碑石已立妥，车辙还印在广场的石板上。石匠把凿子架在碑的下端。\n"
+    m_Localized: "钟岭采石场运抵临潮的新碑石已立妥，车辙还印在广场的石板上。石匠把凿子架在碑的下端。\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268455
@@ -14136,6 +14136,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6629591608990278
     m_Localized: "绳子和闸总得有人守。阿鸢自己开口，说他去。\n你可以先把六项核完，把接应补齐；也可以听明白了，仍让他去守。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481149937567833
+    m_Localized: "采石队的车队在清晨进了城，孟茴跟在车后头，怀里抱着那块修正过的展板。她没有说话，只是把展板靠在碑边，站到一旁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4577170556226116
+    m_Localized: "碑石用哪里的"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8231353675337382
+    m_Localized: "你一上岸，石匠就找了过来。纪念日要用一块碑石，用哪里的？港里还有几块现成的。\n你想起钟岭的桑荆。山下十几户石匠，都指着那条路吃饭。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5130860168778266
+    m_Localized: "把订单送去钟岭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7658493828486900
+    m_Localized: "用港里现成的石料"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6376438438138337
+    m_Localized: "没过多久，桑荆的回话就到了。订单他接了，车队从山背的长路上下来，多绕大半天，赶得上纪念日。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4721744213931614
+    m_Localized: "没过多久，桑荆的回话就到了。订单他接了，近道已经通车，车队赶得上纪念日。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6482044051533234
+    m_Localized: "继续"
     m_Metadata:
       m_Items: []
   references:

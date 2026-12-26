@@ -4499,7 +4499,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268454
-    m_Localized: "At dawn the delivered Zhongling quarry stone stands ready beside the old stele, the carts' tracks still pressed into the square. The stonemason sets his chisel at the foot of the stone.\n"
+    m_Localized: "The delivered Zhongling quarry stone stands ready beside the old stele, the carts' tracks still pressed into the square. The stonemason sets his chisel at the foot of the stone.\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268455
@@ -14140,6 +14140,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6629591608990278
     m_Localized: "The rope and the gate still need someone. A Yuan offers to go.\nYou can go back and check all six first, and line up the backup. Or, knowing the risk, let A Yuan go anyway."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481149937567833
+    m_Localized: "The quarry crew's carts came into town at dawn. Meng Hui walked behind them, the corrected board in her arms. She says nothing. She leans the board beside the stele and steps aside."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4577170556226116
+    m_Localized: "STONE FOR THE STELE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8231353675337382
+    m_Localized: "You are barely ashore when the stonemason comes looking for you. The anniversary needs a stone for the stele. Whose? There are a few blocks lying ready in the harbor.\nYou think of Sang Jing at Zhongling. A dozen stonecutters' families at the foot of that mountain live off the road."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5130860168778266
+    m_Localized: "Send the order to Zhongling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7658493828486900
+    m_Localized: "Use the harbor's stone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6376438438138337
+    m_Localized: "Before long Sang Jing's answer comes back. He takes the order. The carts will come down the long road over the ridge, most of a day further, and still be in time for the anniversary."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4721744213931614
+    m_Localized: "Before long Sang Jing's answer comes back. He takes the order. The short road is open, and the carts will be in time for the anniversary."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6482044051533234
+    m_Localized: "Go on"
     m_Metadata:
       m_Items: []
   references:
