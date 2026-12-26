@@ -99,11 +99,13 @@ namespace Rpg.Tests.Editor
 
                 WalkUntil(map, new RpgMapInputFrame { Move = Vector2.down },
                     () => !hud.InvestigateButton.gameObject.activeSelf, 2.5f);
+                // Interact on this road never leaves it, so the label names
+                // no key: E / A here would be a promise that does nothing.
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(returnLabel.text, Does.Contain("返回主线（错过今晚的戏）"),
+                Assert.That(returnLabel.text, Is.EqualTo("返回主线（错过今晚的戏）"),
                     "The idle prompt keeps the one-night deadline visible.");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                Assert.That(returnLabel.text, Does.Contain("Return (Miss Tonight's Show)"));
+                Assert.That(returnLabel.text, Is.EqualTo("Return (Miss Tonight's Show)"));
             }
             finally
             {
