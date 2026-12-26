@@ -49,6 +49,8 @@ namespace Rpg.Tests.Editor
 
         public IEnumerator TapDown() => Tap(pad.dpad.down);
 
+        public IEnumerator TapRight() => Tap(pad.dpad.right);
+
         /// <summary>The Start (menu) button.</summary>
         public IEnumerator TapStart() => Tap(pad.startButton);
 
