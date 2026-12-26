@@ -26,7 +26,7 @@ namespace Rpg.Runtime
     /// campaign entry never advances on its own (no ledger, no exit), and
     /// Esc / pad B pauses the walk like any other scene. After the notice
     /// the day goes on in the town until the M09 berth table: Qi Que's door
-    /// opens the table over the quay, and Jiang Shen's gate leaves for the
+    /// opens the table over the quay, and Aunt Jiang's gate leaves for the
     /// story ledger (and the campaign map), whose Close walks back out onto
     /// the quay.
     /// </summary>
@@ -1581,7 +1581,7 @@ namespace Rpg.Runtime
             SyncPostMineCampAspect();
         }
 
-        // Jiang Shen's gate by day: the town gives way to the story ledger
+        // Aunt Jiang's gate by day: the town gives way to the story ledger
         // (and its departure to the campaign map). Closing the ledger walks
         // back out onto the quay while the berth table is still to come.
         private void LeaveNightTownForLedger()

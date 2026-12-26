@@ -29,7 +29,7 @@ namespace Rpg.Runtime
     /// over the town by day; once it is paid night falls and the player
     /// starts on the quay with Shen Li sitting on the quay steps. Three spots are open at
     /// once (RpgStageWalk.AddSpot): sitting down beside Shen Li opens the
-    /// existing optional M08 dock truth; Jiang Shen's gate in the West Lane
+    /// existing optional M08 dock truth; Aunt Jiang's gate in the West Lane
     /// turns in for the night; by day the dock notice board opens the M08
     /// first world notice. There is no marker on the quay: the night's goal
     /// points home. Turning in while Shen Li still waits (the dock truth can
@@ -45,7 +45,7 @@ namespace Rpg.Runtime
     /// Once the notice is read the day goes on in the same town: the
     /// warehouse-door interaction (warehouse_door) opens the M09 berth table.
     /// Qi Que's portrait is optional presentation and never gates that stop.
-    /// Jiang Shen's
+    /// Aunt Jiang's
     /// gate, by day, leaves the town for the story ledger (WantsLedger), from
     /// which the player can set out on the campaign map. A title Continue
     /// after the notice and before the table starts the town here, by day.
@@ -75,7 +75,7 @@ namespace Rpg.Runtime
         public const string ShipwrightKey = "m08_boatman_2";
         public const string ShipwrightSpot = "m08.shipwright";
         private static readonly Vector2Int ShipwrightApproachOffset = new Vector2Int(2, -1);
-        /// <summary>Jiang Shen's gate by day, after the notice: the story ledger.</summary>
+        /// <summary>Aunt Jiang's gate by day, after the notice: the story ledger.</summary>
         public const string LedgerSpot = "m08.ledger";
 
         public const string NightGoalKey = "walk.m08.night.goal";
@@ -250,7 +250,7 @@ namespace Rpg.Runtime
         }
 
         /// <summary>
-        /// The player went to Jiang Shen's gate by day to open the story
+        /// The player went to Aunt Jiang's gate by day to open the story
         /// ledger. The owner releases the town and opens the ledger.
         /// </summary>
         public bool WantsLedger => !IsDisposed && phase == M08NightTownPhase.Scene && leavingForLedger;
@@ -798,7 +798,7 @@ namespace Rpg.Runtime
                 FallNight(world);
         }
 
-        // The player slept at Jiang Shen's: the lamps go out over a morning
+        // The player slept at Aunt Jiang's: the lamps go out over a morning
         // town and a few boatmen gather round the dock notice board. Only
         // for the arrival this night began in. The festival stays over (set
         // once in Begin), so daylight brings back stall-keepers, not a crowd.
