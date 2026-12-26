@@ -104,6 +104,15 @@ namespace Rpg.Runtime
 
     public static class M10AssemblyFacts
     {
+        /// <summary>
+        /// What the player did with Han Qiao's battle-report draft, for later
+        /// chapters that show what came of it. Null without a confirmed M10.
+        /// </summary>
+        public static M10HanLedgerUse? ReadHanLedgerUse(Func<string, int> getInt) =>
+            getInt != null && TryRead(getInt, out M10AssemblyRecord? saved) && saved.HasValue
+                ? saved.Value.HanLedgerUse
+                : (M10HanLedgerUse?)null;
+
         public const string ConfirmedKey = "rpg.story.m10.assembly-confirmed";
         public const string WorldNoticeThreeKey = "rpg.story.m10.world-notice-three";
         public const string RosterAccuracyKey = "rpg.story.m10.roster-accuracy";

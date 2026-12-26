@@ -14210,6 +14210,30 @@ MonoBehaviour:
     m_Localized: "Hao Lie lines up his Third Squad. Twelve men step up and press their prints, one after another."
     m_Metadata:
       m_Items: []
+  - m_Id: 8069299566387153
+    m_Localized: "Han Qiao kept the bargain you struck in Jingwan. A notice went up on the harbor office door: some of those counted as dead have come home alive. The name at the bottom is his.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4573553303496957
+    m_Localized: "\nYou think of the battle report in Jingwan. You saw it, left it with Han Qiao, and never told her. Now she is sitting across from you, and you tell her.\nAunt Jiang's hand stops on her apron.\nAunt Jiang: \"So you'd already seen it.\" She doesn't scold you. \"Next time, tell me first.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5109691713977171
+    m_Localized: "\nThe letter doesn't ask about the battle report in Jingwan. She doesn't know you saw it and left it with Han Qiao. You still owe her that explanation."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8964480753345816
+    m_Localized: "First, berths: how many boats Jingwan and Linchao can take, and where. On the Linchao side, Han Qiao marked out the berths early, right after the talks in Jingwan. The stamped papers are tucked under the ledger, and nobody has to queue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7446327704293325
+    m_Localized: " The notice he signed is still on the door, its corners curling: some of those counted as dead have come home alive."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8141071222085006
+    m_Localized: " The draft of that battle report is still locked in his drawer. He doesn't mention the favour you owe him, and neither do you."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

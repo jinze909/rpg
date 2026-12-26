@@ -94,6 +94,11 @@ namespace Rpg.Runtime
         /// </summary>
         public bool HanQiaoLostHisSeat { get; private set; }
         /// <summary>
+        /// What M10 did with his draft: while he keeps his chair, either the
+        /// notice he signed for it or the favour owed for it is still there.
+        /// </summary>
+        public M10HanLedgerUse? HanLedgerUse { get; private set; }
+        /// <summary>
         /// SCENE_SCRIPT_M16 石碑: M12 published the bridge truth, so the false
         /// "all perished" line on the old stele still draws questions.
         /// </summary>
@@ -254,6 +259,7 @@ namespace Rpg.Runtime
             M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10);
             M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? m12);
             session.HanQiaoLostHisSeat = HanQiaoLosesHisSeat(m10, m12);
+            session.HanLedgerUse = m10?.HanLedgerUse;
             session.BridgeTruthPublished =
                 m12.HasValue && m12.Value.Disclosure == M12TruthDisclosure.PublishTruth;
             session.LuJunRemembersBrokenPromise = LuJunRemembersTheBrokenPromise(m12);

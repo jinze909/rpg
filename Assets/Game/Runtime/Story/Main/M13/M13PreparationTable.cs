@@ -17,6 +17,7 @@ namespace Rpg.Runtime
         public const string IntroKey = Prefix + "intro";
         public const string BerthsKey = Prefix + "berths";
         public const string BerthsHanOutKey = Prefix + "berths_han_out";
+        public const string BerthsHanEarlyKey = Prefix + "berths_han_early";
         public const string ContactsKey = Prefix + "contacts";
         public const string ContactsNoneKey = Prefix + "contacts_none";
         public const string PeopleKey = Prefix + "people";
@@ -32,7 +33,8 @@ namespace Rpg.Runtime
         public const string ClosingKey = Prefix + "closing";
 
         public M13PreparationTable(bool hanQiaoInOffice, bool yiLeiWithAuthority,
-            bool supplyFullySigned, bool ruiyaRescued, bool anyCaseClosed, bool registrationEffective)
+            bool supplyFullySigned, bool ruiyaRescued, bool anyCaseClosed, bool registrationEffective,
+            bool berthsTradedInM10 = false)
         {
             HanQiaoInOffice = hanQiaoInOffice;
             YiLeiWithAuthority = yiLeiWithAuthority;
@@ -40,6 +42,7 @@ namespace Rpg.Runtime
             RuiyaRescued = ruiyaRescued;
             AnyCaseClosed = anyCaseClosed;
             RegistrationEffective = registrationEffective;
+            BerthsTradedInM10 = berthsTradedInM10;
         }
 
         public bool HanQiaoInOffice { get; }
@@ -50,6 +53,8 @@ namespace Rpg.Runtime
         public bool AnyCaseClosed { get; }
         /// <summary>The player's own registration was stamped in M02, so the instalments run.</summary>
         public bool RegistrationEffective { get; }
+        /// <summary>M10 traded the battle-report draft for berths, which Han Qiao then set aside early.</summary>
+        public bool BerthsTradedInM10 { get; }
 
         /// <summary>
         /// Null when the assembly or the bell-tower record is missing or torn:
@@ -67,7 +72,8 @@ namespace Rpg.Runtime
                 !m10.Value.CarriesSupplyGapToM13,
                 M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued,
                 ReadAnyCaseClosed(getInt),
-                M02OfficialDockFacts.TryReadEffective(getInt, out bool effective) && effective);
+                M02OfficialDockFacts.TryReadEffective(getInt, out bool effective) && effective,
+                m10.Value.SecuredHanQiaoEarlyConcessions);
         }
 
         private static bool ReadAnyCaseClosed(Func<string, int> getInt) =>
@@ -88,7 +94,7 @@ namespace Rpg.Runtime
         public IReadOnlyList<string> LineKeys => new[]
         {
             IntroKey,
-            HanQiaoInOffice ? BerthsKey : BerthsHanOutKey,
+            !HanQiaoInOffice ? BerthsHanOutKey : BerthsTradedInM10 ? BerthsHanEarlyKey : BerthsKey,
             AnyCaseClosed ? ContactsKey : ContactsNoneKey,
             RuiyaRescued ? PeopleKey : PeopleRuiyaWaitingKey,
             SupplyFullySigned ? SupplyKey : SupplyGapKey,
