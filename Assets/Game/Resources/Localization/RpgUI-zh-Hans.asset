@@ -14306,6 +14306,26 @@ MonoBehaviour:
     m_Localized: "木楔塞好，他们又赶上楼来接应。守军前后受夹，让开了楼梯。"
     m_Metadata:
       m_Items: []
+  - m_Id: 7004988411267239
+    m_Localized: "有一笔念的是你的名字：赤盐，等着放行的那几天，停港的钱和船上的口粮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7784008061434928
+    m_Localized: "有一笔念的是你的名字：赤盐，给人腾地方少装的那批货，和赔掉的运费。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7751679876169394
+    m_Localized: "有一笔念的是你的名字：赤盐，主泵停过以后的检修，和轮班工人的工钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475107758743984
+    m_Localized: "有一笔念的是你的名字：赤盐，打坏的栈桥，和那一夜在桥上受伤的人治伤的钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5068285415423373
+    m_Localized: "后面还跟着一笔：原来的办法走不通，改成分批移交，船多跑的那几趟。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

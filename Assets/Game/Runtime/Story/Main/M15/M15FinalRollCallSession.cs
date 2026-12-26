@@ -103,6 +103,12 @@ namespace Rpg.Runtime
         /// </summary>
         public M14BorderForceAction BorderForce { get; }
 
+        /// <summary>
+        /// SCENE_SCRIPT_M15 一·安置账 (rescue_route_cost): what getting people
+        /// out of Red Salt was recorded as costing, read out under your name.
+        /// </summary>
+        public M07RouteCostFlags RouteCosts { get; }
+
         /// <summary>The saved M14 decision, NotRouteB without an established passage.</summary>
         public static M14BorderForceAction ReadBorderForce(Func<string, int> getInt) =>
             getInt != null && M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? m14) && m14.HasValue
@@ -142,7 +148,8 @@ namespace Rpg.Runtime
             RC01ChenYanOutcome? chenYanOutcome = null,
             RC02Resolution? shiLengResolution = null,
             bool taoJiAway = false,
-            M14BorderForceAction borderForce = M14BorderForceAction.NotRouteB)
+            M14BorderForceAction borderForce = M14BorderForceAction.NotRouteB,
+            M07RouteCostFlags routeCosts = M07RouteCostFlags.None)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -174,6 +181,7 @@ namespace Rpg.Runtime
             ShiLengResolution = shiLengResolution;
             TaoJiAway = taoJiAway && taoJiEarlierAnswers == 0;
             BorderForce = borderForce;
+            RouteCosts = routeCosts;
         }
 
         /// <summary>The settled RC-02 resolution, or null while the intake case is open.</summary>
