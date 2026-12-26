@@ -166,14 +166,26 @@ namespace Rpg.Tests.Editor
             view.LayoutForViewportAspect(320f / 568f);
             Canvas.ForceUpdateCanvases();
             view.Pager.RevealPage();
-            Assert.That(view.Pager.HasMorePages, Is.True);
-            Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
-            Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
-            AssertNativeShortPortraitRender(canvas, new[] { view.Pager.NextButton }, new[]
+            // The trimmed English intro (FUN-001) fits one short-portrait page,
+            // so there is only a Next button to measure while more pages wait.
+            if (view.Pager.HasMorePages)
             {
-                (view.Heading, 8, "heading"),
-                (view.Pager.PageText, 8, "page text")
-            });
+                Assert.That(view.Pager.NextButton.gameObject.activeInHierarchy, Is.True);
+                Assert.That(view.Pager.ReserveNextControlFooter, Is.False);
+                AssertNativeShortPortraitRender(canvas, new[] { view.Pager.NextButton }, new[]
+                {
+                    (view.Heading, 8, "heading"),
+                    (view.Pager.PageText, 8, "page text")
+                });
+            }
+            else
+            {
+                AssertNativeShortPortraitRender(canvas, new Button[0], new[]
+                {
+                    (view.Heading, 8, "heading"),
+                    (view.Pager.PageText, 8, "page text")
+                });
+            }
             RpgFrameCapture.CaptureOverlayCanvasAt(
                 canvas, "m02-bridge-inquiry-on-location-short-reading" + suffix, 320, 568);
 

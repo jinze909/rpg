@@ -89,7 +89,7 @@ namespace Rpg.Tests.Editor
             Assert.That(cn.Choices, Has.Length.EqualTo(3));
             Assert.That(en.Choices, Has.Length.EqualTo(3));
             Assert.That(cn.Text, Does.Contain("哪条都还没谈下来"));
-            Assert.That(en.Text, Does.Contain("None of them is settled yet"));
+            Assert.That(en.Text, Does.Contain("none settled yet"));
             Assert.That(briefing.InspectedLead, Is.Null);
             Assert.That(cn.CanContinue, Is.True);
         }
