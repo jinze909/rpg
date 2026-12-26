@@ -14463,6 +14463,10 @@ MonoBehaviour:
     m_Key: m10.assembly.supply.rc05_untaxed
     m_Metadata:
       m_Items: []
+  - m_Id: 7493589985340739
+    m_Key: m00.memorial.objective.stage_choose
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
