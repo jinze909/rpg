@@ -75,8 +75,10 @@ namespace Rpg.Runtime
                     : "s00.clamp.result.plate");
                 instructions.text = Copy("s00.clamp.stretcher_prompt");
                 StartCoroutine(CrossStretcher());
+                // Nothing to press while the scene plays out. Never leave focus on
+                // "Back to entry": a controller player's A would quit the prologue.
                 if (EventSystem.current != null)
-                    EventSystem.current.SetSelectedGameObject(exit.gameObject);
+                    EventSystem.current.SetSelectedGameObject(null);
             }
             else if (phase == 4)
             {
@@ -93,8 +95,6 @@ namespace Rpg.Runtime
                     : "s00.workshop.reply.nut");
                 // Do not expose internal S00 prototype numbering in playable prose.
                 instructions.text = Copy("s00.workshop.river_cry");
-                if (EventSystem.current != null)
-                    EventSystem.current.SetSelectedGameObject(exit.gameObject);
                 next.gameObject.name = "S00 continue to last boat";
                 Text nextLabel = next.GetComponentInChildren<Text>(true);
                 if (nextLabel != null)
