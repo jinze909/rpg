@@ -816,7 +816,14 @@ namespace Rpg.Runtime
             if (wasShown != showNext)
                 nextButton.gameObject.SetActive(showNext);
             if (wasShown && !showNext)
+            {
+                // Release the held choices first: until this frame they were
+                // hidden and not pressable, so the hand-off found none and left
+                // nothing focused (Whitewater's "go to the last boat", where
+                // Pad A then did nothing).
+                ApplyHeldChoices();
                 HandFocusOnFromNext();
+            }
             if (showNext)
             {
                 RectTransform box = source.rectTransform;
