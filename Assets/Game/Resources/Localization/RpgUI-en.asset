@@ -10927,11 +10927,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270065
-    m_Localized: "Shouts orders: next swing is the heavy one"
+    m_Localized: "Shouts orders: heavy swing next"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270066
-    m_Localized: " (screened: hits count half)"
+    m_Localized: " (hits halved)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270067

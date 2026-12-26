@@ -94,6 +94,9 @@ namespace Rpg.Runtime
         private Picking picking;
         private int pickingAlly = -1;
         private bool? portraitLayout;
+        // The leader's intent and its "hits halved" note, joined to suit the card width.
+        private string leaderIntent;
+        private string leaderNote;
         private readonly TextGenerator objectiveWrapProbe = new TextGenerator();
         private string objectiveWrapRaw;
         private string objectiveWrapRendered;
@@ -168,6 +171,7 @@ namespace Rpg.Runtime
         public string EnemyLine(int index) => enemyCards[index].Line.text;
         public string AllyLine(int index) => allyCards[index].Line.text;
         public Text EnemyNameLabel(int index) => enemyCards[index].Name;
+        public Text EnemyLineLabel(int index) => enemyCards[index].Line;
         public Text AllyNameLabel(int index) => allyCards[index].Name;
         public int EnemyCount => enemyCards.Length;
         public int AllyCount => allyCards.Length;
@@ -431,6 +435,7 @@ namespace Rpg.Runtime
             if (arena != null)
             {
                 LayoutWithArena(portrait, k, y, inner);
+                ApplyLeaderIntent();
                 return;
             }
             if (portrait)
@@ -721,6 +726,8 @@ namespace Rpg.Runtime
         private void RefreshEnemy(int i, RpgSkirmishState state)
         {
             Card card = enemyCards[i];
+            if (i == runner.Rules.Leader)
+                leaderIntent = leaderNote = null;
             RpgSkirmishEnemy enemy = runner.Rules.Enemies[i];
             card.Name.text = EnemyName(i);
             int hp = state != null ? state.EnemyHp(i) : enemy.MaxHp;
@@ -736,10 +743,26 @@ namespace Rpg.Runtime
             string line = beat.Kind == RpgSkirmishBeatKind.Rally
                 ? T("battle.skirmish.intent.rally")
                 : F("battle.skirmish.intent.hit", AllyName(beat.Target), beat.Damage);
-            if (i == runner.Rules.Leader && runner.Rules.IsLeaderScreened(state))
-                line += T("battle.skirmish.intent.screened");
             card.Line.text = line;
             card.Line.color = beat.Kind == RpgSkirmishBeatKind.Hit ? Threat : Ink;
+            if (i == runner.Rules.Leader && runner.Rules.IsLeaderScreened(state))
+            {
+                leaderIntent = line;
+                leaderNote = T("battle.skirmish.intent.screened");
+                ApplyLeaderIntent();
+            }
+        }
+
+        // An unbroken Chinese line does not wrap, so on the narrow portrait
+        // cards best fit shrank intent plus note to a few pixels: the one
+        // number the round is played around. There the note gets its own line.
+        private void ApplyLeaderIntent()
+        {
+            if (string.IsNullOrEmpty(leaderIntent)) return;
+            bool narrowCard = arena != null && portraitLayout == true;
+            enemyCards[runner.Rules.Leader].Line.text = narrowCard
+                ? leaderIntent + "\n" + leaderNote.Trim()
+                : leaderIntent + leaderNote;
         }
 
         private void RefreshAlly(int i, RpgSkirmishState state, int choosing)

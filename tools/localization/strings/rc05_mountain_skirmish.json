@@ -12,12 +12,12 @@
     "zh": "要打{0}：{1}"
   },
   "battle.skirmish.intent.rally": {
-    "en": "Shouts orders: next swing is the heavy one",
+    "en": "Shouts orders: heavy swing next",
     "zh": "喝令：下一拍蓄满"
   },
   "battle.skirmish.intent.screened": {
-    "en": " (screened: hits count half)",
-    "zh": "（有人挡着：打他减半）"
+    "en": " (hits halved)",
+    "zh": "（打他减半）"
   },
   "battle.skirmish.down.enemy": {
     "en": "Backed off",
