@@ -14350,6 +14350,70 @@ MonoBehaviour:
     m_Localized: "The demand from before the last voyage is in there too, folded in four. She has crossed out more than half the installments."
     m_Metadata:
       m_Items: []
+  - m_Id: 6409660995656364
+    m_Localized: "In your coat is the line you copied at the ferry: 'Third watch. Engineers. Carrying the commander's order.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8621789557752874
+    m_Localized: "You think of the cable end in the ferry storeroom. The cut was flat. Only a blade leaves it flat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5279005158132059
+    m_Localized: "You think of what the old bridge keeper said: when the third bell fell, the blades went down at the bridgehead."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8706448912111881
+    m_Localized: "You think of the war report draft at the harbor office: scraped and written over in places, and signed Han Qiao."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7119946661991126
+    m_Localized: "New move: Step in front. Take a blow aimed at someone beside you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6763103997211230
+    m_Localized: "Qi Que's Warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6383688510419334
+    m_Localized: "Three night thieves are prying at Qi Que's crates. Drive off their lead and the other two run; while another thief stands in front of him, blows on him count half. Step in front, the move you learned on the bridge, works for Qi Que here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5699956282128508
+    m_Localized: "You"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5055573289450930
+    m_Localized: "Qi Que"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8092603131737943
+    m_Localized: "Thief (lead)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8675857630869776
+    m_Localized: "Thief A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7202105062736059
+    m_Localized: "Thief B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6006959690327278
+    m_Localized: "The lead thief backs out the door and the other two go over the back wall. Qi Que drops the bar across the door. Her hands are still shaking."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7155476813334640
+    m_Localized: "They have pushed you both back behind the crates. The thieves are still at the door."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8759413748239904
+    m_Localized: "Let them go"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5987550732943769
+    m_Localized: "Go in to Qi Que"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

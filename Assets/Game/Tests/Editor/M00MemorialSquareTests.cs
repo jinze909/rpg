@@ -1374,7 +1374,7 @@ namespace Rpg.Tests.Editor
         // scene steps aside, the player walks, and the next scene opens on
         // location on arrival in that place's light.
         private static IEnumerator WalkOnThroughLinchao(M00MemorialSquare memorial, string canvasName,
-            LinchaoTimeOfDay light, string capture)
+            LinchaoTimeOfDay light, string capture, bool throughWarehouseFight = false)
         {
             var continuation = memorial.GetComponent<ReturnOpeningContinuation>();
             LinchaoTownWalk walk = continuation.ActiveSceneBackdrop;
@@ -1391,6 +1391,22 @@ namespace Rpg.Tests.Editor
             Assert.That(walk.ObjectiveText, Is.Not.Empty);
             RpgFrameCapture.CaptureStoryCanvas(walk.GetComponentInChildren<Canvas>(), capture);
             Assert.That(walk.TryArrive(), Is.True);
+            if (throughWarehouseFight)
+            {
+                // Three thieves are at Qi Que's crates first (FUN-001): fight them off.
+                float arrival = Time.realtimeSinceStartup + 4f;
+                while (continuation.ActiveWarehouseFight == null && Time.realtimeSinceStartup < arrival)
+                    yield return null;
+                M02WarehouseFight fight = continuation.ActiveWarehouseFight;
+                Assert.That(fight, Is.Not.Null, "The night thieves are at the warehouse door.");
+                yield return M02WarehouseFightTests.FightThrough(fight, M02WarehouseFightTests.ClearFirst, viaUi: false);
+                Assert.That(fight.Runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won), fight.Runner.Describe());
+                RpgSkirmishView view = fight.View;
+                yield return RC05MountainSkirmishTests.WaitFor(() => view.Commands[0].gameObject.activeSelf, 5,
+                    "the go-on button", fight.Runner);
+                RC05MountainSkirmishTests.SubmitBattleButton(view.Commands[0]);
+                Assert.That(continuation.ActiveWarehouseFight, Is.Null);
+            }
             float deadline = Time.realtimeSinceStartup + 4f;
             while ((!walk.IsHolding || !memorial.GetComponentsInChildren<Canvas>().Any(canvas =>
                        canvas.gameObject.name == canvasName)) && Time.realtimeSinceStartup < deadline)
@@ -1599,7 +1615,7 @@ namespace Rpg.Tests.Editor
 
             // Night falls on the walk back to Qi Que's dock warehouse.
             yield return WalkOnThroughLinchao(memorial, "M02 Qi Que warehouse canvas",
-                LinchaoTimeOfDay.Night, "m02-walk-to-qi-que-at-night");
+                LinchaoTimeOfDay.Night, "m02-walk-to-qi-que-at-night", throughWarehouseFight: true);
 
             // M02 now continues to the night warehouse before returning to Entry.
             // Asking Han Qiao about the loan must be the only reason Qi Que

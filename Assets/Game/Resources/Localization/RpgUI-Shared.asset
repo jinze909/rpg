@@ -14347,6 +14347,70 @@ MonoBehaviour:
     m_Key: m16.epilogue.afternoon.warehouse_loan_called_in
     m_Metadata:
       m_Items: []
+  - m_Id: 6409660995656364
+    m_Key: m03.lu_jun.evidence.ferryman_log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8621789557752874
+    m_Key: m03.lu_jun.evidence.clean_cut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5279005158132059
+    m_Key: m03.lu_jun.evidence.third_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8706448912111881
+    m_Key: m03.lu_jun.evidence.war_report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7119946661991126
+    m_Key: s00.tutorial.learned.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6763103997211230
+    m_Key: m02.warehouse_fight.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6383688510419334
+    m_Key: m02.warehouse_fight.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5699956282128508
+    m_Key: m02.warehouse_fight.unit.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5055573289450930
+    m_Key: m02.warehouse_fight.unit.qi_que
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8092603131737943
+    m_Key: m02.warehouse_fight.unit.lead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8675857630869776
+    m_Key: m02.warehouse_fight.unit.thief_a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7202105062736059
+    m_Key: m02.warehouse_fight.unit.thief_b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6006959690327278
+    m_Key: m02.warehouse_fight.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7155476813334640
+    m_Key: m02.warehouse_fight.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8759413748239904
+    m_Key: m02.warehouse_fight.let_them_go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5987550732943769
+    m_Key: m02.warehouse_fight.cancel
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
