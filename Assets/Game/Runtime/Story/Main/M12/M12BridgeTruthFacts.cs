@@ -108,7 +108,12 @@ namespace Rpg.Runtime
         public bool YiLeiPresentWithAuthority { get; }
 
         public bool FirstConfessionHeardHere => !M03PriorConfession;
-        public bool HanQiaoAlreadyOutOfOffice => M10HanExposedPublicly;
+        /// <summary>
+        /// SCENE_SCRIPT_M12 三·选项: publishing the bridge truth costs him the
+        /// post if M10 had not already, so M13 and M14 cannot count on his seal.
+        /// </summary>
+        public bool HanQiaoAlreadyOutOfOffice =>
+            M10HanExposedPublicly || Disclosure == M12TruthDisclosure.PublishTruth;
         public bool M10PublishedDraftRemainsIrrevocable => M10HanExposedPublicly;
         public bool RequiresDraftHandoverToYiLei =>
             Disclosure == M12TruthDisclosure.WillingKnowersLedger;
