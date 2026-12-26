@@ -450,14 +450,21 @@ namespace Rpg.Tests.Editor
             yield return Wait(0.4f);
             if (!RpgPlayPilot.Selected().StartsWith("Story pause"))
             {
-                pilot.Log.AppendLine("  Start did not pause; B instead");
+                pilot.Log.AppendLine("  Start did not pause (focus " + RpgPlayPilot.Selected() + "; " +
+                    RpgPlayPilot.ScreenText(4).Replace("\n", " | ") + "); B instead");
+                Canvas afterStart = TopCanvas();
+                if (afterStart != null)
+                    RpgFrameCapture.CaptureStoryCanvas(afterStart, run.Prefix + "-reload-after-start");
                 yield return pilot.TapB();
                 yield return Wait(0.4f);
             }
             Assert.That(RpgPlayPilot.Selected().StartsWith("Story pause"), Is.True,
                 "Start (or B) opens the pause menu. Focus: " + RpgPlayPilot.Selected());
             RpgFrameCapture.CaptureStoryCanvas(RpgPlayPilot.FocusedCanvas(), run.Prefix + "-reload-pause");
-            for (int i = 0; i < 12 && entry.CurrentResume != null; i++)
+            // The story opened from the memorial square is not the title's
+            // CurrentResume: look for any story still running.
+            Func<bool> storyOpen = () => Object.FindFirstObjectByType<ReturnOpeningContinuation>() != null;
+            for (int i = 0; i < 12 && storyOpen(); i++)
             {
                 if (RpgPlayPilot.Selected().StartsWith("Story pause return"))
                     yield return pilot.TapA();
@@ -465,7 +472,7 @@ namespace Rpg.Tests.Editor
                     yield return pilot.TapDown();
                 yield return Wait(0.3f);
             }
-            Assert.That(entry.CurrentResume, Is.Null,
+            Assert.That(storyOpen(), Is.False,
                 "返回标题 in the pause menu closes the story. Focus: " + RpgPlayPilot.Selected() + "\n" + pilot.Log);
             yield return Wait(1f);
             Canvas title = RpgPlayPilot.FocusedCanvas() ?? TopCanvas();
