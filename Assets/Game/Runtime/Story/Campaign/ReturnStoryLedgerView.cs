@@ -88,6 +88,8 @@ namespace Rpg.Runtime
                 new Vector2(0f, 32f), new Vector2(842f, 96f), ink);
             body.alignment = TextAnchor.UpperLeft;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // The player's large text size lets best fit grow the ledger.
+            RpgCjkText.FollowTextSize(body);
 
             for (int i = 0; i < 3; i++)
             {

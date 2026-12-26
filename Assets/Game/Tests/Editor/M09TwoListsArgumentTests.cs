@@ -57,14 +57,25 @@ namespace Rpg.Tests.Editor
                                 Is.EqualTo(RpgUiLocalization.Get("m09.berth_table.opening_next")), context);
                             AssertFits(view, context + " page 2");
 
+                            // The twenty-three names, a page at a time.
+                            for (int list = 0; list < M09BerthTableView.ListPageCount; list++)
+                            {
+                                view.OpeningContinueButton.onClick.Invoke();
+                                Assert.That(view.OpeningPage, Is.EqualTo(M09BerthTableView.FirstListPage + list), context);
+                                AssertFits(view, context + " list page " + (list + 1));
+                                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                                    "m09-waiting-list-p" + (list + 1) + "-" + LayoutName(aspect) + "-" + (zh ? "zh" : "en"),
+                                    aspect > 1f ? 960 : 320, aspect > 1f ? 540 : aspect > 0.5f ? 568 : 800);
+                            }
+
                             // 二: the names sorted into the beds, five short of 23.
                             view.OpeningContinueButton.onClick.Invoke();
-                            Assert.That(view.OpeningPage, Is.EqualTo(3), context);
+                            Assert.That(view.OpeningPage, Is.EqualTo(M09BerthTableView.SortingPage), context);
                             Assert.That(view.Summary.text, Does.Contain(zh ? "伤重的不能睡上铺" : "can't take a top bunk"));
                             Assert.That(view.Summary.text, Does.Contain(zh ? "排到最后，还是差五张床。" : "still 5 beds short"));
                             Assert.That(view.OpeningContinueButton.GetComponentInChildren<UnityEngine.UI.Text>(true).text,
                                 Is.EqualTo(RpgUiLocalization.Get("m09.berth_table.opening_continue")), context);
-                            AssertFits(view, context + " page 3");
+                            AssertFits(view, context + " sorting page");
 
                             view.OpeningContinueButton.onClick.Invoke();
                             Assert.That(view.OpeningExchangePending, Is.False, context);
@@ -98,11 +109,44 @@ namespace Rpg.Tests.Editor
         [Test]
         public void TheSortingPageCountsTheBedsStillShort()
         {
-            Assert.That(M09BerthTableView.OpeningPageText(3, 18, 6, true), Does.EndWith("排到最后，还是差六张床。"));
-            Assert.That(M09BerthTableView.OpeningPageText(3, 18, 12, true), Does.EndWith("还是差十二张床。"));
-            Assert.That(M09BerthTableView.OpeningPageText(3, 18, 6, false), Does.EndWith("still 6 beds short."));
-            Assert.That(M09BerthTableView.OpeningPageText(3, 30, 0, true), Does.Not.Contain("还是差"));
+            Assert.That(M09BerthTableView.OpeningPageText(M09BerthTableView.SortingPage, 18, 6, true), Does.EndWith("排到最后，还是差六张床。"));
+            Assert.That(M09BerthTableView.OpeningPageText(M09BerthTableView.SortingPage, 18, 12, true), Does.EndWith("还是差十二张床。"));
+            Assert.That(M09BerthTableView.OpeningPageText(M09BerthTableView.SortingPage, 18, 6, false), Does.EndWith("still 6 beds short."));
+            Assert.That(M09BerthTableView.OpeningPageText(M09BerthTableView.SortingPage, 30, 0, true), Does.Not.Contain("还是差"));
         }
+
+        [Test]
+        public void TheListHasTwentyThreeLinesThatMatchTheSorting()
+        {
+            int people = 0;
+            string all = string.Empty;
+            for (int list = 0; list < M09BerthTableView.ListPageCount; list++)
+            {
+                string page = M09BerthTableView.ListPageText(list, M09WaitingList.AuthoredBaseRows, true);
+                all += page + "\n";
+                string[] lines = page.Split('\n');
+                for (int i = 1; i < lines.Length; i++)
+                    people += lines[i].StartsWith("秦大宝、秦二宝") ? 2 : 1;
+                // Page five starts straight on a name, with no heading line.
+                if (list == M09BerthTableView.ListPageCount - 1) people += 1;
+            }
+            Assert.That(people, Is.EqualTo(M09WaitingList.AuthoredBaseRows), "One small line per name, twenty-three in all.");
+            StringAssert.Contains("不跟孟铁同舱", all);
+            StringAssert.Contains("不跟苗大川同舱", all);
+            StringAssert.Contains("蕊亚，欧林的妹妹", all);
+            StringAssert.Contains("挨着母亲", all);
+            StringAssert.Contains("不能睡上铺", all);
+            StringAssert.DoesNotContain("蓝箬", all);
+
+            string withLanRuo = M09BerthTableView.ListPageText(M09BerthTableView.ListPageCount - 1,
+                M09WaitingList.AuthoredBaseRows + M09WaitingList.LanRuoRows, true);
+            StringAssert.EndsWith("写着“父亲下落待查”。", withLanRuo);
+            StringAssert.Contains("Lan Ruo", M09BerthTableView.ListPageText(M09BerthTableView.ListPageCount - 1,
+                M09WaitingList.AuthoredBaseRows + M09WaitingList.LanRuoRows, false));
+        }
+
+        private static string LayoutName(float aspect) =>
+            aspect > 1f ? "16x9" : aspect > 0.5f ? "short-portrait" : "portrait";
 
         private static void AssertFits(M09BerthTableView view, string context)
         {

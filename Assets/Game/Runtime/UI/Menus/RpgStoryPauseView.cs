@@ -153,8 +153,10 @@ namespace Rpg.Runtime
             BindLog(logClose, CloseLog);
             logPanel.SetActive(false);
             LayoutForViewportAspect(aspect);
+            ApplyLogBodyFontSize();
             Refresh();
             RpgUiLocalization.Changed += OnLocalizationChanged;
+            RpgTextSize.Changed += OnTextSizeChanged;
             root.AddComponent<ModalFocusKeeper>().Bind(this);
             RpgLiveUiArtSkinOverhaul.SkinHierarchy(root.transform);
             FocusResume();
@@ -249,7 +251,7 @@ namespace Rpg.Runtime
             logBody.rectTransform.anchoredPosition = new Vector2(0f, portrait ? 24f : 14f);
             logBody.rectTransform.sizeDelta = new Vector2(760f, portrait ? 548f : 316f);
             SetLogFont(logTitle, portrait ? 36 : 24);
-            SetLogFont(logBody, portrait ? 36 : 16);
+            ApplyLogBodyFontSize();
             logBody.resizeTextForBestFit = !portrait;
             logBody.alignment = portrait ? TextAnchor.UpperLeft : TextAnchor.LowerLeft;
 
@@ -319,6 +321,9 @@ namespace Rpg.Runtime
             label.fontSize = size;
             label.resizeTextMaxSize = size;
         }
+
+        private void ApplyLogBodyFontSize() =>
+            SetLogFont(logBody, RpgTextSize.Scale(portraitLog ? 36 : 16));
 
         private void Bind(Button button, Action onSubmit)
         {
@@ -437,6 +442,7 @@ namespace Rpg.Runtime
         {
             Font font = RpgUiLocalization.ResolveUiTextFont();
             logTitle.font = logBody.font = logOlderLabel.font = logNewerLabel.font = logCloseLabel.font = font;
+            ApplyLogBodyFontSize();
             Rect rect = logBody.rectTransform.rect;
             var settings = logBody.GetGenerationSettings(rect.size);
             settings.resizeTextForBestFit = false;
@@ -612,6 +618,19 @@ namespace Rpg.Runtime
                 events.SetSelectedGameObject(consequencesButton.gameObject);
         }
 
+        private void OnTextSizeChanged()
+        {
+            if (disposed || logBody == null)
+                return;
+            ApplyLogBodyFontSize();
+            if (!IsLogOpen)
+                return;
+            BuildLogPages();
+            int containingPage = logPageEnds.FindIndex(end => end >= logAnchor);
+            logPage = containingPage < 0 ? 0 : logPageEnds.Count - 1 - containingPage;
+            RefreshLog();
+        }
+
         private void OnLocalizationChanged()
         {
             if (disposed)
@@ -725,6 +744,7 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             RpgUiLocalization.Changed -= OnLocalizationChanged;
+            RpgTextSize.Changed -= OnTextSizeChanged;
             if (ResumeButton != null) ResumeButton.onClick.RemoveAllListeners();
             if (languageButton != null) languageButton.onClick.RemoveAllListeners();
             if (audioButton != null) audioButton.onClick.RemoveAllListeners();

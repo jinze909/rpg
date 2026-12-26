@@ -21,6 +21,80 @@ namespace Rpg.Tests.Editor
             AssertShortPortraitControls44Px(RpgUiLocalization.English, "en");
         }
 
+        [Test]
+        public void CueTextFollowsPlayerTextSizeAndRestoresStandard()
+        {
+            bool hadPref = PlayerPrefs.HasKey(RpgTextSize.PreferenceKey);
+            int savedPref = PlayerPrefs.GetInt(RpgTextSize.PreferenceKey, 0);
+            string savedLanguage = RpgUiLocalization.Language;
+            var root = new GameObject("FogListeningTextSize");
+            FogListeningView view = null;
+            try
+            {
+                RpgTextSize.SetLarge(false);
+                int grew = 0;
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    view?.Dispose();
+                    var session = new FogListeningSession(
+                        new[]
+                        {
+                            new FogListeningCue(FogBearing.Ahead, FogCueKind.ClearWater, 90)
+                        },
+                        maxListenFocus: 1,
+                        maxHullIntegrity: 2);
+                    view = new FogListeningView(root.transform, session, _ => { });
+                    var cue = (RpgCjkText)view.CueText;
+                    Assert.That(cue.FollowsTextSize, Is.True, lang);
+
+                    foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
+                    {
+                        string at = lang + " " + aspect;
+                        view.LayoutForViewportAspect(aspect);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(cue.DrawnFontSize, Is.EqualTo(16), at);
+                        int standard = DrawnSize(cue);
+
+                        RpgTextSize.SetLarge(true);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(cue.DrawnFontSize, Is.EqualTo(RpgTextSize.Scale(16)), at);
+                        int large = DrawnSize(cue);
+                        Assert.That(large, Is.GreaterThanOrEqualTo(standard), at);
+                        Assert.That(large, Is.LessThanOrEqualTo(RpgTextSize.Scale(standard) + 1), at);
+                        if (large > standard)
+                            grew++;
+                        Assert.That(cue.DrawnText.Replace("\n", string.Empty),
+                            Is.EqualTo(cue.text.Replace("\n", string.Empty)), at);
+
+                        RpgTextSize.SetLarge(false);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(cue.DrawnFontSize, Is.EqualTo(16), "Back at " + at);
+                        Assert.That(DrawnSize(cue), Is.EqualTo(standard), "Back at " + at);
+                    }
+                }
+                Assert.That(grew, Is.GreaterThan(0), "Large text grows the fog cue narration where it has room.");
+            }
+            finally
+            {
+                view?.Dispose();
+                if (hadPref) PlayerPrefs.SetInt(RpgTextSize.PreferenceKey, savedPref);
+                else PlayerPrefs.DeleteKey(RpgTextSize.PreferenceKey);
+                RpgUiLocalization.SetLanguage(savedLanguage);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static int DrawnSize(RpgCjkText label)
+        {
+            if (!label.resizeTextForBestFit)
+                return label.DrawnFontSize;
+            TextGenerationSettings settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            settings.resizeTextMaxSize = label.DrawnFontSize;
+            label.cachedTextGenerator.Populate(label.DrawnText, settings);
+            return Mathf.RoundToInt(label.cachedTextGenerator.fontSizeUsedForBestFit / Mathf.Max(0.0001f, label.pixelsPerUnit));
+        }
+
         private static void AssertShortPortraitControls44Px(string language, string localeTag)
         {
             var root = new GameObject("FogListeningShortPortrait_" + localeTag);

@@ -77,6 +77,8 @@ namespace Rpg.Runtime
                 new Vector2(64f, 8f), new Vector2(714f, 112f), ink);
             summary.alignment = TextAnchor.MiddleLeft;
             summary.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // The player's large text size grows the report where it fits.
+            RpgCjkText.FollowTextSize(summary);
             confirmButton = RpgUiTheme.CreateButton(panel, "M05 landing confirm",
                 new Vector2(302f, -79f), new Vector2(222f, 35f), 16,
                 out confirmLabel);

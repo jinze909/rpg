@@ -153,7 +153,9 @@ namespace Rpg.Runtime
                     reveal == M00RollCallOutcome.AnsweredThird,
                 // Read-only: Rus's fate, the ledger and Yi Da from the M07 night.
                 extractionNight: () =>
-                    M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? night) ? night : null);
+                    M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? night) ? night : null,
+                // Read-only: news from the regional stories already settled.
+                readFacts: getInt);
             return true;
         }
 

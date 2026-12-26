@@ -352,6 +352,295 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void LandingReportNightCardAndLedgerGrowWhereTheyFit()
+        {
+            var root = new GameObject("text size scene panels test");
+            string language = RpgUiLocalization.Language;
+            var views = new List<IDisposable>();
+            int grew = 0;
+            using (new TextSizeSetting(false))
+            {
+                try
+                {
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(lang);
+                        foreach (IDisposable old in views)
+                            old.Dispose();
+                        views.Clear();
+                        var landing = new M05LandingCheckView(root.transform,
+                            new M05LandingReport(3, 8, true, true), _ => { });
+                        var night = new M08NightTownCardView(root.transform,
+                            M08LinchaoNightTown.RestTitleKey, M08LinchaoNightTown.RestBodyKey, () => { });
+                        var values = new Dictionary<string, int>();
+                        Assert.That(ReturnStoryLedger.TryBuildSnapshot(
+                            k => values.TryGetValue(k, out int v) ? v : 0,
+                            out ReturnStoryProgressSnapshot snapshot), Is.True);
+                        var ledger = new ReturnStoryLedgerView(root.transform, snapshot);
+                        views.Add(landing);
+                        views.Add(night);
+                        views.Add(ledger);
+
+                        foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
+                        foreach (ReturnStoryLedgerTab tab in Enum.GetValues(typeof(ReturnStoryLedgerTab)))
+                        {
+                            landing.LayoutForViewportAspect(aspect);
+                            night.LayoutForViewportAspect(aspect);
+                            ledger.LayoutForViewportAspect(aspect);
+                            ledger.SelectTab(tab);
+                            Canvas.ForceUpdateCanvases();
+                            var labels = new[] { landing.Summary, night.Body, ledger.Body };
+                            int[] standard = labels.Select(DrawnSize).ToArray();
+
+                            RpgTextSize.SetLarge(true);
+                            Canvas.ForceUpdateCanvases();
+                            for (int i = 0; i < labels.Length; i++)
+                            {
+                                string at = lang + " " + aspect + " " + tab + " label " + i;
+                                var cjk = (RpgCjkText)labels[i];
+                                Assert.That(cjk.FollowsTextSize, Is.True, at);
+                                int large = DrawnSize(labels[i]);
+                                Assert.That(large, Is.GreaterThanOrEqualTo(standard[i]), at);
+                                Assert.That(large, Is.LessThanOrEqualTo(RpgTextSize.Scale(standard[i]) + 1), at);
+                                if (large > standard[i])
+                                    grew++;
+                                Assert.That(cjk.DrawnText.Replace("\n", string.Empty),
+                                    Is.EqualTo(labels[i].text.Replace("\n", string.Empty)), at);
+                                if (!labels[i].resizeTextForBestFit)
+                                    Assert.That(labels[i].preferredHeight,
+                                        Is.LessThanOrEqualTo(labels[i].rectTransform.rect.height + 0.5f), at);
+                            }
+                            if (lang == RpgUiLocalization.Chinese && aspect < 0.5f &&
+                                tab == ReturnStoryLedgerTab.MainStory)
+                            {
+                                RpgFrameCapture.CaptureOverlayCanvasAt(landing.Summary.GetComponentInParent<Canvas>(),
+                                    "m05-landing-text-size-large-zh-320x800", 320, 800);
+                                RpgFrameCapture.CaptureOverlayCanvasAt(ledger.Body.GetComponentInParent<Canvas>(),
+                                    "story-ledger-text-size-large-zh-320x800", 320, 800);
+                            }
+
+                            RpgTextSize.SetLarge(false);
+                            Canvas.ForceUpdateCanvases();
+                            for (int i = 0; i < labels.Length; i++)
+                                Assert.That(DrawnSize(labels[i]), Is.EqualTo(standard[i]),
+                                    "Back at " + lang + " " + aspect + " " + tab + " label " + i);
+                        }
+                    }
+                    Assert.That(grew, Is.GreaterThan(0), "Large text grows the panels that have room.");
+                }
+                finally
+                {
+                    foreach (IDisposable view in views)
+                        view.Dispose();
+                    RpgUiLocalization.SetLanguage(language);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+
+        [Test]
+        public void DialogueLogFollowsTextSizeAndRepagesWithoutLosingALine()
+        {
+            const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+            var pauseType = typeof(RpgDialogueLog).Assembly.GetType("Rpg.Runtime.RpgStoryPauseView", true);
+            var root = new GameObject("Story pause log text size test");
+            string previous = RpgUiLocalization.Language;
+            IDisposable view = null;
+            using (new TextSizeSetting(false))
+            {
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    RpgDialogueLog.Clear();
+                    var expectedLines = new List<string>();
+                    for (int i = 0; i < 24; i++)
+                    {
+                        string line = "第" + (i + 1) + "条记录：外港堤岸边上的盐块堆成小山，等信的家属蹲在码头边张望，雾灯在潮水里一明一暗地晃。";
+                        expectedLines.Add(line);
+                        RpgDialogueLog.Record("祁雀", line);
+                    }
+
+                    view = (IDisposable)Activator.CreateInstance(pauseType, instance, null,
+                        new object[] { root.transform, 16f / 9f, (Action)(() => { }), (Action)(() => { }) }, null);
+                    pauseType.GetField("openedFrame", instance).SetValue(view, Time.frameCount - 1);
+
+                    Button Find(string name) => root.GetComponentsInChildren<Button>(true)
+                        .Single(b => b.name == "Story pause " + name);
+                    var logBody = (Text)pauseType.GetProperty("LogBody", instance).GetValue(view);
+                    var layout = pauseType.GetMethod("LayoutForViewportAspect", instance);
+
+                    Canvas.ForceUpdateCanvases();
+                    Find("dialogue log").onClick.Invoke();
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(logBody.fontSize, Is.EqualTo(16));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(16));
+
+                    List<string> CollectPages()
+                    {
+                        Button newer = Find("log newer");
+                        Button older = Find("log older");
+                        for (int guard = 0; newer.interactable && guard < 100; guard++)
+                            newer.onClick.Invoke();
+                        var pages = new List<string> { logBody.text };
+                        for (int guard = 0; older.interactable && guard < 100; guard++)
+                        {
+                            older.onClick.Invoke();
+                            pages.Add(logBody.text);
+                        }
+                        pages.Reverse();
+                        return pages;
+                    }
+
+                    List<string> standardPages = CollectPages();
+                    Assert.That(standardPages.Count, Is.GreaterThanOrEqualTo(1));
+
+                    RpgTextSize.SetLarge(true);
+                    Assert.That(logBody.fontSize, Is.EqualTo(20));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(20));
+                    List<string> largePages = CollectPages();
+                    Assert.That(largePages.Count, Is.GreaterThan(standardPages.Count),
+                        "Larger log text takes more pages rather than clipping.");
+                    string combinedLarge = Strip(string.Concat(largePages));
+                    foreach (string line in expectedLines)
+                        StringAssert.Contains(Strip(line), combinedLarge, "No logged line may be dropped.");
+
+                    layout.Invoke(view, new object[] { 320f / 800f });
+                    Assert.That(logBody.fontSize, Is.EqualTo(RpgTextSize.Scale(36)));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(RpgTextSize.Scale(36)));
+
+                    RpgTextSize.SetLarge(false);
+                    Assert.That(logBody.fontSize, Is.EqualTo(36));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(36));
+
+                    layout.Invoke(view, new object[] { 16f / 9f });
+                    Assert.That(logBody.fontSize, Is.EqualTo(16));
+                    Assert.That(logBody.resizeTextMaxSize, Is.EqualTo(16));
+
+                    view.Dispose();
+                    view = null;
+                    Assert.DoesNotThrow(() => RpgTextSize.SetLarge(true),
+                        "Disposed pause view must unsubscribe from RpgTextSize.Changed.");
+                }
+                finally
+                {
+                    view?.Dispose();
+                    RpgDialogueLog.Clear();
+                    RpgUiLocalization.SetLanguage(previous);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        [Test]
+        public void LargeTextKeepsClosingMarksOffLineStartsAndFitsOnLaptopScreens()
+        {
+            const string closing = "，。！？、；：）】》〉」』〕］｝”’…—";
+            var screens = new[] { (1280, 720), (1366, 768), (1536, 864), (1600, 900) };
+            var root = new GameObject("Large text laptop scales fixture");
+            string language = RpgUiLocalization.Language;
+            var views = new List<IDisposable>();
+            using (new TextSizeSetting(true))
+            {
+                try
+                {
+                    foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                    {
+                        RpgUiLocalization.SetLanguage(lang);
+                        string suffix = lang == RpgUiLocalization.Chinese ? "zh" : "en";
+                        foreach (IDisposable old in views)
+                            old.Dispose();
+                        views.Clear();
+
+                        var m10 = new M10WorldNoticeThreeView(root.transform, () => true);
+                        var m08 = new M08FirstWorldNoticeView(root.transform, () => true);
+                        var berth = new M09BerthTableView(root.transform,
+                            new M09BerthTableSession(shenLiPresent: true, officialRegistrationEffective: false), _ => { });
+                        var landing = new M05LandingCheckView(root.transform,
+                            new M05LandingReport(3, 8, true, true), _ => { });
+                        views.Add(m10);
+                        views.Add(m08);
+                        views.Add(berth);
+                        views.Add(landing);
+                        m10.LayoutForViewportAspect(16f / 9f);
+                        m08.LayoutForViewportAspect(16f / 9f);
+                        berth.LayoutForViewportAspect(16f / 9f);
+                        landing.LayoutForViewportAspect(16f / 9f);
+
+                        var canvases = new[]
+                        {
+                            m10.Notice.GetComponentInParent<Canvas>(),
+                            m08.Notice.GetComponentInParent<Canvas>(),
+                            berth.Summary.GetComponentInParent<Canvas>(),
+                            landing.Summary.GetComponentInParent<Canvas>()
+                        };
+
+                        foreach (Canvas canvas in canvases)
+                        {
+                            float previous = canvas.scaleFactor;
+                            SetScaleAndRedraw(canvas, 1f);
+                            var fitsAtReference = new List<RpgCjkText>();
+                            foreach (RpgCjkText label in canvas.GetComponentsInChildren<RpgCjkText>())
+                            {
+                                if (!string.IsNullOrEmpty(label.text) && label.FollowsTextSize &&
+                                    !label.resizeTextForBestFit &&
+                                    label.horizontalOverflow == HorizontalWrapMode.Wrap &&
+                                    label.preferredHeight <= label.rectTransform.rect.height + 0.5f)
+                                    fitsAtReference.Add(label);
+                            }
+
+                            foreach (var (width, height) in screens)
+                            {
+                                float scale = Mathf.Min(width / (float)RpgUiTheme.ReferenceWidth,
+                                    height / (float)RpgUiTheme.ReferenceHeight);
+                                SetScaleAndRedraw(canvas, scale);
+                                string context = $"{suffix} large {canvas.name} {width}x{height} (scale {scale:0.###})";
+                                foreach (RpgCjkText label in canvas.GetComponentsInChildren<RpgCjkText>())
+                                {
+                                    if (string.IsNullOrEmpty(label.text) || !label.FollowsTextSize)
+                                        continue;
+                                    string drawn = label.DrawnText;
+                                    Assert.That(drawn.Replace("\n", string.Empty),
+                                        Is.EqualTo(label.text.Replace("\n", string.Empty)), context + " " + label.name);
+                                    TextGenerator lines = label.cachedTextGenerator;
+                                    for (int i = 1; i < lines.lineCount; i++)
+                                    {
+                                        int start = lines.lines[i].startCharIdx;
+                                        if (start <= 0 || start >= drawn.Length || drawn[start - 1] == '\n')
+                                            continue;
+                                        Assert.That(closing.IndexOf(drawn[start]), Is.LessThan(0),
+                                            $"{context} {label.name} line {i} opens with '{drawn[start]}': {drawn}");
+                                    }
+                                }
+                                foreach (RpgCjkText label in fitsAtReference)
+                                    Assert.That(label.preferredHeight,
+                                        Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                                        $"{context} '{label.text.Substring(0, Mathf.Min(24, label.text.Length))}'");
+                            }
+                            SetScaleAndRedraw(canvas, previous);
+                        }
+                    }
+                }
+                finally
+                {
+                    foreach (IDisposable view in views)
+                        view.Dispose();
+                    RpgUiLocalization.SetLanguage(language);
+                    Object.DestroyImmediate(root);
+                }
+            }
+        }
+
+        private static void SetScaleAndRedraw(Canvas canvas, float scale)
+        {
+            canvas.scaleFactor = scale;
+            Canvas.ForceUpdateCanvases();
+            foreach (Graphic graphic in canvas.GetComponentsInChildren<Graphic>())
+                graphic.SetAllDirty();
+            Canvas.ForceUpdateCanvases();
+        }
+
         // The size a label is drawn at: best fit's choice, else its font size.
         private static int DrawnSize(Text label)
         {

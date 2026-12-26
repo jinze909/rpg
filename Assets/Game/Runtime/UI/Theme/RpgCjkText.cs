@@ -222,7 +222,8 @@ namespace Rpg.Runtime
             if (generator == null)
                 generator = new TextGenerator();
             float scale = settings.scaleFactor > 0f ? settings.scaleFactor : 1f;
-            float boxHeight = settings.generationExtents.y / scale;
+            // generationExtents are in canvas units, like Height()'s answer.
+            float boxHeight = settings.generationExtents.y;
 
             if (settings.resizeTextForBestFit)
             {

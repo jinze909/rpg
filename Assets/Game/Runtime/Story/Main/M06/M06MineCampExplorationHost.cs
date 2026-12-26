@@ -166,10 +166,12 @@ namespace Rpg.Runtime
             districtBanner = RpgUiTheme.CreateHudPlate(hudRoot, "M06 district badge",
                 new Vector2(0f, 1f), new Vector2(200f, -30f), new Vector2(380f, 34f),
                 LandscapeDistrictTextSize, RpgUiTheme.CardInkColor, out districtPlate);
+            RpgCjkText.FollowTextSize(districtBanner);
             districtPlateRect = (RectTransform)districtPlate.transform;
             promptBanner = RpgUiTheme.CreateHudPlate(hudRoot, "M06 interact prompt",
                 new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(440f, 32f),
                 LandscapePromptTextSize, RpgUiTheme.CardAccentColor, out promptPlate);
+            RpgCjkText.FollowTextSize(promptBanner);
             promptPlateRect = (RectTransform)promptPlate.transform;
 
             aspectWatcher = hudCanvasObject.AddComponent<ViewportAspectWatcher>();
