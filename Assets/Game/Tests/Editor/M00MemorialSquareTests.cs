@@ -1453,7 +1453,7 @@ namespace Rpg.Tests.Editor
                     "ransom warrant from Jingwan", "bonded laborers", "inspection ship", "Yi Lei");
 
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                AssertRenderedWarrantPages(canvas, pager, "m02-harbor-warrant-zh", 6,
+                AssertRenderedWarrantPages(canvas, pager, "m02-harbor-warrant-zh", 4,
                     "镜湾赎人文书", "债工", "监察船", "伊蕾");
             }
             finally

@@ -57,7 +57,7 @@ namespace Rpg.Tests.Editor
                     StringAssert.Contains("他正在里面骂一把锁", zh);
                     StringAssert.Contains("今天这把门锁我不打分", zh);
                     Assert.That(zh.Contains("你那份船钱，我记着呢"), Is.EqualTo(ruiya));
-                    Assert.That(zh.Contains("盐煎鱼"), Is.False, "no save says the fish arrived");
+                    Assert.That(zh.Contains("盐煎鱼"), Is.False, "no M10 contract, so no ship brought the fish");
                     var canvas = view.Body.GetComponentInParent<Canvas>();
                     view.Pager.FinishAll();
                     if (capture != null)

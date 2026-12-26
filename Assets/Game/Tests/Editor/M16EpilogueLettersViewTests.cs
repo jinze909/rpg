@@ -28,7 +28,8 @@ namespace Rpg.Tests.Editor
             M07YidaChoice yida = M07YidaChoice.HandToInspector,
             bool xiaoqiByNumber = false,
             bool zhengYuanVerified = false,
-            bool recordM15 = true)
+            bool recordM15 = true,
+            M15RollCallReader reader = M15RollCallReader.Protagonist)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = (k, v) => values[k] = v;
@@ -94,7 +95,7 @@ namespace Rpg.Tests.Editor
             if (!recordM15)
                 return;
             Assert.That(M15FinalRollCallFacts.TryRecord(new M15FinalRollCallRecord(
-                M15RollCallReader.Protagonist,
+                reader,
                 identity,
                 pension,
                 inscription,
