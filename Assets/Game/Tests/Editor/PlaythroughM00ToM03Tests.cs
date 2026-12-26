@@ -163,6 +163,8 @@ namespace Rpg.Tests.Editor
 
             var visited = new Dictionary<RpgStageWalk, HashSet<string>>();
             string lastScreen = null;
+            string lastPage = null;
+            int samePresses = 0;
             float lastChange = Time.realtimeSinceStartup;
             float end = Time.realtimeSinceStartup + RunSeconds;
             int capture = 20;
@@ -183,6 +185,15 @@ namespace Rpg.Tests.Editor
                 string screen = walk != null
                     ? "walk " + walk.name + " | " + walk.ObjectiveText
                     : "ui " + RpgPlayPilot.Selected();
+                // A menu of questions answers in place: the text changes, the
+                // focus does not. Count that as progress too.
+                string page = screen + "\n" + RpgPlayPilot.ScreenText(12);
+                if (page != lastPage)
+                {
+                    lastPage = page;
+                    samePresses = 0;
+                    lastChange = Time.realtimeSinceStartup;
+                }
                 if (screen != lastScreen)
                 {
                     lastScreen = screen;
@@ -235,7 +246,18 @@ namespace Rpg.Tests.Editor
                     continue;
                 }
 
-                yield return pilot.TapA();
+                // Pressing A twice on the same answer changed nothing: like a
+                // player, move down to the next option.
+                if (++samePresses > 2)
+                {
+                    samePresses = 0;
+                    pilot.Log.AppendLine("  d-pad down");
+                    yield return pilot.TapDown();
+                }
+                else
+                {
+                    yield return pilot.TapA();
+                }
                 yield return Wait(0.3f);
             }
             pilot.Log.AppendLine("M03 finished.");

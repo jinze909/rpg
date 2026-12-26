@@ -132,6 +132,15 @@ namespace Rpg.Tests.Editor
                             prelude.CurrentInstructions + "\nSo far:\n" + log);
                     }
 
+                    // A line to answer comes first: the stage waits on it.
+                    if (RpgPlayPilot.FocusOnScreen() && Time.realtimeSinceStartup >= nextPress)
+                    {
+                        input.Set(pad.leftStick, Vector2.zero);
+                        yield return Tap(input, pad.buttonSouth);
+                        nextPress = Time.realtimeSinceStartup + 0.35f;
+                        continue;
+                    }
+
                     Vector2 walker = (Vector2)walkerField.GetValue(prelude);
                     Vector2? target = Target(prelude, phase, rescueField, rescueX);
                     if (target.HasValue)

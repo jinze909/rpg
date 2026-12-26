@@ -47,6 +47,23 @@ namespace Rpg.Tests.Editor
             yield return null;
         }
 
+        public IEnumerator TapDown()
+        {
+            input.Set(pad.leftStick, Vector2.zero);
+            input.Press(pad.dpad.down);
+            yield return null;
+            input.Release(pad.dpad.down);
+            yield return null;
+        }
+
+        /// <summary>A button that has focus and is on screen, as a player sees it.</summary>
+        public static bool FocusOnScreen()
+        {
+            GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            return selected != null && selected.activeInHierarchy && selected.GetComponent<Selectable>() != null &&
+                selected.GetComponent<Selectable>().IsInteractable();
+        }
+
         public void Stop() => input.Set(pad.leftStick, Vector2.zero);
 
         /// <summary>
