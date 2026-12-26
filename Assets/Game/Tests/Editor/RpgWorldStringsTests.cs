@@ -743,6 +743,7 @@ namespace Rpg.Tests.Editor
             "m10.assembly.supply.yida_absent",
             "m10.assembly.supply.agent_folds",
             "m10.assembly.supply.rc05_note",
+            "m10.assembly.supply.rc05_untaxed",
             "m10.assembly.supply.body",
             "m10.assembly.choice.sign_contract",
             "m10.assembly.choice.sign_covered",
