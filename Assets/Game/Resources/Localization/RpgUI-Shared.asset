@@ -14523,6 +14523,10 @@ MonoBehaviour:
     m_Key: m07.extraction.unscouted.force_breakout
     m_Metadata:
       m_Items: []
+  - m_Id: 8083862709598891
+    m_Key: m05.landing_observation.status.hull_scraped
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

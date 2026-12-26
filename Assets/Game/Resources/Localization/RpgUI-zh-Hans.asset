@@ -14522,6 +14522,10 @@ MonoBehaviour:
     m_Localized: "看守怎么换岗，事先没摸清。栈桥拿下来晚了一阵，巡逻艇扫过来两回，船在外面多躲了几天，口粮跟着耗。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8083862709598891
+    m_Localized: "雾里刮破了船底，底舱进水，少了两个铺位。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

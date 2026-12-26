@@ -14526,6 +14526,10 @@ MonoBehaviour:
     m_Localized: "You had never learned how the guards change watch. The pier fell later than planned, the patrol boat swept past twice, and the boat hid offshore for days, eating its rations."
     m_Metadata:
       m_Items: []
+  - m_Id: 8083862709598891
+    m_Localized: "Two berths lost to the scrape in the fog."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
