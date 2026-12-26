@@ -42,6 +42,7 @@ namespace Rpg.Runtime
         private readonly Text routeCLabel;
         private readonly M13DepartureRiskSession session;
         private readonly M13CompanionPresence companions;
+        private readonly M13PreparationTable? preparations;
         private readonly int openingTableState;
         private readonly RpgDialoguePager pager;
         private string lastPagerPassageKey;
@@ -51,6 +52,9 @@ namespace Rpg.Runtime
         private Action<M13ApproachRoute> onDepartureRequested;
         private Func<bool> onPreparationVerificationRequested;
         private bool answered;
+        // The six items are read once, when they are checked; agreeing the
+        // bells afterward must not send the reader back through them.
+        private bool preparationsRead;
         private bool submitting;
         private bool disposed;
 
@@ -75,7 +79,8 @@ namespace Rpg.Runtime
             M13DepartureRiskSession session,
             Action<M13ApproachRoute> onDepartureRequested,
             M13CompanionPresence companions = default,
-            Func<bool> onPreparationVerificationRequested = null)
+            Func<bool> onPreparationVerificationRequested = null,
+            M13PreparationTable? preparations = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -83,6 +88,7 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(onDepartureRequested));
             this.onPreparationVerificationRequested = onPreparationVerificationRequested;
             this.companions = companions;
+            this.preparations = preparations;
             openingTableState = TableState();
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M13 departure risk canvas", 140).gameObject;
@@ -320,7 +326,7 @@ namespace Rpg.Runtime
             // What the chart table shows tonight, told by the people at it.
             string riskLine;
             if (session.SafetyPreparationComplete)
-                riskLine = Copy("m13.departure_risk.chart.lamp_oil", zh) +
+                riskLine = PreparationItems(zh) + Copy("m13.departure_risk.chart.lamp_oil", zh) +
                     Copy("m13.departure_risk.risk.prepared", zh);
             else if (!session.QiQueWarningGiven)
                 riskLine = Copy("m13.departure_risk.risk.unbacked", zh);
@@ -444,6 +450,19 @@ namespace Rpg.Runtime
             return string.Join("\n", lines);
         }
 
+        // SCENE_SCRIPT_M13 二: the six items, each as the player's earlier
+        // choices left it. Empty without records, or once read.
+        private string PreparationItems(bool zh)
+        {
+            if (!preparations.HasValue || preparationsRead ||
+                (openingTableState & 1) != 0)
+                return string.Empty;
+            var text = new System.Text.StringBuilder();
+            foreach (string key in preparations.Value.LineKeys)
+                text.Append(Copy(key, zh)).Append('\n');
+            return text.ToString();
+        }
+
         // The table's state at a glance; any change means the player has
         // moved past the companion scene.
         private int TableState()
@@ -481,6 +500,7 @@ namespace Rpg.Runtime
             if (disposed || submitting || session.IsDeparted || IsDestroyedExternally()) return;
             if (!agreeThreeBellsButton.IsActive() || !agreeThreeBellsButton.IsInteractable()) return;
             answered = true;
+            preparationsRead = session.SafetyPreparationComplete;
             session.AgreeThreeBellReverseSignal();
             Refresh();
         }
