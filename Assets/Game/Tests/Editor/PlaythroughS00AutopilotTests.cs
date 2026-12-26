@@ -132,9 +132,17 @@ namespace Rpg.Tests.Editor
                             prelude.CurrentInstructions + "\nSo far:\n" + log);
                     }
 
-                    // A line to answer comes first: the stage waits on it.
+                    // A line to answer comes first: the stage waits on it. Before
+                    // the last card, A must never land on Back to entry.
                     if (RpgPlayPilot.FocusOnScreen() && Time.realtimeSinceStartup >= nextPress)
                     {
+                        GameObject focus = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+                        if (focus.name == "S00 return to Bootstrap" && phase < 17)
+                        {
+                            RpgFrameCapture.CaptureWhitewater(prelude, "playthrough-s00-focus-on-back-to-entry");
+                            Assert.Fail("At phase " + phase + " focus sits on Back to entry: A would quit " +
+                                "the prologue.\nNarration: " + prelude.CurrentNarration + "\nSo far:\n" + log);
+                        }
                         input.Set(pad.leftStick, Vector2.zero);
                         yield return Tap(input, pad.buttonSouth);
                         nextPress = Time.realtimeSinceStartup + 0.35f;

@@ -5,9 +5,11 @@ using NUnit.Framework;
 using Rpg.Runtime;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Rpg.Tests.Editor
@@ -246,6 +248,18 @@ namespace Rpg.Tests.Editor
                     continue;
                 }
 
+                // This round plays the main road: where a card offers a side
+                // trip, take the option that goes on (side trips get their own
+                // round). Moving focus there stands for the d-pad.
+                Button mainRoad = MainRoadChoice();
+                if (mainRoad != null && EventSystem.current != null &&
+                    EventSystem.current.currentSelectedGameObject != mainRoad.gameObject)
+                {
+                    pilot.Log.AppendLine("  pick the main road: " + RpgPlayPilot.Flat(
+                        mainRoad.GetComponentInChildren<Text>().text));
+                    EventSystem.current.SetSelectedGameObject(mainRoad.gameObject);
+                    yield return null;
+                }
                 // Pressing A twice on the same answer changed nothing: like a
                 // player, move down to the next option.
                 if (++samePresses > 2)
@@ -262,6 +276,28 @@ namespace Rpg.Tests.Editor
             }
             pilot.Log.AppendLine("M03 finished.");
             Debug.Log("PLAYTHROUGH M00-M03\n" + pilot.Log);
+        }
+
+        private static readonly string[] MainRoadKeys =
+        {
+            ReturnWhiteReedDetour.SkipKey, "st02.luting.word.skip", "st03.zhongling.word.skip",
+            "st04.zhongling.word.skip", ReturnM02SideTripWindow.GoOnKey,
+        };
+
+        private static Button MainRoadChoice()
+        {
+            var labels = new HashSet<string>();
+            foreach (string key in MainRoadKeys)
+                labels.Add(RpgUiLocalization.Get(key));
+            foreach (Button button in Object.FindObjectsByType<Button>(FindObjectsSortMode.None))
+            {
+                if (!button.isActiveAndEnabled || !button.IsInteractable())
+                    continue;
+                Text label = button.GetComponentInChildren<Text>();
+                if (label != null && labels.Contains(label.text.Trim()))
+                    return button;
+            }
+            return null;
         }
 
         private static IEnumerator Wait(float seconds)
