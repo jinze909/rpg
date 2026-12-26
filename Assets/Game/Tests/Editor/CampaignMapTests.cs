@@ -129,6 +129,66 @@ namespace Rpg.Tests.Editor
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator WhiteReedRoadAfterTheShowLeavesOnOnePressWithAPlainReturn()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode(expectDomainReload: true);
+            yield return null;
+            yield return CheckWhiteReedAfterTheShow();
+            yield return new ExitPlayMode();
+        }
+
+        // Found by the gamepad playthrough: after the show the player chose
+        // 回到白苇平原, and the road still read "miss tonight's show" and
+        // would not let one press of A leave it.
+        private static IEnumerator CheckWhiteReedAfterTheShow()
+        {
+            var input = new InputTestFixture();
+            input.Setup();
+            string language = RpgUiLocalization.Language;
+            var root = new GameObject("White Reed after the show");
+            ReturnWhiteReedDetour detour = null;
+            try
+            {
+                InputSystem.AddDevice<Keyboard>();
+                RpgInputAdapter.EnsureEventSystem(root.transform);
+                RpgInputAdapter.SetUiContext();
+                var values = new Dictionary<string, int>();
+                int Read(string key) => values.TryGetValue(key, out int value) ? value : 0;
+                void Write(string key, int value) => values[key] = value;
+
+                bool wentOn = false;
+                detour = ReturnWhiteReedDetour.TryOffer(root.transform, Read, Write, () => wentOn = true);
+                detour.Card.Choice(ReturnWhiteReedDetour.GoChoice).onClick.Invoke();
+                yield return null;
+                var map = detour.Map;
+                var route = map.CampaignRoute;
+                Text returnLabel = route.Hud.ReturnButton.GetComponentInChildren<Text>(true);
+                Assert.That(route.NothingLeftToMiss, Is.Not.Null, "The road knows when the show is over.");
+                Assert.That(route.NothingLeftToMiss(), Is.False, "Before the show there is something to miss.");
+
+                // The show settled (as the backstage story records it).
+                route.NothingLeftToMiss = () => true;
+                var still = new RpgMapInputFrame();
+                map.ProcessInputFrame(still, 1f / 30f);
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(returnLabel.text, Does.StartWith("返回主线").And.Not.Contain("错过").And.Not.Contain("连按两下"));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
+                Assert.That(returnLabel.text, Does.StartWith("Return").And.Not.Contain("Miss").And.Not.Contain("twice"));
+                map.ProcessInputFrame(new RpgMapInputFrame { InteractPressed = true }, 1f / 30f);
+                Assert.That(wentOn, Is.True, "After the show one press of A goes on to Lu Jun.");
+            }
+            finally
+            {
+                detour?.Dispose();
+                RpgUiLocalization.SetLanguage(language);
+                Object.Destroy(root);
+                input.TearDown();
+            }
+            yield return null;
+        }
+
         // After the notice the day quay walk goes on to Qi Que; Aunt Jiang's
         // gate leaves it for the story ledger (and its departure). In play
         // mode the walk hands off on its next Update.
