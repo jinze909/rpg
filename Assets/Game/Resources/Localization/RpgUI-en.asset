@@ -14470,6 +14470,66 @@ MonoBehaviour:
     m_Localized: "Xiaodou is waiting on the stage. Choose how to answer."
     m_Metadata:
       m_Items: []
+  - m_Id: 8058061930064160
+    m_Localized: "The boatman keeps his voice low: \"The crates are sealed. The three inspectors will be along any minute. Don't let them pry a lid.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6232830962192359
+    m_Localized: "As planned: load the crates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5033801665503758
+    m_Localized: "Red Salt Dock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4915111710903351
+    m_Localized: "Keep the inspectors off the salt crates; there are people inside. Drive back the lead inspector and the rest give way; while another man stands in front of him, blows on him count half."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6000936126695885
+    m_Localized: "You"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7779080898437133
+    m_Localized: "Carrier's boatman"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4576201663885778
+    m_Localized: "Inspector (lead)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4726580648443476
+    m_Localized: "Guard A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6839305037745669
+    m_Localized: "Guard B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6314640219525471
+    m_Localized: "The inspector drops his pry bar and backs into the lamplight with both guards. Not one crate was opened."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8686533078454162
+    m_Localized: "The inspector is still standing over the crates. Get back in place and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8857229329790317
+    m_Localized: "Get back in place"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4699319630198218
+    m_Localized: "Take Yi Lei's handover"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4844621944467852
+    m_Localized: "Back behind the salt heaps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6645019414588505
+    m_Localized: "The carrier you settled with moves people out in salt crates, on night manifests and shallow boats, batch by batch. You check the hold space and every hiding place yourself; Oulin clears the locks along the cargo lane. The main pump keeps running. Cargo gave way to people, and this run's freight and hold space are lost."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

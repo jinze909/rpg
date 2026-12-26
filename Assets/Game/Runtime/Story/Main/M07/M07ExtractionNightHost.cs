@@ -13,7 +13,9 @@ namespace Rpg.Runtime
     /// voyage home and is released when its roster closes.
     /// Where the scene offers it (offerPierBattle), the 强行突围 route is first
     /// fought for in an ORK story skirmish (<see cref="M07PierBattle"/>); the
-    /// fight writes nothing and ends when the host is disposed.
+    /// fight writes nothing and ends when the host is disposed. Where it offers
+    /// offerCargoInspection, the 货运掩护 route first gets its salt crates past
+    /// an inspection the same way (<see cref="M07CargoInspection"/>).
     /// </summary>
     public sealed class M07ExtractionNightHost : IDisposable
     {
@@ -26,6 +28,7 @@ namespace Rpg.Runtime
         private readonly int fallbackBoardedCount;
         private readonly M07YidaChoice defaultYidaChoice;
         private readonly bool offerPierBattle;
+        private readonly bool offerCargoInspection;
         private IDisposable activePierBattle;
         private int? openedArrivalSequence;
         private M07ExtractionNightSession session;
@@ -52,6 +55,12 @@ namespace Rpg.Runtime
         /// </summary>
         internal Func<Transform, Action<M07PierBattleOutcome>, IDisposable> PierBattleFactory { get; set; } =
             (uiParent, finished) => new M07PierBattle(uiParent, finished);
+        /// <summary>The crate inspection on screen, if any.</summary>
+        public M07CargoInspection ActiveCargoInspection =>
+            activePierBattle is M07CargoInspection fight && !fight.IsDisposed ? fight : null;
+        /// <summary>Builds the crate inspection; tests replace it like <see cref="PierBattleFactory"/>.</summary>
+        internal Func<Transform, Action<M07PierBattleOutcome>, IDisposable> CargoInspectionFactory { get; set; } =
+            (uiParent, finished) => new M07CargoInspection(uiParent, finished);
         /// <summary>The extraction record is committed (at the dock roll call).</summary>
         public bool IsCompleted =>
             M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? saved) &&
@@ -71,7 +80,8 @@ namespace Rpg.Runtime
             int defaultBoardedCount = 300,
             int fallbackBoardedCount = 180,
             M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector,
-            bool offerPierBattle = false)
+            bool offerPierBattle = false,
+            bool offerCargoInspection = false)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.parent = parent;
@@ -92,6 +102,7 @@ namespace Rpg.Runtime
             this.fallbackBoardedCount = fallbackBoardedCount;
             this.defaultYidaChoice = defaultYidaChoice;
             this.offerPierBattle = offerPierBattle;
+            this.offerCargoInspection = offerCargoInspection;
         }
 
         private bool HasAnyPersistedFacts()
@@ -169,27 +180,39 @@ namespace Rpg.Runtime
                 defaultYidaChoice,
                 taoJiRescuedInScene,
                 HandleReturnVoyageFinished,
-                offerPierBattle ? new Func<Action<M07PierBattleOutcome>, IDisposable>(StartPierBattle) : null);
+                offerPierBattle ? new Func<Action<M07PierBattleOutcome>, IDisposable>(StartPierBattle) : null,
+                offerCargoInspection ? new Func<Action<M07PierBattleOutcome>, IDisposable>(StartCargoInspection) : null);
             return true;
         }
 
         // The view's 强行突围 choice: the pier is fought for in ORK. The
         // report reaches only the view and session that asked; the fight
         // itself writes no fact.
-        private IDisposable StartPierBattle(Action<M07PierBattleOutcome> finished)
+        private IDisposable StartPierBattle(Action<M07PierBattleOutcome> finished) =>
+            StartRouteFight(M06RescuePlan.ForceBreakout, PierBattleFactory, finished);
+
+        // The view's 货运掩护 choice: the crates are got past the inspection in ORK.
+        private IDisposable StartCargoInspection(Action<M07PierBattleOutcome> finished) =>
+            StartRouteFight(M06RescuePlan.CargoCover, CargoInspectionFactory, finished);
+
+        private IDisposable StartRouteFight(
+            M06RescuePlan plan,
+            Func<Transform, Action<M07PierBattleOutcome>, IDisposable> factory,
+            Action<M07PierBattleOutcome> finished)
         {
-            if (activePierBattle is M07PierBattle stale && stale.IsDisposed)
+            if ((activePierBattle is M07PierBattle stale && stale.IsDisposed) ||
+                (activePierBattle is M07CargoInspection staleCargo && staleCargo.IsDisposed))
                 activePierBattle = null;
             M07ExtractionNightView owner = activeView;
             M07ExtractionNightSession ownerSession = session;
             if (disposed || parent == null || finished == null || activePierBattle != null ||
                 owner == null || ownerSession == null ||
                 ownerSession.Stage != M07ExtractionStage.RouteExecution ||
-                ownerSession.M06Record.Plan != M06RescuePlan.ForceBreakout)
+                ownerSession.M06Record.Plan != plan || factory == null)
                 return null;
             IDisposable started = null;
             bool reported = false;
-            started = PierBattleFactory(parent, outcome =>
+            started = factory(parent, outcome =>
             {
                 if (reported) return;
                 reported = true;
