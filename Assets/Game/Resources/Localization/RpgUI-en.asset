@@ -14114,6 +14114,14 @@ MonoBehaviour:
     m_Localized: "Nothing on the list is perfect. Some of it is borrowed, some goes in batches, some means one more trip. But every item has a way that works, written on its last line."
     m_Metadata:
       m_Items: []
+  - m_Id: 8166663400787477
+    m_Localized: "The next name is Chen Yan.\nBehind the crowd, a man answers.\nChen Yan: \"Here.\"\nOn the register, \"killed in action\" is already struck through on his line.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8558168920256319
+    m_Localized: "The next name is the new one Chen Yan was granted. It is read slowly, one character at a time. Behind the crowd, a man answers. He glances at a woman standing at the far side of the crowd, and she glances back. Neither walks over.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
