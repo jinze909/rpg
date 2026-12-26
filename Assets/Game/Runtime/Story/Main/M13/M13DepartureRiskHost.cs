@@ -193,7 +193,7 @@ namespace Rpg.Runtime
             openedArrivalSequence = arrivalSequence;
             activeView = new M13DepartureRiskView(
                 parent, session, HandleDepartureRequested, companions,
-                TryVerifySafetyPreparation, preparations);
+                TryVerifySafetyPreparation, preparations, TryDeliverQiQueWarning);
             return true;
         }
 

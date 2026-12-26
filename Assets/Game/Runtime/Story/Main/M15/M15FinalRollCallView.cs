@@ -676,7 +676,8 @@ namespace Rpg.Runtime
         {
             int count = session.ConsentedVerifiedNamesCount;
             string stone = showZhonglingStone
-                ? Copy("m15.final_roll_call.stele.stone_zhongling", zh)
+                ? Copy("m15.final_roll_call.stele.meng_hui", zh) + "\n" +
+                    Copy("m15.final_roll_call.stele.stone_zhongling", zh)
                 : Copy("m15.final_roll_call.stele.stone", zh);
             string consent = count > 1
                 ? string.Format(Copy("m15.final_roll_call.stele.consent_many", zh), count)

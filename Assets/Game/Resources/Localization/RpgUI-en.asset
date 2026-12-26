@@ -4499,7 +4499,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268454
-    m_Localized: "At dawn the delivered Zhongling quarry stone stands ready beside the old stele, the carts' tracks still pressed into the square. The stonemason sets his chisel at the foot of the stone.\n"
+    m_Localized: "The delivered Zhongling quarry stone stands ready beside the old stele, the carts' tracks still pressed into the square. The stonemason sets his chisel at the foot of the stone.\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268455
@@ -10927,11 +10927,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270065
-    m_Localized: "Shouts orders: next swing is the heavy one"
+    m_Localized: "Shouts orders: heavy swing next"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270066
-    m_Localized: " (screened: hits count half)"
+    m_Localized: " (hits halved)"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270067
@@ -14120,6 +14120,94 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 8558168920256319
     m_Localized: "The next name is the new one Chen Yan was granted. It is read slowly, one character at a time. Behind the crowd, a man answers. He glances at a woman standing at the far side of the crowd, and she glances back. Neither walks over.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5895348097680522
+    m_Localized: "Ask who holds the night posts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6600314340513739
+    m_Localized: "Your finger stops on two points on the chart: a signal rope on the bell tower's lower floor, and a gate at the mouth of the old canal.\nQi Que looks at them. Her voice is lower than usual."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4979409825555750
+    m_Localized: "Qi Que: \"At those two places, some of my people won't come back.\"\nA Yuan leans in the doorway.\nA Yuan: \"I'll finish the third verse.\"\nQi Que: \"You said that last time.\"\nA Yuan smiles and says nothing more."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4802653509438703
+    m_Localized: "You say, \"Get the crews and the relief boats lined up. Whoever holds those posts, we bring them all back.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629591608990278
+    m_Localized: "The rope and the gate still need someone. A Yuan offers to go.\nYou can go back and check all six first, and line up the backup. Or, knowing the risk, let A Yuan go anyway."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481149937567833
+    m_Localized: "The quarry crew's carts came into town at dawn. Meng Hui walked behind them, the corrected board in her arms. She says nothing. She leans the board beside the stele and steps aside."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4577170556226116
+    m_Localized: "STONE FOR THE STELE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8231353675337382
+    m_Localized: "You are barely ashore when the stonemason comes looking for you. The anniversary needs a stone for the stele. Whose? There are a few blocks lying ready in the harbor.\nYou think of Sang Jing at Zhongling. A dozen stonecutters' families at the foot of that mountain live off the road."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5130860168778266
+    m_Localized: "Send the order to Zhongling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7658493828486900
+    m_Localized: "Use the harbor's stone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6376438438138337
+    m_Localized: "Before long Sang Jing's answer comes back. He takes the order. The carts will come down the long road over the ridge, most of a day further, and still be in time for the anniversary."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4721744213931614
+    m_Localized: "Before long Sang Jing's answer comes back. He takes the order. The short road is open, and the carts will be in time for the anniversary."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6482044051533234
+    m_Localized: "Go on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5625809810117349
+    m_Localized: "THE LIST OF NAMES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8570614173161771
+    m_Localized: "If names are to be added to the stele, each one needs its owner's say-so. You have a list with the people who came back on it, and an ink pad beside it.\nTake it round and ask?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5252749829147532
+    m_Localized: "Take it round and ask"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481547567658469
+    m_Localized: "Don't ask"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7244705698960462
+    m_Localized: "Fold up the list"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7396170733040336
+    m_Localized: "The man in worn clothes, the first one up to the table in the Huilan square, reads the list from top to bottom. Then he presses his thumbprint to it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5639401700156406
+    m_Localized: "Chen Yan wipes his hand on his clothes and presses it down beside his own name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032593304777767
+    m_Localized: "Ding Yue presses his thumbprint, then writes his name beside it in crooked strokes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7267891403372735
+    m_Localized: "Hao Lie lines up his Third Squad. Twelve men step up and press their prints, one after another."
     m_Metadata:
       m_Items: []
   references:

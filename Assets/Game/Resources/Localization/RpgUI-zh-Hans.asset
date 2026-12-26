@@ -4495,7 +4495,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268454
-    m_Localized: "清晨，钟岭采石场运抵临潮的新碑石已立妥，车辙还印在广场的石板上。石匠把凿子架在碑的下端。\n"
+    m_Localized: "钟岭采石场运抵临潮的新碑石已立妥，车辙还印在广场的石板上。石匠把凿子架在碑的下端。\n"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268455
@@ -10927,7 +10927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270066
-    m_Localized: "（有人挡着：打他减半）"
+    m_Localized: "（打他减半）"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270067
@@ -14116,6 +14116,94 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 8558168920256319
     m_Localized: "下一个名字，是陈砚批下来的新名字，念得很慢，一个字一个字地念。人群后面，一个男人答了一声。他看了一眼站在人群另一头的女人，女人也看了他一眼，谁都没有走近。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5895348097680522
+    m_Localized: "“夜里那两处，谁去守？”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6600314340513739
+    m_Localized: "你的手指停在海图上的两个点上：钟楼下层的一根信号绳，旧运渠口的一道闸。\n祁雀看着那两个点，说话的声音比平时低。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4979409825555750
+    m_Localized: "祁雀：“这两处，我的人里会有人回不来。”\n阿鸢靠在门框上。\n阿鸢：“这趟回来我要把第三段唱完。”\n祁雀：“你上次也这么说。”\n阿鸢笑了一下，没有再说什么。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4802653509438703
+    m_Localized: "你说：“把人手和接应船排好。谁守那个位置，咱们都要把人接回来。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629591608990278
+    m_Localized: "绳子和闸总得有人守。阿鸢自己开口，说他去。\n你可以先把六项核完，把接应补齐；也可以听明白了，仍让他去守。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481149937567833
+    m_Localized: "采石队的车队在清晨进了城，孟茴跟在车后头，怀里抱着那块修正过的展板。她没有说话，只是把展板靠在碑边，站到一旁。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4577170556226116
+    m_Localized: "碑石用哪里的"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8231353675337382
+    m_Localized: "你一上岸，石匠就找了过来。纪念日要用一块碑石，用哪里的？港里还有几块现成的。\n你想起钟岭的桑荆。山下十几户石匠，都指着那条路吃饭。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5130860168778266
+    m_Localized: "把订单送去钟岭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7658493828486900
+    m_Localized: "用港里现成的石料"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6376438438138337
+    m_Localized: "没过多久，桑荆的回话就到了。订单他接了，车队从山背的长路上下来，多绕大半天，赶得上纪念日。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4721744213931614
+    m_Localized: "没过多久，桑荆的回话就到了。订单他接了，近道已经通车，车队赶得上纪念日。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6482044051533234
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5625809810117349
+    m_Localized: "一张单子"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8570614173161771
+    m_Localized: "石碑上要是添名字，每一个都得本人点头。你手里有一张单子，写着回来的人，旁边放着一盒印泥。\n要不要拿着它，挨个去问？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5252749829147532
+    m_Localized: "拿着单子，挨个去问"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481547567658469
+    m_Localized: "不去问"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7244705698960462
+    m_Localized: "把单子收好"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7396170733040336
+    m_Localized: "那天在回澜关头一个走到桌前、穿旧衣的人，把单子从头看到尾，按了手印。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5639401700156406
+    m_Localized: "陈砚把手在衣服上擦了擦，按在自己的名字旁边。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032593304777767
+    m_Localized: "丁岳按了手印，又在旁边歪歪扭扭写上自己的名字。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7267891403372735
+    m_Localized: "郝烈让三班排成一排，十二个人，一个接一个上来按。"
     m_Metadata:
       m_Items: []
   references:

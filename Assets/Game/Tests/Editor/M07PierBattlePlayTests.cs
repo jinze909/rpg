@@ -122,6 +122,19 @@ namespace Rpg.Tests.Editor
             (360f / 600f, 360, 600, "360x600")
         };
 
+        private static void AssertNotSqueezed(Text label, float share, string context)
+        {
+            if (string.IsNullOrEmpty(label.text)) return;
+            TextGenerationSettings settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            var generated = new TextGenerator();
+            generated.Populate(label.text, settings);
+            float used = label.resizeTextForBestFit && generated.fontSizeUsedForBestFit > 0
+                ? generated.fontSizeUsedForBestFit / Mathf.Max(0.0001f, settings.scaleFactor)
+                : label.fontSize;
+            Assert.That(used, Is.GreaterThanOrEqualTo(label.fontSize * share),
+                $"'{label.text}' is not squeezed by best fit ({context})");
+        }
+
         /// <summary>The fight panel at each named size and both languages: m07-pier-battle-&lt;stage&gt;-&lt;lang&gt;-&lt;size&gt;.</summary>
         private static void CaptureFight(RpgSkirmishView view, string stage, Action<string> check = null)
         {
@@ -144,6 +157,10 @@ namespace Rpg.Tests.Editor
                         Assert.That(view.Panel.rect.height * view.Panel.localScale.y,
                             Is.LessThanOrEqualTo(RpgUiTheme.LogicalCanvasSize(size.aspect).y),
                             $"the battle frame must not clip at {size.size}");
+                        // The shown swing is what the round is played around: it
+                        // reads near its set size on every card, at every size.
+                        for (int i = 0; i < view.EnemyCount; i++)
+                            AssertNotSqueezed(view.EnemyLineLabel(i), 0.7f, $"intent: {stage} {suffix} {size.size}");
                         if (size.aspect <= 0.60f && !string.IsNullOrWhiteSpace(view.Log.text))
                         {
                             Assert.That(view.Log.fontSize, Is.EqualTo(32),
@@ -160,16 +177,7 @@ namespace Rpg.Tests.Editor
                             {
                                 Text name = i < view.EnemyCount
                                     ? view.EnemyNameLabel(i) : view.AllyNameLabel(i - view.EnemyCount);
-                                if (string.IsNullOrEmpty(name.text)) continue;
-                                TextGenerationSettings nameSettings =
-                                    name.GetGenerationSettings(name.rectTransform.rect.size);
-                                var generated = new TextGenerator();
-                                generated.Populate(name.text, nameSettings);
-                                float used = name.resizeTextForBestFit && generated.fontSizeUsedForBestFit > 0
-                                    ? generated.fontSizeUsedForBestFit / Mathf.Max(0.0001f, nameSettings.scaleFactor)
-                                    : name.fontSize;
-                                Assert.That(used, Is.GreaterThanOrEqualTo(name.fontSize * 0.75f),
-                                    $"card name '{name.text}' is not squeezed: {stage} {suffix} {size.size}");
+                                AssertNotSqueezed(name, 0.75f, $"card name: {stage} {suffix} {size.size}");
                             }
                             float pixelsPerUnit = size.width /
                                 RpgUiTheme.LogicalCanvasSize(size.aspect).x * view.Panel.localScale.y;

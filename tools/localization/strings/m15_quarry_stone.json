@@ -1,0 +1,9 @@
+{
+  "m15.quarry.heading": {"en": "STONE FOR THE STELE", "zh": "碑石用哪里的"},
+  "m15.quarry.question": {"en": "You are barely ashore when the stonemason comes looking for you. The anniversary needs a stone for the stele. Whose? There are a few blocks lying ready in the harbor.\nYou think of Sang Jing at Zhongling. A dozen stonecutters' families at the foot of that mountain live off the road.", "zh": "你一上岸，石匠就找了过来。纪念日要用一块碑石，用哪里的？港里还有几块现成的。\n你想起钟岭的桑荆。山下十几户石匠，都指着那条路吃饭。"},
+  "m15.quarry.order": {"en": "Send the order to Zhongling", "zh": "把订单送去钟岭"},
+  "m15.quarry.harbor_stone": {"en": "Use the harbor's stone", "zh": "用港里现成的石料"},
+  "m15.quarry.accepted_long_road": {"en": "Before long Sang Jing's answer comes back. He takes the order. The carts will come down the long road over the ridge, most of a day further, and still be in time for the anniversary.", "zh": "没过多久，桑荆的回话就到了。订单他接了，车队从山背的长路上下来，多绕大半天，赶得上纪念日。"},
+  "m15.quarry.accepted_short_road": {"en": "Before long Sang Jing's answer comes back. He takes the order. The short road is open, and the carts will be in time for the anniversary.", "zh": "没过多久，桑荆的回话就到了。订单他接了，近道已经通车，车队赶得上纪念日。"},
+  "m15.quarry.go_on": {"en": "Go on", "zh": "继续"}
+}

@@ -465,6 +465,7 @@ namespace Rpg.Runtime
                 M14LuJunPresentAtPass = () => strait?.LuJunPresentAtPass == true,
                 // M15 opens only once the fleet is home at Linchao.
                 CeremonyReady = () => homecoming?.CeremonyReady == true,
+                ConsentedVerifiedNamesCount = () => homecoming?.ConsentedNames ?? 0,
                 // Xiaoqi's own name, told on deck as the boats left the yard.
                 XiaoqiCustomName = () => M14StraitArrival.ChosenXiaoqiName(getInt),
                 // M16 opens once the player stays in Linchao and steps out;
@@ -893,6 +894,13 @@ namespace Rpg.Runtime
                 ActiveHomecomingCard == null || !ReferenceEquals(homecoming, visit))
                 return;
 
+            if (!visit.StoneSettled && visit.IsCurrent && M15QuarryStone.IsDue(getInt) &&
+                ShowQuarryStone(visit))
+                return;
+            if (!visit.NamesSettled && visit.IsCurrent && M15SteleConsent.Read(getInt).Count > 0 &&
+                ShowSteleNames(visit))
+                return;
+
             if (!visit.TryComeAshore())
             {
                 ReleaseHomecoming();
@@ -913,6 +921,104 @@ namespace Rpg.Runtime
             }
             ReleaseHomecoming();
             AdvanceCampaignEntry();
+        }
+
+        // Once ashore, whose stone the stele uses, asked only when ST-04 left
+        // a road open. The visit stays the same; the card is replaced because
+        // this one has two answers.
+        private bool ShowQuarryStone(M15HomecomingArrival visit)
+        {
+            RpgStoryChoiceCardView card;
+            try
+            {
+                card = M15QuarryStone.OrderAlreadyAccepted(getInt)
+                    ? new RpgStoryChoiceCardView(parent, M15QuarryStone.HeadingKey,
+                        M15QuarryStone.AcceptedKey(getInt), true,
+                        (M15QuarryStone.GoOnKey, () => FinishQuarryStone(visit, true)))
+                    : new RpgStoryChoiceCardView(parent, M15QuarryStone.HeadingKey,
+                        M15QuarryStone.QuestionKey, true,
+                        (M15QuarryStone.OrderKey, () => OrderQuarryStone(visit)),
+                        (M15QuarryStone.HarborStoneKey, () => FinishQuarryStone(visit, false)));
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("M15 quarry stone question unavailable: " + error);
+                return false;
+            }
+            homecomingCard.Dispose();
+            homecomingCard = card;
+            RpgInputAdapter.SetUiContext();
+            return true;
+        }
+
+        private void OrderQuarryStone(M15HomecomingArrival visit)
+        {
+            if (disposed || ActiveHomecomingCard == null || !ReferenceEquals(homecoming, visit) ||
+                !visit.IsCurrent)
+                return;
+            if (!M15QuarryStone.TryOrder(getInt, setInt))
+            {
+                FinishQuarryStone(visit, false);
+                return;
+            }
+            homecomingCard.ShowOutcome(M15QuarryStone.AcceptedKey(getInt), M15QuarryStone.GoOnKey,
+                () => FinishQuarryStone(visit, true));
+        }
+
+        private void FinishQuarryStone(M15HomecomingArrival visit, bool ordered)
+        {
+            if (disposed || ActiveHomecomingCard == null || !ReferenceEquals(homecoming, visit))
+                return;
+            if (ordered && visit.IsCurrent)
+                M15QuarryStone.TryDeliver(getInt, setInt);
+            visit.SettleStone();
+            ComeAshore(visit);
+        }
+
+        // Whether to go round with the list before the anniversary: a name
+        // is cut only when its owner pressed a thumbprint to it.
+        private bool ShowSteleNames(M15HomecomingArrival visit)
+        {
+            RpgStoryChoiceCardView card;
+            try
+            {
+                card = new RpgStoryChoiceCardView(parent, M15SteleConsent.HeadingKey,
+                    M15SteleConsent.QuestionKey, true,
+                    (M15SteleConsent.AskKey, () => AskForSteleNames(visit)),
+                    (M15SteleConsent.NotNowKey, () => FinishSteleNames(visit, 0)));
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("M15 list of names unavailable: " + error);
+                return false;
+            }
+            homecomingCard.Dispose();
+            homecomingCard = card;
+            RpgInputAdapter.SetUiContext();
+            return true;
+        }
+
+        private void AskForSteleNames(M15HomecomingArrival visit)
+        {
+            if (disposed || ActiveHomecomingCard == null || !ReferenceEquals(homecoming, visit) ||
+                !visit.IsCurrent)
+                return;
+            M15SteleConsent consent = M15SteleConsent.Read(getInt);
+            if (consent.Count == 0)
+            {
+                FinishSteleNames(visit, 0);
+                return;
+            }
+            homecomingCard.ShowPages(homecomingCard.PackBodyPages(consent.LineKeys()),
+                M15SteleConsent.DoneKey, () => FinishSteleNames(visit, consent.Count));
+        }
+
+        private void FinishSteleNames(M15HomecomingArrival visit, int consented)
+        {
+            if (disposed || ActiveHomecomingCard == null || !ReferenceEquals(homecoming, visit))
+                return;
+            visit.SettleNames(consented);
+            ComeAshore(visit);
         }
 
         // The evening of the roll call: at the small banquet Shen Li asks
