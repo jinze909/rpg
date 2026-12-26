@@ -73,7 +73,7 @@ namespace Rpg.Runtime
             if (night != null)
             {
                 arena.BackWall = night.Get("mist_0");
-                arena.GroundTile = night.Get("deck_mid_0");
+                arena.GroundTile = night.Get("deck_0");
                 arena.PropSprites = new[] { night.Get("lantern_post"), night.Get("barrel") };
                 arena.Goal = night.Get("rowboat");
             }
