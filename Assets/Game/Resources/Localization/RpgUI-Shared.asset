@@ -13703,6 +13703,350 @@ MonoBehaviour:
     m_Key: m10.assembly.echo.st06.home
     m_Metadata:
       m_Items: []
+  - m_Id: 4604132770952106
+    m_Key: map.name.sw_c01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4851883589062782
+    m_Key: map.name.sw_c02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8725361873261097
+    m_Key: map.name.sw_c03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8872184300500486
+    m_Key: map.name.sw_c04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7139676528585801
+    m_Key: map.name.sw_c05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7507484524429471
+    m_Key: map.name.sw_c06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8143950996437023
+    m_Key: map.name.sw_c07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8636110126558278
+    m_Key: map.name.sw_c08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8351245091080824
+    m_Key: map.name.sw_c09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6252107138900558
+    m_Key: map.name.sw_c10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7978790432112968
+    m_Key: map.name.sw_c11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8890350723993700
+    m_Key: map.name.sw_c12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7022032093687821
+    m_Key: map.name.rsh_c01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5309371802338057
+    m_Key: map.name.rsh_c02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7521282516379429
+    m_Key: map.name.rsh_c03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5033309282179995
+    m_Key: map.name.rsh_c04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5643864161695873
+    m_Key: map.name.rsh_c05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8880838425858338
+    m_Key: map.name.rsh_c06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4974122275995020
+    m_Key: map.name.rsh_c07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8819421270583290
+    m_Key: map.name.rsh_c08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571655146405244
+    m_Key: map.name.rsh_c09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7223859512071950
+    m_Key: map.name.rsh_c10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6920147964444380
+    m_Key: map.name.rsh_c11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7179018485259800
+    m_Key: map.name.rsh_c12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6855120777188326
+    m_Key: map.name.ww_c01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4875388306884432
+    m_Key: map.name.ww_c02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7236429565362789
+    m_Key: map.name.ww_c03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5449146616884650
+    m_Key: map.name.ww_c04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4794405762491299
+    m_Key: map.name.ww_c05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5422064215331575
+    m_Key: map.name.ww_c06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8536503399557358
+    m_Key: map.name.ww_c07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7535444450608265
+    m_Key: map.name.ww_c08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7110658510208926
+    m_Key: map.name.mc_c01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4717386582662096
+    m_Key: map.name.mc_c02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7474166389669992
+    m_Key: map.name.mc_c03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8276728225211739
+    m_Key: map.name.mc_c04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6392407062758307
+    m_Key: map.name.mc_c05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5220567949652265
+    m_Key: map.name.mc_c06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6465833646779477
+    m_Key: map.name.mc_c07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5225951648342083
+    m_Key: map.name.mc_c08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7484078172088700
+    m_Key: map.name.mc_c09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6570818693305008
+    m_Key: map.name.mc_c10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8459737339343393
+    m_Key: map.name.sw_sc_entry_north
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4724197631252817
+    m_Key: map.name.sw_sc_west_central
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8463096831553282
+    m_Key: map.name.sw_sc_north_east
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8497017566787055
+    m_Key: map.name.sw_sc_central_east_south
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6122285289813894
+    m_Key: map.name.rsh_sc_customs_gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7668588153615143
+    m_Key: map.name.rsh_sc_drydock_bridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5727277141451916
+    m_Key: map.name.rsh_sc_west_cargo_door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5767858667749836
+    m_Key: map.name.rsh_sc_market_north_bridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5784334345435603
+    m_Key: map.name.ww_sc_south_footbridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7905515835838313
+    m_Key: map.name.ww_sc_north_sandbar_bridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7616247706565102
+    m_Key: map.name.ww_sc_west_wagon_path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5247624362384038
+    m_Key: map.name.ww_sc_east_ridge_gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5849376912561628
+    m_Key: map.name.mc_sc_south_patrol_rail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8158884247284101
+    m_Key: map.name.mc_sc_patrol_supply_gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4664688674311151
+    m_Key: map.name.mc_sc_shift_upper_ladder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6292904027644992
+    m_Key: map.name.mc_sc_supply_pump_hoist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5566109264309318
+    m_Key: map.name.sw_lore_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7564434068968687
+    m_Key: map.name.sw_lore_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4751430204976019
+    m_Key: map.name.sw_lore_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8116234632613492
+    m_Key: map.name.sw_lore_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8560619914537033
+    m_Key: map.name.rsh_lore_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5779369560427376
+    m_Key: map.name.rsh_lore_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7467379221922287
+    m_Key: map.name.rsh_lore_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5231457065354934
+    m_Key: map.name.rsh_lore_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6716846757848733
+    m_Key: map.name.ww_lore_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7821409231261627
+    m_Key: map.name.ww_lore_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6186035139398583
+    m_Key: map.name.ww_lore_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8914966780809425
+    m_Key: map.name.ww_lore_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4732335379808179
+    m_Key: map.name.mc_lore_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5561557278392064
+    m_Key: map.name.mc_lore_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7051494104258937
+    m_Key: map.name.mc_lore_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7390892379163001
+    m_Key: map.name.mc_lore_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5279721044203459
+    m_Key: map.name.sw_amb_echo_north
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6525433318745402
+    m_Key: map.name.sw_amb_echo_central
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7076980159789770
+    m_Key: map.name.sw_amb_lantern_west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6382443092409712
+    m_Key: map.name.rsh_amb_tide_berth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5670007456241529
+    m_Key: map.name.rsh_amb_fog_breakwater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4704853804225582
+    m_Key: map.name.rsh_amb_lantern_market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8119127353751703
+    m_Key: map.name.ww_amb_fog_pontoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6494255391631247
+    m_Key: map.name.ww_amb_lantern_west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7112742515866614
+    m_Key: map.name.ww_amb_tide_east
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7223645858559534
+    m_Key: map.name.mc_amb_kiln_yard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4796064349133815
+    m_Key: map.name.mc_amb_lantern_patrol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5405669033632857
+    m_Key: map.name.mc_amb_echo_pump
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
