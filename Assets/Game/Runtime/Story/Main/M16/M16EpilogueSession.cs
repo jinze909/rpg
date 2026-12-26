@@ -35,6 +35,12 @@ namespace Rpg.Runtime
         public ST02BidMode? LanternLetterBidMode { get; }
         public RC02Resolution? BorrowedNameLetterResolution { get; }
         public RC05Resolution? ThirdSquadLetterResolution { get; }
+        /// <summary>
+        /// M11: whether Hao Lie's squad, enlisted under Lu Jun, took people's
+        /// tickets at Huilan. NotInPass without that saved night.
+        /// </summary>
+        public M11ThirdSquadConscriptionStance ThirdSquadAtHuilan { get; private set; } =
+            M11ThirdSquadConscriptionStance.NotInPass;
         public RC03Resolution? BaijiLetterResolution { get; private set; }
         public RC04Resolution? DingYueLetterResolution { get; private set; }
         public ST03BathhouseChoice? BathhouseLetterChoice { get; private set; }
@@ -71,6 +77,8 @@ namespace Rpg.Runtime
         /// (deferred or not rescued is not the same as a reunion).
         /// </summary>
         public bool RuiyaAtOulinsTable { get; private set; }
+        /// <summary>SCENE_SCRIPT_M16 欧林·梁伯的鱼: only when it really came over.</summary>
+        public bool LiangFishOnTheTable { get; private set; }
         /// <summary>
         /// SCENE_SCRIPT_M16 四·RC-02 收养: RC-05 verified the real Zheng Yuan,
         /// so he came down to the same roof and adds a left-handed line to
@@ -289,8 +297,11 @@ namespace Rpg.Runtime
             session.ZhengYuanUnderTheSameRoof =
                 RC05ThirdSquadFacts.TryRead(getInt, out RC05ThirdSquadRecord? verifiedSquad) &&
                 verifiedSquad.HasValue && verifiedSquad.Value.RealZhengYuanVerified;
+            session.LiangFishOnTheTable = M15FinalRollCallSession.ReadLiangFishArrived(getInt);
             session.RuiyaAtOulinsTable =
                 M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued;
+            if (M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? m11) && m11.HasValue)
+                session.ThirdSquadAtHuilan = m11.Value.ThirdSquadStance;
             session.BaijiLetterResolution = baijiResolution;
             session.DingYueLetterResolution = dingYueResolution;
             session.BathhouseLetterChoice = bathhouseChoice;
