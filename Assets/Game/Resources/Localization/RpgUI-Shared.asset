@@ -14231,6 +14231,18 @@ MonoBehaviour:
     m_Key: m16.epilogue.afternoon.office_han_favour
     m_Metadata:
       m_Items: []
+  - m_Id: 8506705281818742
+    m_Key: m15.final_roll_call.harbor.warehouses_seized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7891164447435381
+    m_Key: m15.final_roll_call.harbor.warehouses_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8493416640050051
+    m_Key: m16.epilogue.afternoon.warehouses_seized
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

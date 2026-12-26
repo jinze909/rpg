@@ -128,6 +128,11 @@ namespace Rpg.Runtime
         /// </summary>
         public M14LuJunDisposition LuJunDisposition { get; private set; }
         /// <summary>
+        /// SCENE_SCRIPT_M16 一·生活展示 (border_force_action): M14 went on to
+        /// take the shore warehouses, and the harbor is still paying for it.
+        /// </summary>
+        public bool ShoreWarehousesSeized { get; private set; }
+        /// <summary>
         /// SCENE_SCRIPT_M16 陆钧·背诺: you promised Lu Jun secrecy in M03 and
         /// M12 still published the truth or opened a willing-knowers ledger.
         /// He remembers the broken promise; the ending does not erase it.
@@ -264,7 +269,11 @@ namespace Rpg.Runtime
                 m12.HasValue && m12.Value.Disclosure == M12TruthDisclosure.PublishTruth;
             session.LuJunRemembersBrokenPromise = LuJunRemembersTheBrokenPromise(m12);
             if (M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? m14) && m14.HasValue)
+            {
                 session.LuJunDisposition = m14.Value.LuJunDisposition;
+                session.ShoreWarehousesSeized =
+                    m14.Value.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses;
+            }
             if (M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) && m07.HasValue)
             {
                 session.RusFate = m07.Value.RusFate;

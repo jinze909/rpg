@@ -14234,6 +14234,18 @@ MonoBehaviour:
     m_Localized: " The draft of that battle report is still locked in his drawer. He doesn't mention the favour you owe him, and neither do you."
     m_Metadata:
       m_Items: []
+  - m_Id: 8506705281818742
+    m_Localized: "Two more sheds have gone up beside the medical tent. Those hurt the night the warehouses were taken lie there side by side: the men who held them, and the people you led.\nThe ledger turns to a fresh page, and this one is only the warehouses: timber for repairs, trade roads cut, a day's rations for each guard. When the reading stops, nobody speaks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7891164447435381
+    m_Localized: "A few warehouse traders come to the settlement ledger to collect their cargo slips. You didn't give chase that night, and the warehouses along the shore are still open for business."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8493416640050051
+    m_Localized: "At the far end of the dock, timber is being loaded for the shore warehouses. They have been under repair since the night you took them. Fewer ships come asking for prices than last year."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
