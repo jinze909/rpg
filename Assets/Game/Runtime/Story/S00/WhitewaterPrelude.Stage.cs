@@ -217,6 +217,10 @@ namespace Rpg.Runtime
                 new Vector2(388f, 232f), ExitButtonSize, RequestStageExit);
             exit.gameObject.AddComponent<RpgActionMenuCancelHandler>()
                 .Initialize(Close);
+            // Reached on purpose only (mouse, touch, or the epilogue's own
+            // focus), never by the stick the player walks with: from there one
+            // Pad A meant for the scene quit the prologue.
+            exit.navigation = new Navigation { mode = Navigation.Mode.None };
             exitLabel = Label(exit.transform, Copy("s00.button.back_to_entry"), 14,
                 Vector2.zero, ExitButtonSize - new Vector2(8f, 4f), Ink);
 

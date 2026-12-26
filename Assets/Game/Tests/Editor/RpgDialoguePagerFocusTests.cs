@@ -61,6 +61,8 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 Assert.That(events.currentSelectedGameObject, Is.SameAs(pager.NextButton.gameObject),
                     "Pad A must read on, not press a hidden button.");
+                Assert.That(pager.NextButton.navigation.mode, Is.EqualTo(Navigation.Mode.None),
+                    "The stick a player walks with must not carry focus off the page arrow.");
 
                 int guard = 0;
                 while (pager.HasMorePages && guard++ < 20)
