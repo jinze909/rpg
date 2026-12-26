@@ -142,6 +142,10 @@ namespace Rpg.Runtime
         public static bool LuJunRemembersTheBrokenPromise(M12BridgeTruthRecord? m12) =>
             m12.HasValue && m12.Value.M03SecrecyPromised &&
             m12.Value.Disclosure != M12TruthDisclosure.SealTruth;
+        /// <summary>M09: the loan payment Qi Que missed by giving up a cargo run for you.</summary>
+        public bool QiQuePaidLate { get; private set; }
+        /// <summary>M13: the harbor office's demand after Han Qiao lost his post.</summary>
+        public bool QiQueLoanCalledIn { get; private set; }
         public M16QiQueCupChoice QiQueCupChoice { get; private set; }
         /// <summary>
         /// At the warehouse with the cup in your bag and nothing decided yet;
@@ -257,6 +261,8 @@ namespace Rpg.Runtime
                 EvaluateTaoJiLeftWoodRack(getInt));
             session.XiaoqiChoseHisName = !m15.Value.XiaoqiCalledByNumberSeventyTwo;
             session.CarriesQiQueCup = M04QiQueCupFacts.TryRead(getInt, out bool carryingCup) && carryingCup;
+            session.QiQuePaidLate = M09QiQueLoan.PaidLate(getInt);
+            session.QiQueLoanCalledIn = M09QiQueLoan.CalledIn(getInt);
             session.PensionReconciled =
                 m15.Value.PensionClosure == M15PensionClosure.StoppedAndReconciled;
             session.XiaodouKnowsTheRealLine =

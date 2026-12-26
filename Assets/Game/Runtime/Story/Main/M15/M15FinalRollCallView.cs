@@ -402,6 +402,12 @@ namespace Rpg.Runtime
             // settlement ledger come between the cold egg and the registration
             // table (the body's second line).
             string dockside = Copy("m15.final_roll_call.harbor.dockside", zh);
+            // 一·安置账: the ledger's last words are "some are yours"; these are.
+            foreach (var (flag, key) in OwnDebts)
+                if ((session.RouteCosts & flag) != 0)
+                    dockside += "\n" + Copy(key, zh);
+            if (session.HiredBoatPaid)
+                dockside += "\n" + Copy("m15.final_roll_call.harbor.debt_hired_boat", zh);
             // 一·主结局: route B's own page of that ledger, after the common one.
             if (session.BorderForce == M14BorderForceAction.PursueAndSeizeWarehouses)
                 dockside += "\n" + Copy("m15.final_roll_call.harbor.warehouses_seized", zh);
@@ -409,6 +415,15 @@ namespace Rpg.Runtime
                 dockside += "\n" + Copy("m15.final_roll_call.harbor.warehouses_left", zh);
             return InsertAfterLines(body, 2, dockside);
         }
+
+        private static readonly (M07RouteCostFlags Flag, string Key)[] OwnDebts =
+        {
+            (M07RouteCostFlags.HarborSupplyDebt, "m15.final_roll_call.harbor.debt_harbor_supply"),
+            (M07RouteCostFlags.FreightCapacityLoss, "m15.final_roll_call.harbor.debt_freight"),
+            (M07RouteCostFlags.PumpOverhaulShiftCost, "m15.final_roll_call.harbor.debt_pump"),
+            (M07RouteCostFlags.PierRepairAndInjuryCost, "m15.final_roll_call.harbor.debt_pier"),
+            (M07RouteCostFlags.FallbackTransferCost, "m15.final_roll_call.harbor.debt_fallback"),
+        };
 
         private string AyuanNight(bool zh)
         {

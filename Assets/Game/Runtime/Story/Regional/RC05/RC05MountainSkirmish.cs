@@ -16,6 +16,11 @@ namespace Rpg.Runtime
         public const int You = 0, HaoLie = 1, ZhengYuan = 2;
         public const int LeadBailiff = 0, BailiffA = 1, BailiffB = 2;
 
+        /// <summary>
+        /// Numbers simulated for STORY_ENCOUNTERS.md (unvalidated by players).
+        /// The lead's first swing takes Hao Lie out unless someone answers it;
+        /// the next is for Zheng Yuan, so he never swings at empty air for good.
+        /// </summary>
         public static RpgSkirmishRules CreateRules() => new RpgSkirmishRules(
             new[]
             {
@@ -25,11 +30,12 @@ namespace Rpg.Runtime
             },
             new[]
             {
-                new RpgSkirmishEnemy("rc05.skirmish.unit.lead_bailiff", 13,
-                    RpgSkirmishBeat.Rally(), RpgSkirmishBeat.Hit(HaoLie, 8)),
-                new RpgSkirmishEnemy("rc05.skirmish.unit.bailiff_a", 6,
+                new RpgSkirmishEnemy("rc05.skirmish.unit.lead_bailiff", 16,
+                    RpgSkirmishBeat.Rally(), RpgSkirmishBeat.Hit(HaoLie, 12),
+                    RpgSkirmishBeat.Rally(), RpgSkirmishBeat.Hit(ZhengYuan, 9)),
+                new RpgSkirmishEnemy("rc05.skirmish.unit.bailiff_a", 7,
                     RpgSkirmishBeat.Hit(You, 3), RpgSkirmishBeat.Hit(ZhengYuan, 3)),
-                new RpgSkirmishEnemy("rc05.skirmish.unit.bailiff_b", 6,
+                new RpgSkirmishEnemy("rc05.skirmish.unit.bailiff_b", 7,
                     RpgSkirmishBeat.Hit(ZhengYuan, 3), RpgSkirmishBeat.Hit(HaoLie, 3))
             },
             leader: LeadBailiff);

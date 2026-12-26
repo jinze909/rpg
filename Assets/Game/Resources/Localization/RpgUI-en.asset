@@ -11107,7 +11107,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270110
-    m_Localized: "Step back and hear them out"
+    m_Localized: "Step back and listen"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270111
@@ -14308,6 +14308,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4963266041797319
     m_Localized: "With the wedges in, they come up the tower to help. Caught from both sides, the soldiers give up the stairs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7004988411267239
+    m_Localized: "One line is read out under your name: Red Salt, the days in harbor waiting for clearance, berth fees and food."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7784008061434928
+    m_Localized: "One line is read out under your name: Red Salt, the cargo left behind to make room for people, and the freight that was never paid."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7751679876169394
+    m_Localized: "One line is read out under your name: Red Salt, the overhaul after the main pump was stopped, and wages for the relief shift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475107758743984
+    m_Localized: "One line is read out under your name: Red Salt, the pier that was wrecked, and the care of those hurt there that night."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5068285415423373
+    m_Localized: "After it comes one more: the plan fell through, the handover went in batches, and the boats made extra trips."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4814954831219820
+    m_Localized: "One more is yours: outside Huilan Pass, the hired boat that came through the fog. The extra pay the shipwrights asked for is written down to the last coin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7806075478382666
+    m_Localized: "Under the roster is a demand for payment. With Han Qiao gone from the harbor office, someone new keeps the loan ledger, and the first letter they sent went to her ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5220895165809850
+    m_Localized: "Qi Que: \"Don't look at it. The ship sails. The letter can wait till we're back.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5793266785774752
+    m_Localized: "Tucked in the ledger is the sheet for her boat loan. The payment she missed is made up on the last line: the time she gave you her cargo run."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8224824592777944
+    m_Localized: "The demand from before the last voyage is in there too, folded in four. She has crossed out more than half the installments."
     m_Metadata:
       m_Items: []
   references:
