@@ -13702,6 +13702,350 @@ MonoBehaviour:
     m_Localized: "桥西镇来信说，陶霁到家了。柜里那把旧刨子还在。"
     m_Metadata:
       m_Items: []
+  - m_Id: 4604132770952106
+    m_Localized: "下井备用绳包"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4851883589062782
+    m_Localized: "旧井壁铁钩堆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8725361873261097
+    m_Localized: "湿布裹锤遗物"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8872184300500486
+    m_Localized: "北廊应急药箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7139676528585801
+    m_Localized: "北廊风灯灯芯盒"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7507484524429471
+    m_Localized: "钟岭测音铜片"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8143950996437023
+    m_Localized: "主厅石阶暗箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8636110126558278
+    m_Localized: "主厅密封清水桶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8351245091080824
+    m_Localized: "废弃矿灯零件箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6252107138900558
+    m_Localized: "东室备用干布捆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7978790432112968
+    m_Localized: "旧铃匠刻名牌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8890350723993700
+    m_Localized: "暗廊扳手工具箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7022032093687821
+    m_Localized: "泊位封蜡盐桶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5309371802338057
+    m_Localized: "码头搬运工木箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7521282516379429
+    m_Localized: "韩乔旧核册残页"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5033309282179995
+    m_Localized: "船坞废铁铆钉筐"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5643864161695873
+    m_Localized: "修船摊松脂罐"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8880838425858338
+    m_Localized: "防波堤备用灯油桶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4974122275995020
+    m_Localized: "老渔户暗礁浮标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8819421270583290
+    m_Localized: "盐市秤房暗格"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571655146405244
+    m_Localized: "盐灶耐火砖垛"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7223859512071950
+    m_Localized: "西货场遗落补给箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6920147964444380
+    m_Localized: "矿道旧路牌拓片"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7179018485259800
+    m_Localized: "东库腌鱼木桶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6855120777188326
+    m_Localized: "西岸工兵弹药箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4875388306884432
+    m_Localized: "北滩备用铁链捆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7236429565362789
+    m_Localized: "焦黑旧桥钉"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5449146616884650
+    m_Localized: "浮桥中段急救包"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4794405762491299
+    m_Localized: "浮筏备用松木板"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5422064215331575
+    m_Localized: "东岸掩体干粮袋"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8536503399557358
+    m_Localized: "哨塔望远镜筒"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7535444450608265
+    m_Localized: "东岸火盆松脂桶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7110658510208926
+    m_Localized: "南门岗亭备用灯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4717386582662096
+    m_Localized: "矿车旧轴瓦箱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7474166389669992
+    m_Localized: "哨楼值班药匣"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8276728225211739
+    m_Localized: "账房外盐渍木桶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6392407062758307
+    m_Localized: "老张黄铜烟盒"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5220567949652265
+    m_Localized: "宿舍床下旧铁盒"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6465833646779477
+    m_Localized: "转盘道岔润滑油壶"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5225951648342083
+    m_Localized: "上层通道应急包"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7484078172088700
+    m_Localized: "沈梨水泵草图副本"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6570818693305008
+    m_Localized: "泵房黄铜压力阀"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8459737339343393
+    m_Localized: "北廊直降绳梯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4724197631252817
+    m_Localized: "暗廊锈蚀捷径门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8463096831553282
+    m_Localized: "东室北壁密道"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8497017566787055
+    m_Localized: "主厅南翼检修门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6122285289813894
+    m_Localized: "税关侧门近路"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7668588153615143
+    m_Localized: "干船坞木栈吊桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5727277141451916
+    m_Localized: "西货场北墙便门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5767858667749836
+    m_Localized: "盐市北渠石桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5784334345435603
+    m_Localized: "南渡浮索便桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7905515835838313
+    m_Localized: "北沙洲浅滩木桥"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7616247706565102
+    m_Localized: "西岸车阵捷径口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5247624362384038
+    m_Localized: "东岸山口木栅门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5849376912561628
+    m_Localized: "南门矿车直通岔道"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8158884247284101
+    m_Localized: "账房铁栏边门"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4664688674311151
+    m_Localized: "宿舍直上疏散梯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6292904027644992
+    m_Localized: "堆场至泵房货梯口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5566109264309318
+    m_Localized: "旧井壁粉笔字"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7564434068968687
+    m_Localized: "风干湿布挂钩"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4751430204976019
+    m_Localized: "主井厅青铜铭文"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8116234632613492
+    m_Localized: "矿难避险刻痕"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8560619914537033
+    m_Localized: "潮痕石碑"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5779369560427376
+    m_Localized: "废旧船票木匣"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7467379221922287
+    m_Localized: "防波堤祭海石堆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5231457065354934
+    m_Localized: "盐市旧告示柱"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6716846757848733
+    m_Localized: "旧渡口系船石"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7821409231261627
+    m_Localized: "北滩浅水标杆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6186035139398583
+    m_Localized: "断桥纪念石冢"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8914966780809425
+    m_Localized: "哨塔焦木栏杆"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4732335379808179
+    m_Localized: "矿营班次铁牌架"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5561557278392064
+    m_Localized: "盐煤堆场磅秤台"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7051494104258937
+    m_Localized: "宿舍床梁归期刻痕"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7390892379163001
+    m_Localized: "主泵房检修铜牌"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5279721044203459
+    m_Localized: "声井回声震颤：奔跑声响放大"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6525433318745402
+    m_Localized: "主井厅钟壁共鸣：注意脚步声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7076980159789770
+    m_Localized: "暗廊风灯明暗交替：便于潜行"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6382443092409712
+    m_Localized: "外港涨潮漫堤：涉水行进略微减速"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5670007456241529
+    m_Localized: "东南海雾袭来：巡逻视野缩小"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4704853804225582
+    m_Localized: "盐市夜灯换油：街巷阴影加深"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8119127353751703
+    m_Localized: "白水江雾横扫浮桥：借雾掩护前进"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6494255391631247
+    m_Localized: "西岸火盆风曳：桥头光影晃动"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7112742515866614
+    m_Localized: "急流拍岸溅湿桥板：注意脚下"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7223645858559534
+    m_Localized: "盐灶蒸汽烟柱飘散：掩盖脚步声"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4796064349133815
+    m_Localized: "哨楼风灯转向：外围出现照明盲区"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5405669033632857
+    m_Localized: "地下主泵低鸣震动：掩盖近处动静"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
