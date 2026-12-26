@@ -14334,6 +14334,22 @@ MonoBehaviour:
     m_Localized: "One more is yours: outside Huilan Pass, the hired boat that came through the fog. The extra pay the shipwrights asked for is written down to the last coin."
     m_Metadata:
       m_Items: []
+  - m_Id: 7806075478382666
+    m_Localized: "Under the roster is a demand for payment. With Han Qiao gone from the harbor office, someone new keeps the loan ledger, and the first letter they sent went to her ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5220895165809850
+    m_Localized: "Qi Que: \"Don't look at it. The ship sails. The letter can wait till we're back.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5793266785774752
+    m_Localized: "Tucked in the ledger is the sheet for her boat loan. The payment she missed is made up on the last line: the time she gave you her cargo run."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8224824592777944
+    m_Localized: "The demand from before the last voyage is in there too, folded in four. She has crossed out more than half the installments."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

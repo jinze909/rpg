@@ -14331,6 +14331,22 @@ MonoBehaviour:
     m_Key: m15.final_roll_call.harbor.debt_hired_boat
     m_Metadata:
       m_Items: []
+  - m_Id: 7806075478382666
+    m_Key: m13.departure_risk.scene.qi_que.loan_notice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5220895165809850
+    m_Key: m13.departure_risk.scene.qi_que.loan_answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5793266785774752
+    m_Key: m16.epilogue.afternoon.warehouse_paid_late
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8224824592777944
+    m_Key: m16.epilogue.afternoon.warehouse_loan_called_in
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
