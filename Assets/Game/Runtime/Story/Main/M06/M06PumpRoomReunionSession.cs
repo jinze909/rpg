@@ -68,6 +68,15 @@ namespace Rpg.Runtime
         public M06RescuePlan? ConfirmedPlan { get; private set; }
         public M06ShenResponse? SelectedShenResponse { get; private set; }
 
+        /// <summary>
+        /// The camp leads looked at before the pump room. Defaults to all
+        /// four, so a session built without saved recon charges nothing.
+        /// </summary>
+        public int ReconMask { get; set; } = M06MineCampReconFacts.AllLeadsMask;
+
+        public bool IsPlanScouted(M06RescuePlan plan) =>
+            M06MineCampReconFacts.IsScoutedFor(ReconMask, plan);
+
         public M06PumpRoomReunionSession(
             M04DepartureRecord departure,
             M05LandingReport landing,
@@ -128,6 +137,8 @@ namespace Rpg.Runtime
                 departure.Value, landing.Value, letters,
                 getInt(M05LandingFacts.ArrivalSequenceKey),
                 getInt, setInt, letterDelivery);
+            if (M06MineCampReconFacts.TryRead(getInt, out int reconMask))
+                session.ReconMask = reconMask;
             return true;
         }
 
@@ -166,6 +177,39 @@ namespace Rpg.Runtime
 
         // M9: copy lives in tools/localization/strings/m06_pump_reunion.json and the saved
         // "Rpg UI" tables. Callers pass the language so tests can read either one.
+        /// <summary>
+        /// Provisional (2026-12-26, 暂定，待 John 确认): Shen Li names the
+        /// leads nobody looked at, without numbers, before the plan choice.
+        /// Empty when every lead was looked at.
+        /// </summary>
+        public string FormatUnscoutedWarning(bool zh)
+        {
+            var clauses = new System.Collections.Generic.List<string>();
+            for (int i = 1; i <= 4; i++)
+            {
+                var plan = (M06RescuePlan)i;
+                if (!IsPlanScouted(plan))
+                    clauses.Add(Copy(UnscoutedClauseKey(plan), zh));
+            }
+            if (clauses.Count == 0)
+                return string.Empty;
+            string joined = string.Join(Copy("m06.pump_reunion.unscouted.separator", zh), clauses);
+            if (!zh)
+                joined = char.ToUpperInvariant(joined[0]) + joined.Substring(1);
+            return string.Format(Copy("m06.pump_reunion.unscouted.line", zh), joined);
+        }
+
+        private static string UnscoutedClauseKey(M06RescuePlan plan)
+        {
+            switch (plan)
+            {
+                case M06RescuePlan.OfficialHandover: return "m06.pump_reunion.unscouted.escort";
+                case M06RescuePlan.CargoCover: return "m06.pump_reunion.unscouted.ledger";
+                case M06RescuePlan.MinerShutdown: return "m06.pump_reunion.unscouted.pump";
+                default: return "m06.pump_reunion.unscouted.guard";
+            }
+        }
+
         private static string Copy(string key, bool chinese) =>
             RpgUiLocalization.Get(key, chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
 
@@ -294,6 +338,9 @@ namespace Rpg.Runtime
                 !saved.HasValue || !Matches(record, saved.Value))
                 return false;
 
+            setInt(M06MineCampReconFacts.PlanScoutingKey, IsPlanScouted(plan)
+                ? M06MineCampReconFacts.PlanScouted
+                : M06MineCampReconFacts.PlanUnscouted);
             ConfirmedPlan = plan;
             Stage = M06ReunionStage.Completed;
             return true;

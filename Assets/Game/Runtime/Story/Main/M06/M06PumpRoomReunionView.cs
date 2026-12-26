@@ -420,6 +420,9 @@ namespace Rpg.Runtime
                 case M06ReunionStage.RescuePlanDecision:
                     heading.text = Copy("m06.pump_reunion.title.five_hundred", zh);
                     body.text = FormatShenReply(zh) + "\n" + Copy("m06.pump_reunion.five_hundred.body", zh);
+                    string unscouted = session.FormatUnscoutedWarning(zh);
+                    if (unscouted.Length > 0)
+                        body.text += "\n" + unscouted;
                     ShowChoice(0, M06PumpRoomReunionSession.FormatPlanLabel(M06RescuePlan.OfficialHandover, zh), !submittingPlan);
                     ShowChoice(1, M06PumpRoomReunionSession.FormatPlanLabel(M06RescuePlan.CargoCover, zh), !submittingPlan);
                     ShowChoice(2, M06PumpRoomReunionSession.FormatPlanLabel(M06RescuePlan.MinerShutdown, zh), !submittingPlan);

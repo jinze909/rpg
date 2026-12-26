@@ -621,6 +621,58 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void ShenLiNamesUnscoutedPlansAndTheConfirmedPlanRecordsWhetherItWasScouted()
+        {
+            var values = new Dictionary<string, int>();
+            SeedVerifiedM05Arrival(values);
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            Assert.That(M06PumpRoomReunionSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+            Assert.That(session.ReconMask, Is.Zero, "This save looked at no camp lead.");
+
+            string[] clauseKeys =
+            {
+                "m06.pump_reunion.unscouted.escort",
+                "m06.pump_reunion.unscouted.ledger",
+                "m06.pump_reunion.unscouted.pump",
+                "m06.pump_reunion.unscouted.guard"
+            };
+            string all = session.FormatUnscoutedWarning(zh: true);
+            foreach (string key in clauseKeys)
+                Assert.That(all, Does.Contain(RpgUiLocalization.Get(key, RpgUiLocalization.Chinese)));
+            Assert.That(all, Does.Not.Match("[0-9０-９]"), "No numbers: consequences stay hidden by default.");
+            string english = session.FormatUnscoutedWarning(zh: false);
+            Assert.That(english, Does.StartWith("Shen Li: \"N"));
+
+            session.ReconMask = M06MineCampReconFacts.AllLeadsMask &
+                ~(1 << (int)M06MineCampLead.SupplyLedger);
+            string ledgerOnly = session.FormatUnscoutedWarning(zh: true);
+            Assert.That(ledgerOnly, Does.Contain(
+                RpgUiLocalization.Get("m06.pump_reunion.unscouted.ledger", RpgUiLocalization.Chinese)));
+            Assert.That(ledgerOnly, Does.Not.Contain(
+                RpgUiLocalization.Get("m06.pump_reunion.unscouted.escort", RpgUiLocalization.Chinese)));
+            Assert.That(session.IsPlanScouted(M06RescuePlan.CargoCover), Is.False);
+            Assert.That(session.IsPlanScouted(M06RescuePlan.MinerShutdown), Is.True);
+
+            session.AnswerVesselBriefing(M06ReunionGreeting.ComeToBringYouBack);
+            session.WitnessPumpRoomAndInspection();
+            session.HearOulinRetaliationTruth();
+            session.RespondToShen(M06ShenResponse.HelpRepairValve);
+            Assert.That(session.TryConfirmRescuePlan(M06RescuePlan.CargoCover, read, write), Is.True,
+                "An unscouted plan can still be chosen.");
+            Assert.That(read(M06MineCampReconFacts.PlanScoutingKey),
+                Is.EqualTo(M06MineCampReconFacts.PlanUnscouted));
+
+            session.ReconMask = M06MineCampReconFacts.AllLeadsMask;
+            Assert.That(session.FormatUnscoutedWarning(zh: true), Is.Empty);
+            Assert.That(session.FormatUnscoutedWarning(zh: false), Is.Empty);
+
+            Assert.That(M06RescuePlanFacts.TryResetForNewVoyage(write), Is.True);
+            Assert.That(read(M06MineCampReconFacts.PlanScoutingKey),
+                Is.EqualTo(M06MineCampReconFacts.PlanScoutingUnknown));
+        }
+
+        [Test]
         public void CorruptedConfirmedRecordDoesNotGetRewritten()
         {
             var values = new Dictionary<string, int>();

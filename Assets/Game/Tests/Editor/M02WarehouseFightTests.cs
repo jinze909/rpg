@@ -372,6 +372,20 @@ namespace Rpg.Tests.Editor
                 string language = RpgUiLocalization.Language;
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view.LayoutForViewportAspect(16f / 9f);
+                // The thieves stand left to right in the order of their cards, and
+                // picking a target names each one over his head.
+                float leadX = view.ArenaFighters[2 + Lead].anchoredPosition.x;
+                float aX = view.ArenaFighters[2 + A].anchoredPosition.x;
+                float bX = view.ArenaFighters[2 + B].anchoredPosition.x;
+                Assert.That(leadX < aX && aX < bX, Is.True, $"lead {leadX}, A {aX}, B {bX}");
+                RC05MountainSkirmishTests.SubmitBattleButton(view.Commands[0]); // strike: pick a target
+                Assert.That(view.EnemyTags.All(t => t.gameObject.activeSelf), Is.True, "Every thief is named while you pick.");
+                Assert.That(view.EnemyTags[Lead].text, Is.EqualTo(RpgUiLocalization.Get("m02.warehouse_fight.unit.lead", RpgUiLocalization.Chinese)));
+                CaptureFight(view, "picking");
+                RC05MountainSkirmishTests.SubmitBattleButton(view.Commands[3]); // back
+                Assert.That(view.EnemyTags.Any(t => t.gameObject.activeSelf), Is.False);
+                view.LayoutForViewportAspect(16f / 9f);
+                Vector2[] rest = view.ArenaFighters.Select(f => f.anchoredPosition).ToArray();
                 yield return RC05MountainSkirmishTests.Fight(runner,
                     (rules, state, ally) => ClearFirst(rules, state)[ally], 1, view);
                 yield return RC05MountainSkirmishTests.WaitFor(() => runner.Director.History.Count == 1, 10,
@@ -389,6 +403,8 @@ namespace Rpg.Tests.Editor
                 while (Time.realtimeSinceStartup < settle)
                     yield return null;
                 Assert.That(Popups(view), Is.Empty, "The numbers fade and go.");
+                CollectionAssert.AreEqual(rest, view.ArenaFighters.Select(f => f.anchoredPosition).ToArray(),
+                    "Whoever stepped in to strike is back in place.");
                 foreach (RectTransform fighter in view.ArenaFighters)
                 {
                     Color c = fighter.GetComponent<UnityEngine.UI.Image>().color;

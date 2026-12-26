@@ -255,5 +255,29 @@ namespace Rpg.Tests.Editor
             Assert.That(session.Succeeded, Is.False);
             Assert.That(session.CurrentStep, Is.EqualTo(1));
         }
+
+        [Test]
+        public void SlowingToSoundIsSafeOnlyAsOftenAsTheLegAllows()
+        {
+            // FUN-001: slowing is safe against every cue, so with no limit
+            // the player never has to listen. The M04 leg allows it once.
+            var session = new FogListeningSession(new[]
+            {
+                new FogListeningCue(FogBearing.Ahead, FogCueKind.ReefSurf, 45),
+                new FogListeningCue(FogBearing.Starboard, FogCueKind.ReefSurf, 55)
+            }, maxListenFocus: 2, maxHullIntegrity: 2, maxSlowAndSound: 1);
+            Assert.That(session.RemainingSlowAndSound, Is.EqualTo(1));
+            Assert.That(session.ApplyHelmAction(FogHelmAction.SlowAndSound), Is.EqualTo(FogResolution.HazardAvoided));
+            Assert.That(session.CanSlowAndSound, Is.False);
+            Assert.Throws<System.InvalidOperationException>(() => session.ApplyHelmAction(FogHelmAction.SlowAndSound));
+            Assert.That(session.CurrentStep, Is.EqualTo(1), "A refused slow does not pass the cue.");
+            Assert.That(session.TryFocusListen(), Is.True);
+            Assert.That(session.ApplyHelmAction(FogHelmAction.TurnPort), Is.EqualTo(FogResolution.HazardAvoided));
+            Assert.That(session.Succeeded, Is.True);
+
+            var old = new FogListeningSession(new[] { new FogListeningCue(FogBearing.Ahead, FogCueKind.ClearWater, 80) }, 1, 1);
+            Assert.That(old.RemainingSlowAndSound, Is.EqualTo(FogListeningSession.Unlimited));
+            Assert.That(old.CanSlowAndSound, Is.True);
+        }
     }
 }

@@ -619,7 +619,10 @@ namespace Rpg.Runtime
                         : (zh
                             ? "主泵由留守工匠维持运转，轰鸣一刻没停，总闸没有人碰。\n"
                             : "The main pump stays running under the relief crew. Its roar never stops; nobody touches the breaker.\n");
-                    body.text = fallbackLine + pierLine + pumpLine + (zh
+                    string unscoutedLine = session.PlanUnscouted
+                        ? RpgUiLocalization.Get(UnscoutedLineKey(session.M06Record.Plan)) + "\n"
+                        : string.Empty;
+                    body.text = fallbackLine + unscoutedLine + pierLine + pumpLine + (zh
                         ? "欧林带人一路开锁。每到一道门前，他先把耳朵贴上去听一会儿，然后才伸手。\n轮到最外层那把暗锁，他站住了。他没有说话，手指在锁眼边上摸了一下，用的是反着的手法。锁开了，声音很轻。\n他在通道边的水桶里把手洗了很久。洗完了，又洗了一遍。\n通道尽头，一道本该上锁的闸被人从里面拨开了。管事易达站在暗处，手里没有提灯。他没有看你。"
                         : "Oulin leads the way, opening lock after lock. At every door he lays his ear to it for a moment before he reaches out.\nAt the outermost hidden lock he stops. He says nothing, runs a finger along the keyhole, and works it backwards. It opens with a very small sound.\nAt the bucket by the passage he washes his hands for a long time. When he is done, he washes them again.\nAt the end of the tunnel a gate that should be locked has been unlatched from the inside. Steward Yida stands in the dark without a lamp. He does not look at you.");
                     ShowAdvance(zh ? "去账房找鲁斯" : "Find Rus in the ledger office");
@@ -924,6 +927,17 @@ namespace Rpg.Runtime
             choiceLabels[index].text = text;
             choiceButtons[index].gameObject.SetActive(true);
             choiceButtons[index].interactable = interactable;
+        }
+
+        private static string UnscoutedLineKey(M06RescuePlan plan)
+        {
+            switch (plan)
+            {
+                case M06RescuePlan.OfficialHandover: return "m07.extraction.unscouted.official_handover";
+                case M06RescuePlan.CargoCover: return "m07.extraction.unscouted.cargo_cover";
+                case M06RescuePlan.MinerShutdown: return "m07.extraction.unscouted.miner_shutdown";
+                default: return "m07.extraction.unscouted.force_breakout";
+            }
         }
 
         private void ShowAdvance(string text)

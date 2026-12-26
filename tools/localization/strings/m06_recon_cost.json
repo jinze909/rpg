@@ -1,0 +1,12 @@
+{
+  "m06.pump_reunion.unscouted.separator": {"en": "; ", "zh": "；"},
+  "m06.pump_reunion.unscouted.line": {"en": "Shen Li: \"{0}. Any of these can work; the one you never looked into just costs more to walk.\"", "zh": "沈砾：“{0}。哪条路都能走，只是没摸清的那条，走起来要多付。”"},
+  "m06.pump_reunion.unscouted.escort": {"en": "nobody learned when the escorts change shifts, so a handover will drag on even longer", "zh": "押运几时换班你们没摸清，走移交只会拖得更久"},
+  "m06.pump_reunion.unscouted.ledger": {"en": "you never went through the supply ledger, so hiding people in salt crates is a bet on the manifests", "zh": "物资账你们没翻过，人藏盐箱就是赌货单对得上"},
+  "m06.pump_reunion.unscouted.pump": {"en": "you never walked the tunnel or the pump, so a shutdown would be done half blind", "zh": "矿道和主泵你们没走过，停泵等于摸黑干"},
+  "m06.pump_reunion.unscouted.guard": {"en": "you never learned how the guards change watch, so the pier will fall late", "zh": "看守怎么换岗你们没摸清，夺栈桥会拖晚"},
+  "m07.extraction.unscouted.official_handover": {"en": "Nobody had learned when the escorts change shifts. The names checked out three times, but the release window slipped by one, and the boat waited in harbor with its cargo still aboard.", "zh": "押运几时换班，事先没人摸清。名单对了三遍，放行窗口还是错过了一班，船只好压着货在港里等。"},
+  "m07.extraction.unscouted.cargo_cover": {"en": "No one had gone through the supply ledger, and the salt crates did not match the manifests. The dock watched an extra night; the boat sat in harbor for days, and the berth fees and food went on your account.", "zh": "物资账没人细翻过，盐箱的数和货单对不上。码头上多盯了一夜，船在港里多停了几天，停港的钱和口粮都记在你账上。"},
+  "m07.extraction.unscouted.miner_shutdown": {"en": "You had never walked the tunnel or the pump. The backup coupling was found wrong twice, the stop slipped by a night, and the boat waited offshore, eating days of rations.", "zh": "矿道和主泵你们没走过一遍。备用泵的接口找错了两回，停泵晚了一夜，船在外港多等了几天，口粮跟着耗。"},
+  "m07.extraction.unscouted.force_breakout": {"en": "You had never learned how the guards change watch. The pier fell later than planned, the patrol boat swept past twice, and the boat hid offshore for days, eating its rations.", "zh": "看守怎么换岗，事先没摸清。栈桥拿下来晚了一阵，巡逻艇扫过来两回，船在外面多躲了几天，口粮跟着耗。"}
+}

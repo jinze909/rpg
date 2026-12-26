@@ -564,6 +564,19 @@ namespace Rpg.Runtime
             return getInt(ReturnVoyageKey) == expected;
         }
 
+        /// <summary>
+        /// Provisional (2026-12-26, 暂定，待 John 确认): the extra cost of a
+        /// plan whose M06 lead nobody looked at. The ship waits longer in
+        /// harbor (supply debt); a slow handover that is already paying that
+        /// debt instead holds the boat with cargo still aboard.
+        /// </summary>
+        public static M07RouteCostFlags UnscoutedCostForPlan(M06RescuePlan plan)
+        {
+            return plan == M06RescuePlan.OfficialHandover
+                ? M07RouteCostFlags.FreightCapacityLoss
+                : M07RouteCostFlags.HarborSupplyDebt;
+        }
+
         public static M07RouteCostFlags RequiredCostForPlan(M06RescuePlan plan)
         {
             switch (plan)
