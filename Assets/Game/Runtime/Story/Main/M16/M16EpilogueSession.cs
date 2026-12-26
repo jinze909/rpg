@@ -35,6 +35,8 @@ namespace Rpg.Runtime
         public ST02BidMode? LanternLetterBidMode { get; }
         public RC02Resolution? BorrowedNameLetterResolution { get; }
         public RC05Resolution? ThirdSquadLetterResolution { get; }
+        /// <summary>Lan Ruo crossed to Linchao, so she comes by instead of writing.</summary>
+        public bool LanRuoInLinchao { get; private set; }
         /// <summary>M15: whether you answered to your true name in front of everyone.</summary>
         public M15FinalIdentityResponse IdentityResponse { get; private set; }
         /// <summary>M15: who read the roster out, and so who wrote beside your name.</summary>
@@ -309,6 +311,7 @@ namespace Rpg.Runtime
             if (M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? m11) && m11.HasValue)
                 session.ThirdSquadAtHuilan = m11.Value.ThirdSquadStance;
             session.BaijiLetterResolution = baijiResolution;
+            session.LanRuoInLinchao = M09WaitingList.LanRuoCameOver(getInt);
             session.DingYueLetterResolution = dingYueResolution;
             session.BathhouseLetterChoice = bathhouseChoice;
             if ((eligible & M16DeliveredLettersFlags.ST04EchoValley) != 0 &&

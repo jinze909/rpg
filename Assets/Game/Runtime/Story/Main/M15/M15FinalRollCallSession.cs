@@ -132,6 +132,9 @@ namespace Rpg.Runtime
             M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10) && m10.HasValue &&
             m10.Value.SupplyContract == M10SupplyContractStatus.SignedFullCoverage;
 
+        /// <summary>Lan Ruo came over on the second batch, so she answers for herself.</summary>
+        public bool LanRuoPresent { get; }
+
         /// <summary>True only when the saved M11 rescue was the hired boat.</summary>
         public static bool ReadHiredBoatPaid(Func<string, int> getInt) =>
             getInt != null && M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? m11) &&
@@ -179,7 +182,8 @@ namespace Rpg.Runtime
             M14BorderForceAction borderForce = M14BorderForceAction.NotRouteB,
             M07RouteCostFlags routeCosts = M07RouteCostFlags.None,
             bool hiredBoatPaid = false,
-            bool liangFishArrived = false)
+            bool liangFishArrived = false,
+            bool lanRuoPresent = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -213,6 +217,7 @@ namespace Rpg.Runtime
             BorderForce = borderForce;
             RouteCosts = routeCosts;
             HiredBoatPaid = hiredBoatPaid;
+            LanRuoPresent = lanRuoPresent;
             LiangFishArrived = liangFishArrived && liangChoice == M07LiangChoice.StayOnIsland;
         }
 
