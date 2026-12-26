@@ -128,7 +128,9 @@ namespace Rpg.Tests.Editor
                     {
                         RpgFrameCapture.CaptureWhitewater(prelude, "playthrough-s00-stalled-phase-" + phase);
                         Assert.Fail("Whitewater did not move for " + StallSeconds + " s at phase " + phase +
-                            ".\nNarration: " + prelude.CurrentNarration + "\nInstructions: " +
+                            ".\nFocus: " + RpgPlayPilot.Selected() + (RpgPlayPilot.FocusOnScreen() ? "" : " (cannot be pressed)") +
+                            "\n" + RpgPlayPilot.ScreenText(10) +
+                            "\nNarration: " + prelude.CurrentNarration + "\nInstructions: " +
                             prelude.CurrentInstructions + "\nSo far:\n" + log);
                     }
 
