@@ -14242,6 +14242,70 @@ MonoBehaviour:
     m_Localized: "码头另一头，有人在装木料，要运到沿岸的仓区去。那几间仓夺下来以后，一直修到现在。来问货价的船，比去年少。"
     m_Metadata:
       m_Items: []
+  - m_Id: 4813886668647085
+    m_Localized: "夜里。你带着两个船坞来的船工摸进钟楼，封着的军械就堆在楼梯脚下。\n三个守军堵着通往顶层的楼梯。领头的把棍子对准了你：他知道，要去敲钟的是你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5394918518297508
+    m_Localized: "冲上楼梯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7837648591326949
+    m_Localized: "回澜关钟楼"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8504503169340291
+    m_Localized: "冲上楼梯，钟就在上面。领头的守军专打要去敲钟的人。他一退，其余的就让路；前面还有人顶着时，打他只算一半。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4558392703706503
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7139402012090930
+    m_Localized: "撑船的船工"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7757312239190732
+    m_Localized: "瞭望的船工"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7977966411521870
+    m_Localized: "守军（领头）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8476293270394026
+    m_Localized: "守军甲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6125959180624434
+    m_Localized: "守军乙"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4934599622502822
+    m_Localized: "楼梯让开了。领头的守军丢下棍子，带着人往楼下退。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8552502608513822
+    m_Localized: "你们被逼回楼梯脚下。钟还没有响。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6234347780181405
+    m_Localized: "再冲一次"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4717782104498382
+    m_Localized: "叫水道那队人上来"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7638943493288321
+    m_Localized: "继续上楼"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4963266041797319
+    m_Localized: "木楔塞好，他们又赶上楼来接应。守军前后受夹，让开了楼梯。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

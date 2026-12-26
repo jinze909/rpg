@@ -31,6 +31,19 @@ namespace Rpg.Runtime
         private bool openedLuJunPresentAtPass;
         private bool disposed;
         private bool opening;
+        private M14BellTowerFight bellTowerFight;
+
+        /// <summary>
+        /// Route B is fought for on the tower stairs (M14BellTowerFight)
+        /// before the bell. Off unless the scene asks for it.
+        /// </summary>
+        public bool OfferBellTowerFight { get; set; }
+        /// <summary>The tower fight on screen, if any.</summary>
+        public M14BellTowerFight ActiveBellTowerFight =>
+            bellTowerFight != null && !bellTowerFight.IsDisposed ? bellTowerFight : null;
+        /// <summary>Builds the fight; tests replace it to report an outcome without ORK.</summary>
+        internal Func<Transform, Action<M14BellTowerFightOutcome>, IDisposable> BellTowerFightFactory { get; set; } =
+            (uiParent, finished) => new M14BellTowerFight(uiParent, finished);
 
         public M14FinalPassageSession Session => session;
         public M14FinalPassageView ActiveView =>
@@ -162,8 +175,24 @@ namespace Rpg.Runtime
                 readCivilianCounts,
                 HandleAyuanSubmitted,
                 M13CompanionPresence.Read(getInt),
-                HanQiaoInOffice(getInt));
+                HanQiaoInOffice(getInt),
+                OfferBellTowerFight ? StartBellTowerFight : (Func<Action<M14BellTowerFightOutcome>, IDisposable>)null);
             return true;
+        }
+
+        // The view owns the fight and ends it with itself; its report reaches
+        // only the view that asked. The fight writes no fact.
+        private IDisposable StartBellTowerFight(Action<M14BellTowerFightOutcome> finished)
+        {
+            if (disposed || parent == null || ActiveView == null)
+                return null;
+            IDisposable started = BellTowerFightFactory(parent, outcome =>
+            {
+                bellTowerFight = null;
+                finished(outcome);
+            });
+            bellTowerFight = started as M14BellTowerFight;
+            return started;
         }
 
         // A·港务: Han Qiao walks in with his box of credentials only while
@@ -296,6 +325,7 @@ namespace Rpg.Runtime
             disposed = true;
             activeView?.Dispose();
             activeView = null;
+            bellTowerFight = null;
             openedArrivalSequence = null;
         }
     }
