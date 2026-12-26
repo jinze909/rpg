@@ -14462,6 +14462,14 @@ MonoBehaviour:
     m_Localized: "Continue"
     m_Metadata:
       m_Items: []
+  - m_Id: 7129514374117231
+    m_Localized: "\nThe harbor office's tax book is open on the table too. The line for the Zhongling mountain road is blank: the Third Squad's salt paid no tax. Han Qiao's tax officer closes the book. The harbor office, he says, has that much less to put toward this contract."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7493589985340739
+    m_Localized: "Xiaodou is waiting on the stage. Choose how to answer."
+    m_Metadata:
+      m_Items: []
   - m_Id: 6653283300427375
     m_Localized: "Slow and sound ({0} left)"
     m_Metadata:

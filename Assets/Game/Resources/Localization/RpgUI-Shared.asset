@@ -14459,6 +14459,14 @@ MonoBehaviour:
     m_Key: s00.button.epilogue_continue
     m_Metadata:
       m_Items: []
+  - m_Id: 7129514374117231
+    m_Key: m10.assembly.supply.rc05_untaxed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7493589985340739
+    m_Key: m00.memorial.objective.stage_choose
+    m_Metadata:
+      m_Items: []
   - m_Id: 6653283300427375
     m_Key: m04.fog.helm.slow_left
     m_Metadata:
