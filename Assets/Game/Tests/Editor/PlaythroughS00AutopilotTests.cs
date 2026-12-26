@@ -110,7 +110,9 @@ namespace Rpg.Tests.Editor
                         break;
                     prelude = live;
                     int phase = prelude.Phase;
-                    string screen = phase + "|" + prelude.CurrentNarration + "|" + prelude.CurrentInstructions;
+                    var defence = entrance.GetComponent<WhitewaterDefenseEncounter>();
+                    string screen = phase + "|" + prelude.CurrentNarration + "|" + prelude.CurrentInstructions +
+                        "|" + (defence != null && defence.Tutorial != null ? defence.Tutorial.History.Count : -1);
                     if (phase != lastPhase)
                     {
                         log.AppendLine("phase " + phase + ": " + Flat(prelude.CurrentNarration) +
@@ -132,6 +134,22 @@ namespace Rpg.Tests.Editor
                             "\n" + RpgPlayPilot.ScreenText(10) +
                             "\nNarration: " + prelude.CurrentNarration + "\nInstructions: " +
                             prelude.CurrentInstructions + "\nSo far:\n" + log);
+                    }
+
+                    // The bridgehead fight: play it like a player who reads the
+                    // spearmen's previews, one turn per command.
+                    if (phase == 16 && defence != null && defence.Tutorial != null &&
+                        (defence.CanAttack || defence.CanShield || defence.CanSteady))
+                    {
+                        yield return null;
+                        S00TutorialAction? move = WinningMove(defence.Tutorial);
+                        if (move.HasValue)
+                        {
+                            log.AppendLine("  turn " + defence.Tutorial.State.Turn + ": " + move.Value);
+                            yield return Command(input, pad, defence, entrance, move.Value);
+                            yield return Wait(0.4f);
+                            continue;
+                        }
                     }
 
                     // A line to answer comes first: the stage waits on it. Before
@@ -208,6 +226,63 @@ namespace Rpg.Tests.Editor
                     open.Close();
                 input.TearDown();
             }
+        }
+
+        // A first move of a line that wins from here, by the tutorial's own
+        // rules (the previews a player reads), or null when none does.
+        private static S00TutorialAction? WinningMove(S00BridgeheadTutorial tutorial)
+        {
+            S00BridgeheadTutorialRules rules = tutorial.Rules;
+            var dead = new System.Collections.Generic.HashSet<S00TutorialState>();
+            bool Wins(S00TutorialState state, int depth)
+            {
+                if (depth > 24 || dead.Contains(state))
+                    return false;
+                foreach (S00TutorialAction action in rules.LegalActions(state))
+                {
+                    S00TutorialStepResult step = rules.Step(state, action);
+                    if (step.Outcome == S00TutorialOutcome.Win ||
+                        (step.Outcome == S00TutorialOutcome.Continue && Wins(step.Next, depth + 1)))
+                        return true;
+                }
+                dead.Add(state);
+                return false;
+            }
+            S00TutorialState now = tutorial.State;
+            foreach (S00TutorialAction action in rules.LegalActions(now))
+            {
+                S00TutorialStepResult step = rules.Step(now, action);
+                if (step.Outcome == S00TutorialOutcome.Win ||
+                    (step.Outcome == S00TutorialOutcome.Continue && Wins(step.Next, 1)))
+                    return action;
+            }
+            return null;
+        }
+
+        // Focus the command (the d-pad's job), aim with left / right, press A.
+        private static IEnumerator Command(InputTestFixture input, Gamepad pad,
+            WhitewaterDefenseEncounter defence, RpgTitleEntrance entrance, S00TutorialAction action)
+        {
+            string name = action.Kind == S00TutorialActionKind.Attack ? "S00 ORK attack"
+                : action.Kind == S00TutorialActionKind.Shield ? "S00 ORK shield" : "S00 ORK steady";
+            Transform found = null;
+            foreach (Transform child in entrance.GetComponentsInChildren<Transform>(true))
+                if (child.name == name)
+                    found = child;
+            if (found == null)
+                yield break;
+            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(found.gameObject);
+            yield return null;
+            for (int i = 0; action.Kind == S00TutorialActionKind.Attack && defence.AttackTarget != action.Target && i < 6; i++)
+                yield return Tap(input, defence.AttackTarget < action.Target ? pad.dpad.right : pad.dpad.left);
+            yield return Tap(input, pad.buttonSouth);
+        }
+
+        private static IEnumerator Wait(float seconds)
+        {
+            float until = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < until)
+                yield return null;
         }
 
         // Where the stage wants the player to stand in this phase, or null
