@@ -88,6 +88,9 @@ namespace Rpg.Tests.Editor
                 {
                     Assert.That(facts, Is.EquivalentTo(before));
                 }
+                Assert.That(story.ActiveHomecomingCard.BodyKey, Is.EqualTo(M15SteleConsent.QuestionKey),
+                    "The stone is settled; the list of names comes next.");
+                story.ActiveHomecomingCard.Choice(1).onClick.Invoke();
 
                 Assert.That(story.ActiveHomecomingCard, Is.Null);
                 var host = story.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM15Host;

@@ -657,6 +657,14 @@ namespace Rpg.Tests.Editor
             return read;
         }
 
+        // Goes ashore at Linchao and leaves the list of names for now.
+        internal static void ComeAshoreWithoutAsking(M06MineCampSceneHost story)
+        {
+            story.ActiveHomecomingCard.Choice(0).onClick.Invoke();
+            if (story.ActiveHomecomingCard?.BodyKey == M15SteleConsent.QuestionKey)
+                story.ActiveHomecomingCard.Choice(1).onClick.Invoke();
+        }
+
         internal static void SailOutOfTheYard(RpgStoryChoiceCardView card)
         {
             // One page per yard line, then the approach on the same card.
@@ -1161,7 +1169,7 @@ namespace Rpg.Tests.Editor
                         320, 800);
                 }
                 Assert.That(card.Choice(0).IsInteractable(), Is.True);
-                card.Choice(0).onClick.Invoke();
+                ComeAshoreWithoutAsking(resumed);
                 Assert.That(resumed.ActiveHomecomingCard, Is.Null);
                 var m15 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM15Host;
                 var view = m15?.ActiveView;
@@ -1178,7 +1186,7 @@ namespace Rpg.Tests.Editor
                 view.PublicTrueNameButton.onClick.Invoke();
                 view.Pager.FinishAll();
                 Assert.That(view.CarveNamesSteleButton.IsInteractable(), Is.False,
-                    "Nothing records a returnee's consent, so no names can be carved.");
+                    "Nobody was asked, so no names can be carved.");
                 view.KeepOriginalSteleButton.onClick.Invoke();
                 Assert.That(m15.IsCompleted, Is.True);
                 resumed.Tick(0.016f);
