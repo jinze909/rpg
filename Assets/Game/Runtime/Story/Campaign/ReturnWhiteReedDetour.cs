@@ -100,6 +100,9 @@ namespace Rpg.Runtime
                 // Missing the show is final: a stray Interact on the road
                 // must not leave it. Only Return does.
                 Map.CampaignRoute.LeaveOnInteract = false;
+                // After the show, back on the plain, there is nothing to miss.
+                Map.CampaignRoute.NothingLeftToMiss = () =>
+                    regional.IsStorySettled(ReturnRegionalStoryId.ST01WhiteReedBackstage);
                 Map.CampaignRoute.BindStop(RpgCampaignRoute.TroupeStop,
                     "st01.white_reed.map_label", CanEnterBackstage, OpenBackstage);
             }

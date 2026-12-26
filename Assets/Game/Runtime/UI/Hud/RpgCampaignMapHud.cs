@@ -31,8 +31,8 @@ namespace Rpg.Runtime
         private RenderTexture target;
         private float aspect;
         private readonly RpgCampaignPlace where;
-        private readonly string returnKey;
-        private readonly string returnPromptKey;
+        private string returnKey;
+        private string returnPromptKey;
         private (string Place, string Direction) shownCopy;
 
         public Canvas Canvas { get; }
@@ -196,6 +196,15 @@ namespace Rpg.Runtime
             LayoutForViewportAspect(ScreenAspect);
             Focus(seconds);
             if (shownCopy != where.Copy(walker)) Refresh();
+        }
+
+        /// <summary>Switch the Return label (null: the place's own).</summary>
+        internal void UseReturnCopy(string returnCopyPrefix)
+        {
+            returnKey = string.IsNullOrEmpty(returnCopyPrefix) ? where.ReturnKey : returnCopyPrefix;
+            returnPromptKey = string.IsNullOrEmpty(returnCopyPrefix)
+                ? where.ReturnPromptKey : returnCopyPrefix + ".prompt";
+            Refresh();
         }
 
         private void Refresh()
