@@ -77,6 +77,7 @@ namespace Rpg.Runtime
         private RC03BaijiVoyage baijiVoyage;
         private RC04DingYueVoyage reefVoyage;
         private int? afternoonOfferArrival;
+        private ReturnFinaleBackdrop finaleBackdrop;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -1791,6 +1792,7 @@ namespace Rpg.Runtime
 
             if (campaignEntry != null)
             {
+                SyncFinaleBackdrop();
                 // The Baiji boat card plays over the held town; the voyage
                 // is ticked before the town so the town is not resumed under it.
                 if (baijiVoyage != null)
@@ -1941,6 +1943,67 @@ namespace Rpg.Runtime
                 }
                 SyncPostMineCampAspect();
             }
+        }
+
+        /// <summary>The place shown behind the open M11 to M16 panel, or null before one was needed.</summary>
+        public ReturnFinaleBackdrop ActiveFinaleBackdrop => finaleBackdrop;
+
+        // M11 to M16 are read in a panel along the bottom of the screen;
+        // behind it the player sees where that chapter plays.
+        private void SyncFinaleBackdrop()
+        {
+            ReturnFinalePlace place = FinalePlace(out float seaPanelTop);
+            if (finaleBackdrop == null)
+            {
+                if (place == ReturnFinalePlace.None)
+                    return;
+                finaleBackdrop = new ReturnFinaleBackdrop(parent);
+            }
+            finaleBackdrop.Show(place);
+            if (place == ReturnFinalePlace.Sea)
+                finaleBackdrop.LayoutSea((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height), seaPanelTop);
+        }
+
+        private ReturnFinalePlace FinalePlace(out float seaPanelTop)
+        {
+            seaPanelTop = 0f;
+            // These bring their own world.
+            if (campaignEntry.IsDisposed || nightTown != null || jingwan != null || jingwanAfternoon != null ||
+                baijiVoyage != null || reefVoyage != null)
+                return ReturnFinalePlace.None;
+            ReturnFinaleFlowHost finale = campaignEntry.CommandHub.FinaleHub;
+            // The harbor office's word is asked for before the anchor comes up.
+            if (ActiveStraitCard != null && strait?.NeedsActingPortGuarantee == true)
+                return ReturnFinalePlace.QuayDay;
+            RpgStoryChoiceCardView crossing = ActiveHuilanFerryCard ?? ActiveStraitCard;
+            if (crossing != null)
+            {
+                seaPanelTop = crossing.PanelTop;
+                return ReturnFinalePlace.Sea;
+            }
+            RectTransform cove = finale.ActiveM11Host?.ActiveView?.Panel;
+            if (cove != null)
+            {
+                seaPanelTop = cove.anchoredPosition.y + cove.sizeDelta.y * 0.5f * cove.localScale.y;
+                return ReturnFinalePlace.Sea;
+            }
+            if (ActiveBellTowerCard != null || finale.ActiveM12Host?.ActiveView != null)
+                return ReturnFinalePlace.LuJunAlone;
+            if (ActiveDockEveCard != null || finale.ActiveM13Host?.ActiveView != null)
+                return ReturnFinalePlace.QuayDusk;
+            if (finale.ActiveM14Host?.ActiveView != null)
+                return M13DepartureRiskFacts.TryReadDeparture(getInt, out M13DepartureRecord? departure) &&
+                    departure.HasValue && departure.Value.Route != M13ApproachRoute.RouteASupervisedCivilian
+                    ? ReturnFinalePlace.SquareNight : ReturnFinalePlace.SquareDay;
+            if (ActiveHomecomingCard != null)
+                return ReturnFinalePlace.QuayDay;
+            if (finale.ActiveM15Host?.ActiveView != null)
+                return ReturnFinalePlace.SteleFestival;
+            if (ActiveBanquetCard != null)
+                return ReturnFinalePlace.QuayNight;
+            if (ActiveAfternoonCard != null || finale.ActiveM16Host?.ActiveView != null)
+                return ReturnFinalePlace.QuayDay;
+            return ReturnFinalePlace.None;
         }
 
         private void TickNightTown()
@@ -2212,6 +2275,8 @@ namespace Rpg.Runtime
             ReleaseAfternoon();
             ReleaseBaijiVoyage();
             ReleaseReefVoyage();
+            finaleBackdrop?.Dispose();
+            finaleBackdrop = null;
             campaignEntry?.Dispose();
             campaignEntry = null;
             campaignLedgerShown = false;

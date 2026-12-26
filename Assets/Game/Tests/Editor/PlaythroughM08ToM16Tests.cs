@@ -144,7 +144,10 @@ namespace Rpg.Tests.Editor
                     lastScreen = screen;
                     pilot.Log.AppendLine((Time.realtimeSinceStartup - start).ToString("0") + "s " + screen);
                     Canvas canvas = walk != null ? walk.GetComponentInChildren<Canvas>() : RpgPlayPilot.FocusedCanvas();
-                    if (canvas != null && frames < MaxFrames)
+                    // Turning a page inside one panel is not a new screen: a frame
+                    // for its first page is enough, so the last chapters get theirs.
+                    bool laterPage = screen.Contains("Trial label next") && !screen.Contains(" 1/");
+                    if (canvas != null && !laterPage && frames < MaxFrames)
                         RpgFrameCapture.CaptureStoryCanvas(canvas,
                             Prefix + (frames++).ToString("000") + "-" + Slug(screen));
                 }

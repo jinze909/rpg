@@ -5,6 +5,14 @@ using UnityEngine.Rendering.Universal;
 
 namespace Rpg.Runtime
 {
+    /// <summary>The light over Lu Jun's camp; M03 is dusk.</summary>
+    public enum OldGuardCampLight
+    {
+        Dusk,
+        Day,
+        Night
+    }
+
     /// <summary>
     /// M03 Lu Jun's old guard at dusk on the tidal flats: the camp road, net
     /// poles and tents, cookfires and braziers, the muster ground where some
@@ -50,6 +58,7 @@ namespace Rpg.Runtime
         private readonly List<CampPerson> cast = new List<CampPerson>();
         private readonly List<Cookfire> cookfires = new List<Cookfire>();
         private int veterans;
+        private OldGuardCampLight light;
 
         protected override string ObjectPrefix => "Old guard camp";
         protected override string MirrorPrefix => "M03 world ";
@@ -57,9 +66,16 @@ namespace Rpg.Runtime
         protected override ICollection<string> ReplacedStageArt => Replaced;
         protected override string PlayerStageName => PlayerName;
         // Dusk over the flats: warm, dimming light; fires and lanterns carry the camp.
-        protected override Color GlobalLightColor => new Color(1f, 0.86f, 0.8f);
-        protected override float GlobalLightIntensity => 0.76f;
-        protected override Color BackgroundColor => new Color(0.12f, 0.14f, 0.24f);
+        protected override Color GlobalLightColor =>
+            light == OldGuardCampLight.Day ? new Color(1f, 0.95f, 0.86f)
+            : light == OldGuardCampLight.Night ? new Color(0.52f, 0.6f, 0.9f)
+            : new Color(1f, 0.86f, 0.8f);
+        protected override float GlobalLightIntensity =>
+            light == OldGuardCampLight.Day ? 1f : light == OldGuardCampLight.Night ? 0.45f : 0.76f;
+        protected override Color BackgroundColor =>
+            light == OldGuardCampLight.Day ? new Color(0.36f, 0.56f, 0.72f)
+            : light == OldGuardCampLight.Night ? new Color(0.03f, 0.05f, 0.1f)
+            : new Color(0.12f, 0.14f, 0.24f);
         protected override bool PropsCastLight => true;
 
         protected override bool IsMirrored(string stageName) => stageName == PlayerName;
@@ -77,6 +93,41 @@ namespace Rpg.Runtime
                 if (person.Marker == marker && person.Renderer != null)
                     return true;
             return false;
+        }
+
+        public OldGuardCampLight Light => light;
+
+        /// <summary>Change the light over the camp (M12 and M14 reuse it behind their panels).</summary>
+        public void SetLight(OldGuardCampLight value)
+        {
+            if (IsDisposed)
+                return;
+            light = value;
+            RefreshEnvironment();
+        }
+
+        /// <summary>
+        /// Stand the ranks and the rest of the cast down, leaving Lu Jun
+        /// alone, or call them back out.
+        /// </summary>
+        public void SetRanksOut(bool value)
+        {
+            foreach (CampPerson person in cast)
+                if (person.Renderer != null && person.Marker != LuJunMarker)
+                    person.Renderer.enabled = value;
+        }
+
+        /// <summary>Camp people in sight now.</summary>
+        public int VisibleCastCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (CampPerson person in cast)
+                    if (person.Renderer != null && person.Renderer.enabled)
+                        count++;
+                return count;
+            }
         }
 
         /// <summary>Build the camp for a live M03 walk; null when its assets are missing.</summary>
