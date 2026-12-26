@@ -14139,6 +14139,38 @@ MonoBehaviour:
     m_Key: m13.departure_risk.risk.volunteer
     m_Metadata:
       m_Items: []
+  - m_Id: 5481149937567833
+    m_Key: m15.final_roll_call.stele.meng_hui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4577170556226116
+    m_Key: m15.quarry.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8231353675337382
+    m_Key: m15.quarry.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5130860168778266
+    m_Key: m15.quarry.order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7658493828486900
+    m_Key: m15.quarry.harbor_stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6376438438138337
+    m_Key: m15.quarry.accepted_long_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4721744213931614
+    m_Key: m15.quarry.accepted_short_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6482044051533234
+    m_Key: m15.quarry.go_on
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
