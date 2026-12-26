@@ -14174,6 +14174,42 @@ MonoBehaviour:
     m_Localized: "Go on"
     m_Metadata:
       m_Items: []
+  - m_Id: 5625809810117349
+    m_Localized: "THE LIST OF NAMES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8570614173161771
+    m_Localized: "If names are to be added to the stele, each one needs its owner's say-so. You have a list with the people who came back on it, and an ink pad beside it.\nTake it round and ask?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5252749829147532
+    m_Localized: "Take it round and ask"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481547567658469
+    m_Localized: "Don't ask"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7244705698960462
+    m_Localized: "Fold up the list"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7396170733040336
+    m_Localized: "The man in worn clothes, the first one up to the table in the Huilan square, reads the list from top to bottom. Then he presses his thumbprint to it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5639401700156406
+    m_Localized: "Chen Yan wipes his hand on his clothes and presses it down beside his own name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032593304777767
+    m_Localized: "Ding Yue presses his thumbprint, then writes his name beside it in crooked strokes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7267891403372735
+    m_Localized: "Hao Lie lines up his Third Squad. Twelve men step up and press their prints, one after another."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
