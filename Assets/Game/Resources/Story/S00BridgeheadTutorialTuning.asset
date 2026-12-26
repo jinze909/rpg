@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: S00BridgeheadTutorialTuning
   m_EditorClassIdentifier:
   heroHp: 10
-  enemyHp: 050000000500000005000000
-  heroAttack: 1
-  offBalanceBonus: 4
-  shieldReduction: 2
+  enemyHp: 070000000700000007000000
+  heroAttack: 2
+  offBalanceBonus: 5
+  shieldReduction: 5
   advanceDamage: 0
   thrustDamage: 2
   braceDamage: 0
   heavyDamage: 6
-  swayDamage: 10
+  swayDamage: 6
   script:
   - enemy0: 1
     enemy1: 1

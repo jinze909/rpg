@@ -2007,7 +2007,7 @@ namespace Rpg.Tests.Editor
             int[] EnemyHp() => enemies.Select(HpOf).ToArray();
 
             Assert.That(hero.Status[OrkPartyBridge.HealthStatusIndex].GetMaxValue(), Is.EqualTo(rules.HeroMaxHp));
-            CollectionAssert.AreEqual(new[] { 5, 5, 5 }, EnemyHp(), "Each spearman starts with its own ORK HP.");
+            CollectionAssert.AreEqual(new[] { 7, 7, 7 }, EnemyHp(), "Each spearman starts with its own ORK HP.");
 
             yield return WaitForTutorialCommand(() => defence.CanAttack, "T1 attack");
             Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.t1")));
@@ -2048,7 +2048,7 @@ namespace Rpg.Tests.Editor
             PickBridgeFigure(defence, stage, hud, 2);
             Assert.That(tutorial.HasCommitted, Is.False);
             Assert.That(tutorial.History, Is.Empty);
-            CollectionAssert.AreEqual(new[] { 5, 5, 5 }, EnemyHp());
+            CollectionAssert.AreEqual(new[] { 7, 7, 7 }, EnemyHp());
             Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(attack.gameObject));
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-pick-rear");
             PickBridgeFigure(defence, stage, hud, 1);
@@ -2088,7 +2088,7 @@ namespace Rpg.Tests.Editor
             CaptureEnemyDamageRising(defence, stage, bridge, hud, "s00-tutorial-enemy-damage-rising");
             yield return CaptureEnemyActingCue(defence, stage, bridge, hud, "s00-tutorial-enemy-acting");
             yield return AssertTutorialTurn(tutorial, record++, 0, S00TutorialAction.Attack(0));
-            CollectionAssert.AreEqual(new[] { 4, 5, 5 }, EnemyHp(), "Only the chosen spearman is hit.");
+            CollectionAssert.AreEqual(new[] { 5, 7, 7 }, EnemyHp(), "Only the chosen spearman is hit.");
 
             // T2: the Shield is new and a spear is aimed at the hero.
             yield return WaitForTutorialCommand(() => defence.CanShield, "T2 shield");
@@ -2099,7 +2099,7 @@ namespace Rpg.Tests.Editor
             yield return null;
             yield return null;
             Assert.That(CardIntent(0).text, Is.EqualTo("Thrust 0"),
-                "With Shield focused the thrust card shows what lands: 2 - 2.");
+                "With Shield focused the thrust card shows what lands: 2 - 5, so nothing.");
             Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Shield), Is.True,
                 "The Shield command wears its NEW tag on the turn it unlocks.");
             Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.False);
@@ -2175,11 +2175,98 @@ namespace Rpg.Tests.Editor
             AssertIntentPlatesMatchCards(defence, hud);
             Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PickNamePrefix + 0).gameObject.activeSelf,
                 Is.False, "The fallen spearman must not keep an invisible click target.");
-            EventSystem.current.SetSelectedGameObject(attack.gameObject);
-            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-one-enemy-down");
-            AssertBridgeForecast(hud, 10, 10, "s00.tutorial.forecast.fatal");
 
-            // Lose on purpose: attacking through the sway knocks the hero
+            // Steady would take the sway's whole weight.
+            EventSystem.current.SetSelectedGameObject(steady.gameObject);
+            yield return null;
+            yield return null;
+            Assert.That(CardIntent(1).text, Is.EqualTo("Sway 0"), "Steady takes the sway's whole weight.");
+            AssertIntentPlatesMatchCards(defence, hud);
+            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t4-steady-sway");
+            AssertBridgeForecast(hud, 10, 0, "s00.tutorial.forecast.safe");
+
+            // Attacking through the sway costs 6 but no longer knocks the hero
+            // off the bridge: take it this time, to land a blow on spearman 2.
+            EventSystem.current.SetSelectedGameObject(attack.gameObject);
+            yield return null;
+            yield return null;
+            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-one-enemy-down");
+            AssertBridgeForecast(hud, 10, 6, "s00.tutorial.help.preview");
+            Text[] beforeSway = hud.GetComponentsInChildren<Text>(false);
+            yield return SubmitTutorialCommand(input, pad, attack, false);
+            deadline = Time.realtimeSinceStartup + 10f;
+            Text FindSwayDamage() => hud.GetComponentsInChildren<Text>(false).FirstOrDefault(label =>
+                label.name == "S00 damage popup" && label.text == "-6" && !beforeSway.Contains(label));
+            Text swayDamage = FindSwayDamage();
+            while (swayDamage == null && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                swayDamage = FindSwayDamage();
+            }
+            Assert.That(swayDamage, Is.Not.Null, "The unsteadied sway must show the hero's 6 damage.");
+            yield return AssertTutorialTurn(tutorial, record++, 3, S00TutorialAction.Attack(1));
+            Assert.That(HpOf(hero), Is.EqualTo(4), "The sway lands in full: 10 - 6.");
+            CollectionAssert.AreEqual(new[] { 0, 5, 7 }, EnemyHp());
+            Assert.That(party.EncounterFailed, Is.False, "Taking the sway is survivable.");
+
+            // T5: nobody strikes; spearman 3 winds up. Steady has no sway to answer.
+            yield return WaitForTutorialCommand(() => defence.CanAttackTarget(1), "T5 attack");
+            Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.fallback.quiet")));
+            Assert.That(steady.gameObject.activeSelf && !steady.IsInteractable(), Is.True,
+                "Steady stays in the list but is disabled without a sway.");
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.Not.SameAs(steady.gameObject),
+                "Focus never rests on a disabled command.");
+            Assert.That(shout.text, Is.Empty);
+            Assert.That(defence.AttackTarget, Is.EqualTo(1));
+            Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.False);
+            // Spearman 3 winds up this turn: his overhead plate turns amber
+            // with a "!", the warning the old ground ring failed to give.
+            Assert.That(CardIntent(2).text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.intent.brace")));
+            AssertIntentPlatesMatchCards(defence, hud);
+            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2")
+                .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
+                .gameObject.activeInHierarchy, Is.True, "Winding up shows the amber warning plate.");
+            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t5-windup");
+            yield return SubmitTutorialCommand(input, pad, attack, false);
+            // The first rank is now empty. Inspect the second hit before
+            // the chooser can advance.
+            deadline = Time.realtimeSinceStartup + 2f;
+            while (player.sprite != poses.S00PlayerSlash && tutorial.History.Count <= record &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            if (player.sprite == poses.S00PlayerSlash)
+            {
+                Assert.That(player.rectTransform.anchoredPosition.x - spears[1].rectTransform.anchoredPosition.x,
+                    Is.InRange(16f, 25f), "The blow reaches rank two instead of the empty front post.");
+                CaptureBridgeBattle(stage, bridge, hud, "s00-tutorial-second-strike-en");
+            }
+            yield return AssertTutorialTurn(tutorial, record++, 4, S00TutorialAction.Attack(1));
+            Assert.That(enemies[1].Status.IsDead, Is.False, "A plain blow leaves spearman 2 on 3.");
+            CollectionAssert.AreEqual(new[] { 0, 3, 7 }, EnemyHp());
+
+            // T6: the wound-up heavy thrust, with the hero on 4.
+            yield return WaitForTutorialCommand(() => defence.CanShield, "T6 shield");
+            Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.t6")));
+            EventSystem.current.SetSelectedGameObject(attack.gameObject);
+            yield return null;
+            yield return null;
+            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-attack");
+            AssertBridgeForecast(hud, 4, 6, "s00.tutorial.forecast.fatal");
+            EventSystem.current.SetSelectedGameObject(shield.gameObject);
+            yield return null;
+            yield return null;
+            Assert.That(CardIntent(2).text, Is.EqualTo("Heavy 1"), "Shield takes 5 off the heavy 6.");
+            AssertIntentPlatesMatchCards(defence, hud);
+            Assert.That(defence.IntentMarkers.Label(2).text, Is.EqualTo("Heavy 1"),
+                "The plate over the heavy thrust shows the same damage ORK will resolve.");
+            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2")
+                .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
+                .gameObject.activeInHierarchy, Is.True);
+            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-heavy");
+            AssertBridgeForecast(hud, 4, 1, "s00.tutorial.help.preview");
+            Assert.That(HpOf(hero), Is.EqualTo(4), "Inspecting two choices must not apply either hit.");
+
+            // Lose on purpose: attacking into the heavy thrust knocks the hero
             // off the bridge. Retry restores the start of this turn in ORK.
             S00TutorialState turnStart = tutorial.State;
             int[] hpAtTurnStart = EnemyHp();
@@ -2195,7 +2282,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 heroDamage = FindNewHeroDamage();
             }
-            Assert.That(heroDamage, Is.Not.Null, "The actual unbraced sway must show hero damage.");
+            Assert.That(heroDamage, Is.Not.Null, "The actual unshielded heavy thrust must show hero damage.");
             AssertLiveDamageFollowsReflow(defence, heroDamage, attack);
             deadline = Time.realtimeSinceStartup + 10f;
             while (!(retry.gameObject.activeInHierarchy && retry.IsInteractable()) &&
@@ -2205,7 +2292,7 @@ namespace Rpg.Tests.Editor
                 $"A defeat must offer Retry. Failed={party.EncounterFailed}, Won={party.EncounterWon}.");
             Assert.That(party.EncounterFailed, Is.True, "ORK owns the defeat.");
             AssertNoBridgePicks(defence, hud);
-            yield return AssertTutorialTurn(tutorial, record++, 3, S00TutorialAction.Attack(1));
+            yield return AssertTutorialTurn(tutorial, record++, 5, S00TutorialAction.Attack(1));
             Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(retry.gameObject));
             Assert.That(attack.gameObject.activeSelf || shield.gameObject.activeSelf || steady.gameObject.activeSelf,
                 Is.False, "Battle commands leave the list while Retry is offered.");
@@ -2242,7 +2329,7 @@ namespace Rpg.Tests.Editor
             yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-defeat-retry");
             Assert.That(hud.transform.Find(ForecastPath).gameObject.activeSelf, Is.False);
             yield return SubmitTutorialCommand(input, pad, retry, false);
-            yield return WaitForTutorialCommand(() => defence.CanSteady, "T4 after retry");
+            yield return WaitForTutorialCommand(() => defence.CanShield, "T6 after retry");
             Assert.That(tutorial.State, Is.EqualTo(turnStart), "Retry returns to the start of the lost turn.");
             Assert.That(HpOf(hero), Is.EqualTo(heroHpAtTurnStart), "Retry restores the hero's ORK HP.");
             CollectionAssert.AreEqual(hpAtTurnStart, EnemyHp(), "Retry restores every spearman's ORK HP.");
@@ -2250,74 +2337,10 @@ namespace Rpg.Tests.Editor
             CollectionAssert.AreEquivalent(new[] { hero, enemies[1], enemies[2] }, ORK.Game.Combatants.GetInBattle(),
                 "The retried ORK battle has only the standing spearmen.");
 
-            // T4 again: steady the cable against the sway.
-            EventSystem.current.SetSelectedGameObject(steady.gameObject);
-            yield return null;
-            yield return null;
-            Assert.That(CardIntent(1).text, Is.EqualTo("Sway 0"), "Steady takes the sway's whole weight.");
-            Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.True);
-            AssertIntentPlatesMatchCards(defence, hud);
-            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t4-steady-sway");
-            AssertBridgeForecast(hud, 10, 0, "s00.tutorial.forecast.safe");
-            yield return SubmitTutorialCommand(input, pad, steady, false);
-            yield return AssertTutorialTurn(tutorial, record++, 3, S00TutorialAction.Steady);
-
-            // T5: the steadied spearman reels; one winds up. Steady has no sway to answer.
-            yield return WaitForTutorialCommand(() => defence.CanAttackTarget(1), "T5 attack");
-            Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.t5")));
-            Assert.That(steady.gameObject.activeSelf && !steady.IsInteractable(), Is.True,
-                "Steady stays in the list but is disabled without a sway.");
-            Assert.That(EventSystem.current.currentSelectedGameObject, Is.Not.SameAs(steady.gameObject),
-                "Focus never rests on a disabled command.");
-            Assert.That(shout.text, Is.Empty);
-            Assert.That(defence.AttackTarget, Is.EqualTo(1));
-            Assert.That(defence.IsNewBadgeShown(S00TutorialActionKind.Steady), Is.False);
-            // Spearman 3 winds up this turn: his overhead plate turns amber
-            // with a "!", the warning the old ground ring failed to give.
-            Assert.That(CardIntent(2).text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.intent.brace")));
-            AssertIntentPlatesMatchCards(defence, hud);
-            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2")
-                .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
-                .gameObject.activeInHierarchy, Is.True, "Winding up shows the amber warning plate.");
-            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t5-windup");
-            yield return SubmitTutorialCommand(input, pad, attack, false);
-            // The first rank is now empty. Inspect the second hit before
-            // the chooser can advance to the final surviving spearman.
-            deadline = Time.realtimeSinceStartup + 2f;
-            while (player.sprite != poses.S00PlayerSlash && tutorial.History.Count <= record &&
-                   Time.realtimeSinceStartup < deadline)
-                yield return null;
-            if (player.sprite == poses.S00PlayerSlash)
-            {
-                Assert.That(player.rectTransform.anchoredPosition.x - spears[1].rectTransform.anchoredPosition.x,
-                    Is.InRange(16f, 25f), "The blow reaches rank two instead of the empty front post.");
-                CaptureBridgeBattle(stage, bridge, hud, "s00-tutorial-second-strike-en");
-            }
-            yield return AssertTutorialTurn(tutorial, record++, 4, S00TutorialAction.Attack(1));
-            Assert.That(enemies[1].Status.IsDead, Is.True);
-
-            // T6: the wound-up heavy thrust.
-            yield return WaitForTutorialCommand(() => defence.CanShield, "T6 shield");
-            Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.t6")));
-            EventSystem.current.SetSelectedGameObject(attack.gameObject);
-            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-attack");
-            AssertBridgeForecast(hud, 10, 6, "s00.tutorial.help.preview");
-            EventSystem.current.SetSelectedGameObject(shield.gameObject);
-            yield return null;
-            yield return null;
-            Assert.That(CardIntent(2).text, Is.EqualTo("Heavy 4"), "Shield takes 2 off the heavy 6.");
-            AssertIntentPlatesMatchCards(defence, hud);
-            Assert.That(defence.IntentMarkers.Label(2).text, Is.EqualTo("Heavy 4"),
-                "The plate over the heavy thrust shows the same damage ORK will resolve.");
-            Assert.That(hud.transform.Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2")
-                .Find(WhitewaterDefenseIntentMarkers.PlateNamePrefix + "2 warning")
-                .gameObject.activeInHierarchy, Is.True);
-            yield return CaptureBridgeBattleInBothLanguages(stage, bridge, hud, "s00-tutorial-t6-heavy");
-            AssertBridgeForecast(hud, 10, 4, "s00.tutorial.help.preview");
-            Assert.That(HpOf(hero), Is.EqualTo(10), "Inspecting two choices must not apply either hit.");
+            // T6 again: raise the shield against the heavy thrust.
             Text[] beforeBrace = hud.GetComponentsInChildren<Text>(false);
             yield return SubmitTutorialCommand(input, pad, shield, false);
-            string englishBrace = RpgUiLocalization.Get("battle.s00.braced", RpgUiLocalization.English) + " -4";
+            string englishBrace = RpgUiLocalization.Get("battle.s00.braced", RpgUiLocalization.English) + " -1";
             Text FindHeavyBrace() => hud.GetComponentsInChildren<Text>(false).FirstOrDefault(label =>
                 label.name == "S00 damage popup" && label.text == englishBrace && !beforeBrace.Contains(label));
             deadline = Time.realtimeSinceStartup + 10f;
@@ -2327,19 +2350,40 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 bracedDamage = FindHeavyBrace();
             }
-            Assert.That(bracedDamage, Is.Not.Null, "T6 must show the actual shielded four damage.");
+            Assert.That(bracedDamage, Is.Not.Null, "T6 must show the 1 damage that gets past the shield.");
             AssertLiveBraceCaptionFollowsLocale(defence, bracedDamage, stage, bridge, hud);
             yield return AssertTutorialTurn(tutorial, record++, 5, S00TutorialAction.Shield);
-            Assert.That(HpOf(hero), Is.EqualTo(6), "Only the shielded heavy thrust lands: 10 - 4.");
+            Assert.That(HpOf(hero), Is.EqualTo(3), "Only 1 of the heavy thrust lands: 4 - 1.");
 
-            // T7: the last spearman reels. Hold the final Submit through the victory.
+            // T7: the shielded spearman 3 reels. Only the situation is described now.
             yield return WaitForTutorialCommand(() => defence.CanAttackTarget(2), "T7 attack");
-            Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.t7")));
-            Assert.That(defence.AttackTarget, Is.EqualTo(2));
+            Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.fallback.open")));
+            Assert.That(CardIntent(2).text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.intent.off_balance")));
+            Assert.That(defence.AttackTarget, Is.EqualTo(1), "The target stays on spearman 2 until the player moves it.");
+            defence.CycleAttackTarget(1);
+            Assert.That(defence.AttackTarget, Is.EqualTo(2), "The player moves the target to the reeling spearman.");
+            Assert.That(tutorial.HasCommitted, Is.False, "Changing target must not use a turn.");
+            yield return SubmitTutorialCommand(input, pad, attack, false);
+            yield return AssertTutorialTurn(tutorial, record++, 6, S00TutorialAction.Attack(2));
+            Assert.That(enemies[2].Status.IsDead, Is.True, "The reeling spearman drops in one blow.");
+            CollectionAssert.AreEqual(new[] { 0, 3, 0 }, EnemyHp());
+
+            // T8: the last spearman thrusts.
+            yield return WaitForTutorialCommand(() => defence.CanShield, "T8 shield");
+            Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.fallback.thrust")));
+            Assert.That(defence.AttackTarget, Is.EqualTo(1));
+            yield return SubmitTutorialCommand(input, pad, shield, false);
+            yield return AssertTutorialTurn(tutorial, record++, 7, S00TutorialAction.Shield);
+            Assert.That(HpOf(hero), Is.EqualTo(3), "The shield stops a plain thrust: 2 - 5.");
+
+            // T9: the last spearman reels. Hold the final Submit through the victory.
+            yield return WaitForTutorialCommand(() => defence.CanAttackTarget(1), "T9 attack");
+            Assert.That(readout.text, Is.EqualTo(RpgUiLocalization.Get("s00.tutorial.hint.fallback.open")));
+            Assert.That(defence.AttackTarget, Is.EqualTo(1));
             Assert.That(stage.ThirdBellStarted, Is.False,
                 "The cable must wait for the player to confirm a real ORK victory.");
             yield return SubmitTutorialCommand(input, pad, attack, true);
-            yield return AssertTutorialTurn(tutorial, record++, 6, S00TutorialAction.Attack(2));
+            yield return AssertTutorialTurn(tutorial, record++, 8, S00TutorialAction.Attack(1));
             Assert.That(tutorial.History.Count, Is.EqualTo(record));
             Assert.That(tutorial.FallbackCount, Is.Zero, "Every spearman ran its scripted intent.");
             Assert.That(tutorial.DesyncCount, Is.Zero, "ORK and the tutorial rules agree on every turn.");
@@ -3101,7 +3145,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(popup.text, Is.EqualTo("防住 -4"));
+                Assert.That(popup.text, Is.EqualTo("防住 -1"));
                 AssertNotRestarted();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(popup.text, Is.EqualTo(english));

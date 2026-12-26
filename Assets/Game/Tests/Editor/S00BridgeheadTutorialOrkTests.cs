@@ -38,9 +38,9 @@ namespace Rpg.Tests.Editor
             S00TutorialAction.Attack(2),
         };
 
-        // The hero's HP at the end of each optimal turn: only T6's
-        // shielded heavy thrust lands (6 - 2).
-        private static readonly int[] OptimalHeroHp = { 10, 10, 10, 10, 10, 6, 6 };
+        // The hero's HP at the end of each optimal turn: only 1 of T6's
+        // shielded heavy thrust lands (6 - 5).
+        private static readonly int[] OptimalHeroHp = { 10, 10, 10, 10, 10, 9, 9 };
 
         [UnityTest]
         public IEnumerator OptimalLineWinsAndEveryPreviewIsTheOrkDamage()
@@ -62,20 +62,20 @@ namespace Rpg.Tests.Editor
             {
                 var rear = S00TutorialAction.Attack(2);
                 yield return session.WaitUntilLegal(rear, "rear target on the opening turn");
-                CollectionAssert.AreEqual(new[] { 5, 5, 5 }, session.EnemyHp());
+                CollectionAssert.AreEqual(new[] { 7, 7, 7 }, session.EnemyHp());
                 Assert.That(session.Defence.AttackTarget, Is.Zero);
                 session.Defence.CycleAttackTarget(-1);
                 Assert.That(session.Defence.AttackTarget, Is.EqualTo(2));
                 Assert.That(session.Tutorial.HasCommitted, Is.False, "Changing target must not use a turn.");
-                CollectionAssert.AreEqual(new[] { 5, 5, 5 }, session.EnemyHp());
+                CollectionAssert.AreEqual(new[] { 7, 7, 7 }, session.EnemyHp());
                 var attack = session.Hud.transform.Find("S00 ORK attack").GetComponent<Button>();
                 Assert.That(attack.IsInteractable(), Is.True);
                 attack.onClick.Invoke();
                 yield return session.WaitForRecord(0);
                 AssertRecord(session.Tutorial, 0, 0, rear);
-                CollectionAssert.AreEqual(new[] { 5, 5, 4 }, session.EnemyHp(),
+                CollectionAssert.AreEqual(new[] { 7, 7, 5 }, session.EnemyHp(),
                     "The real attack button must hit only the selected rear spearman, even with both front ranks alive.");
-                Debug.Log("S00_REAR_HIT_REGRESSION front=5 middle=5 rear=4 turn=0");
+                Debug.Log("S00_REAR_HIT_REGRESSION front=7 middle=7 rear=5 turn=0");
                 observed = true;
             }
             finally
@@ -285,11 +285,12 @@ namespace Rpg.Tests.Editor
             var order = new HeroFirstRecorder(tutorial);
             try
             {
-                // Attack the first standing spearman every turn: T4's sway
-                // knocks the hero off the bridge (report.py attack_only).
-                for (int turn = 0; turn < 3; turn++)
+                // Attack every turn and take the T4 sway instead of steadying:
+                // the hero is left on 2, and on T5 the front spearman's thrust
+                // knocks them off (tools/gameplay/s00_bridgehead_sim.py attack_only).
+                for (int turn = 0; turn < 4; turn++)
                 {
-                    S00TutorialAction action = S00TutorialAction.Attack(0);
+                    S00TutorialAction action = S00TutorialAction.Attack(turn < 3 ? 0 : 1);
                     yield return session.WaitUntilLegal(action, $"T{turn + 1}");
                     int records = tutorial.History.Count;
                     Assert.That(session.Commit(action), Is.True);
@@ -297,16 +298,16 @@ namespace Rpg.Tests.Editor
                     AssertRecord(tutorial, records, turn, action);
                 }
 
-                var expectedStart = new S00TutorialState(3, 8, 2, 5, 5, 0, 0);
-                // Lose T4 three times; each retry restarts ORK at the same turn start.
+                var expectedStart = new S00TutorialState(4, 2, 1, 5, 7, 0, 0);
+                // Lose T5 three times; each retry restarts ORK at the same turn start.
                 for (int attempt = 0; attempt < 3; attempt++)
                 {
-                    S00TutorialAction losing = S00TutorialAction.Attack(0);
-                    yield return session.WaitUntilLegal(losing, $"T4 attempt {attempt + 1}");
+                    S00TutorialAction losing = S00TutorialAction.Attack(1);
+                    yield return session.WaitUntilLegal(losing, $"T5 attempt {attempt + 1}");
                     Assert.That(tutorial.State, Is.EqualTo(expectedStart),
-                        $"Attempt {attempt + 1} starts at the T4 snapshot.");
-                    Assert.That(session.Hp(session.Hero), Is.EqualTo(8));
-                    CollectionAssert.AreEqual(new[] { 2, 5, 5 }, session.EnemyHp(),
+                        $"Attempt {attempt + 1} starts at the T5 snapshot.");
+                    Assert.That(session.Hp(session.Hero), Is.EqualTo(2));
+                    CollectionAssert.AreEqual(new[] { 1, 5, 7 }, session.EnemyHp(),
                         $"ORK holds the snapshot HP on attempt {attempt + 1}.");
                     Assert.That(session.Enemies.All(enemy => !enemy.Status.IsDead), Is.True);
                     Assert.That(session.Party.Enemies.Count, Is.EqualTo(3), "A retry does not spawn spearmen.");
@@ -320,21 +321,21 @@ namespace Rpg.Tests.Editor
                     yield return session.WaitForResult();
                     Assert.That(session.Party.EncounterFailed, Is.True, "ORK owns the defeat.");
                     yield return session.WaitForRecord(records);
-                    S00TutorialTurnRecord lost = AssertRecord(tutorial, records, 3, losing);
+                    S00TutorialTurnRecord lost = AssertRecord(tutorial, records, 4, losing);
                     Assert.That(lost.Outcome, Is.EqualTo(S00TutorialOutcome.Defeat), lost.LogLine);
                     Assert.That(tutorial.History.Count, Is.EqualTo(records + 1),
                         "One record per played turn, however often the turn is retried.");
                     yield return session.PressRetry();
                 }
 
-                // The fourth try reads the sway and steadies the cable.
-                yield return session.WaitUntilLegal(S00TutorialAction.Steady, "T4 steady after retries");
+                // The fourth try reads the thrust and raises the shield.
+                yield return session.WaitUntilLegal(S00TutorialAction.Shield, "T5 shield after retries");
                 Assert.That(tutorial.State, Is.EqualTo(expectedStart));
-                int beforeSteady = tutorial.History.Count;
-                Assert.That(session.Commit(S00TutorialAction.Steady), Is.True);
-                yield return session.WaitForRecord(beforeSteady);
-                AssertRecord(tutorial, beforeSteady, 3, S00TutorialAction.Steady);
-                Assert.That(session.Hp(session.Hero), Is.EqualTo(8), "Steady takes the whole sway.");
+                int beforeShield = tutorial.History.Count;
+                Assert.That(session.Commit(S00TutorialAction.Shield), Is.True);
+                yield return session.WaitForRecord(beforeShield);
+                AssertRecord(tutorial, beforeShield, 4, S00TutorialAction.Shield);
+                Assert.That(session.Hp(session.Hero), Is.EqualTo(2), "The shield stops the whole thrust.");
                 Assert.That(tutorial.FallbackCount, Is.Zero);
                 Assert.That(tutorial.DesyncCount, Is.Zero);
                 order.AssertHeroFirst();
