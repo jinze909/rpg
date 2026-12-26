@@ -14450,6 +14450,14 @@ MonoBehaviour:
     m_Localized: "\nThe last page has only one name on it: yours. It was never read out in the square. Beside it is the word \"Here,\" written very small."
     m_Metadata:
       m_Items: []
+  - m_Id: 8597415282046254
+    m_Localized: "{1}  {0} / A twice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8567397172638111
+    m_Localized: "Press {0} / A again: {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

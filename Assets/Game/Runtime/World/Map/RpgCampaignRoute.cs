@@ -69,6 +69,9 @@ namespace Rpg.Runtime
             }
         }
         private bool leaveOnInteract = true;
+        /// <summary>How long a first Interact on a road that one press must
+        /// not leave keeps Return armed for the second.</summary>
+        internal const float ReturnConfirmSeconds = 3f;
         public Vector2 Position => walker.Position;
         public bool AtFerry => AtStop(FerryStop);
         public bool AtWhiteReedTroupe => AtStop(TroupeStop);
@@ -293,8 +296,14 @@ namespace Rpg.Runtime
             {
                 if (Hud.InvestigateButton.isActiveAndEnabled) Investigate();
                 else if (LeaveOnInteract) Leave();
+                else if (Hud.ReturnArmed) Leave();
+                else Hud.ReturnArmed = true;
                 return;
             }
+            // A second press is a confirmation, not a later accident: the
+            // armed Return lapses after a few seconds or a few steps.
+            if (Hud.ReturnArmed && Time.unscaledTime - Hud.ReturnArmedAt > ReturnConfirmSeconds)
+                Hud.ReturnArmed = false;
             string wasAt = CurrentTrigger;
             bool moved = walker.StepMovement(frame.Move, frame.Sprint ? seconds * 1.5f : seconds);
             if (moved) chunks.UpdateStreamingFocus(Position);
