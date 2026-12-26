@@ -340,6 +340,21 @@ namespace Rpg.Runtime
             }
         }
 
+        /// <summary>
+        /// What the player found at the M02 crossing comes back as the
+        /// question forms (FUN-001): one line for the strongest clue, the
+        /// ferryman's log first, as in the scene script. Nothing found, no line.
+        /// </summary>
+        public static string EvidenceInHand(M02BridgeEvidence evidence, bool chinese)
+        {
+            string key = (evidence & M02BridgeEvidence.FerrymanLog) != 0 ? "m03.lu_jun.evidence.ferryman_log"
+                : (evidence & M02BridgeEvidence.CleanCableCut) != 0 ? "m03.lu_jun.evidence.clean_cut"
+                : (evidence & M02BridgeEvidence.ThirdBellSignal) != 0 ? "m03.lu_jun.evidence.third_bell"
+                : (evidence & M02BridgeEvidence.WarReportDraft) != 0 ? "m03.lu_jun.evidence.war_report"
+                : null;
+            return key == null ? string.Empty : "\n" + Copy(key, chinese);
+        }
+
         public static string Narration(M03LuJunEncounter e, bool chinese)
         {
             if (e == null) throw new ArgumentNullException(nameof(e));
@@ -348,7 +363,7 @@ namespace Rpg.Runtime
                 case M03LuJunStage.VisitingVeterans:
                     return RollCallMoment(0, chinese);
                 case M03LuJunStage.ChoosingOpening:
-                    return Copy("m03.lu_jun.opening", chinese);
+                    return Copy("m03.lu_jun.opening", chinese) + EvidenceInHand(e.BridgeEvidence, chinese);
                 case M03LuJunStage.RespondingToConfession:
                     return Copy("m03.lu_jun.confession", chinese);
                 case M03LuJunStage.ReplyingToSecrecyRequest:

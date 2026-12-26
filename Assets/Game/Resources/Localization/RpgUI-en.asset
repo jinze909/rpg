@@ -14050,6 +14050,22 @@ MonoBehaviour:
     m_Localized: "Pump hum"
     m_Metadata:
       m_Items: []
+  - m_Id: 6409660995656364
+    m_Localized: "In your coat is the line you copied at the ferry: 'Third watch. Engineers. Carrying the commander's order.'"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8621789557752874
+    m_Localized: "You think of the cable end in the ferry storeroom. The cut was flat. Only a blade leaves it flat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5279005158132059
+    m_Localized: "You think of what the old bridge keeper said: when the third bell fell, the blades went down at the bridgehead."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8706448912111881
+    m_Localized: "You think of the war report draft at the harbor office: Han Qiao's name at the bottom, and a hand that went over the words."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

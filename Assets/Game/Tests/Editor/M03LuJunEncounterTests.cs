@@ -30,6 +30,30 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void TheClueFoundAtTheFerryComesBackBeforeTheQuestion()
+        {
+            string Opening(M02BridgeEvidence evidence, bool chinese)
+            {
+                var encounter = new M03LuJunEncounter(evidence, false);
+                encounter.Begin();
+                encounter.ObserveRollCall();
+                Assert.That(encounter.Stage, Is.EqualTo(M03LuJunStage.ChoosingOpening));
+                return M03LuJunCopy.Narration(encounter, chinese);
+            }
+
+            string plain = Opening(M02BridgeEvidence.None, true);
+            Assert.That(plain, Is.EqualTo(RpgUiLocalization.Get("m03.lu_jun.opening", RpgUiLocalization.Chinese)),
+                "With nothing found at the ferry, nothing comes back.");
+            Assert.That(Opening(M02BridgeEvidence.FerrymanLog | M02BridgeEvidence.CleanCableCut, true),
+                Does.Contain("三更，工兵队，持总帅令").And.Not.Contain("断缆"), "The ferryman's line comes first.");
+            Assert.That(Opening(M02BridgeEvidence.CleanCableCut, true), Does.Contain("切口平直"));
+            Assert.That(Opening(M02BridgeEvidence.ThirdBellSignal, true), Does.Contain("第三声钟"));
+            Assert.That(Opening(M02BridgeEvidence.WarReportDraft, true), Does.Contain("战报底稿"));
+            Assert.That(Opening(M02BridgeEvidence.WarReportDraft, false), Does.Contain("war report draft"));
+            Assert.That(Opening(M02BridgeEvidence.ThirdBellSignal, true), Does.StartWith(plain + "\n"));
+        }
+
+        [Test]
         public void AskingWithoutEvidenceIsEarlyButDoesNotRequirePriorClues()
         {
             var encounter = new M03LuJunEncounter(M02BridgeEvidence.None, false);
