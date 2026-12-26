@@ -8,9 +8,11 @@ using UnityEngine;
 namespace Rpg.Tests.Editor
 {
     /// <summary>
-    /// Ports the hard checks of the S00 bridgehead tutorial simulator
-    /// (engine.py / report.py FINAL). Every expected count below is the
-    /// number printed by `python3 report.py` for the FINAL design.
+    /// Ports the hard checks of the S00 bridgehead tutorial simulator.
+    /// Every expected count below is the number printed by
+    /// `python3 tools/gameplay/s00_bridgehead_sim.py` for the tuning asset
+    /// (2026-12-26 retune: plain blow 2, enemies 7, reeling bonus 5, the
+    /// shield takes 5 off a thrust, sway 6).
     /// </summary>
     public sealed class S00BridgeheadTutorialRulesTests
     {
@@ -41,8 +43,8 @@ namespace Rpg.Tests.Editor
         {
             var rules = CreateDefaultRules();
             Dictionary<S00TutorialState, List<Edge>> graph = BuildGraph(rules, AllKinds);
-            Assert.That(graph.Count, Is.EqualTo(995), "report.py [5]: reachable turn-start states");
-            Assert.That(graph.Values.Sum(edges => edges.Count), Is.EqualTo(3389), "simulator: legal (state, action) pairs");
+            Assert.That(graph.Count, Is.EqualTo(2084), "report.py [5]: reachable turn-start states");
+            Assert.That(graph.Values.Sum(edges => edges.Count), Is.EqualTo(7037), "simulator: legal (state, action) pairs");
 
             foreach (S00TutorialState state in graph.Keys)
             {
@@ -117,11 +119,12 @@ namespace Rpg.Tests.Editor
         {
             var rules = CreateDefaultRules();
             Assert.That(rules.TargetWinTurns, Is.EqualTo(7));
-            int[] heroHpAfter = { 10, 10, 10, 10, 10, 6, 6 };
+            // Only 1 of the T6 heavy thrust gets past the shield (6 - 5).
+            int[] heroHpAfter = { 10, 10, 10, 10, 10, 9, 9 };
             int[][] enemyHpAfter =
             {
-                new[] { 4, 5, 5 }, new[] { 4, 5, 5 }, new[] { 0, 5, 5 }, new[] { 0, 5, 5 },
-                new[] { 0, 0, 5 }, new[] { 0, 0, 5 }, new[] { 0, 0, 0 },
+                new[] { 5, 7, 7 }, new[] { 5, 7, 7 }, new[] { 0, 7, 7 }, new[] { 0, 7, 7 },
+                new[] { 0, 0, 7 }, new[] { 0, 0, 7 }, new[] { 0, 0, 0 },
             };
 
             S00TutorialState state = rules.Initial;
@@ -140,7 +143,7 @@ namespace Rpg.Tests.Editor
 
             Assert.That(ShortestWinTurns(rules, AllKinds, 40), Is.EqualTo(7), "report.py [1]: shortest win");
             int[] horizons = { 6, 7, 8, 9, 10, 12 };
-            long[] wins = { 0, 3, 3, 64, 95, 1720 };
+            long[] wins = { 0, 3, 6, 141, 407, 7723 };
             for (int h = 0; h < horizons.Length; h++)
                 Assert.That(CountWins(rules, horizons[h], AllKinds), Is.EqualTo(wins[h]), $"report.py [1]: wins within {horizons[h]} turns");
 
@@ -191,31 +194,29 @@ namespace Rpg.Tests.Editor
             }
 
             Assert.That(wins, Is.EqualTo(0), "report.py [2]: attack-only wins");
-            Assert.That(deaths, Is.EqualTo(81), "report.py [2]: attack-only target sequences");
-            Assert.That(deathTurns.Count, Is.EqualTo(1), "report.py [2]: every attack-only line falls on the same turn");
-            Assert.That(deathTurns.TryGetValue(4, out int atFour) ? atFour : 0, Is.EqualTo(81), "report.py [2]: falls on T4 (sway)");
+            Assert.That(deaths, Is.EqualTo(252), "report.py [2]: attack-only target sequences");
+            Assert.That(deathTurns.Count, Is.EqualTo(2), "report.py [2]: attack-only lines fall on T5 or T6");
+            Assert.That(deathTurns.TryGetValue(5, out int atFive) ? atFive : 0, Is.EqualTo(228), "report.py [2]: falls on T5");
+            Assert.That(deathTurns.TryGetValue(6, out int atSix) ? atSix : 0, Is.EqualTo(24), "report.py [2]: falls on T6 (heavy)");
         }
 
         [Test]
-        public void EveryWinningLineUsesShieldAndSteady()
+        public void AttackAloneNeverWinsButTakingTheSwayIsAChoice()
         {
             var rules = CreateDefaultRules();
-            var restricted = new[]
-            {
-                (Name: "no shield", Kinds: AttackBit | SteadyBit),
-                (Name: "no steady", Kinds: AttackBit | ShieldBit),
-                (Name: "attack only", Kinds: AttackBit),
-            };
-            foreach (var subset in restricted)
-            {
-                Assert.That(CountWins(rules, 8, subset.Kinds), Is.EqualTo(0), $"report.py [3] {subset.Name}: wins within 8 turns");
-                Assert.That(CountWins(rules, 20, subset.Kinds), Is.EqualTo(0), $"report.py [3] {subset.Name}: wins within 20 turns");
-                Assert.That(EverWinnable(rules, subset.Kinds), Is.False, $"report.py [3] {subset.Name}: win on the folded finite graph");
-            }
+            Assert.That(CountWins(rules, 8, AttackBit), Is.EqualTo(0), "report.py [3] attack only: wins within 8 turns");
+            Assert.That(CountWins(rules, 20, AttackBit), Is.EqualTo(0), "report.py [3] attack only: wins within 20 turns");
+            Assert.That(EverWinnable(rules, AttackBit), Is.False, "report.py [3] attack only: win on the folded finite graph");
 
-            Assert.That(CountWins(rules, 12, AllKinds), Is.EqualTo(1720), "report.py: wins within 12 turns");
-            Assert.That(CountWinsUsingShieldAndSteady(rules, 12), Is.EqualTo(1720),
-                "report.py [3]: every win within 12 turns uses both shield and steady");
+            // Without the shield there is one narrow line (kill the swayer before T4).
+            Assert.That(CountWins(rules, 12, AttackBit | SteadyBit), Is.EqualTo(1), "report.py [3] no shield: wins within 12 turns");
+            // Taking the sway instead of steadying is a real option that costs HP.
+            Assert.That(CountWins(rules, 8, AttackBit | ShieldBit), Is.EqualTo(1), "report.py [3] no steady: wins within 8 turns");
+            Assert.That(CountWins(rules, 12, AttackBit | ShieldBit), Is.EqualTo(2158), "report.py [3] no steady: wins within 12 turns");
+
+            Assert.That(CountWins(rules, 12, AllKinds), Is.EqualTo(7723), "report.py: wins within 12 turns");
+            Assert.That(CountWinsUsingShieldAndSteady(rules, 12), Is.EqualTo(5564),
+                "report.py [3]: wins within 12 turns that use both shield and steady");
 
             foreach (List<S00TutorialAction> line in EnumerateWins(rules, 7))
             {
@@ -271,7 +272,7 @@ namespace Rpg.Tests.Editor
             Dictionary<S00TutorialState, List<Edge>> graph = BuildGraph(rules, AllKinds);
             HashSet<S00TutorialState> winnable = WinnableSet(graph);
             List<S00TutorialState> deadEnds = graph.Keys.Where(k => !winnable.Contains(k)).ToList();
-            Assert.That(graph.Count, Is.EqualTo(995), "report.py [5]: reachable turn-start states");
+            Assert.That(graph.Count, Is.EqualTo(2084), "report.py [5]: reachable turn-start states");
             Assert.That(deadEnds, Is.Empty,
                 "report.py [5]: retry from turn start must never soft-lock; first dead end " +
                 (deadEnds.Count > 0 ? deadEnds[0].ToString() : "none"));
@@ -369,7 +370,7 @@ namespace Rpg.Tests.Editor
             // Uncharged scripted heavy lands as a thrust; a real brace keeps it heavy.
             Assert.That(rules.ResolveIntents(new S00TutorialState(5, 8, 4, 5, 5, F, F)), Is.EqualTo(new S00TutorialIntentRow(A, A, T)));
             Assert.That(rules.ResolveIntents(new S00TutorialState(5, 8, 4, 5, 5, F, 1 << 2)), Is.EqualTo(new S00TutorialIntentRow(A, A, H)));
-            int[] previews = { 6, 4, 6 };
+            int[] previews = { 6, 1, 6 };
             for (int kind = 0; kind < previews.Length; kind++)
             {
                 Assert.That(rules.PreviewDamage(new S00TutorialState(5, 8, 4, 5, 5, F, 1 << 2), (S00TutorialActionKind)kind),
@@ -386,13 +387,17 @@ namespace Rpg.Tests.Editor
                 [(3, S00TutorialHint.Turn4)] = 27,
                 [(4, S00TutorialHint.Turn5)] = 3,
                 [(4, S00TutorialHint.FallbackOpenAndThrust)] = 24,
-                [(5, S00TutorialHint.Turn6)] = 82,
+                [(4, S00TutorialHint.FallbackThrust)] = 48,
+                [(4, S00TutorialHint.FallbackQuiet)] = 7,
+                [(5, S00TutorialHint.Turn6)] = 170,
+                [(5, S00TutorialHint.FallbackOpen)] = 1,
+                [(5, S00TutorialHint.FallbackQuiet)] = 2,
                 [(6, S00TutorialHint.Turn7)] = 2,
-                [(6, S00TutorialHint.FallbackOpen)] = 67,
-                [(6, S00TutorialHint.FallbackQuiet)] = 66,
-                [(7, S00TutorialHint.FallbackThrust)] = 193,
-                [(8, S00TutorialHint.FallbackOpen)] = 259,
-                [(8, S00TutorialHint.FallbackThrust)] = 259,
+                [(6, S00TutorialHint.FallbackOpen)] = 126,
+                [(6, S00TutorialHint.FallbackQuiet)] = 76,
+                [(7, S00TutorialHint.FallbackThrust)] = 403,
+                [(8, S00TutorialHint.FallbackOpen)] = 591,
+                [(8, S00TutorialHint.FallbackThrust)] = 591,
             };
             var actual = new Dictionary<(int, S00TutorialHint), int>();
             foreach (S00TutorialState reachable in BuildGraph(rules, AllKinds).Keys)
@@ -422,7 +427,7 @@ namespace Rpg.Tests.Editor
             Assert.That(asset.Validate(out string error), Is.True, error);
             Assert.That(S00BridgeheadTutorialTuning.Load(), Is.SameAs(asset));
             var rules = new S00BridgeheadTutorialRules(asset);
-            Assert.That(rules.Initial, Is.EqualTo(new S00TutorialState(0, 10, 5, 5, 5, 0, 0)));
+            Assert.That(rules.Initial, Is.EqualTo(new S00TutorialState(0, 10, 7, 7, 7, 0, 0)));
         }
 
         [Test]
@@ -463,12 +468,12 @@ namespace Rpg.Tests.Editor
                 Assert.That(asset.FallbackQuietHintKey, Is.EqualTo(defaults.FallbackQuietHintKey));
                 Assert.That(asset.ShenLiTurn4ShoutKey, Is.EqualTo(defaults.ShenLiTurn4ShoutKey));
 
-                // FINAL design (report.py) literal values, so an edited default cannot pass silently.
+                // Retuned design literal values, so an edited default cannot pass silently.
                 Assert.That(defaults.HeroHp, Is.EqualTo(10));
-                Assert.That(defaults.EnemyHp(0) + defaults.EnemyHp(1) + defaults.EnemyHp(2), Is.EqualTo(15));
-                Assert.That(new[] { defaults.HeroAttack, defaults.OffBalanceBonus, defaults.ShieldReduction }, Is.EqualTo(new[] { 1, 4, 2 }));
+                Assert.That(defaults.EnemyHp(0) + defaults.EnemyHp(1) + defaults.EnemyHp(2), Is.EqualTo(21));
+                Assert.That(new[] { defaults.HeroAttack, defaults.OffBalanceBonus, defaults.ShieldReduction }, Is.EqualTo(new[] { 2, 5, 5 }));
                 Assert.That(new[] { defaults.AdvanceDamage, defaults.ThrustDamage, defaults.BraceDamage, defaults.HeavyDamage, defaults.SwayDamage },
-                    Is.EqualTo(new[] { 0, 2, 0, 6, 10 }));
+                    Is.EqualTo(new[] { 0, 2, 0, 6, 6 }));
                 var script = new[]
                 {
                     new S00TutorialIntentRow(A, A, A), new S00TutorialIntentRow(T, A, A), new S00TutorialIntentRow(A, A, A),
