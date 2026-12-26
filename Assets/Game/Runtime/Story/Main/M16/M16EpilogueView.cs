@@ -573,11 +573,13 @@ namespace Rpg.Runtime
                     return FormatWarehouseBody(zh);
 
                 case M16WalkStops.OulinDinnerTableStop:
-                    // SCENE_SCRIPT_M16 一·欧林家的饭桌. Liang's fried fish is left
-                    // out: no save records that it was sent or arrived.
+                    // SCENE_SCRIPT_M16 一·欧林家的饭桌.
                     return Copy("m16.epilogue.afternoon.east_lane_oulin", zh) + "\n" +
                         (session.RuiyaAtOulinsTable
                             ? Copy("m16.epilogue.afternoon.east_lane_ruiya", zh) + "\n"
+                            : string.Empty) +
+                        (session.LiangFishOnTheTable
+                            ? Copy("m16.epilogue.afternoon.east_lane_liang_fish", zh) + "\n"
                             : string.Empty) +
                         Copy("m16.epilogue.afternoon.east_lane_sit_down", zh);
 
@@ -810,6 +812,21 @@ namespace Rpg.Runtime
             return letter;
         }
 
+        // M11: what you said to Hao Lie at the ticket table comes back in his
+        // letter. Without a saved night at Huilan he writes nothing about it.
+        private string HaoLieTicketsLine(bool zh)
+        {
+            switch (session.ThirdSquadAtHuilan)
+            {
+                case M11ThirdSquadConscriptionStance.RefusedForcedConscription:
+                    return Copy("m16.epilogue.letter.third_squad_left_tickets", zh);
+                case M11ThirdSquadConscriptionStance.ParticipatedInEnforcement:
+                    return Copy("m16.epilogue.letter.third_squad_took_tickets", zh);
+                default:
+                    return string.Empty;
+            }
+        }
+
         private string FormatDeliveredLetterBody(M16DeliveredLettersFlags letter, bool zh)
         {
             switch (letter)
@@ -851,7 +868,7 @@ namespace Rpg.Runtime
                         case RC05Resolution.CivilianPardon:
                             return Copy("m16.epilogue.letter.third_squad_pardon", zh);
                         case RC05Resolution.EnlistUnderLuJun:
-                            return Copy("m16.epilogue.letter.third_squad_hao_lie", zh);
+                            return Copy("m16.epilogue.letter.third_squad_hao_lie", zh) + HaoLieTicketsLine(zh);
                         case RC05Resolution.ContinueSmuggling:
                             return Copy("m16.epilogue.letter.third_squad_mountains", zh);
                         default:

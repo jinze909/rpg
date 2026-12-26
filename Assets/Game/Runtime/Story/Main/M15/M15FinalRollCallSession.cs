@@ -115,6 +115,23 @@ namespace Rpg.Runtime
         /// </summary>
         public bool HiredBoatPaid { get; }
 
+        /// <summary>
+        /// SCENE_SCRIPT_M15 三·梁伯 and M16 欧林家: he stayed on the island and
+        /// his salt-fried fish came over on a merchant ship.
+        /// </summary>
+        public bool LiangFishArrived { get; }
+
+        /// <summary>
+        /// The fish needs a ship that calls at the island: he stayed in M07,
+        /// and the M10 supply contract covers everyone who did.
+        /// </summary>
+        public static bool ReadLiangFishArrived(Func<string, int> getInt) =>
+            getInt != null &&
+            M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) && m07.HasValue &&
+            m07.Value.LiangChoice == M07LiangChoice.StayOnIsland &&
+            M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10) && m10.HasValue &&
+            m10.Value.SupplyContract == M10SupplyContractStatus.SignedFullCoverage;
+
         /// <summary>True only when the saved M11 rescue was the hired boat.</summary>
         public static bool ReadHiredBoatPaid(Func<string, int> getInt) =>
             getInt != null && M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? m11) &&
@@ -161,7 +178,8 @@ namespace Rpg.Runtime
             bool taoJiAway = false,
             M14BorderForceAction borderForce = M14BorderForceAction.NotRouteB,
             M07RouteCostFlags routeCosts = M07RouteCostFlags.None,
-            bool hiredBoatPaid = false)
+            bool hiredBoatPaid = false,
+            bool liangFishArrived = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -195,6 +213,7 @@ namespace Rpg.Runtime
             BorderForce = borderForce;
             RouteCosts = routeCosts;
             HiredBoatPaid = hiredBoatPaid;
+            LiangFishArrived = liangFishArrived && liangChoice == M07LiangChoice.StayOnIsland;
         }
 
         /// <summary>The settled RC-02 resolution, or null while the intake case is open.</summary>
