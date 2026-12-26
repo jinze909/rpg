@@ -118,7 +118,7 @@ namespace Rpg.Tests.Editor
                 var homecoming = resumed.ActiveHomecomingCard;
                 Assert.That(homecoming, Is.Not.Null);
                 Assert.That(Outcome(read).YuheArrived, Is.False, "Offering the harbor brings no one yet.");
-                homecoming.Choice(0).onClick.Invoke();
+                ReturnFinaleFlowHostTests.ComeAshoreWithoutAsking(resumed);
                 Assert.That(Outcome(read).ShowM15Bread, Is.True, "Yu He has come for the anniversary.");
                 Assert.That(M15FinalRollCallFacts.HasAnyPersistedFacts(read), Is.False);
                 resumed.Dispose();

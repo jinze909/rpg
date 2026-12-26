@@ -149,7 +149,7 @@ namespace Rpg.Runtime
                         completedPassageKey = CurrentPassageKey();
                     Refresh();
                 }
-            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林", "A Yuan", "阿鸢", "Old woman", "老妇人", "Ruiya", "蕊亚", "Yida", "易达", "Uncle Liang", "梁伯", "Ding Yue", "丁岳", "Shi Leng", "石棱");
+            }, "Aunt Jiang", "姜婶", "Han Qiao", "韩峤", "Xiaoqi", "小七", "Tao Ji", "陶霁", "Stonemason", "石匠", "Xiaodou", "小豆", "Shen Li", "沈砾", "Hao Lie", "郝烈", "Qi Que", "祁雀", "Oulin", "欧林", "A Yuan", "阿鸢", "Old woman", "老妇人", "Ruiya", "蕊亚", "Yida", "易达", "Uncle Liang", "梁伯", "Chen Yan", "陈砚", "Ding Yue", "丁岳", "Shi Leng", "石棱");
             // Each spoken line gets its own page, so the nameplate turns to
             // whoever answers the roll.
             pager.SpeakerPages = true;
@@ -401,8 +401,29 @@ namespace Rpg.Runtime
             // SCENE_SCRIPT_M15 一: the craftsmen, the medical tent and the
             // settlement ledger come between the cold egg and the registration
             // table (the body's second line).
-            return InsertAfterLines(body, 2, Copy("m15.final_roll_call.harbor.dockside", zh));
+            string dockside = Copy("m15.final_roll_call.harbor.dockside", zh);
+            // 一·安置账: the ledger's last words are "some are yours"; these are.
+            foreach (var (flag, key) in OwnDebts)
+                if ((session.RouteCosts & flag) != 0)
+                    dockside += "\n" + Copy(key, zh);
+            if (session.HiredBoatPaid)
+                dockside += "\n" + Copy("m15.final_roll_call.harbor.debt_hired_boat", zh);
+            // 一·主结局: route B's own page of that ledger, after the common one.
+            if (session.BorderForce == M14BorderForceAction.PursueAndSeizeWarehouses)
+                dockside += "\n" + Copy("m15.final_roll_call.harbor.warehouses_seized", zh);
+            else if (session.BorderForce == M14BorderForceAction.StopAtEscort)
+                dockside += "\n" + Copy("m15.final_roll_call.harbor.warehouses_left", zh);
+            return InsertAfterLines(body, 2, dockside);
         }
+
+        private static readonly (M07RouteCostFlags Flag, string Key)[] OwnDebts =
+        {
+            (M07RouteCostFlags.HarborSupplyDebt, "m15.final_roll_call.harbor.debt_harbor_supply"),
+            (M07RouteCostFlags.FreightCapacityLoss, "m15.final_roll_call.harbor.debt_freight"),
+            (M07RouteCostFlags.PumpOverhaulShiftCost, "m15.final_roll_call.harbor.debt_pump"),
+            (M07RouteCostFlags.PierRepairAndInjuryCost, "m15.final_roll_call.harbor.debt_pier"),
+            (M07RouteCostFlags.FallbackTransferCost, "m15.final_roll_call.harbor.debt_fallback"),
+        };
 
         private string AyuanNight(bool zh)
         {
@@ -566,13 +587,25 @@ namespace Rpg.Runtime
         }
 
         // SCENE_SCRIPT_M15 三 (RC-01 六·M15): Chen Yan is read after A Yuan.
-        // Kept marked dead, nobody answers and his name is not struck. A
-        // restored or new name is read only once he is there and willing,
-        // which nothing records yet, so those outcomes add no line.
-        private string ChenYanRollCallLine(bool zh) =>
-            session.ChenYanOutcome == RC01ChenYanOutcome.KeepMarkedDead
-                ? Copy("m15.final_roll_call.rollcall.chen_yan_unanswered", zh)
-                : string.Empty;
+        // Kept marked dead, nobody answers and his name is not struck.
+        // Restored, he answers to it; under the approved new name he answers
+        // to that, and it is not spelled out to the player. Either was saved
+        // only with his own consent and the registry's approval; coming down
+        // for the day is provisional (SCENE_SCRIPT_M15). No RC-01, no line.
+        private string ChenYanRollCallLine(bool zh)
+        {
+            switch (session.ChenYanOutcome)
+            {
+                case RC01ChenYanOutcome.KeepMarkedDead:
+                    return Copy("m15.final_roll_call.rollcall.chen_yan_unanswered", zh);
+                case RC01ChenYanOutcome.RestoreLivingName:
+                    return Copy("m15.final_roll_call.rollcall.chen_yan_restored", zh);
+                case RC01ChenYanOutcome.IssueNewReturneeName:
+                    return Copy("m15.final_roll_call.rollcall.chen_yan_new_name", zh);
+                default:
+                    return string.Empty;
+            }
+        }
 
         // SCENE_SCRIPT_M15 三·石棱 (RC-02 六·M15): after the third squad. Only
         // when RC-02 adopted him under his own name does he answer, beside the
@@ -664,7 +697,8 @@ namespace Rpg.Runtime
         {
             int count = session.ConsentedVerifiedNamesCount;
             string stone = showZhonglingStone
-                ? Copy("m15.final_roll_call.stele.stone_zhongling", zh)
+                ? Copy("m15.final_roll_call.stele.meng_hui", zh) + "\n" +
+                    Copy("m15.final_roll_call.stele.stone_zhongling", zh)
                 : Copy("m15.final_roll_call.stele.stone", zh);
             string consent = count > 1
                 ? string.Format(Copy("m15.final_roll_call.stele.consent_many", zh), count)

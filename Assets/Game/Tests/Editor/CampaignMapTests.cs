@@ -99,11 +99,13 @@ namespace Rpg.Tests.Editor
 
                 WalkUntil(map, new RpgMapInputFrame { Move = Vector2.down },
                     () => !hud.InvestigateButton.gameObject.activeSelf, 2.5f);
+                // Interact on this road never leaves it, so the label names
+                // no key: E / A here would be a promise that does nothing.
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(returnLabel.text, Does.Contain("返回主线（错过今晚的戏）"),
+                Assert.That(returnLabel.text, Is.EqualTo("返回主线（错过今晚的戏）"),
                     "The idle prompt keeps the one-night deadline visible.");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                Assert.That(returnLabel.text, Does.Contain("Return (Miss Tonight's Show)"));
+                Assert.That(returnLabel.text, Is.EqualTo("Return (Miss Tonight's Show)"));
             }
             finally
             {
@@ -115,7 +117,7 @@ namespace Rpg.Tests.Editor
             yield return null;
         }
 
-        // After the notice the day quay walk goes on to Qi Que; Jiang Shen's
+        // After the notice the day quay walk goes on to Qi Que; Aunt Jiang's
         // gate leaves it for the story ledger (and its departure). In play
         // mode the walk hands off on its next Update.
         private static IEnumerator WalkFromTheQuayToTheLedger(M06MineCampSceneHost scene)
@@ -130,7 +132,7 @@ namespace Rpg.Tests.Editor
                 yield return null;
                 scene.Tick(0.016f);
             }
-            Assert.That(scene.ActiveNightTown, Is.Null, "Jiang Shen's gate leaves the town for the ledger.");
+            Assert.That(scene.ActiveNightTown, Is.Null, "Aunt Jiang's gate leaves the town for the ledger.");
             Assert.That(scene.ActiveCampaignEntry.ActiveMode, Is.EqualTo(ReturnCampaignEntryMode.StoryLedger));
         }
 
@@ -154,7 +156,7 @@ namespace Rpg.Tests.Editor
                 ReturnStoryResumeTests.PayWorkshopDeposit(Read, Write);
                 // Daybreak and the first notice are walked in the night town
                 // (M08LinchaoNightTownLoopTests); after the notice the day
-                // quay walk leaves for the ledger at Jiang Shen's gate, and
+                // quay walk leaves for the ledger at Aunt Jiang's gate, and
                 // the map leaves from that ledger. The ledger's
                 // rest-until-dawn fallback, for a town that is lost, is
                 // covered in M08LinchaoNightTownTests.

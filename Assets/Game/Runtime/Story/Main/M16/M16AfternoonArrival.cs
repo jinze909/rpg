@@ -113,9 +113,11 @@ namespace Rpg.Runtime
         /// <summary>
         /// respect_agency, derived and never stored. Only saved choices that
         /// say whether someone was asked first count: Liang Bo's own choice in
-        /// M07 (being forced aboard is the one recorded override) and asking
-        /// Shen Li first in M11. Roster cases and Xiaoqi's name do not record
-        /// whether you asked, so they count neither way. A parting you told her
+        /// M07 (being forced aboard is an override), asking Shen Li first in
+        /// M11, and exposing Shi Leng in RC-02: he is sent back to debt with
+        /// no say in it. The other RC-02 results, RC-01, RC-03 and Xiaoqi's
+        /// name do not record deciding over anyone's head, so they count
+        /// neither way. A parting you told her
         /// at the M15 banquet comes first: she only comes to settle things.
         /// Every recorded choice asked and none overridden reads as respected; overrides
         /// repeated at least twice read as deciding for others; anything else,
@@ -139,6 +141,11 @@ namespace Rpg.Runtime
                 else
                     liangAsked = true;
             }
+
+            if (RC02ZhengYuanFacts.TryRead(read, out RC02ZhengYuanRecord? borrowedName) &&
+                borrowedName.HasValue &&
+                borrowedName.Value.Resolution == RC02Resolution.ExposeImpostor)
+                overrides++;
 
             bool shenAsked =
                 M11ReverseRescueFacts.TryRead(read, out M11ReverseRescueRecord? rescue) &&

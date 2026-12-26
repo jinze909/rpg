@@ -147,9 +147,9 @@ namespace Rpg.Tests.Editor
         {
             RpgSkirmishCommand[] plan;
             if (state.Round == 0)
-                plan = new[] { RpgSkirmishCommand.Strike(A), RpgSkirmishCommand.Strike(A), RpgSkirmishCommand.Special(B) };
+                plan = new[] { RpgSkirmishCommand.Strike(A), RpgSkirmishCommand.Strike(A), RpgSkirmishCommand.Strike(B) };
             else if (state.Round == 1)
-                plan = new[] { RpgSkirmishCommand.Strike(B), RpgSkirmishCommand.Strike(B), RpgSkirmishCommand.Strike(Lead) };
+                plan = new[] { RpgSkirmishCommand.Strike(B), RpgSkirmishCommand.Strike(Lead), RpgSkirmishCommand.Special(Lead) };
             else
                 plan = new[] { RpgSkirmishCommand.Strike(Lead), RpgSkirmishCommand.Strike(Lead), RpgSkirmishCommand.Strike(Lead) };
             return plan[ally];
@@ -445,9 +445,9 @@ namespace Rpg.Tests.Editor
                 yield return Fight(runner, WinningLine, 6, skirmish.View);
                 yield return WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20, "ORK to end the fight");
                 Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won));
-                Assert.That(runner.Director.History.Count, Is.EqualTo(3));
+                Assert.That(runner.Director.History.Count, Is.EqualTo(4));
                 AssertOrkHolds(runner.Director, runner.Director.State);
-                Assert.That(runner.Director.State.AllyHp(Hao), Is.EqualTo(4));
+                Assert.That(runner.Director.State.AllyHp(Hao), Is.EqualTo(12), "The heavy swing was called out.");
                 Assert.That(ORK.Game.Combatants.GetInBattle(), Is.Empty);
                 Assert.That(ORK.Game.PlayerHandler.GetGroup(0), Is.SameAs(previous), "ORK saves the story's own party.");
                 CollectionAssert.AreEqual(experience, PartyExperience(previous), "The skirmish grants no experience.");

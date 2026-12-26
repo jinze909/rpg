@@ -94,6 +94,11 @@ namespace Rpg.Runtime
         /// </summary>
         public bool HanQiaoLostHisSeat { get; private set; }
         /// <summary>
+        /// What M10 did with his draft: while he keeps his chair, either the
+        /// notice he signed for it or the favour owed for it is still there.
+        /// </summary>
+        public M10HanLedgerUse? HanLedgerUse { get; private set; }
+        /// <summary>
         /// SCENE_SCRIPT_M16 石碑: M12 published the bridge truth, so the false
         /// "all perished" line on the old stele still draws questions.
         /// </summary>
@@ -123,6 +128,11 @@ namespace Rpg.Runtime
         /// </summary>
         public M14LuJunDisposition LuJunDisposition { get; private set; }
         /// <summary>
+        /// SCENE_SCRIPT_M16 一·生活展示 (border_force_action): M14 went on to
+        /// take the shore warehouses, and the harbor is still paying for it.
+        /// </summary>
+        public bool ShoreWarehousesSeized { get; private set; }
+        /// <summary>
         /// SCENE_SCRIPT_M16 陆钧·背诺: you promised Lu Jun secrecy in M03 and
         /// M12 still published the truth or opened a willing-knowers ledger.
         /// He remembers the broken promise; the ending does not erase it.
@@ -132,6 +142,10 @@ namespace Rpg.Runtime
         public static bool LuJunRemembersTheBrokenPromise(M12BridgeTruthRecord? m12) =>
             m12.HasValue && m12.Value.M03SecrecyPromised &&
             m12.Value.Disclosure != M12TruthDisclosure.SealTruth;
+        /// <summary>M09: the loan payment Qi Que missed by giving up a cargo run for you.</summary>
+        public bool QiQuePaidLate { get; private set; }
+        /// <summary>M13: the harbor office's demand after Han Qiao lost his post.</summary>
+        public bool QiQueLoanCalledIn { get; private set; }
         public M16QiQueCupChoice QiQueCupChoice { get; private set; }
         /// <summary>
         /// At the warehouse with the cup in your bag and nothing decided yet;
@@ -247,6 +261,8 @@ namespace Rpg.Runtime
                 EvaluateTaoJiLeftWoodRack(getInt));
             session.XiaoqiChoseHisName = !m15.Value.XiaoqiCalledByNumberSeventyTwo;
             session.CarriesQiQueCup = M04QiQueCupFacts.TryRead(getInt, out bool carryingCup) && carryingCup;
+            session.QiQuePaidLate = M09QiQueLoan.PaidLate(getInt);
+            session.QiQueLoanCalledIn = M09QiQueLoan.CalledIn(getInt);
             session.PensionReconciled =
                 m15.Value.PensionClosure == M15PensionClosure.StoppedAndReconciled;
             session.XiaodouKnowsTheRealLine =
@@ -254,11 +270,16 @@ namespace Rpg.Runtime
             M10AssemblyFacts.TryRead(getInt, out M10AssemblyRecord? m10);
             M12BridgeTruthFacts.TryRead(getInt, out M12BridgeTruthRecord? m12);
             session.HanQiaoLostHisSeat = HanQiaoLosesHisSeat(m10, m12);
+            session.HanLedgerUse = m10?.HanLedgerUse;
             session.BridgeTruthPublished =
                 m12.HasValue && m12.Value.Disclosure == M12TruthDisclosure.PublishTruth;
             session.LuJunRemembersBrokenPromise = LuJunRemembersTheBrokenPromise(m12);
             if (M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? m14) && m14.HasValue)
+            {
                 session.LuJunDisposition = m14.Value.LuJunDisposition;
+                session.ShoreWarehousesSeized =
+                    m14.Value.BorderForceAction == M14BorderForceAction.PursueAndSeizeWarehouses;
+            }
             if (M07ExtractionFacts.TryRead(getInt, out M07ExtractionRecord? m07) && m07.HasValue)
             {
                 session.RusFate = m07.Value.RusFate;

@@ -1,0 +1,11 @@
+{
+  "m15.names.heading": {"en": "THE LIST OF NAMES", "zh": "一张单子"},
+  "m15.names.question": {"en": "If names are to be added to the stele, each one needs its owner's say-so. You have a list with the people who came back on it, and an ink pad beside it.\nTake it round and ask?", "zh": "石碑上要是添名字，每一个都得本人点头。你手里有一张单子，写着回来的人，旁边放着一盒印泥。\n要不要拿着它，挨个去问？"},
+  "m15.names.ask": {"en": "Take it round and ask", "zh": "拿着单子，挨个去问"},
+  "m15.names.not_now": {"en": "Don't ask", "zh": "不去问"},
+  "m15.names.done": {"en": "Fold up the list", "zh": "把单子收好"},
+  "m15.names.first_man": {"en": "The man in worn clothes, the first one up to the table in the Huilan square, reads the list from top to bottom. Then he presses his thumbprint to it.", "zh": "那天在回澜关头一个走到桌前、穿旧衣的人，把单子从头看到尾，按了手印。"},
+  "m15.names.chen_yan": {"en": "Chen Yan wipes his hand on his clothes and presses it down beside his own name.", "zh": "陈砚把手在衣服上擦了擦，按在自己的名字旁边。"},
+  "m15.names.ding_yue": {"en": "Ding Yue presses his thumbprint, then writes his name beside it in crooked strokes.", "zh": "丁岳按了手印，又在旁边歪歪扭扭写上自己的名字。"},
+  "m15.names.third_squad": {"en": "Hao Lie lines up his Third Squad. Twelve men step up and press their prints, one after another.", "zh": "郝烈让三班排成一排，十二个人，一个接一个上来按。"}
+}

@@ -59,7 +59,16 @@ namespace Rpg.Runtime
         /// <summary>Interact away from a stop leaves the road (the ledger can
         /// send the player out again). A road that cannot be walked again
         /// leaves only through its Return button.</summary>
-        internal bool LeaveOnInteract { get; set; } = true;
+        internal bool LeaveOnInteract
+        {
+            get => leaveOnInteract;
+            set
+            {
+                leaveOnInteract = value;
+                if (Hud != null) Hud.InteractLeaves = value;
+            }
+        }
+        private bool leaveOnInteract = true;
         public Vector2 Position => walker.Position;
         public bool AtFerry => AtStop(FerryStop);
         public bool AtWhiteReedTroupe => AtStop(TroupeStop);
