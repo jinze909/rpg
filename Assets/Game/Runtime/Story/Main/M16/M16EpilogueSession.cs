@@ -71,6 +71,8 @@ namespace Rpg.Runtime
         /// (deferred or not rescued is not the same as a reunion).
         /// </summary>
         public bool RuiyaAtOulinsTable { get; private set; }
+        /// <summary>SCENE_SCRIPT_M16 欧林·梁伯的鱼: only when it really came over.</summary>
+        public bool LiangFishOnTheTable { get; private set; }
         /// <summary>
         /// SCENE_SCRIPT_M16 四·RC-02 收养: RC-05 verified the real Zheng Yuan,
         /// so he came down to the same roof and adds a left-handed line to
@@ -283,6 +285,7 @@ namespace Rpg.Runtime
             session.ZhengYuanUnderTheSameRoof =
                 RC05ThirdSquadFacts.TryRead(getInt, out RC05ThirdSquadRecord? verifiedSquad) &&
                 verifiedSquad.HasValue && verifiedSquad.Value.RealZhengYuanVerified;
+            session.LiangFishOnTheTable = M15FinalRollCallSession.ReadLiangFishArrived(getInt);
             session.RuiyaAtOulinsTable =
                 M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued;
             session.BaijiLetterResolution = baijiResolution;

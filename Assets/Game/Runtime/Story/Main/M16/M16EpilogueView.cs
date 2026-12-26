@@ -573,11 +573,13 @@ namespace Rpg.Runtime
                     return FormatWarehouseBody(zh);
 
                 case M16WalkStops.OulinDinnerTableStop:
-                    // SCENE_SCRIPT_M16 一·欧林家的饭桌. Liang's fried fish is left
-                    // out: no save records that it was sent or arrived.
+                    // SCENE_SCRIPT_M16 一·欧林家的饭桌.
                     return Copy("m16.epilogue.afternoon.east_lane_oulin", zh) + "\n" +
                         (session.RuiyaAtOulinsTable
                             ? Copy("m16.epilogue.afternoon.east_lane_ruiya", zh) + "\n"
+                            : string.Empty) +
+                        (session.LiangFishOnTheTable
+                            ? Copy("m16.epilogue.afternoon.east_lane_liang_fish", zh) + "\n"
                             : string.Empty) +
                         Copy("m16.epilogue.afternoon.east_lane_sit_down", zh);
 
