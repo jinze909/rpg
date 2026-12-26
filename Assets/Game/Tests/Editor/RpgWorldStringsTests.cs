@@ -44,7 +44,7 @@ namespace Rpg.Tests.Editor
             // tools/localization/strings/s00_whitewater_prologue.json
             "s00.title", "s00.subtitle", "s00.speaker_plate", "s00.speaker.sergeant",
             "s00.speaker.shen_li", "s00.speaker.han_qiao", "s00.skip_replay",
-            "s00.button.back_to_entry", "s00.button.workshop", "s00.button.last_boat",
+            "s00.button.back_to_entry", "s00.button.epilogue_continue", "s00.button.workshop", "s00.button.last_boat",
             "s00.button.help_cook", "s00.button.spare_rope", "s00.button.watch_bank",
             "s00.rollcall.narration", "s00.rollcall.prompt", "s00.rollcall.choice.here",
             "s00.rollcall.choice.nut", "s00.rollcall.choice.second_call", "s00.rollcall.reply.here",

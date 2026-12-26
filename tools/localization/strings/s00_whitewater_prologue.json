@@ -7,6 +7,7 @@
   "s00.speaker.han_qiao": {"en": "Han Qiao", "zh": "韩峤"},
   "s00.skip_replay": {"en": "Skip to Memorial Day", "zh": "跳到临潮纪念日"},
   "s00.button.back_to_entry": {"en": "Back to entry", "zh": "返回入口"},
+  "s00.button.epilogue_continue": {"en": "Continue", "zh": "继续"},
   "s00.button.workshop": {"en": "Follow Shen Li to the cable", "zh": "跟沈砾去看主缆"},
   "s00.button.last_boat": {"en": "Help at the last boat", "zh": "去最后一条船救人"},
   "s00.button.help_cook": {"en": "Help the stranded cook", "zh": "扶起走不动的炊事兵"},

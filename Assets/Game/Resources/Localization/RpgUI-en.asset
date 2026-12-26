@@ -14458,6 +14458,10 @@ MonoBehaviour:
     m_Localized: "Press {0} / A again: {1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 5671506252421810
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -148,6 +148,7 @@ namespace Rpg.Editor
             ("s00.speaker.han_qiao", "Han Qiao", "韩峤"),
             ("s00.skip_replay", "Skip to Memorial Day", "跳到临潮纪念日"),
             ("s00.button.back_to_entry", "Back to entry", "返回入口"),
+            ("s00.button.epilogue_continue", "Continue", "继续"),
             ("s00.button.workshop", "Follow Shen Li to the cable", "跟沈砾去看主缆"),
             ("s00.button.last_boat", "Help at the last boat", "去最后一条船救人"),
             ("s00.button.help_cook", "Help the stranded cook", "扶起走不动的炊事兵"),

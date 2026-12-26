@@ -14454,6 +14454,10 @@ MonoBehaviour:
     m_Localized: "再按一下 {0} / A：{1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 5671506252421810
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

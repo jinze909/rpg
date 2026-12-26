@@ -14455,6 +14455,10 @@ MonoBehaviour:
     m_Key: ui.campaign_map.return.confirm
     m_Metadata:
       m_Items: []
+  - m_Id: 5671506252421810
+    m_Key: s00.button.epilogue_continue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
