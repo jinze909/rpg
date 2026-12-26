@@ -183,6 +183,7 @@ namespace Rpg.Runtime
             bool safetyPrep = initialSafetyPrepComplete();
             // Read-only: who the player's earlier choices kept at the table.
             M13CompanionPresence companions = M13CompanionPresence.Read(getInt);
+            M13PreparationTable? preparations = M13PreparationTable.Read(getInt);
             if (disposed || parent == null ||
                 getInt(M05LandingFacts.ArrivalSequenceKey) != arrivalSequence ||
                 disposed || parent == null)
@@ -192,7 +193,7 @@ namespace Rpg.Runtime
             openedArrivalSequence = arrivalSequence;
             activeView = new M13DepartureRiskView(
                 parent, session, HandleDepartureRequested, companions,
-                TryVerifySafetyPreparation);
+                TryVerifySafetyPreparation, preparations);
             return true;
         }
 

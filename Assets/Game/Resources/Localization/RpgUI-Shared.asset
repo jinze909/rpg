@@ -14047,6 +14047,70 @@ MonoBehaviour:
     m_Key: map.name.mc_amb_echo_pump
     m_Metadata:
       m_Items: []
+  - m_Id: 7910221065952596
+    m_Key: m13.departure_risk.prep.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5776512346612380
+    m_Key: m13.departure_risk.prep.berths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8870585560891592
+    m_Key: m13.departure_risk.prep.berths_han_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5732445573591645
+    m_Key: m13.departure_risk.prep.contacts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5448219179200038
+    m_Key: m13.departure_risk.prep.contacts_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7354620093432002
+    m_Key: m13.departure_risk.prep.people
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5938627864715555
+    m_Key: m13.departure_risk.prep.people_ruiya_waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5443527373767467
+    m_Key: m13.departure_risk.prep.supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7902695756282830
+    m_Key: m13.departure_risk.prep.supply_gap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7985766311513803
+    m_Key: m13.departure_risk.prep.allies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5543732656214779
+    m_Key: m13.departure_risk.prep.allies_han_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5275752716234542
+    m_Key: m13.departure_risk.prep.allies_yi_lei_away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7852070482259025
+    m_Key: m13.departure_risk.prep.allies_neither
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6930251789032513
+    m_Key: m13.departure_risk.prep.account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7395109357991652
+    m_Key: m13.departure_risk.prep.account_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7748359925104884
+    m_Key: m13.departure_risk.prep.closing
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
