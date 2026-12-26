@@ -1048,6 +1048,8 @@ namespace Rpg.Tests.Editor
             "m16.epilogue.letter.third_squad_later",
             "m16.epilogue.letter.third_squad_mountains",
             "m16.epilogue.letter.third_squad_hao_lie",
+            "m16.epilogue.letter.third_squad_left_tickets",
+            "m16.epilogue.letter.third_squad_took_tickets",
             "m16.epilogue.letter.third_squad_pardon",
             "m16.epilogue.letter.jingwan",
             "m16.epilogue.letter.jingwan_envelope",
