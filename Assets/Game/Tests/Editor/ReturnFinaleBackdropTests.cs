@@ -147,6 +147,10 @@ namespace Rpg.Tests.Editor
                     Assert.That(Place(story), Is.EqualTo(expected));
                     Capture(CanvasOf(afterTheCove ? "M12 bridge truth canvas" : "M11 reverse rescue canvas"),
                         afterTheCove ? "bell-tower" : "cove");
+                    // The sea is a canvas of its own, which the panel's frame leaves out.
+                    if (!afterTheCove)
+                        RpgFrameCapture.CaptureOverlayCanvasAt(CanvasOf(ReturnFinaleBackdrop.SeaName),
+                            "finale-place-sea", 960, 540);
                 });
             }
         }
