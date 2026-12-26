@@ -32,8 +32,8 @@ namespace Rpg.Runtime
         /// Tuned with a brute-force search over every legal command
         /// (STORY_ENCOUNTERS.md, M07 section; unvalidated by players).
         /// Volunteer B stands on the gangway side: the escort lead's first
-        /// heavy swing would drive him back outright, the next is for
-        /// Volunteer A. No guard keeps swinging at one ally only: once that
+        /// heavy swing would drive him back outright, the next is for the
+        /// other volunteer. No guard keeps swinging at one ally only: once that
         /// ally was down his swings hit nothing and the pier could not be lost.
         /// </summary>
         public static RpgSkirmishRules CreateRules() => new RpgSkirmishRules(
