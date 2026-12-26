@@ -126,9 +126,14 @@ namespace Rpg.Tests.Editor
         {
             int width = Mathf.CeilToInt(bounds.width / step) + 1;
             int height = Mathf.CeilToInt(bounds.height / step) + 1;
-            Func<int, int, Vector2> point = (x, y) => new Vector2(bounds.xMin + x * step, bounds.yMin + y * step);
-            int sx = Mathf.Clamp(Mathf.RoundToInt((start.x - bounds.xMin) / step), 0, width - 1);
-            int sy = Mathf.Clamp(Mathf.RoundToInt((start.y - bounds.yMin) / step), 0, height - 1);
+            // Half a step in from the edge: on a stage map the points then sit
+            // inside cells, never on a cell edge where the walker would slide
+            // along a seam it cannot cross.
+            float half = step * 0.5f;
+            Func<int, int, Vector2> point = (x, y) =>
+                new Vector2(bounds.xMin + half + x * step, bounds.yMin + half + y * step);
+            int sx = Mathf.Clamp(Mathf.RoundToInt((start.x - bounds.xMin - half) / step), 0, width - 1);
+            int sy = Mathf.Clamp(Mathf.RoundToInt((start.y - bounds.yMin - half) / step), 0, height - 1);
             var from = new Dictionary<int, int>();
             var queue = new Queue<int>();
             int startId = sy * width + sx;
@@ -228,8 +233,30 @@ namespace Rpg.Tests.Editor
             yield return WalkTo(walk.name + (spotKey != null ? " → " + spotKey : " → door"),
                 () => walk.WalkerPosition, StageWalkable(world), StageBounds(world), StageStep(world),
                 CellToWalker(world, cell), reached);
+            if (Problem != null && walk != null)
+                Problem += "\n" + CellsAround(world, walk.WalkerPosition);
             if (Problem == null && walk != null && !walk.HasArrived)
                 yield return TapA();
+        }
+
+        // What stops the walker: the walk mask (#) or a standing character (@).
+        private static string CellsAround(RpgStageWorld world, Vector2 walker)
+        {
+            Vector2 feet = world.Map.StageToWorld(new Vector2(walker.x, StageLaneY + walker.y));
+            int cx = Mathf.FloorToInt(feet.x), cy = Mathf.FloorToInt(feet.y);
+            var text = new StringBuilder("Feet at cell (" + feet.x.ToString("0.00") + ", " +
+                feet.y.ToString("0.00") + "); around it, top row first:\n");
+            for (int y = cy + 2; y >= cy - 2; y--)
+            {
+                for (int x = cx - 3; x <= cx + 3; x++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    text.Append(x == cx && y == cy ? 'P' : world.Map.IsBlocked(x, y) ? '#'
+                        : world.IsOccupied(cell) ? '@' : '.');
+                }
+                text.Append('\n');
+            }
+            return text.ToString();
         }
 
         // ---- what is on screen ----

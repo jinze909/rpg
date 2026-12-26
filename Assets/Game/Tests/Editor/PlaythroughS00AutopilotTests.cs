@@ -64,7 +64,11 @@ namespace Rpg.Tests.Editor
                 Assert.That(entrance, Is.Not.Null, "The title must load.");
                 yield return null;
 
-                // The title's default focus is Begin the story: A starts it.
+                // A saved voyage puts focus on Continue, so move it to Begin
+                // the story (as the d-pad would) and confirm starting over.
+                GameObject begin = GameObject.Find("S00 Whitewater prologue button");
+                Assert.That(begin, Is.Not.Null, "The title offers Begin the story.");
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(begin);
                 yield return Tap(input, pad.buttonSouth);
                 FieldInfo currentPrelude = typeof(RpgTitleEntrance).GetField("currentPrelude",
                     BindingFlags.Instance | BindingFlags.NonPublic);
@@ -83,6 +87,12 @@ namespace Rpg.Tests.Editor
                 {
                     yield return null;
                     prelude = (WhitewaterPrelude)currentPrelude.GetValue(entrance);
+                    GameObject confirm = GameObject.Find("Start over confirm button");
+                    if (prelude == null && confirm != null && confirm.activeInHierarchy)
+                    {
+                        UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(confirm);
+                        yield return Tap(input, pad.buttonSouth);
+                    }
                 }
                 Assert.That(prelude, Is.Not.Null, "A on Begin the story must open Whitewater.");
                 RpgDialoguePager.CharactersPerSecond = 0f;
