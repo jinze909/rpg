@@ -555,11 +555,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267461
-    m_Localized: "Walk to the West Lane. Jiang Shen's door is at the far end of the alley."
+    m_Localized: "Walk to the West Lane. Aunt Jiang's door is at the far end of the alley."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267462
-    m_Localized: "Jiang Shen's door. Press {0} / Pad A to step up to it."
+    m_Localized: "Aunt Jiang's door. Press {0} / Pad A to step up to it."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267463
@@ -1963,11 +1963,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267820
-    m_Localized: "Night. Head back to Jiang Shen's in the West Lane and turn in."
+    m_Localized: "Night. Head back to Aunt Jiang's in the West Lane and turn in."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267821
-    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to turn in for the night."
+    m_Localized: "Aunt Jiang's gate. Press {0} / Pad A to turn in for the night."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267822
@@ -1987,7 +1987,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267826
-    m_Localized: "Jiang Shen's · Daybreak"
+    m_Localized: "Aunt Jiang's · Daybreak"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267827
@@ -2487,7 +2487,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267951
-    m_Localized: "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."
+    m_Localized: "Find Qi Que on the quay, or head back to Aunt Jiang's gate for the ledger and the road out."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267952
@@ -2495,7 +2495,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267953
-    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there."
+    m_Localized: "Aunt Jiang's gate. Press {0} / Pad A to open the ledger; you can set out from there."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267954
@@ -10723,7 +10723,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270014
-    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger."
+    m_Localized: "Aunt Jiang's gate. Press {0} / Pad A to open the ledger."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270015

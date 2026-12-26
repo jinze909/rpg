@@ -417,7 +417,7 @@ namespace Rpg.Runtime
             pensionChoice = null;
             westLane.Dispose();
             westLane = null;
-            // Leave Jiang Shen's door before walking on: the next walk builds
+            // Leave Aunt Jiang's door before walking on: the next walk builds
             // its own town and camera.
             ReleaseSceneBackdrop();
             WalkThroughTown("M01 walk to the warehouse docks", "jiang_house_door", "warehouse_door",

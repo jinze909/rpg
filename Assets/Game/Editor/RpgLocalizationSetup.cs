@@ -797,7 +797,7 @@ namespace Rpg.Editor
             ("walk.m10.board.arrive", "The ferry notice board. Press {0} / Pad A to read the new notice.", "渡口告示栏。按 {0}／手柄 A 看新贴的告示。"),
             ("walk.m10.ferry.goal", "Take the ferry to Jingwan.", "上渡船去镜湾。"),
             ("walk.m10.ferry.arrive", "The Jingwan ferry. Press {0} / Pad A to board.", "去镜湾的渡船。按 {0}／手柄 A 上船。"),
-            ("walk.m10.ledger.arrive", "Jiang Shen's gate. Press {0} / Pad A to open the ledger.", "姜婶家院门。按 {0}／手柄 A 翻开名册。"),
+            ("walk.m10.ledger.arrive", "Aunt Jiang's gate. Press {0} / Pad A to open the ledger.", "姜婶家院门。按 {0}／手柄 A 翻开名册。"),
             ("m10.ferry.heading", "To Jingwan", "去镜湾"),
             ("m10.ferry.body", "Once the assembly opens, unfinished roster cases can't be brought to the table; those lines stay \"whereabouts unknown\".", "会盟一开，没办完的名册案就带不上桌了，那几行只记“下落待查”。"),
             ("m10.ferry.board", "Board for Jingwan", "上船，去镜湾"),
