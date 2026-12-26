@@ -1409,6 +1409,30 @@ namespace Rpg.Tests.Editor
             Assert.That(M16AfternoonArrival.ResolveClosingTone(Reader(standard)),
                 Is.EqualTo(M16RespectAgencyTone.NeutralMixedExperience),
                 "One recorded override is not yet a habit of deciding for others.");
+
+            foreach (var (liang, resolution, expected) in new[]
+            {
+                (M07LiangChoice.StayOnIsland, RC02Resolution.ExposeImpostor,
+                    M16RespectAgencyTone.NeutralMixedExperience),
+                (M07LiangChoice.ForcedToBoard, RC02Resolution.ExposeImpostor,
+                    M16RespectAgencyTone.DecidedForOthersOften),
+                (M07LiangChoice.ForcedToBoard, RC02Resolution.AdoptAsShiLeng,
+                    M16RespectAgencyTone.NeutralMixedExperience),
+                (M07LiangChoice.StayOnIsland, RC02Resolution.AdoptAsShiLeng,
+                    M16RespectAgencyTone.RespectedOthersChoices)
+            })
+            {
+                var facts = new Dictionary<string, int>();
+                SeedThroughM09(facts);
+                facts[M07ExtractionFacts.LiangChoiceKey] = (int)liang;
+                bool adopted = resolution == RC02Resolution.AdoptAsShiLeng;
+                Assert.That(RC02ZhengYuanFacts.TryRecord(new RC02ZhengYuanRecord(
+                    RC02IntakeChecks.All, true, resolution, adopted, adopted, false),
+                    Reader(facts), (key, value) => facts[key] = value), Is.True);
+                RecordM10AndM11(Reader(facts), (key, value) => facts[key] = value, true);
+                Assert.That(M16AfternoonArrival.ResolveClosingTone(Reader(facts)),
+                    Is.EqualTo(expected), $"{liang} / {resolution}");
+            }
         }
 
         [Test]
