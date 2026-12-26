@@ -512,6 +512,10 @@ ADDITIONAL_UNITY_TESTS = {
         "PersistsFixedFortyOneAndReadsLegacyMissingAsFortyOne":
             "Rpg.Tests.Editor.M00HanRansomFactsTests.PersistsFixedFortyOneAndReadsLegacyMissingAsFortyOne",
     },
+    "Assets/Game/Tests/Editor/PlaythroughS00AutopilotTests.cs": {
+        "AControllerPlayerGetsFromTheTitleThroughWhitewaterToTheMemorial":
+            "Rpg.Tests.Editor.PlaythroughS00AutopilotTests.AControllerPlayerGetsFromTheTitleThroughWhitewaterToTheMemorial",
+    },
     "Assets/Game/Tests/Editor/M00MemorialSquareTests.cs": {
         "MemorialOpeningIsChainedOnlyAfterTheEarnedThirdBell":
             "Rpg.Tests.Editor.M00MemorialSquareTests.MemorialOpeningIsChainedOnlyAfterTheEarnedThirdBell",
