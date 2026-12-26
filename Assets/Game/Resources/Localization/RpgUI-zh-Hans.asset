@@ -1483,7 +1483,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267701
-    m_Localized: "他失了重心，你一击放倒他。"
+    m_Localized: "他失了重心。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267702
@@ -1499,7 +1499,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267705
-    m_Localized: "最后一人还没站稳，你上。"
+    m_Localized: "最后一人还没站稳。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267706
@@ -1515,15 +1515,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267709
-    m_Localized: "有人失衡了，你趁现在打。"
+    m_Localized: "有人失衡了。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267710
-    m_Localized: "矛尖对准了你，举盾！"
+    m_Localized: "矛尖对准了你。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267711
-    m_Localized: "没人出手，你先打一下。"
+    m_Localized: "这一回合没人出手。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267712
@@ -1579,7 +1579,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267725
-    m_Localized: "每次矛刺少受 {0} 点伤害。让对方失衡。"
+    m_Localized: "挡住矛刺，最多挡 {0} 点。让对方失衡。"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267726
