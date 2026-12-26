@@ -50,6 +50,11 @@ namespace Rpg.Runtime
         private readonly bool hanQiaoInOffice;
         private enum RouteBlock { None, Supervision, PortGuarantee, BothAuthorizations, Bells, FogRelay }
         private RouteBlock routeBlock;
+        // Starts the fight on the tower stairs (null: route B reads as written).
+        private readonly Func<Action<M14BellTowerFightOutcome>, IDisposable> startTowerFight;
+        private IDisposable activeTowerFight;
+        private object towerFightToken;
+        private M14BellTowerFightOutcome? towerFightOutcome;
         private bool submitting;
         private bool handlingChoice;
         private bool refreshing;
@@ -78,6 +83,13 @@ namespace Rpg.Runtime
         public Button WithdrawLuJunButton => choiceButtons[2];
         public Button StopAtEscortButton => choiceButtons[0];
         public Button PursueWarehousesButton => choiceButtons[1];
+        /// <summary>Route B before the stairs are taken: choice 0 opens the fight.</summary>
+        public Button StormTowerButton => choiceButtons[0];
+        public bool OffersTowerFight => startTowerFight != null && !towerFightOutcome.HasValue &&
+            session.Phase == M14Phase.RouteExecution &&
+            session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault;
+        /// <summary>The tower fight is on screen and this panel is hidden under it.</summary>
+        public bool TowerFightActive => activeTowerFight != null;
         public Button CompleteFogRelayButton => choiceButtons[0];
         public Button VerifyCivilianExitButton => choiceButtons[0];
         /// <summary>Casting off when A Yuan never stood at an unsupported post.</summary>
@@ -100,11 +112,13 @@ namespace Rpg.Runtime
             Func<M14CivilianCounts> readCivilianCounts,
             Action<M14AyuanOutcome> onAyuanSubmitted,
             M13CompanionPresence companions = default,
-            bool hanQiaoInOffice = false)
+            bool hanQiaoInOffice = false,
+            Func<Action<M14BellTowerFightOutcome>, IDisposable> startTowerFight = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.companions = companions;
             this.hanQiaoInOffice = hanQiaoInOffice;
+            this.startTowerFight = startTowerFight;
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.validSupervisionCredentials = validSupervisionCredentials ??
                 throw new ArgumentNullException(nameof(validSupervisionCredentials));
@@ -201,6 +215,7 @@ namespace Rpg.Runtime
             if (disposed || IsDestroyedExternally()) return;
             if (float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f)
                 return;
+            (activeTowerFight as M14BellTowerFight)?.LayoutForViewportAspect(aspect);
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool narrow = aspect <= 0.60f;
             bool shortPortrait = narrow && aspect >= 0.50f;
@@ -340,9 +355,17 @@ namespace Rpg.Runtime
                     else if (session.Departure.Route == M13ApproachRoute.RouteBBellTowerAssault)
                     {
                         heading.text = Copy("m14.final_passage.title.tower_night", zh);
-                        body.text = TowerNight(zh);
-                        ShowChoice(0, Copy("m14.final_passage.choice.escort_stop", zh));
-                        ShowChoice(1, Copy("m14.final_passage.choice.pursue", zh));
+                        if (OffersTowerFight)
+                        {
+                            body.text = Copy("m14.tower_fight.stairs", zh);
+                            ShowChoice(0, Copy("m14.tower_fight.choice.storm", zh));
+                        }
+                        else
+                        {
+                            body.text = TowerNight(zh);
+                            ShowChoice(0, Copy("m14.final_passage.choice.escort_stop", zh));
+                            ShowChoice(1, Copy("m14.final_passage.choice.pursue", zh));
+                        }
                     }
                     else
                     {
@@ -437,7 +460,8 @@ namespace Rpg.Runtime
                     break;
             }
             SyncPagerPreservingFinishedState(preserveFinishedPager: false);
-            if (!submitting && session.Phase != M14Phase.Completed)
+            // The tower fight owns focus while this panel is hidden under it.
+            if (!submitting && activeTowerFight == null && session.Phase != M14Phase.Completed)
                 FocusFirstInteractable();
         }
 
@@ -446,7 +470,7 @@ namespace Rpg.Runtime
             string countsKey = shownCivilianCounts.HasValue
                 ? $"{shownCivilianCounts.Value.Departing},{shownCivilianCounts.Value.Staying},{shownCivilianCounts.Value.Undecided}"
                 : "none";
-            return $"{session.Phase}:{session.Departure.Route}:{session.Departure.CanAyuanSufferHighRiskOutcome}:{routeBlock}:{invalidCensusRecheckPending}:{civilianCountsChanged}:{civilianCountRetryBlocked}:{submitting}:{countsKey}:{session.LuJunDisposition}:{session.BorderForceAction}:{session.VerifiedDepartingCount}:{session.VerifiedStayingCount}:{session.UndecidedHoldingTicketCount}";
+            return $"{session.Phase}:{session.Departure.Route}:{session.Departure.CanAyuanSufferHighRiskOutcome}:{routeBlock}:{towerFightOutcome}:{invalidCensusRecheckPending}:{civilianCountsChanged}:{civilianCountRetryBlocked}:{submitting}:{countsKey}:{session.LuJunDisposition}:{session.BorderForceAction}:{session.VerifiedDepartingCount}:{session.VerifiedStayingCount}:{session.UndecidedHoldingTicketCount}";
         }
 
         private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
@@ -518,7 +542,7 @@ namespace Rpg.Runtime
 
         private void HandleChoiceClick(int index)
         {
-            if (disposed || handlingChoice || refreshing || IsDestroyedExternally() ||
+            if (disposed || handlingChoice || refreshing || activeTowerFight != null || IsDestroyedExternally() ||
                 index < 0 || index >= choiceButtons.Length)
                 return;
             if (!choiceButtons[index].IsActive() || !choiceButtons[index].IsInteractable())
@@ -684,6 +708,9 @@ namespace Rpg.Runtime
             if (companions.OulinPresent) crew.Add(Copy("m14.final_passage.pier.name.oulin", zh));
             if (companions.XiaoqiPresent) crew.Add(Copy("m14.final_passage.pier.name.xiaoqi", zh));
             string inlet = CrewLine(crew, "m14.final_passage.tower.inlet", zh);
+            // After a lost fight that same crew is who opened the stairs.
+            if (towerFightOutcome == M14BellTowerFightOutcome.Relieved)
+                inlet += Copy("m14.tower_fight.relieved", zh) + "\n";
             return firstLine < 0
                 ? tower + "\n" + inlet
                 : tower.Substring(0, firstLine + 1) + inlet + tower.Substring(firstLine + 1);
@@ -839,6 +866,8 @@ namespace Rpg.Runtime
                             routeBlock = RouteBlock.Bells;
                             Refresh();
                         }
+                        else if (OffersTowerFight)
+                            BeginTowerFight();
                         else if (session.TryResolveRouteBBellTowerAssault(bells, action))
                             Refresh();
                     }
@@ -928,6 +957,47 @@ namespace Rpg.Runtime
             }
         }
 
+        private void BeginTowerFight()
+        {
+            // The fight has its own full-screen panel; this one steps aside.
+            canvasObject.SetActive(false);
+            var token = new object();
+            towerFightToken = token;
+            IDisposable started = null;
+            try
+            {
+                started = startTowerFight(outcome => HandleTowerFightFinished(token, outcome));
+            }
+            finally
+            {
+                if (ReferenceEquals(towerFightToken, token) && started != null)
+                {
+                    activeTowerFight = started;
+                }
+                else if (ReferenceEquals(towerFightToken, token))
+                {
+                    towerFightToken = null;
+                    if (!disposed && canvasObject != null)
+                        canvasObject.SetActive(true);
+                }
+            }
+        }
+
+        // Every ending leads to the bell: a win, the crew's help after a loss,
+        // or no ORK here. The route itself is still settled by the next choice.
+        private void HandleTowerFightFinished(object token, M14BellTowerFightOutcome outcome)
+        {
+            if (!ReferenceEquals(towerFightToken, token))
+                return;
+            towerFightToken = null;
+            activeTowerFight = null;
+            if (disposed || IsDestroyedExternally())
+                return;
+            towerFightOutcome = outcome;
+            canvasObject.SetActive(true);
+            Refresh();
+        }
+
         private bool IsDestroyedExternally()
         {
             if (!CanvasDestroyed())
@@ -954,6 +1024,10 @@ namespace Rpg.Runtime
             if (disposed) return;
             disposed = true;
             onAyuanSubmitted = null;
+            towerFightToken = null;
+            IDisposable towerFight = activeTowerFight;
+            activeTowerFight = null;
+            towerFight?.Dispose();
             RpgUiLocalization.Changed -= Refresh;
             for (int i = 0; i < choiceButtons.Length; i++)
             {

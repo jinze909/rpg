@@ -222,6 +222,14 @@ M07_PIER_BATTLE_FRAMES = tuple(
     for lang in ("zh", "en")
     for width, height in ((960, 540), (320, 800))
 )
+# M14 bell-tower stairs: M14BellTowerFightTests (a round in, the loss and the
+# win), in Chinese and English at 16:9 and on two phones held upright.
+M14_TOWER_FIGHT_FRAMES = tuple(
+    (f"m14-tower-fight-{stage}-{lang}-{width}x{height}.png", width, height)
+    for stage in ("mid", "defeat", "victory")
+    for lang in ("zh", "en")
+    for width, height in ((960, 540), (320, 800), (320, 568))
+)
 # ST-04 in the M02 window: ST04ZhonglingEchoValleyDetourTests (the word from
 # the Zhongling road, the road, the mule cart, the valley mouth, the sluice and
 # the ending).
@@ -241,7 +249,7 @@ M02_SIDE_TRIP_FRAMES = tuple(
 )
 CAMPAIGN_MAP_FRAMES = (CAMPAIGN_MAP_FRAMES + M10_JINGWAN_FRAMES + M16_JINGWAN_FRAMES + RC03_BAIJI_FRAMES +
                        RC04_REEF_FRAMES + RC04_BEAST_FRAMES + ST02_LUTING_FRAMES + ST03_ZHONGLING_FRAMES +
-                       ST04_ZHONGLING_FRAMES + M07_PIER_BATTLE_FRAMES + M02_SIDE_TRIP_FRAMES)
+                       ST04_ZHONGLING_FRAMES + M07_PIER_BATTLE_FRAMES + M14_TOWER_FIGHT_FRAMES + M02_SIDE_TRIP_FRAMES)
 # M00 pause: M00MemorialSquareTests. The custom pause card on a phone held
 # upright (320x800 captured as its 960x2400 logical canvas) in Chinese and
 # English, and the unchanged 16:9 card.
@@ -512,6 +520,10 @@ ADDITIONAL_UNITY_TESTS = {
         "PersistsFixedFortyOneAndReadsLegacyMissingAsFortyOne":
             "Rpg.Tests.Editor.M00HanRansomFactsTests.PersistsFixedFortyOneAndReadsLegacyMissingAsFortyOne",
     },
+    "Assets/Game/Tests/Editor/RpgDialoguePagerFocusTests.cs": {
+        "PagesWaitingTakeFocusBackFromAHiddenChoice":
+            "Rpg.Tests.Editor.RpgDialoguePagerFocusTests.PagesWaitingTakeFocusBackFromAHiddenChoice",
+    },
     "Assets/Game/Tests/Editor/M00MemorialSquareTests.cs": {
         "MemorialOpeningIsChainedOnlyAfterTheEarnedThirdBell":
             "Rpg.Tests.Editor.M00MemorialSquareTests.MemorialOpeningIsChainedOnlyAfterTheEarnedThirdBell",
@@ -709,6 +721,12 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.M07PierBattlePlayTests.QuitMidBattleContinueResumesPreFight",
         "PierBattleHudClearsFightersMinersGangway":
             "Rpg.Tests.Editor.M07PierBattlePlayTests.PierBattleHudClearsFightersMinersGangway",
+    },
+    "Assets/Game/Tests/Editor/M14BellTowerFightTests.cs": {
+        "WinningTheStairsInOrkLeadsToTheBell":
+            "Rpg.Tests.Editor.M14BellTowerFightTests.WinningTheStairsInOrkLeadsToTheBell",
+        "LosingTheStairsInOrkOffersAnotherTryOrTheOtherCrew":
+            "Rpg.Tests.Editor.M14BellTowerFightTests.LosingTheStairsInOrkOffersAnotherTryOrTheOtherCrew",
     },
 }
 # Standalone editor [Test] methods must be included in the exact test

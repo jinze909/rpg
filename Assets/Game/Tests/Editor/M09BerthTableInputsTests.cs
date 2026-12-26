@@ -440,7 +440,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(town.ShenLiOnQuay, Is.False);
                 Assert.That(town.GoalKey, Is.EqualTo(M08LinchaoNightTown.QiQueGoalKey));
                 Assert.That(town.Walk.ObjectiveText, Is.EqualTo(
-                    "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."));
+                    "Find Qi Que on the quay, or head back to Aunt Jiang's gate for the ledger and the road out."));
                 Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.QiQueSpot), Is.True);
                 Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.LedgerSpot), Is.True);
                 Assert.That(town.Walk.HasSpot(M08LinchaoNightTown.NoticeBoardSpot), Is.False);

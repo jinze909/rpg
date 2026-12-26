@@ -18,7 +18,7 @@ namespace Rpg.Runtime
         Crossing = 4,
         /// <summary>The player walks the Jingwan quay (or reads one of its stops).</summary>
         Quay = 5,
-        /// <summary>Left the town at Jiang Shen's gate for the story ledger.</summary>
+        /// <summary>Left the town at Aunt Jiang's gate for the story ledger.</summary>
         Ledger = 6,
         Released = 7
     }
@@ -28,7 +28,7 @@ namespace Rpg.Runtime
     /// the third world notice hangs on the ferry notice board (the M10
     /// world-notice view opens there: AtLinchaoFerry), then the Jingwan
     /// ferry waits at the quay steps behind a deadline card (board now, or
-    /// keep walking: there is no timer; Jiang Shen's gate still opens the
+    /// keep walking: there is no timer; Aunt Jiang's gate still opens the
     /// story ledger). Boarding crosses the strait to the
     /// Jingwan quay, where the registry desk stops Ruiya (or, when M09 did
     /// not bring her over, a Third Brigade miner the war-dead roll lists),

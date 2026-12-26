@@ -7,10 +7,9 @@ namespace Rpg.Runtime
     // This owns transient scene evidence only: the live save and the M15 host
     // keep exclusive ownership of campaign and roll-call facts.
     //
-    // Nothing in the game yet records which returned people consented to
-    // having their names carved, or a name Xiaoqi chose for himself, so the
-    // finale context keeps its defaults (no consented names, Xiaoqi by #72)
-    // instead of inventing either.
+    // Whether the player went round with the list of names is evidence of
+    // this visit too: the roll call saves the count with its own record, and
+    // a visit where nobody was asked leaves it at zero.
     public sealed class M15HomecomingArrival : IDisposable
     {
         private readonly Func<string, int> read;
@@ -58,6 +57,24 @@ namespace Rpg.Runtime
         public bool IsCurrent => SameSetup();
         /// <summary>The fleet is home and the player walked up to the stele.</summary>
         public bool CeremonyReady => atHarbor && SameSetup();
+
+        /// <summary>The stele's stone was asked about on this visit, whatever the answer.</summary>
+        public bool StoneSettled { get; private set; }
+
+        public void SettleStone() => StoneSettled = true;
+
+        /// <summary>The list of names was offered on this visit, whatever the answer.</summary>
+        public bool NamesSettled { get; private set; }
+        /// <summary>How many pressed a thumbprint; zero when the player did not ask.</summary>
+        public int ConsentedNames { get; private set; }
+
+        public void SettleNames(int consented)
+        {
+            if (NamesSettled || disposed)
+                return;
+            NamesSettled = true;
+            ConsentedNames = Math.Max(0, consented);
+        }
 
         // Invoke only from the card's action, after the player came ashore.
         public bool TryComeAshore()

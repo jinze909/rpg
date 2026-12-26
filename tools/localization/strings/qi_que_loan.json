@@ -1,0 +1,6 @@
+{
+  "m13.departure_risk.scene.qi_que.loan_notice": {"en": "Under the roster is a demand for payment. With Han Qiao gone from the harbor office, someone new keeps the loan ledger, and the first letter they sent went to her ship.", "zh": "名册底下压着一张催款单。韩峤离了港务署，船贷换了人管，头一张单子就送到她船上。"},
+  "m13.departure_risk.scene.qi_que.loan_answer": {"en": "Qi Que: \"Don't look at it. The ship sails. The letter can wait till we're back.\"", "zh": "祁雀：“别看了。船照开，单子等回来再说。”"},
+  "m16.epilogue.afternoon.warehouse_paid_late": {"en": "Tucked in the ledger is the sheet for her boat loan. The payment she missed is made up on the last line: the time she gave you her cargo run.", "zh": "账簿里夹着船贷的单子。晚还的那一期补在最后一行，是她把载货航次让给你的那一回。"},
+  "m16.epilogue.afternoon.warehouse_loan_called_in": {"en": "The demand from before the last voyage is in there too, folded in four. She has crossed out more than half the installments.", "zh": "出航前那张催款单也在里面，折成四折。分期的格子，她已经划掉了大半。"}
+}
