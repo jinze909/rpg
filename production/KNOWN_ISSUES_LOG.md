@@ -431,6 +431,7 @@
 - 仍内联。地图目录数据（`DisplayNameZh`、`TitleZh`、`DescriptionZh` 等记录字段，区域、悬赏、补给、威胁档案、宝箱捷径、NPC 定义）按迁移文档的“Not UI copy”留在代码里；`RpgAreaArrivalBannerDirector` 中桥头、井、港口和通用标题只有中文，没有写英文。剩余清单见 `python3 tools/localization/inline_copy_inventory.py`。
 - 未验证。本批 C# 只做了 Roslyn 语法检查，Unity 编译与 EditMode/PlayMode 以同 SHA 的 Unity ORK P0 为准。部分 key 经私有 helper 传入，`lockeys` 静态检查看不到，已全部钉进 `RpgWorldStringsTests.Keys`。
 - 下一步。撰稿人复核英文后，让这些面板跟随当前语言（需同步改测试）；目录数据是否也进表另行决定。
+- 核对（2026-12-26）。dev 上仍有 39 个文件约 450 处固定取中文（最多的是 `RpgWorldLandmarksAndQuests` 252 处、侦察扫描与补给服务各二十多处）。难点不在按钮：扫描、补给、悬赏等服务在算结果时就把中文句子拼好存进结果（如 `FormattedPingZh`），句中的地名、物品名来自只有中文的目录数据（`DisplayNameZh` 等）。只把模板改成跟随语言，英文界面会出现英文句子夹中文地名；要完整显示英文，得先定目录数据是否进表、由谁写英文名，再把这些服务改成按当前语言在显示时拼句，并改掉大量在英文环境下断言中文的测试。这需要撰稿和设计上先定，不是单个线程能自行验证的小修，暂不做。
 
 ## RC05-SKIRMISH-001 · RC-05 山路小规模战斗的未验证项（2026-12-13）
 
