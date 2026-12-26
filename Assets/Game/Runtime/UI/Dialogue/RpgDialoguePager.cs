@@ -831,6 +831,32 @@ namespace Rpg.Runtime
                     ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f)) : 0.35f);
             }
             ApplyHeldChoices();
+            if (showNext)
+                ReclaimFocusFromHeldChoice();
+        }
+
+        // A scene may hand focus to one of its held choices while pages still
+        // wait (M03's roll call put it on "keep listening"). That choice is
+        // hidden and cannot be pressed, so Submit / Pad A did nothing and a
+        // keyboard or controller player was stuck. Take focus back to the
+        // next control until the last page shows.
+        private void ReclaimFocusFromHeldChoice()
+        {
+            UnityEngine.EventSystems.EventSystem system = UnityEngine.EventSystems.EventSystem.current;
+            if (!Application.isPlaying || system == null || system.alreadySelecting || !HasMorePages ||
+                nextButton == null || !nextButton.gameObject.activeInHierarchy)
+                return;
+            GameObject selected = system.currentSelectedGameObject;
+            if (selected == null)
+                return;
+            foreach (Selectable choice in heldChoices)
+            {
+                if (choice != null && choice.gameObject == selected && !choice.IsInteractable())
+                {
+                    system.SetSelectedGameObject(nextButton.gameObject);
+                    return;
+                }
+            }
         }
 
         /// <summary>
