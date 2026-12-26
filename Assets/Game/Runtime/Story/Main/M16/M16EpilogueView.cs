@@ -770,7 +770,9 @@ namespace Rpg.Runtime
                 case M16DeliveredLettersFlags.RC03Baiji:
                     return Copy(session.BaijiLetterResolution == RC03Resolution.SecretlyEvacuateLanRuo
                         ? "m16.epilogue.letter_button.baiji_receipt"
-                        : "m16.epilogue.letter_button.baiji", zh);
+                        : session.LanRuoInLinchao
+                            ? "m16.epilogue.letter_button.lan_ruo"
+                            : "m16.epilogue.letter_button.baiji", zh);
                 case M16DeliveredLettersFlags.RC04DingYue:
                     return Copy(session.DingYueLetterResolution == RC04Resolution.LeaveWithSignalBeacon
                         ? "m16.epilogue.letter_button.reef_beacon"
@@ -911,7 +913,9 @@ namespace Rpg.Runtime
                         case RC03Resolution.StayOneYearByConsent:
                             return Copy("m16.epilogue.letter.baiji_one_year", zh);
                         default:
-                            return Copy("m16.epilogue.letter.baiji_charter", zh);
+                            return Copy(session.LanRuoInLinchao
+                                ? "m16.epilogue.letter.baiji_lan_ruo"
+                                : "m16.epilogue.letter.baiji_charter", zh);
                     }
                 case M16DeliveredLettersFlags.RC04DingYue:
                     // No patrol roster or settled compensation is saved, so
