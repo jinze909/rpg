@@ -243,6 +243,59 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
+        public void UnscoutedPlanPaysOneExtraRouteCostAndStillSavesAValidNight()
+        {
+            foreach (M06RescuePlan plan in new[]
+            {
+                M06RescuePlan.OfficialHandover,
+                M06RescuePlan.CargoCover,
+                M06RescuePlan.MinerShutdown,
+                M06RescuePlan.ForceBreakout
+            })
+            {
+                foreach (int scouting in new[]
+                {
+                    M06MineCampReconFacts.PlanScoutingUnknown,
+                    M06MineCampReconFacts.PlanScouted,
+                    M06MineCampReconFacts.PlanUnscouted
+                })
+                {
+                    var values = new Dictionary<string, int>();
+                    SeedVerifiedM06(values, plan, M05LetterDecision.TakePacket);
+                    values[M06MineCampReconFacts.PlanScoutingKey] = scouting;
+                    Func<string, int> read = Reader(values);
+                    Action<string, int> write = (k, v) => values[k] = v;
+
+                    Assert.That(M07ExtractionNightSession.TryCreateFromSavedFacts(read, out var session), Is.True);
+                    bool unscouted = scouting == M06MineCampReconFacts.PlanUnscouted;
+                    Assert.That(session.PlanUnscouted, Is.EqualTo(unscouted),
+                        "Only a plan M06 marked unscouted pays extra; old saves (0) pay nothing more.");
+
+                    session.ExecuteRoute(blockedInField: false, boardedFirstBatchCount: 30);
+                    M07RouteCostFlags expected = M07ExtractionFacts.RequiredCostForPlan(plan);
+                    if (unscouted)
+                        expected |= M07ExtractionFacts.UnscoutedCostForPlan(plan);
+                    Assert.That(session.RouteCosts, Is.EqualTo(expected), $"{plan} scouting={scouting}");
+                    Assert.That(M07ExtractionFacts.UnscoutedCostForPlan(plan) &
+                        M07ExtractionFacts.RequiredCostForPlan(plan), Is.EqualTo(M07RouteCostFlags.None),
+                        "The extra cost is always a cost the plan would not pay anyway.");
+
+                    session.AdvanceTunnelOpening();
+                    session.ResolveRusConfrontation(M07RusFate.Fled, M07LedgerState.Preserved);
+                    session.AdvanceReturnLettersCheck();
+                    Assert.That(session.TryCompleteDockRollCall(
+                        M07LiangChoice.StayOnIsland,
+                        M07YidaChoice.HandToInspector,
+                        taoJiRescued: true,
+                        read, write), Is.True);
+                    Assert.That(M07ExtractionFacts.TryRead(read, out M07ExtractionRecord? saved), Is.True);
+                    Assert.That(saved.HasValue, Is.True);
+                    Assert.That(saved.Value.RouteCosts, Is.EqualTo(expected));
+                }
+            }
+        }
+
+        [Test]
         public void MinerShutdownPlaysOldZhangFarewellSeparatesFiveHundredFromBoardedAndPersists()
         {
             var values = new Dictionary<string, int>();

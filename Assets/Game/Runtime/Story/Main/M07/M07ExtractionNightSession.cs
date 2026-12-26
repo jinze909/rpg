@@ -141,7 +141,9 @@ namespace Rpg.Runtime
             session = new M07ExtractionNightSession(
                 m06.Value, getInt(M05LandingFacts.ArrivalSequenceKey), aYuanAboard)
             {
-                DockCapacity = dockCapacity
+                DockCapacity = dockCapacity,
+                PlanUnscouted = getInt(M06MineCampReconFacts.PlanScoutingKey) ==
+                    M06MineCampReconFacts.PlanUnscouted
             };
             return true;
         }
@@ -199,6 +201,13 @@ namespace Rpg.Runtime
             return true;
         }
 
+        /// <summary>
+        /// True when M06 recorded that the chosen plan's camp lead was never
+        /// looked at. The route then also pays
+        /// <see cref="M07ExtractionFacts.UnscoutedCostForPlan"/>.
+        /// </summary>
+        public bool PlanUnscouted { get; set; }
+
         public void ExecuteRoute(bool blockedInField, int boardedFirstBatchCount)
         {
             EnsureStage(M07ExtractionStage.RouteExecution);
@@ -208,6 +217,8 @@ namespace Rpg.Runtime
                     "First-batch off-island boarding must be between 1 and 300.");
 
             M07RouteCostFlags baseCost = M07ExtractionFacts.RequiredCostForPlan(M06Record.Plan);
+            if (PlanUnscouted)
+                baseCost |= M07ExtractionFacts.UnscoutedCostForPlan(M06Record.Plan);
             if (blockedInField)
             {
                 ExecutedRoute = M07ExecutedRoute.FallbackOfficialHandover;

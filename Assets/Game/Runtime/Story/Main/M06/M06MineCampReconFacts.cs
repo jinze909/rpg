@@ -67,6 +67,43 @@ namespace Rpg.Runtime
             return true;
         }
 
+        /// <summary>
+        /// Provisional (2026-12-26, 暂定，待 John 确认): which camp lead each
+        /// M06 rescue plan rests on. A plan whose lead was never looked at
+        /// can still be chosen; M07 then charges one extra route cost.
+        /// </summary>
+        public static M06MineCampLead LeadForPlan(M06RescuePlan plan)
+        {
+            switch (plan)
+            {
+                case M06RescuePlan.OfficialHandover:
+                    return M06MineCampLead.EscortSchedule;
+                case M06RescuePlan.CargoCover:
+                    return M06MineCampLead.SupplyLedger;
+                case M06RescuePlan.MinerShutdown:
+                    return M06MineCampLead.MineTunnelAndPump;
+                case M06RescuePlan.ForceBreakout:
+                    return M06MineCampLead.GuardPatrol;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(plan));
+            }
+        }
+
+        public static bool IsScoutedFor(int mask, M06RescuePlan plan)
+        {
+            return Contains(mask, LeadForPlan(plan));
+        }
+
+        /// <summary>
+        /// Written when the M06 plan is confirmed: 1 when its lead had been
+        /// looked at, 2 when it had not. 0 (every save from before this
+        /// marker) charges nothing extra, so old saves keep their night.
+        /// </summary>
+        public const string PlanScoutingKey = "rpg.story.m06.plan-scouting";
+        public const int PlanScoutingUnknown = 0;
+        public const int PlanScouted = 1;
+        public const int PlanUnscouted = 2;
+
         public static bool Contains(int mask, M06MineCampLead lead)
         {
             return IsValidLead(lead) && (mask & (1 << (int)lead)) != 0;

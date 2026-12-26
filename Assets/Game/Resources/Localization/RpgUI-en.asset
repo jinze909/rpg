@@ -14470,6 +14470,46 @@ MonoBehaviour:
     m_Localized: "Xiaodou is waiting on the stage. Choose how to answer."
     m_Metadata:
       m_Items: []
+  - m_Id: 8854503898417478
+    m_Localized: "Shen Li: \"{0}. Any of these can work; the one you never looked into just costs more to walk.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7335060752409430
+    m_Localized: "nobody learned when the escorts change shifts, so a handover will drag on even longer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6416239601452796
+    m_Localized: "you never went through the supply ledger, so hiding people in salt crates is a bet on the manifests"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8079319568394267
+    m_Localized: "you never walked the tunnel or the pump, so a shutdown would be done half blind"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7130513708232582
+    m_Localized: "you never learned how the guards change watch, so the pier will fall late"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6069013787031581
+    m_Localized: "Nobody had learned when the escorts change shifts. The names checked out three times, but the release window slipped by one, and the boat waited in harbor with its cargo still aboard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6520879550825697
+    m_Localized: "No one had gone through the supply ledger, and the salt crates did not match the manifests. The dock watched an extra night; the boat sat in harbor for days, and the berth fees and food went on your account."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6619613600167990
+    m_Localized: "You had never walked the tunnel or the pump. The backup coupling was found wrong twice, the stop slipped by a night, and the boat waited offshore, eating days of rations."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7390057059913894
+    m_Localized: "You had never learned how the guards change watch. The pier fell later than planned, the patrol boat swept past twice, and the boat hid offshore for days, eating its rations."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5679467166065676
+    m_Localized: "; "
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

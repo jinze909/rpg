@@ -258,6 +258,7 @@ namespace Rpg.Runtime
             setInt(LetterDeliveryKey, 0);
             setInt(RetaliationHeardKey, 0);
             setInt(ShenResponseKey, 0);
+            setInt(M06MineCampReconFacts.PlanScoutingKey, M06MineCampReconFacts.PlanScoutingUnknown);
             return true;
         }
 
