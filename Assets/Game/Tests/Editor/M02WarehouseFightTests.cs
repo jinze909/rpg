@@ -226,7 +226,7 @@ namespace Rpg.Tests.Editor
             var outcomes = new List<M02WarehouseFightOutcome>();
             try
             {
-                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
+                LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("Story skirmish unavailable"));
                 fight = new M02WarehouseFight(root.transform, outcomes.Add);
                 Assert.That(fight.IsAvailable, Is.False, "The opening host skips a fight that cannot run.");
                 Assert.That(fight.Runner.Phase, Is.EqualTo(RpgSkirmishPhase.Unavailable));
