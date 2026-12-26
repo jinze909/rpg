@@ -464,8 +464,8 @@ namespace Rpg.Tests.Editor
             switch (state.Round)
             {
                 case 0: plan = new[] { S(EscortA), S(EscortA), S(EscortA) }; break;
-                case 1: plan = new[] { Sp(VolB), S(EscortB), Sp(Lead) }; break;
-                case 2: plan = new[] { S(EscortB), S(EscortB), S(Lead) }; break;
+                case 1: plan = new[] { S(EscortB), Sp(), Sp(Lead) }; break;
+                case 2: plan = new[] { S(EscortB), S(Lead), S(Lead) }; break;
                 default: plan = new[] { S(Lead), S(Lead), S(Lead) }; break;
             }
             return plan[ally];
@@ -507,7 +507,7 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void TheBestLineCostsSomethingTheNaiveOneCostsAVolunteerAndWaitingLoses()
+        public void ReadingTheLeadsSwingWinsStandingIgnoringItCostsTheVolunteersOrThePier()
         {
             RpgSkirmishRules rules = M07PierBattle.CreateRules();
             RpgSkirmishState best = Play(rules, WinningLine, 10);
@@ -524,14 +524,40 @@ namespace Rpg.Tests.Editor
                 return S(weakest);
             }, 10);
             Assert.That(rules.OutcomeOf(naive), Is.EqualTo(RpgSkirmishOutcome.Won));
-            Assert.That(naive.IsAllyUp(VolB), Is.False, "Everyone on the weakest leaves the gangway-side volunteer to the lead's swing.");
+            Assert.That(naive.IsAllyUp(You), Is.True);
+            Assert.That(naive.IsAllyUp(VolA) || naive.IsAllyUp(VolB), Is.False,
+                "Everyone on the weakest leaves both volunteers to the lead's swings.");
 
             RpgSkirmishState allOnLead = Play(rules, (r, s, ally) => S(Lead), 10);
-            Assert.That(rules.OutcomeOf(allOnLead), Is.EqualTo(RpgSkirmishOutcome.Won));
-            Assert.That(allOnLead.IsAllyUp(VolB), Is.False);
+            Assert.That(rules.OutcomeOf(allOnLead), Is.EqualTo(RpgSkirmishOutcome.Lost),
+                "Rushing the lead while his guards screen him loses the pier.");
+
+            // The simple habit the cards teach: answer the lead's shown swing
+            // with a call-out, otherwise clear his guards first, then him.
+            RpgSkirmishState reader = Play(rules, (r, s, ally) =>
+            {
+                if (ally == VolB && r.BeatFor(s, Lead).Kind == RpgSkirmishBeatKind.Hit && r.IsLegal(s, ally, Sp(Lead)))
+                    return Sp(Lead);
+                return S(s.IsEnemyUp(EscortB) ? EscortB : s.IsEnemyUp(EscortA) ? EscortA : Lead);
+            }, 10);
+            Assert.That(rules.OutcomeOf(reader), Is.EqualTo(RpgSkirmishOutcome.Won));
+            Assert.That(reader.IsAllyUp(You) && reader.IsAllyUp(VolA) && reader.IsAllyUp(VolB), Is.True,
+                "No perfect play is needed to keep both volunteers standing.");
 
             RpgSkirmishState passive = Play(rules, PassiveLine, 30);
             Assert.That(rules.OutcomeOf(passive), Is.EqualTo(RpgSkirmishOutcome.Lost));
+        }
+
+        [Test]
+        public void NoGuardRunsOutOfTargetsWhenOneAllyIsDrivenBack()
+        {
+            foreach (RpgSkirmishEnemy enemy in M07PierBattle.CreateRules().Enemies)
+            {
+                var targets = new HashSet<int>();
+                foreach (RpgSkirmishBeat beat in enemy.Beats)
+                    if (beat.Kind == RpgSkirmishBeatKind.Hit) targets.Add(beat.Target);
+                Assert.That(targets.Count, Is.GreaterThan(1), enemy.NameKey);
+            }
         }
 
         // ---- 12. Strings ------------------------------------------------------

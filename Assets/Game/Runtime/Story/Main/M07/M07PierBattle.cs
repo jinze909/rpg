@@ -31,8 +31,10 @@ namespace Rpg.Runtime
         /// <summary>
         /// Tuned with a brute-force search over every legal command
         /// (STORY_ENCOUNTERS.md, M07 section; unvalidated by players).
-        /// Volunteer B stands on the gangway side: the escort lead's heavy
-        /// swing and escort B both go for him.
+        /// Volunteer B stands on the gangway side: the escort lead's first
+        /// heavy swing would drive him back outright, the next is for the
+        /// other volunteer. No guard keeps swinging at one ally only: once that
+        /// ally was down his swings hit nothing and the pier could not be lost.
         /// </summary>
         public static RpgSkirmishRules CreateRules() => new RpgSkirmishRules(
             new[]
@@ -43,12 +45,13 @@ namespace Rpg.Runtime
             },
             new[]
             {
-                new RpgSkirmishEnemy("m07.pier_battle.unit.escort_lead", 12,
-                    RpgSkirmishBeat.Rally(), RpgSkirmishBeat.Hit(VolunteerB, 8)),
-                new RpgSkirmishEnemy("m07.pier_battle.unit.escort_a", 8,
-                    RpgSkirmishBeat.Hit(VolunteerA, 3), RpgSkirmishBeat.Hit(You, 3)),
+                new RpgSkirmishEnemy("m07.pier_battle.unit.escort_lead", 16,
+                    RpgSkirmishBeat.Rally(), RpgSkirmishBeat.Hit(VolunteerB, 9),
+                    RpgSkirmishBeat.Rally(), RpgSkirmishBeat.Hit(VolunteerA, 7)),
+                new RpgSkirmishEnemy("m07.pier_battle.unit.escort_a", 9,
+                    RpgSkirmishBeat.Hit(VolunteerA, 4), RpgSkirmishBeat.Hit(You, 4)),
                 new RpgSkirmishEnemy("m07.pier_battle.unit.escort_b", 8,
-                    RpgSkirmishBeat.Hit(VolunteerB, 4), RpgSkirmishBeat.Hit(VolunteerB, 3))
+                    RpgSkirmishBeat.Hit(VolunteerB, 3), RpgSkirmishBeat.Hit(You, 3))
             },
             leader: EscortLead);
 

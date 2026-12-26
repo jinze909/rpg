@@ -108,8 +108,10 @@ namespace Rpg.Runtime
                         : "s00.rescue.done.soldiers");
             instructions.text = Copy("s00.rescue.medics");
             StartCoroutine(BoatTakesHanQiao());
+            // Nothing to press while the scene plays out. Never leave focus on
+            // "Back to entry": a controller player's A would quit the prologue.
             if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(exit.gameObject);
+                EventSystem.current.SetSelectedGameObject(null);
         }
 
         private IEnumerator BoatTakesHanQiao()

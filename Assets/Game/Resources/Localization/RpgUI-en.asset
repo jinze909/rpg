@@ -14050,6 +14050,78 @@ MonoBehaviour:
     m_Localized: "Pump hum"
     m_Metadata:
       m_Items: []
+  - m_Id: 7910221065952596
+    m_Localized: "You go down the list one item at a time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5776512346612380
+    m_Localized: "First, berths: how many boats Jingwan and Linchao can take, and where. On the Linchao side, the berths the harbor office promised still stand, the stamped papers tucked under the ledger."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8870585560891592
+    m_Localized: "First, berths: how many boats Jingwan and Linchao can take, and where. On the Linchao side, Han Qiao has lost his post, and nobody there will answer for berths in his name. The officer on duty assigns them boat by boat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5732445573591645
+    m_Localized: "Second, someone inside the pass, or another way round. The old canal, the bell tower, the square: each of the three is drawn as one line. The cases you looked into and the places you walked have left small marks on this chart: here someone will open a door, there someone knows the way."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5448219179200038
+    m_Localized: "Second, someone inside the pass, or another way round. The old canal, the bell tower, the square: each of the three is drawn as one line. There are no other marks on the chart. Who will open a door, you'll have to ask place by place when you get there."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7354620093432002
+    m_Localized: "Third, where the people brought out will go. The settlement lists are spread open one by one: who leaves in the first group, who in the next, whose family has already arrived, who is still waiting. Ruiya's name is on the sheet of those already out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5938627864715555
+    m_Localized: "Third, where the people brought out will go. The settlement lists are spread open one by one: who leaves in the first group, who in the next, whose family has already arrived, who is still waiting. Ruiya's name is still on the sheet of those to be fetched."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5443527373767467
+    m_Localized: "Fourth, the actual supplies. The contract you settled in Jingwan is signed. It says who it covers, what day the grain arrives, and where it is delivered."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7902695756282830
+    m_Localized: "Fourth, the actual supplies. The contract you settled in Jingwan covers only some of the people, and a few lines on the sheet are blank. Those will be fed in batches, on borrowed grain until the rest is found."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7985766311513803
+    m_Localized: "Fifth, what your allies can stand behind. Yi Lei still has her inspector's commission and Han Qiao his harbor authority, and both are willing to answer for this. You check, sheet by sheet, what each of them can sign."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5543732656214779
+    m_Localized: "Fifth, what your allies can stand behind. Yi Lei still has her inspector's commission. Han Qiao is out of office and can only give a statement; the harbor's guarantee has to be signed by whoever is on duty."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5275752716234542
+    m_Localized: "Fifth, what your allies can stand behind. Han Qiao still has his harbor authority and is willing to answer for this. Yi Lei hasn't brought her commission here, so the inspectorate's part rests on whatever copies have actually been delivered."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7852070482259025
+    m_Localized: "Fifth, what your allies can stand behind. Han Qiao is out of office, and Yi Lei hasn't brought her commission here. Neither can sign. You go by the copies that have actually been delivered, and look for the harbor officer on duty."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6930251789032513
+    m_Localized: "Sixth, Aunt Jiang's account. You turn up the first decision you made, and check it against the registration the office stamped, the bills already delivered and the money already paid. The instalments already approved are entered one by one, as paid."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7395109357991652
+    m_Localized: "Sixth, Aunt Jiang's account. You turn up the first decision you made. There is no stamped registration to set beside it, so nothing has been approved. You leave the line as it is and write next to it: to be checked."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7748359925104884
+    m_Localized: "Nothing on the list is perfect. Some of it is borrowed, some goes in batches, some means one more trip. But every item has a way that works, written on its last line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8166663400787477
+    m_Localized: "The next name is Chen Yan.\nBehind the crowd, a man answers.\nChen Yan: \"Here.\"\nOn the register, \"killed in action\" is already struck through on his line.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8558168920256319
+    m_Localized: "The next name is the new one Chen Yan was granted. It is read slowly, one character at a time. Behind the crowd, a man answers. He glances at a woman standing at the far side of the crowd, and she glances back. Neither walks over.\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
