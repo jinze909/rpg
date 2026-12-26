@@ -287,6 +287,7 @@ namespace Rpg.Runtime
             bar.pivot = new Vector2(0.5f, 0f);
             objective = RpgUiTheme.CreateLabel(footer.transform, ObjectiveFontSize, Vector2.zero,
                 new Vector2(100f, 34f), RpgUiTheme.DefaultPaperColor);
+            RpgCjkText.FollowTextSize(objective);
             RectTransform label = objective.rectTransform;
             label.anchorMin = Vector2.zero;
             label.anchorMax = Vector2.one;

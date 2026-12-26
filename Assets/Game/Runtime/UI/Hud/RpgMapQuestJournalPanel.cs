@@ -113,6 +113,7 @@ namespace Rpg.Runtime
                 headerRect.offsetMax = Vector2.zero;
                 headerText.alignment = TextAnchor.MiddleLeft;
                 headerText.lineSpacing = 0.9f;
+                RpgCjkText.FollowTextSize(headerText);
 
                 bodySummaryText = RpgUiTheme.CreateLabel(panelObj.transform, 16, Vector2.zero, Vector2.zero,
                     new Color(0.84f, 0.88f, 0.92f, 1f));
@@ -123,6 +124,7 @@ namespace Rpg.Runtime
                 summaryRect.offsetMin = Vector2.zero;
                 summaryRect.offsetMax = Vector2.zero;
                 bodySummaryText.alignment = TextAnchor.MiddleLeft;
+                RpgCjkText.FollowTextSize(bodySummaryText);
 
                 // These are real player-facing tabs, not only a programmatic SetTab API.
                 var tabBar = new GameObject("TabBar", typeof(RectTransform));
@@ -203,6 +205,7 @@ namespace Rpg.Runtime
                 emptyRect.offsetMin = Vector2.zero;
                 emptyRect.offsetMax = Vector2.zero;
                 emptyStateText.alignment = TextAnchor.MiddleCenter;
+                RpgCjkText.FollowTextSize(emptyStateText);
 
                 RpgLiveUiArtSkinOverhaul.SkinHierarchy(panelObj.transform);
                 visible = false;
@@ -234,6 +237,7 @@ namespace Rpg.Runtime
                 Vector2.zero, new Vector2(38f, 38f), 18, out Text label);
             label.text = "X";
             label.alignment = TextAnchor.MiddleCenter;
+            RpgCjkText.FollowTextSize(label);
             var rect = (RectTransform)close.transform;
             rect.anchorMin = rect.anchorMax = Vector2.one;
             rect.anchoredPosition = new Vector2(-30f, -30f);
@@ -460,6 +464,7 @@ namespace Rpg.Runtime
             label.gameObject.name = "Label";
             label.text = title;
             label.alignment = TextAnchor.MiddleCenter;
+            RpgCjkText.FollowTextSize(label);
             tabButton.onClick.AddListener(() =>
             {
                 if (CanInvoke(tabButton))
@@ -500,6 +505,7 @@ namespace Rpg.Runtime
             labelText.horizontalOverflow = HorizontalWrapMode.Wrap;
             labelText.verticalOverflow = VerticalWrapMode.Truncate;
             labelText.lineSpacing = 0.9f;
+            RpgCjkText.FollowTextSize(labelText);
 
             Text detailText = RpgUiTheme.CreateLabel(rowObj.transform, 16, Vector2.zero, Vector2.zero,
                 new Color(0.78f, 0.82f, 0.87f, 1f));
@@ -514,6 +520,7 @@ namespace Rpg.Runtime
             detailText.horizontalOverflow = HorizontalWrapMode.Wrap;
             detailText.verticalOverflow = VerticalWrapMode.Truncate;
             detailText.gameObject.SetActive(hasDetail);
+            RpgCjkText.FollowTextSize(detailText);
 
             Button btn = RpgUiTheme.CreateButton(rowObj.transform, "ActionButton",
                 Vector2.zero, Vector2.zero, 16, out Text btnText,
@@ -532,6 +539,7 @@ namespace Rpg.Runtime
             btnText.gameObject.name = "ButtonText";
             btnText.text = actionLabel;
             btnText.alignment = TextAnchor.MiddleCenter;
+            RpgCjkText.FollowTextSize(btnText);
 
             if (interactable)
                 btn.gameObject.AddComponent<RpgMapJournalRowFocus>().Reveal = () =>

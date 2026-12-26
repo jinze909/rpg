@@ -939,6 +939,7 @@ namespace Rpg.Runtime
             text.alignment = alignment;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            RpgCjkText.FollowTextSize(text);
             return text;
         }
 

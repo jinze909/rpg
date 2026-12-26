@@ -527,8 +527,8 @@ namespace Rpg.Tests.Editor
                     // order, and only the second matches.
                     var bench = (RpgStoryChoiceCardView)trip.OpenBench();
                     Assert.That(bench.Heading.text, Is.EqualTo(En(M10JingwanArrival.BenchHeadingKey)), label);
-                    Assert.That(bench.BodyKey, Is.EqualTo(aboard
-                        ? M10JingwanArrival.BenchBodyKey : M10JingwanArrival.MinerBenchBodyKey), label);
+                    Assert.That(bench.BodyKey, Is.EqualTo(
+                        M10JingwanArrival.BenchBodyFor(aboard, shenLiAboard: true)), label);
                     Assert.That(bench.ChoiceCount, Is.EqualTo(3), label);
                     string[] choices = aboard
                         ? new[] { M10JingwanArrival.OwnNameKey, M10JingwanArrival.FamilyKey, M10JingwanArrival.BerthKey }
@@ -867,8 +867,7 @@ namespace Rpg.Tests.Editor
                 }
                 Assert.That(trip.RuiyaOutcome, Is.EqualTo(
                     outcome ?? M09RuiyaOutcome.Deferred));
-                CaptureShortBench(hud, bench, rescuedRuiya ? M10JingwanArrival.BenchBodyKey
-                    : M10JingwanArrival.MinerBenchBodyKey, rescuedRuiya ? "ruiya-first" : notFetched ? "not-fetched-first" : "first");
+                CaptureShortBench(hud, bench, M10JingwanArrival.BenchBodyFor(rescuedRuiya, shenLiAboard: true), rescuedRuiya ? "ruiya-first" : notFetched ? "not-fetched-first" : "first");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 var beforeChoice = new Dictionary<string, int>(values);
                 bench.Choice(M10JingwanArrival.BerthChoice).onClick.Invoke();
@@ -1578,7 +1577,8 @@ namespace Rpg.Tests.Editor
                     Canvas.ForceUpdateCanvases();
                     Assert.That(bench.BodyKey, Is.EqualTo(bodyKey));
                     Assert.That(bench.Body.text.Replace("\n", ""), Is.EqualTo(
-                        RpgUiLocalization.Get(bodyKey).Replace("\n", "")),
+                        string.Concat(bodyKey.Split(RpgStoryChoiceCardView.BodyKeySeparator)
+                            .Select(key => RpgUiLocalization.Get(key))).Replace("\n", "")),
                         "Wrapping must not suppress any of the selected passage.");
                     float pixelsPerUnit = 320f / RpgUiTheme.LogicalCanvasSize(320f / 568f).x;
                     float previousBottom = float.PositiveInfinity;

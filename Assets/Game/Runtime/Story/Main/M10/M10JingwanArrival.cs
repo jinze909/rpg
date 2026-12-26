@@ -88,6 +88,10 @@ namespace Rpg.Runtime
         public const string CampTagKey = "m10.jingwan.bench.camp_tag";
         public const string MinerMismatchKey = "m10.jingwan.bench.miner_mismatch";
         public const string MinerMatchedKey = "m10.jingwan.bench.miner_matched";
+        // Companions at the bench (SCENE_SCRIPT_M10 一·补, 二·协助): each rules
+        // out or points near a comparison without naming the right one.
+        public const string OulinTagKey = "m10.jingwan.bench.oulin_tag";
+        public const string ShenManifestKey = "m10.jingwan.bench.shen_manifest";
         /// <summary>A wrong comparison: the line goes to the back of the queue, retry at once.</summary>
         public const string MismatchKey = "m10.assembly.one_name.delay";
         public const string HallLockedKey = "m10.jingwan.hall.locked";
@@ -230,7 +234,22 @@ namespace Rpg.Runtime
             : outcome == M09RuiyaOutcome.NotRescued ? RegistryNotRescuedBodyKey
             : RegistryDeferredBodyKey;
 
-        internal static string BenchBodyFor(bool ruiyaAboard) => ruiyaAboard ? BenchBodyKey : MinerBenchBodyKey;
+        /// <summary>
+        /// The bench body: the three records, then Oulin on the miner's tag
+        /// plate (Ruiya's papers have none), then Shen Li on the ship's
+        /// manifest while she still travels with the player.
+        /// </summary>
+        internal static string BenchBodyFor(bool ruiyaAboard, bool shenLiAboard)
+        {
+            string body = ruiyaAboard ? BenchBodyKey
+                : RpgStoryChoiceCardView.JoinBodyKeys(MinerBenchBodyKey, OulinTagKey);
+            return shenLiAboard ? RpgStoryChoiceCardView.JoinBodyKeys(body, ShenManifestKey) : body;
+        }
+
+        /// <summary>Shen Li did not part ways at the M08 notice.</summary>
+        internal bool ShenLiAboard =>
+            M08FirstWorldNoticeFacts.TryReadShenDivision(getInt, out M08ShenDivision division) &&
+            division == M08ShenDivision.ContinueTogether;
 
         /// <summary>The bench's three buttons in card order; slot FamilyChoice matches.</summary>
         internal static string[] BenchChoicesFor(bool ruiyaAboard) => ruiyaAboard
@@ -544,7 +563,7 @@ namespace Rpg.Runtime
             if (ThreeRecordsMatched)
                 return StopCard(BenchHeadingKey, MatchedFor(ruiya));
             string[] choices = BenchChoicesFor(ruiya);
-            var bench = new RpgStoryChoiceCardView(parent, BenchHeadingKey, BenchBodyFor(ruiya),
+            var bench = new RpgStoryChoiceCardView(parent, BenchHeadingKey, BenchBodyFor(ruiya, ShenLiAboard),
                 (choices[OwnNameChoice], Mismatch), (choices[FamilyChoice], Match), (choices[BerthChoice], Mismatch))
             {
                 LargePortraitChoiceTargets = true

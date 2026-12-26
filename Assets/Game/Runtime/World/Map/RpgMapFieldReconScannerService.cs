@@ -336,7 +336,8 @@ namespace Rpg.Runtime
                 }
 
                 TryAppendPing(RpgMapReconPingKind.HiddenCache, RpgUiLocalization.Get("map.recon.tag.hidden_cache", RpgUiLocalization.Chinese),
-                    c.Id, c.TitleZh, c.Tile, playerTile, radius, output);
+                    c.Id, c.TitleZh, c.Tile, playerTile, radius, output,
+                    titleEn: RpgMapCatalogNames.English(c.Id));
             }
         }
 
@@ -356,7 +357,8 @@ namespace Rpg.Runtime
                 }
 
                 TryAppendPing(RpgMapReconPingKind.LockedShortcut, RpgUiLocalization.Get("map.recon.tag.locked_shortcut", RpgUiLocalization.Chinese),
-                    sc.Id, sc.TitleZh, sc.TriggerTile, playerTile, radius, output);
+                    sc.Id, sc.TitleZh, sc.TriggerTile, playerTile, radius, output,
+                    titleEn: RpgMapCatalogNames.English(sc.Id));
             }
         }
 
@@ -397,7 +399,8 @@ namespace Rpg.Runtime
                 }
 
                 TryAppendPing(RpgMapReconPingKind.UninspectedStorySpot, RpgUiLocalization.Get("map.recon.tag.story_spot", RpgUiLocalization.Chinese),
-                    spot.Id, spot.TitleZh, spot.Tile, playerTile, radius, output);
+                    spot.Id, spot.TitleZh, spot.Tile, playerTile, radius, output,
+                    titleEn: RpgMapCatalogNames.English(spot.Id));
             }
         }
 
@@ -412,7 +415,8 @@ namespace Rpg.Runtime
             {
                 RpgAmbientMicroEventZoneDef z = zones[i];
                 TryAppendPing(RpgMapReconPingKind.AmbientEventZone, RpgUiLocalization.Get("map.recon.tag.ambient_zone", RpgUiLocalization.Chinese),
-                    z.Id, z.CaptionZh, z.CenterTile, playerTile, radius, output);
+                    z.Id, z.CaptionZh, z.CenterTile, playerTile, radius, output,
+                    titleEn: RpgMapCatalogNames.English(z.Id));
             }
         }
 

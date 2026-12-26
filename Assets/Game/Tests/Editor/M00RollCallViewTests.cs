@@ -264,6 +264,85 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        [Test]
+        public void SpeakerAndGuidanceFollowPlayerTextSizeAndRestoreStandard()
+        {
+            bool hadPref = PlayerPrefs.HasKey(RpgTextSize.PreferenceKey);
+            int savedPref = PlayerPrefs.GetInt(RpgTextSize.PreferenceKey, 0);
+            string originalLanguage = RpgUiLocalization.Language;
+            try
+            {
+                RpgTextSize.SetLarge(false);
+                int grew = 0;
+                foreach (string lang in new[] { RpgUiLocalization.Chinese, RpgUiLocalization.English })
+                {
+                    RpgUiLocalization.SetLanguage(lang);
+                    if (view != null)
+                    {
+                        view.Dispose();
+                        view = null;
+                    }
+                    if (root != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(root);
+                        root = null;
+                    }
+                    M00RollCallSequence sequence = Begin();
+                    view = new M00RollCallView(root.transform, sequence, null);
+
+                    var speaker = (RpgCjkText)view.SpeakerText;
+                    var guidance = (RpgCjkText)view.GuidanceText;
+                    Assert.That(speaker.FollowsTextSize, Is.True, lang);
+                    Assert.That(guidance.FollowsTextSize, Is.True, lang);
+
+                    foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
+                    {
+                        string at = lang + " " + aspect;
+                        view.LayoutForViewportAspect(aspect);
+                        Canvas.ForceUpdateCanvases();
+                        int speakerStandard = DrawnSize(speaker);
+                        int guidanceStandard = DrawnSize(guidance);
+
+                        RpgTextSize.SetLarge(true);
+                        Canvas.ForceUpdateCanvases();
+                        int speakerLarge = DrawnSize(speaker);
+                        int guidanceLarge = DrawnSize(guidance);
+                        Assert.That(speakerLarge, Is.GreaterThanOrEqualTo(speakerStandard), "speaker " + at);
+                        Assert.That(speakerLarge, Is.LessThanOrEqualTo(RpgTextSize.Scale(speakerStandard) + 1), "speaker " + at);
+                        Assert.That(guidanceLarge, Is.GreaterThanOrEqualTo(guidanceStandard), "guidance " + at);
+                        Assert.That(guidanceLarge, Is.LessThanOrEqualTo(RpgTextSize.Scale(guidanceStandard) + 1), "guidance " + at);
+                        if (speakerLarge > speakerStandard || guidanceLarge > guidanceStandard)
+                            grew++;
+                        Assert.That(speaker.DrawnText.Replace("\n", string.Empty),
+                            Is.EqualTo(speaker.text.Replace("\n", string.Empty)), "speaker " + at);
+                        Assert.That(guidance.DrawnText.Replace("\n", string.Empty),
+                            Is.EqualTo(guidance.text.Replace("\n", string.Empty)), "guidance " + at);
+
+                        RpgTextSize.SetLarge(false);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(DrawnSize(speaker), Is.EqualTo(speakerStandard), "speaker back " + at);
+                        Assert.That(DrawnSize(guidance), Is.EqualTo(guidanceStandard), "guidance back " + at);
+                    }
+                }
+                Assert.That(grew, Is.GreaterThan(0), "Large text grows the roll-call reading lines where they have room.");
+            }
+            finally
+            {
+                if (hadPref) PlayerPrefs.SetInt(RpgTextSize.PreferenceKey, savedPref);
+                else PlayerPrefs.DeleteKey(RpgTextSize.PreferenceKey);
+                RpgUiLocalization.SetLanguage(originalLanguage);
+            }
+        }
+
+        private static int DrawnSize(Text label)
+        {
+            if (!label.resizeTextForBestFit)
+                return ((RpgCjkText)label).DrawnFontSize;
+            label.cachedTextGenerator.Populate(RpgCjkText.DrawnTextOf(label),
+                label.GetGenerationSettings(label.rectTransform.rect.size));
+            return Mathf.RoundToInt(label.cachedTextGenerator.fontSizeUsedForBestFit / Mathf.Max(0.0001f, label.pixelsPerUnit));
+        }
+
         private M00RollCallSequence Begin()
         {
             root = new GameObject("M00 roll call view regression root");

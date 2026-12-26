@@ -904,6 +904,7 @@ namespace Rpg.Runtime
             text.alignment = alignment;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            RpgCjkText.FollowTextSize(text);
             return text;
         }
 
@@ -933,6 +934,7 @@ namespace Rpg.Runtime
             rect.offsetMax = Vector2.zero;
             text.gameObject.name = "Text";
             text.text = label;
+            RpgCjkText.FollowTextSize(text);
             btn.interactable = interactable;
             if (onClick != null)
             {

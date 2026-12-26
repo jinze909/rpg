@@ -84,10 +84,12 @@ namespace Rpg.Runtime
             speaker = RpgUiTheme.CreateLabel(authoredView, 23,
                 new Vector2(72f, 91f), new Vector2(676f, 110f), Ink);
             speaker.alignment = TextAnchor.MiddleCenter;
+            RpgCjkText.FollowTextSize(speaker);
 
             guidance = RpgUiTheme.CreateLabel(authoredView, 16,
                 new Vector2(0f, 14f), new Vector2(820f, 54f), ButtonInk);
             guidance.alignment = TextAnchor.MiddleCenter;
+            RpgCjkText.FollowTextSize(guidance);
 
             for (int i = 0; i < choiceButtons.Length; i++)
             {

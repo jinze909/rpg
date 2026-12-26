@@ -90,16 +90,20 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // The pager may break a Chinese line inside the target.
+        private static bool Shows(RpgDialoguePager pager, string target) =>
+            pager.PageText.text.Replace("\n", string.Empty).Contains(target);
+
         private static void RevealLine(RpgDialoguePager pager, string target)
         {
             pager.Sync();
             pager.RevealPage();
-            while (!pager.PageText.text.Contains(target) && pager.HasMorePages)
+            while (!Shows(pager, target) && pager.HasMorePages)
             {
                 pager.NextButton.onClick.Invoke();
                 pager.RevealPage();
             }
-            Assert.That(pager.PageText.text.Contains(target), Is.True,
+            Assert.That(Shows(pager, target), Is.True,
                 "The captured page must actually show: " + target);
         }
     }

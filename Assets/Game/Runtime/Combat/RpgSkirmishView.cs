@@ -219,6 +219,7 @@ namespace Rpg.Runtime
                 int index = i;
                 commands[i] = RpgUiTheme.CreateButton(panel, "Skirmish command " + i, Vector2.zero,
                     new Vector2(200f, 40f), 14, out commandLabels[i]);
+                RpgCjkText.FollowTextSize(commandLabels[i]);
                 commands[i].onClick.AddListener(() => HandleCommand(index));
             }
 
@@ -366,6 +367,7 @@ namespace Rpg.Runtime
             Text label = RpgUiTheme.CreateLabel(panel, size, Vector2.zero, new Vector2(100f, 20f), color);
             label.alignment = anchor;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            RpgCjkText.FollowTextSize(label);
             return label;
         }
 
@@ -379,10 +381,13 @@ namespace Rpg.Runtime
             outline.effectDistance = new Vector2(1f, -1f);
             card.Name = RpgUiTheme.CreateLabel(card.Root, 15, Vector2.zero, new Vector2(100f, 20f), Accent);
             card.Name.alignment = TextAnchor.MiddleLeft;
+            RpgCjkText.FollowTextSize(card.Name);
             card.Hp = RpgUiTheme.CreateLabel(card.Root, 14, Vector2.zero, new Vector2(100f, 20f), Ink);
             card.Hp.alignment = TextAnchor.MiddleRight;
+            RpgCjkText.FollowTextSize(card.Hp);
             card.Line = RpgUiTheme.CreateLabel(card.Root, 14, Vector2.zero, new Vector2(100f, 20f), Ink);
             card.Line.alignment = TextAnchor.MiddleLeft;
+            RpgCjkText.FollowTextSize(card.Line);
             return card;
         }
 

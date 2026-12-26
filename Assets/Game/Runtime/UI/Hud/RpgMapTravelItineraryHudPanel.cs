@@ -1130,7 +1130,7 @@ namespace Rpg.Runtime
             TextAnchor alignment,
             Color color)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            var go = new GameObject(name, typeof(RectTransform), typeof(RpgCjkText));
             go.transform.SetParent(parent, false);
             var rect = go.GetComponent<RectTransform>();
             rect.anchorMin = anchorMin;
@@ -1138,11 +1138,12 @@ namespace Rpg.Runtime
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
 
-            var text = go.GetComponent<Text>();
+            var text = go.GetComponent<RpgCjkText>();
             text.font = font;
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
+            RpgCjkText.FollowTextSize(text);
             return text;
         }
 

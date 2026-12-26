@@ -208,6 +208,7 @@ namespace Rpg.Runtime
                 new Vector2(0f, (MapDisplayHeight + 34f) * 0.5f - 13f),
                 new Vector2(MapDisplayWidth, 18f), new Color(0.94f, 0.90f, 0.82f, 1f));
             titleLabel.alignment = TextAnchor.MiddleCenter;
+            RpgCjkText.FollowTextSize(titleLabel);
 
             var mapObj = new GameObject("Minimap image",
                 typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));

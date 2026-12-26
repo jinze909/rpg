@@ -386,7 +386,7 @@ namespace Rpg.Runtime
         private string FormatHarborAndRosterBody(bool zh)
         {
             string xiaoqiLine = session.XiaoqiHasCustomName
-                ? string.Format(Copy("m15.final_roll_call.harbor.xiaoqi_named", zh), session.XiaoqiCustomName)
+                ? string.Format(Copy("m15.final_roll_call.harbor.xiaoqi_named", zh), M14StraitArrival.XiaoqiNameIn(session.XiaoqiCustomName, zh))
                 : Copy("m15.final_roll_call.harbor.xiaoqi_number", zh);
             string body = string.Format(Copy("m15.final_roll_call.harbor.body", zh), xiaoqiLine);
             // SCENE_SCRIPT_M15 二·对白: by the dying fire that night, after the
@@ -464,7 +464,7 @@ namespace Rpg.Runtime
         private string FormatRollCallBody(bool zh)
         {
             bool named = session.XiaoqiHasCustomName;
-            string xiaoqi = session.XiaoqiCustomName;
+            string xiaoqi = M14StraitArrival.XiaoqiNameIn(session.XiaoqiCustomName, zh);
             // Tao Ji comes before Xiaoqi on the roster, as on the Red Salt
             // dock. Her line counts only the answers that actually happened.
             // Script order: companions, Tao Ji, Ruiya, Yida, Xiaoqi, then Liang
