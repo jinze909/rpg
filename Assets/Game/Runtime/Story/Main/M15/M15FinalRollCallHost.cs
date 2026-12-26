@@ -126,7 +126,8 @@ namespace Rpg.Runtime
                 M15FinalRollCallSession.ReadBorderForce(getInt),
                 m07Record?.RouteCosts ?? M07RouteCostFlags.None,
                 M15FinalRollCallSession.ReadHiredBoatPaid(getInt),
-                M15FinalRollCallSession.ReadLiangFishArrived(getInt));
+                M15FinalRollCallSession.ReadLiangFishArrived(getInt),
+                M09WaitingList.LanRuoCameOver(getInt));
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);
