@@ -180,11 +180,11 @@ namespace Rpg.Tests.Editor
                     answers.TryGetValue(page, out int seen);
                     answers[page] = seen + 1;
                     for (int i = 0; i < seen % 4; i++)
-                        yield return pilot.TapDown();
+                        yield return NextOption(pilot);
                 }
                 else if (!newPage && Time.realtimeSinceStartup - lastChange > 2f)
                 {
-                    yield return pilot.TapDown();
+                    yield return NextOption(pilot);
                 }
                 yield return pilot.TapA();
                 yield return Wait(0.2f);
@@ -290,6 +290,16 @@ namespace Rpg.Tests.Editor
         }
 
         // ---- helpers ----
+
+        // Options stand one above the other on some cards and side by side on
+        // others: try down, then right.
+        private static IEnumerator NextOption(RpgPlayPilot pilot)
+        {
+            GameObject before = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            yield return pilot.TapDown();
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == before)
+                yield return pilot.TapRight();
+        }
 
         private static string LeastVisited(Dictionary<string, int> visits, string place, List<string> keys)
         {
