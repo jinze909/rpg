@@ -69,6 +69,10 @@ namespace Rpg.Runtime
             }
         }
         private bool leaveOnInteract = true;
+
+        /// <summary>Once this holds, nothing is left to miss on the road:
+        /// Interact away from a stop leaves it again and Return reads plainly.</summary>
+        internal Func<bool> NothingLeftToMiss { get; set; }
         /// <summary>How long a first Interact on a road that one press must
         /// not leave keeps Return armed for the second.</summary>
         internal const float ReturnConfirmSeconds = 3f;
@@ -275,6 +279,13 @@ namespace Rpg.Runtime
         internal void Step(RpgMapInputFrame frame, float seconds)
         {
             SyncFigures();
+            if (!leaveOnInteract && NothingLeftToMiss != null && NothingLeftToMiss())
+            {
+                NothingLeftToMiss = null;
+                LeaveOnInteract = true;
+                Hud.ReturnArmed = false;
+                Hud.UseReturnCopy(null);
+            }
             if (investigation != null)
             {
                 if (!investigation.IsDisposed)
