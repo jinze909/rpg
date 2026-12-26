@@ -524,6 +524,10 @@ ADDITIONAL_UNITY_TESTS = {
         "AControllerPlayerWalksFromTheMemorialToTheEndOfLuJunsCamp":
             "Rpg.Tests.Editor.PlaythroughM00ToM03Tests.AControllerPlayerWalksFromTheMemorialToTheEndOfLuJunsCamp",
     },
+    "Assets/Game/Tests/Editor/PlaythroughM08ToM16Tests.cs": {
+        "AControllerPlayerContinuesAfterTheVoyageHomeAndFinishesTheStory":
+            "Rpg.Tests.Editor.PlaythroughM08ToM16Tests.AControllerPlayerContinuesAfterTheVoyageHomeAndFinishesTheStory",
+    },
     "Assets/Game/Tests/Editor/PlaythroughS00AutopilotTests.cs": {
         "AControllerPlayerGetsFromTheTitleThroughWhitewaterToTheMemorial":
             "Rpg.Tests.Editor.PlaythroughS00AutopilotTests.AControllerPlayerGetsFromTheTitleThroughWhitewaterToTheMemorial",
