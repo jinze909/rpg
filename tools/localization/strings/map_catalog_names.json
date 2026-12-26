@@ -1,0 +1,346 @@
+{
+  "map.name.sw_c01": {
+    "en": "Spare rope",
+    "zh": "下井备用绳包"
+  },
+  "map.name.sw_c02": {
+    "en": "Old wall hooks",
+    "zh": "旧井壁铁钩堆"
+  },
+  "map.name.sw_c03": {
+    "en": "Wrapped hammer",
+    "zh": "湿布裹锤遗物"
+  },
+  "map.name.sw_c04": {
+    "en": "First-aid box",
+    "zh": "北廊应急药箱"
+  },
+  "map.name.sw_c05": {
+    "en": "Wick box",
+    "zh": "北廊风灯灯芯盒"
+  },
+  "map.name.sw_c06": {
+    "en": "Sounding plate",
+    "zh": "钟岭测音铜片"
+  },
+  "map.name.sw_c07": {
+    "en": "Step cache",
+    "zh": "主厅石阶暗箱"
+  },
+  "map.name.sw_c08": {
+    "en": "Water barrel",
+    "zh": "主厅密封清水桶"
+  },
+  "map.name.sw_c09": {
+    "en": "Lamp parts",
+    "zh": "废弃矿灯零件箱"
+  },
+  "map.name.sw_c10": {
+    "en": "Dry cloth",
+    "zh": "东室备用干布捆"
+  },
+  "map.name.sw_c11": {
+    "en": "Name plate",
+    "zh": "旧铃匠刻名牌"
+  },
+  "map.name.sw_c12": {
+    "en": "Wrench kit",
+    "zh": "暗廊扳手工具箱"
+  },
+  "map.name.rsh_c01": {
+    "en": "Salt barrel",
+    "zh": "泊位封蜡盐桶"
+  },
+  "map.name.rsh_c02": {
+    "en": "Porter's crate",
+    "zh": "码头搬运工木箱"
+  },
+  "map.name.rsh_c03": {
+    "en": "Torn tally page",
+    "zh": "韩乔旧核册残页"
+  },
+  "map.name.rsh_c04": {
+    "en": "Rivet basket",
+    "zh": "船坞废铁铆钉筐"
+  },
+  "map.name.rsh_c05": {
+    "en": "Pine tar pot",
+    "zh": "修船摊松脂罐"
+  },
+  "map.name.rsh_c06": {
+    "en": "Lamp oil drum",
+    "zh": "防波堤备用灯油桶"
+  },
+  "map.name.rsh_c07": {
+    "en": "Reef buoy",
+    "zh": "老渔户暗礁浮标"
+  },
+  "map.name.rsh_c08": {
+    "en": "Hidden drawer",
+    "zh": "盐市秤房暗格"
+  },
+  "map.name.rsh_c09": {
+    "en": "Firebricks",
+    "zh": "盐灶耐火砖垛"
+  },
+  "map.name.rsh_c10": {
+    "en": "Lost crate",
+    "zh": "西货场遗落补给箱"
+  },
+  "map.name.rsh_c11": {
+    "en": "Sign rubbing",
+    "zh": "矿道旧路牌拓片"
+  },
+  "map.name.rsh_c12": {
+    "en": "Salt fish barrel",
+    "zh": "东库腌鱼木桶"
+  },
+  "map.name.ww_c01": {
+    "en": "Ammo box",
+    "zh": "西岸工兵弹药箱"
+  },
+  "map.name.ww_c02": {
+    "en": "Chain coil",
+    "zh": "北滩备用铁链捆"
+  },
+  "map.name.ww_c03": {
+    "en": "Bridge spike",
+    "zh": "焦黑旧桥钉"
+  },
+  "map.name.ww_c04": {
+    "en": "First-aid kit",
+    "zh": "浮桥中段急救包"
+  },
+  "map.name.ww_c05": {
+    "en": "Raft planks",
+    "zh": "浮筏备用松木板"
+  },
+  "map.name.ww_c06": {
+    "en": "Ration sack",
+    "zh": "东岸掩体干粮袋"
+  },
+  "map.name.ww_c07": {
+    "en": "Spyglass",
+    "zh": "哨塔望远镜筒"
+  },
+  "map.name.ww_c08": {
+    "en": "Pitch barrel",
+    "zh": "东岸火盆松脂桶"
+  },
+  "map.name.mc_c01": {
+    "en": "Spare lamp",
+    "zh": "南门岗亭备用灯"
+  },
+  "map.name.mc_c02": {
+    "en": "Bearing box",
+    "zh": "矿车旧轴瓦箱"
+  },
+  "map.name.mc_c03": {
+    "en": "Medicine case",
+    "zh": "哨楼值班药匣"
+  },
+  "map.name.mc_c04": {
+    "en": "Salted barrel",
+    "zh": "账房外盐渍木桶"
+  },
+  "map.name.mc_c05": {
+    "en": "Old Zhang's tin",
+    "zh": "老张黄铜烟盒"
+  },
+  "map.name.mc_c06": {
+    "en": "Tin under a bunk",
+    "zh": "宿舍床下旧铁盒"
+  },
+  "map.name.mc_c07": {
+    "en": "Oil can",
+    "zh": "转盘道岔润滑油壶"
+  },
+  "map.name.mc_c08": {
+    "en": "Emergency kit",
+    "zh": "上层通道应急包"
+  },
+  "map.name.mc_c09": {
+    "en": "Pump sketch",
+    "zh": "沈梨水泵草图副本"
+  },
+  "map.name.mc_c10": {
+    "en": "Brass valve",
+    "zh": "泵房黄铜压力阀"
+  },
+  "map.name.sw_sc_entry_north": {
+    "en": "Drop ladder",
+    "zh": "北廊直降绳梯"
+  },
+  "map.name.sw_sc_west_central": {
+    "en": "Rusted door",
+    "zh": "暗廊锈蚀捷径门"
+  },
+  "map.name.sw_sc_north_east": {
+    "en": "Wall tunnel",
+    "zh": "东室北壁密道"
+  },
+  "map.name.sw_sc_central_east_south": {
+    "en": "Service door",
+    "zh": "主厅南翼检修门"
+  },
+  "map.name.rsh_sc_customs_gate": {
+    "en": "Customs gate",
+    "zh": "税关侧门近路"
+  },
+  "map.name.rsh_sc_drydock_bridge": {
+    "en": "Drawbridge",
+    "zh": "干船坞木栈吊桥"
+  },
+  "map.name.rsh_sc_west_cargo_door": {
+    "en": "Yard door",
+    "zh": "西货场北墙便门"
+  },
+  "map.name.rsh_sc_market_north_bridge": {
+    "en": "Canal bridge",
+    "zh": "盐市北渠石桥"
+  },
+  "map.name.ww_sc_south_footbridge": {
+    "en": "Rope footbridge",
+    "zh": "南渡浮索便桥"
+  },
+  "map.name.ww_sc_north_sandbar_bridge": {
+    "en": "Plank bridge",
+    "zh": "北沙洲浅滩木桥"
+  },
+  "map.name.ww_sc_west_wagon_path": {
+    "en": "Wagon gap",
+    "zh": "西岸车阵捷径口"
+  },
+  "map.name.ww_sc_east_ridge_gate": {
+    "en": "Ridge gate",
+    "zh": "东岸山口木栅门"
+  },
+  "map.name.mc_sc_south_patrol_rail": {
+    "en": "Cart spur",
+    "zh": "南门矿车直通岔道"
+  },
+  "map.name.mc_sc_patrol_supply_gate": {
+    "en": "Side gate",
+    "zh": "账房铁栏边门"
+  },
+  "map.name.mc_sc_shift_upper_ladder": {
+    "en": "Escape ladder",
+    "zh": "宿舍直上疏散梯"
+  },
+  "map.name.mc_sc_supply_pump_hoist": {
+    "en": "Pump hoist",
+    "zh": "堆场至泵房货梯口"
+  },
+  "map.name.sw_lore_01": {
+    "en": "Chalk marks",
+    "zh": "旧井壁粉笔字"
+  },
+  "map.name.sw_lore_02": {
+    "en": "Cloth hooks",
+    "zh": "风干湿布挂钩"
+  },
+  "map.name.sw_lore_03": {
+    "en": "Bronze plaque",
+    "zh": "主井厅青铜铭文"
+  },
+  "map.name.sw_lore_04": {
+    "en": "Tally marks",
+    "zh": "矿难避险刻痕"
+  },
+  "map.name.rsh_lore_01": {
+    "en": "Tide Mark Stele",
+    "zh": "潮痕石碑"
+  },
+  "map.name.rsh_lore_02": {
+    "en": "Old tickets",
+    "zh": "废旧船票木匣"
+  },
+  "map.name.rsh_lore_03": {
+    "en": "Offering cairn",
+    "zh": "防波堤祭海石堆"
+  },
+  "map.name.rsh_lore_04": {
+    "en": "Notice post",
+    "zh": "盐市旧告示柱"
+  },
+  "map.name.ww_lore_01": {
+    "en": "Mooring stone",
+    "zh": "旧渡口系船石"
+  },
+  "map.name.ww_lore_02": {
+    "en": "Depth pole",
+    "zh": "北滩浅水标杆"
+  },
+  "map.name.ww_lore_03": {
+    "en": "Bridge cairn",
+    "zh": "断桥纪念石冢"
+  },
+  "map.name.ww_lore_04": {
+    "en": "Scorched rail",
+    "zh": "哨塔焦木栏杆"
+  },
+  "map.name.mc_lore_01": {
+    "en": "Shift tags",
+    "zh": "矿营班次铁牌架"
+  },
+  "map.name.mc_lore_02": {
+    "en": "Weighing deck",
+    "zh": "盐煤堆场磅秤台"
+  },
+  "map.name.mc_lore_03": {
+    "en": "Bunk marks",
+    "zh": "宿舍床梁归期刻痕"
+  },
+  "map.name.mc_lore_04": {
+    "en": "Pump plate",
+    "zh": "主泵房检修铜牌"
+  },
+  "map.name.sw_amb_echo_north": {
+    "en": "Echo tremor",
+    "zh": "声井回声震颤：奔跑声响放大"
+  },
+  "map.name.sw_amb_echo_central": {
+    "en": "Ringing walls",
+    "zh": "主井厅钟壁共鸣：注意脚步声"
+  },
+  "map.name.sw_amb_lantern_west": {
+    "en": "Flicker lamps",
+    "zh": "暗廊风灯明暗交替：便于潜行"
+  },
+  "map.name.rsh_amb_tide_berth": {
+    "en": "High tide",
+    "zh": "外港涨潮漫堤：涉水行进略微减速"
+  },
+  "map.name.rsh_amb_fog_breakwater": {
+    "en": "Sea fog",
+    "zh": "东南海雾袭来：巡逻视野缩小"
+  },
+  "map.name.rsh_amb_lantern_market": {
+    "en": "Lamps refilled",
+    "zh": "盐市夜灯换油：街巷阴影加深"
+  },
+  "map.name.ww_amb_fog_pontoon": {
+    "en": "River fog",
+    "zh": "白水江雾横扫浮桥：借雾掩护前进"
+  },
+  "map.name.ww_amb_lantern_west": {
+    "en": "Swaying fire",
+    "zh": "西岸火盆风曳：桥头光影晃动"
+  },
+  "map.name.ww_amb_tide_east": {
+    "en": "Wet planks",
+    "zh": "急流拍岸溅湿桥板：注意脚下"
+  },
+  "map.name.mc_amb_kiln_yard": {
+    "en": "Kiln steam",
+    "zh": "盐灶蒸汽烟柱飘散：掩盖脚步声"
+  },
+  "map.name.mc_amb_lantern_patrol": {
+    "en": "Turning lamps",
+    "zh": "哨楼风灯转向：外围出现照明盲区"
+  },
+  "map.name.mc_amb_echo_pump": {
+    "en": "Pump hum",
+    "zh": "地下主泵低鸣震动：掩盖近处动静"
+  }
+}

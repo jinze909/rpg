@@ -7,7 +7,11 @@ namespace Rpg.Runtime
     /// Every number of the S00 bridgehead solo tutorial battle, plus the
     /// localization keys of its hints. Rules read it through
     /// <see cref="S00BridgeheadTutorialRules"/>; text lives in localization.
-    /// The defaults are the simulator's FINAL design (report.py).
+    /// The defaults are the 2026-12-26 retune of the simulator's FINAL design
+    /// (report.py): a plain blow does 2 and a reeling spearman still drops in
+    /// one, the shield takes 5 off a thrust (the heavy one still lands 1), and
+    /// an unsteadied sway costs 6 instead of killing outright, so taking it to
+    /// land a blow is a choice.
     /// </summary>
     [CreateAssetMenu(menuName = "RPG/Story/S00 Bridgehead Tutorial Tuning", fileName = "S00BridgeheadTutorialTuning")]
     public sealed class S00BridgeheadTutorialTuning : ScriptableObject
@@ -21,15 +25,15 @@ namespace Rpg.Runtime
         private const S00TutorialIntent S = S00TutorialIntent.Sway;
 
         public const int DefaultHeroHp = 10;
-        public const int DefaultEnemyHp = 5;
-        public const int DefaultHeroAttack = 1;
-        public const int DefaultOffBalanceBonus = 4;
-        public const int DefaultShieldReduction = 2;
+        public const int DefaultEnemyHp = 7;
+        public const int DefaultHeroAttack = 2;
+        public const int DefaultOffBalanceBonus = 5;
+        public const int DefaultShieldReduction = 5;
         public const int DefaultAdvanceDamage = 0;
         public const int DefaultThrustDamage = 2;
         public const int DefaultBraceDamage = 0;
         public const int DefaultHeavyDamage = 6;
-        public const int DefaultSwayDamage = 10;
+        public const int DefaultSwayDamage = 6;
         public const int DefaultLoopLength = 1;
         public const int DefaultAttackUnlockTurn = 0;
         public const int DefaultShieldUnlockTurn = 1;

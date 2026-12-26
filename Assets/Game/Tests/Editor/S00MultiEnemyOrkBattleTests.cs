@@ -22,6 +22,8 @@ namespace Rpg.Tests.Editor
     {
         private const float WaitSeconds = 10f;
         private const int HeroTestHealth = 30;
+        // A plain blow (no reeling bonus) in the tuned tutorial.
+        private const int Blow = S00BridgeheadTutorialTuning.DefaultHeroAttack;
 
         [Test]
         public void ChooserStaysAvailableWhileAnyEnemyLives()
@@ -155,7 +157,7 @@ namespace Rpg.Tests.Editor
                     yield return null;
                 Assert.That(tutorial.IsPrepared, Is.True, "The tutorial must prepare its first turn.");
                 Assert.That(tutorial.HasCommitted, Is.False);
-                tutorial.Prepare(new S00TutorialState(0, HeroTestHealth, 1, 2, 2, 0, 0));
+                tutorial.Prepare(new S00TutorialState(0, HeroTestHealth, Blow, 2 * Blow, 2 * Blow, 0, 0));
 
                 deadline = Time.realtimeSinceStartup + 12f;
                 while (!party.BattleInProgress && Time.realtimeSinceStartup < deadline)
@@ -169,7 +171,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(inBattle.Contains(hero), Is.True);
                 foreach (Combatant enemy in enemies)
                     Assert.That(inBattle.Contains(enemy), Is.True, "Every enemy must join the ORK battle.");
-                CollectionAssert.AreEqual(new[] { 1, 2, 2 }, enemies.Select(Hp).ToArray(),
+                CollectionAssert.AreEqual(new[] { Blow, 2 * Blow, 2 * Blow }, enemies.Select(Hp).ToArray(),
                     "Each enemy keeps its own HP.");
 
                 // Hit in a non-default order: 1, then 2, then 0.
@@ -282,8 +284,8 @@ namespace Rpg.Tests.Editor
             float deadline = Time.realtimeSinceStartup + WaitSeconds;
             while (Hp(enemies[target]) >= before[target] && Time.realtimeSinceStartup < deadline)
                 yield return null;
-            Assert.That(Hp(enemies[target]), Is.EqualTo(before[target] - 1),
-                $"The hero's attack must deal one point of ORK damage to enemy {target}.");
+            Assert.That(Hp(enemies[target]), Is.EqualTo(before[target] - Blow),
+                $"The hero's attack must deal one plain blow of ORK damage to enemy {target}.");
             for (int i = 0; i < enemies.Length; i++)
                 if (i != target)
                     Assert.That(Hp(enemies[i]), Is.EqualTo(before[i]),

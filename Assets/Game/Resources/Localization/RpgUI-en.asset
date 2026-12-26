@@ -555,11 +555,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267461
-    m_Localized: "Walk to the West Lane. Jiang Shen's door is at the far end of the alley."
+    m_Localized: "Walk to the West Lane. Aunt Jiang's door is at the far end of the alley."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267462
-    m_Localized: "Jiang Shen's door. Press {0} / Pad A to step up to it."
+    m_Localized: "Aunt Jiang's door. Press {0} / Pad A to step up to it."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267463
@@ -1487,7 +1487,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267701
-    m_Localized: "He's off balance. Drop him in one blow."
+    m_Localized: "He's lost his balance."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267702
@@ -1503,7 +1503,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267705
-    m_Localized: "The last one hasn't found his feet. Go."
+    m_Localized: "The last one hasn't found his feet."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267706
@@ -1519,15 +1519,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267709
-    m_Localized: "Someone is off balance. Strike now."
+    m_Localized: "Someone is off balance."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267710
-    m_Localized: "A spear is aimed at you. Raise your shield!"
+    m_Localized: "A spear is aimed at you."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267711
-    m_Localized: "No one is striking. Get a hit in."
+    m_Localized: "No one is striking this turn."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267712
@@ -1583,7 +1583,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267725
-    m_Localized: "Take {0} less per thrust. The attacker reels."
+    m_Localized: "Block a thrust, up to {0} damage. The attacker reels."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267726
@@ -1963,11 +1963,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267820
-    m_Localized: "Night. Head back to Jiang Shen's in the West Lane and turn in."
+    m_Localized: "Night. Head back to Aunt Jiang's in the West Lane and turn in."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267821
-    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to turn in for the night."
+    m_Localized: "Aunt Jiang's gate. Press {0} / Pad A to turn in for the night."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267822
@@ -1987,7 +1987,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267826
-    m_Localized: "Jiang Shen's · Daybreak"
+    m_Localized: "Aunt Jiang's · Daybreak"
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267827
@@ -2487,7 +2487,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267951
-    m_Localized: "Find Qi Que on the quay, or head back to Jiang Shen's gate for the ledger and the road out."
+    m_Localized: "Find Qi Que on the quay, or head back to Aunt Jiang's gate for the ledger and the road out."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267952
@@ -2495,7 +2495,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267953
-    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger; you can set out from there."
+    m_Localized: "Aunt Jiang's gate. Press {0} / Pad A to open the ledger; you can set out from there."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267954
@@ -10723,7 +10723,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270014
-    m_Localized: "Jiang Shen's gate. Press {0} / Pad A to open the ledger."
+    m_Localized: "Aunt Jiang's gate. Press {0} / Pad A to open the ledger."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955270015
@@ -13704,6 +13704,350 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7791312421011783
     m_Localized: "A letter from Qiaoxi: Tao Ji is home. Her old plane is still in the cupboard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4604132770952106
+    m_Localized: "Spare rope"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4851883589062782
+    m_Localized: "Old wall hooks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8725361873261097
+    m_Localized: "Wrapped hammer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8872184300500486
+    m_Localized: "First-aid box"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7139676528585801
+    m_Localized: "Wick box"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7507484524429471
+    m_Localized: "Sounding plate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8143950996437023
+    m_Localized: "Step cache"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8636110126558278
+    m_Localized: "Water barrel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8351245091080824
+    m_Localized: "Lamp parts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6252107138900558
+    m_Localized: "Dry cloth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7978790432112968
+    m_Localized: "Name plate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8890350723993700
+    m_Localized: "Wrench kit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7022032093687821
+    m_Localized: "Salt barrel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5309371802338057
+    m_Localized: "Porter's crate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7521282516379429
+    m_Localized: "Torn tally page"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5033309282179995
+    m_Localized: "Rivet basket"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5643864161695873
+    m_Localized: "Pine tar pot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8880838425858338
+    m_Localized: "Lamp oil drum"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4974122275995020
+    m_Localized: "Reef buoy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8819421270583290
+    m_Localized: "Hidden drawer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5571655146405244
+    m_Localized: "Firebricks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7223859512071950
+    m_Localized: "Lost crate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6920147964444380
+    m_Localized: "Sign rubbing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7179018485259800
+    m_Localized: "Salt fish barrel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6855120777188326
+    m_Localized: "Ammo box"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4875388306884432
+    m_Localized: "Chain coil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7236429565362789
+    m_Localized: "Bridge spike"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5449146616884650
+    m_Localized: "First-aid kit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4794405762491299
+    m_Localized: "Raft planks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5422064215331575
+    m_Localized: "Ration sack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8536503399557358
+    m_Localized: "Spyglass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7535444450608265
+    m_Localized: "Pitch barrel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7110658510208926
+    m_Localized: "Spare lamp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4717386582662096
+    m_Localized: "Bearing box"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7474166389669992
+    m_Localized: "Medicine case"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8276728225211739
+    m_Localized: "Salted barrel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6392407062758307
+    m_Localized: "Old Zhang's tin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5220567949652265
+    m_Localized: "Tin under a bunk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6465833646779477
+    m_Localized: "Oil can"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5225951648342083
+    m_Localized: "Emergency kit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7484078172088700
+    m_Localized: "Pump sketch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6570818693305008
+    m_Localized: "Brass valve"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8459737339343393
+    m_Localized: "Drop ladder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4724197631252817
+    m_Localized: "Rusted door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8463096831553282
+    m_Localized: "Wall tunnel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8497017566787055
+    m_Localized: "Service door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6122285289813894
+    m_Localized: "Customs gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7668588153615143
+    m_Localized: "Drawbridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5727277141451916
+    m_Localized: "Yard door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5767858667749836
+    m_Localized: "Canal bridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5784334345435603
+    m_Localized: "Rope footbridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7905515835838313
+    m_Localized: "Plank bridge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7616247706565102
+    m_Localized: "Wagon gap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5247624362384038
+    m_Localized: "Ridge gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5849376912561628
+    m_Localized: "Cart spur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8158884247284101
+    m_Localized: "Side gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4664688674311151
+    m_Localized: "Escape ladder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6292904027644992
+    m_Localized: "Pump hoist"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5566109264309318
+    m_Localized: "Chalk marks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7564434068968687
+    m_Localized: "Cloth hooks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4751430204976019
+    m_Localized: "Bronze plaque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8116234632613492
+    m_Localized: "Tally marks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8560619914537033
+    m_Localized: "Tide Mark Stele"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5779369560427376
+    m_Localized: "Old tickets"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7467379221922287
+    m_Localized: "Offering cairn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5231457065354934
+    m_Localized: "Notice post"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6716846757848733
+    m_Localized: "Mooring stone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7821409231261627
+    m_Localized: "Depth pole"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6186035139398583
+    m_Localized: "Bridge cairn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8914966780809425
+    m_Localized: "Scorched rail"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4732335379808179
+    m_Localized: "Shift tags"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5561557278392064
+    m_Localized: "Weighing deck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7051494104258937
+    m_Localized: "Bunk marks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7390892379163001
+    m_Localized: "Pump plate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5279721044203459
+    m_Localized: "Echo tremor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6525433318745402
+    m_Localized: "Ringing walls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7076980159789770
+    m_Localized: "Flicker lamps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6382443092409712
+    m_Localized: "High tide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5670007456241529
+    m_Localized: "Sea fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4704853804225582
+    m_Localized: "Lamps refilled"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8119127353751703
+    m_Localized: "River fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6494255391631247
+    m_Localized: "Swaying fire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7112742515866614
+    m_Localized: "Wet planks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7223645858559534
+    m_Localized: "Kiln steam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4796064349133815
+    m_Localized: "Turning lamps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5405669033632857
+    m_Localized: "Pump hum"
     m_Metadata:
       m_Items: []
   references:
