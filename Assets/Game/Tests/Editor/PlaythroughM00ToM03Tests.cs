@@ -107,6 +107,11 @@ namespace Rpg.Tests.Editor
                 RpgUiLocalization.SetLanguage(language);
                 if (memorial != null)
                     memorial.Close();
+                // A story continued from the title outlives the memorial.
+                foreach (ReturnOpeningContinuation story in
+                         Object.FindObjectsByType<ReturnOpeningContinuation>(FindObjectsSortMode.None))
+                    Object.Destroy(story.gameObject);
+                Time.timeScale = 1f;
                 input.TearDown();
             }
         }
@@ -193,6 +198,8 @@ namespace Rpg.Tests.Editor
             float end = Time.realtimeSinceStartup + run.Seconds;
             var mapVisits = new Dictionary<RpgLargeMapExplorerController, HashSet<string>>();
             var mapRounds = new Dictionary<RpgLargeMapExplorerController, int>();
+            var movers = new Dictionary<RpgLargeMapExplorerController, bool>();
+            var surveyVisits = new Dictionary<string, int>();
             int capture = 20;
             bool sawLuJun = false;
             bool onLostScreen = false;
@@ -229,8 +236,34 @@ namespace Rpg.Tests.Editor
                 RpgStageWalk walk = RpgPlayPilot.ActiveStageWalk();
                 RpgLargeMapExplorerController explorer = walk == null && run.LargeMaps &&
                     !RpgPlayPilot.FocusOnScreen() ? RpgPlayPilot.FindExplorer(MapRoots(opening)) : null;
+                RpgMapExplorationHost survey = walk == null && run.LargeMaps &&
+                    !RpgPlayPilot.FocusOnScreen() ? RpgPlayPilot.FindSurveyHost(MapRoots(opening)) : null;
+                if (survey != null && explorer != null)
+                {
+                    // Two walkers are held: the stick moves only one of them.
+                    if (!movers.TryGetValue(explorer, out bool explorerMoves))
+                    {
+                        Vector2 e0 = explorer.Position, s0 = survey.PlayerPosition;
+                        yield return pilot.Push(Vector2.right);
+                        float e1 = (explorer.Position - e0).sqrMagnitude, s1 = (survey.PlayerPosition - s0).sqrMagnitude;
+                        if (e1 < 0.01f && s1 < 0.01f)
+                        {
+                            e0 = explorer.Position; s0 = survey.PlayerPosition;
+                            yield return pilot.Push(Vector2.left);
+                            e1 = (explorer.Position - e0).sqrMagnitude; s1 = (survey.PlayerPosition - s0).sqrMagnitude;
+                        }
+                        explorerMoves = e1 > s1;
+                        movers[explorer] = explorerMoves;
+                        pilot.Log.AppendLine("  two walkers: the stick moves the " +
+                            (explorerMoves ? "map explorer" : "harbor survey"));
+                    }
+                    if (explorerMoves) survey = null; else explorer = null;
+                }
                 string screen = walk != null
                     ? "walk " + walk.name + " | " + walk.ObjectiveText
+                    : survey != null
+                        ? "survey " + (RpgPlayPilot.SurveyGoal(survey, out RpgWayfindingReading guide)
+                            ? guide.TargetId + " " + guide.TitleZh : "(no guide)")
                     : explorer != null
                         ? "map " + string.Join(",", RpgPlayPilot.TriggerIds(explorer))
                         : "ui " + RpgPlayPilot.Selected();
@@ -294,6 +327,35 @@ namespace Rpg.Tests.Editor
                         Assert.Fail(pilot.Problem + "\nObjective: " + walk.ObjectiveText + "\n" + pilot.Log);
                     }
                     yield return Wait(0.3f);
+                    continue;
+                }
+
+                if (survey != null)
+                {
+                    if (!RpgPlayPilot.SurveyGoal(survey, out RpgWayfindingReading target))
+                    {
+                        pilot.Log.AppendLine("  survey: no guide on the HUD; A");
+                        yield return pilot.TapA();
+                        yield return Wait(0.4f);
+                        continue;
+                    }
+                    surveyVisits.TryGetValue(target.TargetId, out int visits);
+                    surveyVisits[target.TargetId] = ++visits;
+                    if (visits > 3)
+                    {
+                        Capture(TopCanvas(), run.Prefix + "-survey-stuck");
+                        Assert.Fail("Following the harbor guide to " + target.TitleZh + " three times did not lead on.\n" +
+                            RpgPlayPilot.ScreenText(10) + "\n" + pilot.Log);
+                    }
+                    pilot.Log.AppendLine("  follow the guide to " + target.TargetId + " " + target.TitleZh);
+                    yield return pilot.WalkSurvey(survey, target);
+                    if (pilot.Problem != null)
+                    {
+                        Capture(TopCanvas(), run.Prefix + "-survey-blocked");
+                        Assert.Fail(pilot.Problem + "\n" + RpgPlayPilot.ScreenText(8) + "\n" + pilot.Log);
+                    }
+                    lastChange = Time.realtimeSinceStartup;
+                    yield return Wait(0.4f);
                     continue;
                 }
 
