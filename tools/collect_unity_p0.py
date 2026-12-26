@@ -385,6 +385,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
         "WhiteReedReturnButtonNamesTheMissedShowInBothLanguages":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedReturnButtonNamesTheMissedShowInBothLanguages",
+        "WhiteReedRoadAfterTheShowLeavesOnOnePressWithAPlainReturn":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedRoadAfterTheShowLeavesOnOnePressWithAPlainReturn",
         "WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution",
         "WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks":
@@ -523,6 +525,10 @@ ADDITIONAL_UNITY_TESTS = {
     "Assets/Game/Tests/Editor/PlaythroughM00ToM03Tests.cs": {
         "AControllerPlayerWalksFromTheMemorialToTheEndOfLuJunsCamp":
             "Rpg.Tests.Editor.PlaythroughM00ToM03Tests.AControllerPlayerWalksFromTheMemorialToTheEndOfLuJunsCamp",
+    },
+    "Assets/Game/Tests/Editor/PlaythroughM08ToM16Tests.cs": {
+        "AControllerPlayerContinuesAfterTheVoyageHomeAndFinishesTheStory":
+            "Rpg.Tests.Editor.PlaythroughM08ToM16Tests.AControllerPlayerContinuesAfterTheVoyageHomeAndFinishesTheStory",
     },
     "Assets/Game/Tests/Editor/PlaythroughS00AutopilotTests.cs": {
         "AControllerPlayerGetsFromTheTitleThroughWhitewaterToTheMemorial":
