@@ -14350,6 +14350,14 @@ MonoBehaviour:
     m_Localized: "The demand from before the last voyage is in there too, folded in four. She has crossed out more than half the installments."
     m_Metadata:
       m_Items: []
+  - m_Id: 6989945862067345
+    m_Localized: "\n\"That day on the dock at Huilan, you told me to leave the tickets. We stood where we were. We didn't take a single one.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7016766673294427
+    m_Localized: "\n\"That day on the dock at Huilan, you said you would stay out of it. So we took the tickets. I still remember whose.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

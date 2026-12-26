@@ -14346,6 +14346,14 @@ MonoBehaviour:
     m_Localized: "出航前那张催款单也在里面，折成四折。分期的格子，她已经划掉了大半。"
     m_Metadata:
       m_Items: []
+  - m_Id: 6989945862067345
+    m_Localized: "\n“回澜关码头那天，你说票别收。我们站着没动，一张也没有收。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7016766673294427
+    m_Localized: "\n“回澜关码头那天，你说你不插手。票，我们收了。收了谁的，我都还记得。”"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
