@@ -147,8 +147,10 @@ namespace Rpg.Tests.Editor
             int height = aspect >= 1f ? 540 : aspect < 0.5f ? 800 : 568;
             for (int page = 0; page < 80; page++)
             {
-                pager.RevealPage();
+                // A new canvas takes its real scale here. The page is laid out
+                // for that scale on the next Sync, as LateUpdate does in play.
                 Canvas.ForceUpdateCanvases();
+                pager.RevealPage();
                 Assert.That(pager.PageText.preferredHeight,
                     Is.LessThanOrEqualTo(pager.PageText.rectTransform.rect.height + 1f), label + " page " + page);
                 if (capture != null && pager.PageText.text.Contains(captureWhen))
