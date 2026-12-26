@@ -135,7 +135,7 @@ namespace Rpg.Tests.Editor
                     pilot.Log.AppendLine("M00 phase " + phase + ": " + RpgPlayPilot.Flat(memorial.CurrentNarration) +
                         " / " + RpgPlayPilot.Flat(memorial.CurrentInstructions));
                     if (canvas != null)
-                        RpgFrameCapture.CaptureStoryCanvas(canvas,
+                        Capture(canvas,
                             "playthrough-m00-m03-" + (capture++).ToString("00") + "-m00-phase-" + phase);
                 }
                 if (Time.realtimeSinceStartup - lastChange > StallSeconds)
@@ -159,7 +159,7 @@ namespace Rpg.Tests.Editor
                         if (pilot.Problem != null)
                         {
                             if (canvas != null)
-                                RpgFrameCapture.CaptureStoryCanvas(canvas, "playthrough-m00-m03-stuck-m00");
+                                Capture(canvas, "playthrough-m00-m03-stuck-m00");
                             Assert.Fail(pilot.Problem + "\n" + pilot.Log);
                         }
                         continue;
@@ -252,14 +252,14 @@ namespace Rpg.Tests.Editor
                     if (canvas == null)
                         canvas = TopCanvas();
                     if (canvas != null)
-                        RpgFrameCapture.CaptureStoryCanvas(canvas,
+                        Capture(canvas,
                             run.Prefix + "-" + (capture++).ToString("000") + "-" + Slug(screen));
                 }
                 else if (Time.realtimeSinceStartup - lastChange > StallSeconds)
                 {
                     Canvas canvas = RpgPlayPilot.FocusedCanvas() ?? TopCanvas();
                     if (canvas != null)
-                        RpgFrameCapture.CaptureStoryCanvas(canvas, run.Prefix + "-stalled");
+                        Capture(canvas, run.Prefix + "-stalled");
                     Assert.Fail("The player could not get on for " + StallSeconds + " s.\nScreen: " + screen +
                         "\nFocus: " + RpgPlayPilot.Selected() + "\n" + RpgPlayPilot.ScreenText(10) + "\n" + pilot.Log);
                 }
@@ -289,7 +289,7 @@ namespace Rpg.Tests.Editor
                     yield return pilot.WalkStage(walk, spot);
                     if (pilot.Problem != null)
                     {
-                        RpgFrameCapture.CaptureStoryCanvas(walk.GetComponentInChildren<Canvas>(),
+                        Capture(walk.GetComponentInChildren<Canvas>(),
                             run.Prefix + "-stuck");
                         Assert.Fail(pilot.Problem + "\nObjective: " + walk.ObjectiveText + "\n" + pilot.Log);
                     }
@@ -313,7 +313,7 @@ namespace Rpg.Tests.Editor
                         {
                             Canvas canvas = TopCanvas();
                             if (canvas != null)
-                                RpgFrameCapture.CaptureStoryCanvas(canvas, run.Prefix + "-map-stuck");
+                                Capture(canvas, run.Prefix + "-map-stuck");
                             Assert.Fail("Visiting every point on this map three times did not lead on.\n" +
                                 screen + "\n" + RpgPlayPilot.ScreenText(10) + "\n" + pilot.Log);
                         }
@@ -332,7 +332,7 @@ namespace Rpg.Tests.Editor
                     {
                         Canvas canvas = TopCanvas();
                         if (canvas != null)
-                            RpgFrameCapture.CaptureStoryCanvas(canvas, run.Prefix + "-map-blocked");
+                            Capture(canvas, run.Prefix + "-map-blocked");
                         Assert.Fail(pilot.Problem + "\n" + RpgPlayPilot.ScreenText(8) + "\n" + pilot.Log);
                     }
                     lastChange = Time.realtimeSinceStartup;
@@ -351,7 +351,7 @@ namespace Rpg.Tests.Editor
                     warehouseLosses++;
                     Canvas lostCanvas = RpgPlayPilot.FocusedCanvas();
                     if (lostCanvas != null)
-                        RpgFrameCapture.CaptureStoryCanvas(lostCanvas,
+                        Capture(lostCanvas,
                             "playthrough-m00-m03-warehouse-lost-" + warehouseLosses);
                     if (warehouseLosses == 1)
                     {
@@ -430,6 +430,22 @@ namespace Rpg.Tests.Editor
                     yield return map;
         }
 
+        // A frame is evidence, not the test: a blank capture must not hide
+        // why the player got stuck.
+        private static void Capture(Canvas canvas, string name)
+        {
+            if (canvas == null)
+                return;
+            try
+            {
+                RpgFrameCapture.CaptureStoryCanvas(canvas, name);
+            }
+            catch (InvalidOperationException error)
+            {
+                Debug.LogWarning("Frame " + name + " not captured: " + error.Message);
+            }
+        }
+
         private static Canvas TopCanvas()
         {
             Canvas top = null;
@@ -454,13 +470,13 @@ namespace Rpg.Tests.Editor
                     RpgPlayPilot.ScreenText(4).Replace("\n", " | ") + "); B instead");
                 Canvas afterStart = TopCanvas();
                 if (afterStart != null)
-                    RpgFrameCapture.CaptureStoryCanvas(afterStart, run.Prefix + "-reload-after-start");
+                    Capture(afterStart, run.Prefix + "-reload-after-start");
                 yield return pilot.TapB();
                 yield return Wait(0.4f);
             }
             Assert.That(RpgPlayPilot.Selected().StartsWith("Story pause"), Is.True,
                 "Start (or B) opens the pause menu. Focus: " + RpgPlayPilot.Selected());
-            RpgFrameCapture.CaptureStoryCanvas(RpgPlayPilot.FocusedCanvas(), run.Prefix + "-reload-pause");
+            Capture(RpgPlayPilot.FocusedCanvas(), run.Prefix + "-reload-pause");
             // The story opened from the memorial square is not the title's
             // CurrentResume: look for any story still running.
             Func<bool> storyOpen = () => Object.FindFirstObjectByType<ReturnOpeningContinuation>() != null;
@@ -477,7 +493,7 @@ namespace Rpg.Tests.Editor
             yield return Wait(1f);
             Canvas title = RpgPlayPilot.FocusedCanvas() ?? TopCanvas();
             if (title != null)
-                RpgFrameCapture.CaptureStoryCanvas(title, run.Prefix + "-reload-title");
+                Capture(title, run.Prefix + "-reload-title");
             pilot.Log.AppendLine("  title focus: " + RpgPlayPilot.Selected());
             for (int i = 0; i < 8 && entry.CurrentResume == null; i++)
             {
