@@ -32,6 +32,8 @@ namespace Rpg.Runtime
         private readonly Text completePrepLabel;
         private readonly Button agreeThreeBellsButton;
         private readonly Text agreeThreeBellsLabel;
+        private readonly Button askNightPostsButton;
+        private readonly Text askNightPostsLabel;
         private readonly Button acceptRiskConsentButton;
         private readonly Text acceptRiskConsentLabel;
         private readonly Button routeAButton;
@@ -42,6 +44,7 @@ namespace Rpg.Runtime
         private readonly Text routeCLabel;
         private readonly M13DepartureRiskSession session;
         private readonly M13CompanionPresence companions;
+        private readonly M13PreparationTable? preparations;
         private readonly int openingTableState;
         private readonly RpgDialoguePager pager;
         private string lastPagerPassageKey;
@@ -50,7 +53,11 @@ namespace Rpg.Runtime
         private readonly Text nextLabel;
         private Action<M13ApproachRoute> onDepartureRequested;
         private Func<bool> onPreparationVerificationRequested;
+        private Func<bool> onNightPostsAsked;
         private bool answered;
+        // The six items are read once, when they are checked; agreeing the
+        // bells afterward must not send the reader back through them.
+        private bool preparationsRead;
         private bool submitting;
         private bool disposed;
 
@@ -64,6 +71,8 @@ namespace Rpg.Runtime
         public bool ShowsCompanionScene => !answered;
         public Button CompletePrepButton => completePrepButton;
         public Button AgreeThreeBellsButton => agreeThreeBellsButton;
+        /// <summary>Asks who holds the rope and the gate; gives way to the consent button once Qi Que answers.</summary>
+        public Button AskNightPostsButton => askNightPostsButton;
         public Button AcceptRiskConsentButton => acceptRiskConsentButton;
         public Button RouteAButton => routeAButton;
         public Button RouteBButton => routeBButton;
@@ -75,14 +84,18 @@ namespace Rpg.Runtime
             M13DepartureRiskSession session,
             Action<M13ApproachRoute> onDepartureRequested,
             M13CompanionPresence companions = default,
-            Func<bool> onPreparationVerificationRequested = null)
+            Func<bool> onPreparationVerificationRequested = null,
+            M13PreparationTable? preparations = null,
+            Func<bool> onNightPostsAsked = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.onDepartureRequested = onDepartureRequested ??
                 throw new ArgumentNullException(nameof(onDepartureRequested));
             this.onPreparationVerificationRequested = onPreparationVerificationRequested;
+            this.onNightPostsAsked = onNightPostsAsked;
             this.companions = companions;
+            this.preparations = preparations;
             openingTableState = TableState();
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M13 departure risk canvas", 140).gameObject;
@@ -118,6 +131,12 @@ namespace Rpg.Runtime
                 panel, "M13 agree three bells", new Vector2(0f, -55f),
                 new Vector2(272f, 34f), 14, out agreeThreeBellsLabel);
             agreeThreeBellsButton.onClick.AddListener(HandleAgreeThreeBells);
+
+            // Shares the consent slot: the two are never shown together.
+            askNightPostsButton = RpgUiTheme.CreateButton(
+                panel, "M13 ask night posts", new Vector2(282f, -55f),
+                new Vector2(272f, 34f), 14, out askNightPostsLabel);
+            askNightPostsButton.onClick.AddListener(HandleAskNightPosts);
 
             acceptRiskConsentButton = RpgUiTheme.CreateButton(
                 panel, "M13 accept risk consent", new Vector2(282f, -55f),
@@ -161,7 +180,8 @@ namespace Rpg.Runtime
             // for the pager above the two repositioned choice rows.
             pager.ReserveNextControlFooter = true;
             pager.HoldChoices(completePrepButton, agreeThreeBellsButton,
-                acceptRiskConsentButton, routeAButton, routeBButton, routeCButton);
+                askNightPostsButton, acceptRiskConsentButton,
+                routeAButton, routeBButton, routeCButton);
 
             LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) /
                 Mathf.Max(1, Screen.height));
@@ -204,6 +224,7 @@ namespace Rpg.Runtime
             // actual departure buttons. It never moves when it becomes visible.
             PlaceAction(completePrepButton, completePrepLabel, 0, false);
             PlaceAction(agreeThreeBellsButton, agreeThreeBellsLabel, 1, false);
+            PlaceAction(askNightPostsButton, askNightPostsLabel, 2, false);
             PlaceAction(acceptRiskConsentButton, acceptRiskConsentLabel, 2, false);
             PlaceAction(routeAButton, routeALabel, 0, true);
             PlaceAction(routeBButton, routeBLabel, 1, true);
@@ -312,7 +333,7 @@ namespace Rpg.Runtime
             bool zh = RpgUiLocalization.Language == RpgUiLocalization.Chinese;
             Font font = RpgUiLocalization.ResolveUiTextFont();
             heading.font = summary.font = completePrepLabel.font = agreeThreeBellsLabel.font =
-                acceptRiskConsentLabel.font = routeALabel.font = routeBLabel.font =
+                askNightPostsLabel.font = acceptRiskConsentLabel.font = routeALabel.font = routeBLabel.font =
                 routeCLabel.font = font;
 
             heading.text = Copy("m13.departure_risk.heading", zh);
@@ -320,14 +341,16 @@ namespace Rpg.Runtime
             // What the chart table shows tonight, told by the people at it.
             string riskLine;
             if (session.SafetyPreparationComplete)
-                riskLine = Copy("m13.departure_risk.chart.lamp_oil", zh) +
-                    Copy("m13.departure_risk.risk.prepared", zh);
+                riskLine = PreparationItems(zh) + Copy("m13.departure_risk.chart.lamp_oil", zh) +
+                    PreparedExchange(zh) + Copy("m13.departure_risk.risk.prepared", zh);
             else if (!session.QiQueWarningGiven)
                 riskLine = Copy("m13.departure_risk.risk.unbacked", zh);
             else if (!session.ExplicitHighRiskConsent)
-                riskLine = RpgChoiceConsequences.Pick(
-                    Copy("m13.departure_risk.risk.warning.soft", zh),
-                    Copy("m13.departure_risk.risk.warning.explicit", zh));
+                riskLine = Copy("m13.departure_risk.risk.two_posts", zh) + "\n" +
+                    RpgChoiceConsequences.Pick(
+                        Copy("m13.departure_risk.risk.warning.soft", zh),
+                        Copy("m13.departure_risk.risk.warning.explicit", zh)) + "\n" +
+                    Copy("m13.departure_risk.risk.volunteer", zh);
             else
                 riskLine = RpgChoiceConsequences.Pick(
                     Copy("m13.departure_risk.risk.consented.soft", zh),
@@ -341,6 +364,7 @@ namespace Rpg.Runtime
 
             completePrepLabel.text = Copy("m13.departure_risk.action.verify_prep", zh);
             agreeThreeBellsLabel.text = Copy("m13.departure_risk.action.three_bells", zh);
+            askNightPostsLabel.text = Copy("m13.departure_risk.action.ask_posts", zh);
             acceptRiskConsentLabel.text = Copy("m13.departure_risk.action.consent", zh);
             routeALabel.text = Copy("m13.departure_risk.route.a", zh);
 
@@ -351,6 +375,13 @@ namespace Rpg.Runtime
 
             agreeThreeBellsButton.gameObject.SetActive(!session.IsDeparted);
             agreeThreeBellsButton.interactable = open && !session.ThreeBellReverseSignalAgreed;
+
+            // SCENE_SCRIPT_M13 二·独立确认: the warning comes first, and only
+            // then the separate consent. Asking commits to nothing.
+            bool showAsk = !session.IsDeparted && !session.SafetyPreparationComplete &&
+                !session.QiQueWarningGiven && onNightPostsAsked != null;
+            askNightPostsButton.gameObject.SetActive(showAsk);
+            askNightPostsButton.interactable = open && showAsk;
 
             bool showConsent = !session.IsDeparted &&
                 !session.SafetyPreparationComplete &&
@@ -411,6 +442,11 @@ namespace Rpg.Runtime
             }
             lines.Add(Copy("m13.departure_risk.scene.qi_que.roster", zh));
             lines.Add(Copy("m13.departure_risk.scene.qi_que.terms", zh));
+            if (companions.QiQueLoanCalledIn)
+            {
+                lines.Add(Copy("m13.departure_risk.scene.qi_que.loan_notice", zh));
+                lines.Add(Copy("m13.departure_risk.scene.qi_que.loan_answer", zh));
+            }
             lines.Add(Copy("m13.departure_risk.scene.qi_que.done", zh));
             if (companions.OulinPresent)
             {
@@ -442,6 +478,34 @@ namespace Rpg.Runtime
             lines.Add(Copy("m13.departure_risk.scene.a_yuan", zh));
             lines.Add(Copy("m13.departure_risk.scene.all_eyes", zh));
             return string.Join("\n", lines);
+        }
+
+        // SCENE_SCRIPT_M13 二: the six items, each as the player's earlier
+        // choices left it. Empty without records, or once read.
+        private string PreparationItems(bool zh)
+        {
+            if (!preparations.HasValue || preparationsRead ||
+                (openingTableState & 1) != 0)
+                return string.Empty;
+            var text = new System.Text.StringBuilder();
+            foreach (string key in preparations.Value.LineKeys)
+                text.Append(Copy(key, zh)).Append('\n');
+            return text.ToString();
+        }
+
+        // SCENE_SCRIPT_M13 二: with the six checked, the finger still stops on
+        // the rope and the gate, and the player answers for whoever holds
+        // them. Read with the items, once; the warning, if the player already
+        // asked for it, is not told a second time.
+        private string PreparedExchange(bool zh)
+        {
+            if (!preparations.HasValue || preparationsRead || (openingTableState & 1) != 0)
+                return string.Empty;
+            string answer = Copy("m13.departure_risk.risk.prepared_answer", zh) + "\n";
+            return "\n" + (session.QiQueWarningGiven
+                ? answer
+                : Copy("m13.departure_risk.risk.two_posts", zh) + "\n" +
+                  Copy("m13.departure_risk.risk.exchange", zh) + "\n" + answer);
         }
 
         // The table's state at a glance; any change means the player has
@@ -481,7 +545,17 @@ namespace Rpg.Runtime
             if (disposed || submitting || session.IsDeparted || IsDestroyedExternally()) return;
             if (!agreeThreeBellsButton.IsActive() || !agreeThreeBellsButton.IsInteractable()) return;
             answered = true;
+            preparationsRead = session.SafetyPreparationComplete;
             session.AgreeThreeBellReverseSignal();
+            Refresh();
+        }
+
+        private void HandleAskNightPosts()
+        {
+            if (disposed || submitting || session.IsDeparted || IsDestroyedExternally()) return;
+            if (!askNightPostsButton.IsActive() || !askNightPostsButton.IsInteractable()) return;
+            if (onNightPostsAsked != null && onNightPostsAsked())
+                answered = true;
             Refresh();
         }
 
@@ -540,6 +614,7 @@ namespace Rpg.Runtime
                 pager == null || pager.NextButton == null || nextLabel == null || heading == null ||
                 summary == null || completePrepButton == null || completePrepLabel == null ||
                 agreeThreeBellsButton == null || agreeThreeBellsLabel == null ||
+                askNightPostsButton == null || askNightPostsLabel == null ||
                 acceptRiskConsentButton == null || acceptRiskConsentLabel == null ||
                 routeAButton == null || routeALabel == null ||
                 routeBButton == null || routeBLabel == null ||
@@ -552,9 +627,11 @@ namespace Rpg.Runtime
             disposed = true;
             onDepartureRequested = null;
             onPreparationVerificationRequested = null;
+            onNightPostsAsked = null;
             RpgUiLocalization.Changed -= Refresh;
             if (completePrepButton != null) completePrepButton.onClick.RemoveAllListeners();
             if (agreeThreeBellsButton != null) agreeThreeBellsButton.onClick.RemoveAllListeners();
+            if (askNightPostsButton != null) askNightPostsButton.onClick.RemoveAllListeners();
             if (acceptRiskConsentButton != null) acceptRiskConsentButton.onClick.RemoveAllListeners();
             if (routeAButton != null) routeAButton.onClick.RemoveAllListeners();
             if (routeBButton != null) routeBButton.onClick.RemoveAllListeners();

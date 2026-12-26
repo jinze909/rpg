@@ -31,6 +31,7 @@ namespace Rpg.Runtime
         private static readonly Color PortraitRecallFill = new Color(0.09f, 0.27f, 0.29f, 1f);
         private readonly M12BridgeTruthSession session;
         private readonly Func<bool> m10HanExposedPublicly;
+        private readonly M10HanLedgerUse? hanLedgerUse;
         private Action<M12TruthDisclosure> onDisclosureSubmitted;
         private bool submitting;
         private bool disposed;
@@ -64,7 +65,8 @@ namespace Rpg.Runtime
             Transform parent,
             M12BridgeTruthSession session,
             Func<bool> m10HanExposedPublicly,
-            Action<M12TruthDisclosure> onDisclosureSubmitted)
+            Action<M12TruthDisclosure> onDisclosureSubmitted,
+            M10HanLedgerUse? hanLedgerUse = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -72,6 +74,7 @@ namespace Rpg.Runtime
                 throw new ArgumentNullException(nameof(m10HanExposedPublicly));
             this.onDisclosureSubmitted = onDisclosureSubmitted ??
                 throw new ArgumentNullException(nameof(onDisclosureSubmitted));
+            this.hanLedgerUse = hanLedgerUse;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M12 bridge truth canvas", 154).gameObject;
 
@@ -434,7 +437,10 @@ namespace Rpg.Runtime
                 case M12StatementFlags.HanAndYiLeiHeard:
                     return (m10HanExposedPublicly()
                             ? Copy("m12.bridge_truth.han.exposed", zh)
-                            : string.Empty) +
+                            // The concession traded for his draft in M10 has been kept.
+                            : hanLedgerUse == M10HanLedgerUse.TradeForConcessions
+                                ? Copy("m12.bridge_truth.han.kept_bargain", zh)
+                                : string.Empty) +
                         (Copy("m12.bridge_truth.han.statement", zh) +
                           (session.YiLeiPresentWithAuthority
                               ? Copy("m12.bridge_truth.han.statement_2", zh)
@@ -478,10 +484,10 @@ namespace Rpg.Runtime
             {
                 case M12JiangShenPresence.InPerson:
                     return Copy("m12.bridge_truth.jiang.in_person", zh) +
-                        stampedNote;
+                        stampedNote + OwedToJiangShen("m12.bridge_truth.jiang.owed_in_person", zh);
                 case M12JiangShenPresence.LetterDelivered:
                     return Copy("m12.bridge_truth.jiang.letter", zh) +
-                        stampedNote;
+                        stampedNote + OwedToJiangShen("m12.bridge_truth.jiang.owed_letter", zh);
                 default:
                     return Copy("m12.bridge_truth.jiang.account", zh) +
                         (session.MissingReturnRegistrationApproved
@@ -489,6 +495,11 @@ namespace Rpg.Runtime
                             : Copy("m12.bridge_truth.jiang.account_unstamped", zh));
             }
         }
+
+        // M10 替他保密: "you owe him a favour, and Aunt Jiang an explanation".
+        // This is the first time she can be given one.
+        private string OwedToJiangShen(string key, bool zh) =>
+            hanLedgerUse == M10HanLedgerUse.KeepConfidential ? Copy(key, zh) : string.Empty;
 
         private static string LinSuEcho(bool zh)
         {

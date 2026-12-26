@@ -14047,6 +14047,310 @@ MonoBehaviour:
     m_Key: map.name.mc_amb_echo_pump
     m_Metadata:
       m_Items: []
+  - m_Id: 7910221065952596
+    m_Key: m13.departure_risk.prep.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5776512346612380
+    m_Key: m13.departure_risk.prep.berths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8870585560891592
+    m_Key: m13.departure_risk.prep.berths_han_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5732445573591645
+    m_Key: m13.departure_risk.prep.contacts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5448219179200038
+    m_Key: m13.departure_risk.prep.contacts_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7354620093432002
+    m_Key: m13.departure_risk.prep.people
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5938627864715555
+    m_Key: m13.departure_risk.prep.people_ruiya_waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5443527373767467
+    m_Key: m13.departure_risk.prep.supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7902695756282830
+    m_Key: m13.departure_risk.prep.supply_gap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7985766311513803
+    m_Key: m13.departure_risk.prep.allies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5543732656214779
+    m_Key: m13.departure_risk.prep.allies_han_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5275752716234542
+    m_Key: m13.departure_risk.prep.allies_yi_lei_away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7852070482259025
+    m_Key: m13.departure_risk.prep.allies_neither
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6930251789032513
+    m_Key: m13.departure_risk.prep.account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7395109357991652
+    m_Key: m13.departure_risk.prep.account_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7748359925104884
+    m_Key: m13.departure_risk.prep.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8166663400787477
+    m_Key: m15.final_roll_call.rollcall.chen_yan_restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8558168920256319
+    m_Key: m15.final_roll_call.rollcall.chen_yan_new_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5895348097680522
+    m_Key: m13.departure_risk.action.ask_posts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6600314340513739
+    m_Key: m13.departure_risk.risk.two_posts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4979409825555750
+    m_Key: m13.departure_risk.risk.exchange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4802653509438703
+    m_Key: m13.departure_risk.risk.prepared_answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629591608990278
+    m_Key: m13.departure_risk.risk.volunteer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481149937567833
+    m_Key: m15.final_roll_call.stele.meng_hui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4577170556226116
+    m_Key: m15.quarry.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8231353675337382
+    m_Key: m15.quarry.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5130860168778266
+    m_Key: m15.quarry.order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7658493828486900
+    m_Key: m15.quarry.harbor_stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6376438438138337
+    m_Key: m15.quarry.accepted_long_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4721744213931614
+    m_Key: m15.quarry.accepted_short_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6482044051533234
+    m_Key: m15.quarry.go_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5625809810117349
+    m_Key: m15.names.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8570614173161771
+    m_Key: m15.names.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5252749829147532
+    m_Key: m15.names.ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481547567658469
+    m_Key: m15.names.not_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7244705698960462
+    m_Key: m15.names.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7396170733040336
+    m_Key: m15.names.first_man
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5639401700156406
+    m_Key: m15.names.chen_yan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032593304777767
+    m_Key: m15.names.ding_yue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7267891403372735
+    m_Key: m15.names.third_squad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8069299566387153
+    m_Key: m12.bridge_truth.han.kept_bargain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4573553303496957
+    m_Key: m12.bridge_truth.jiang.owed_in_person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5109691713977171
+    m_Key: m12.bridge_truth.jiang.owed_letter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8964480753345816
+    m_Key: m13.departure_risk.prep.berths_han_early
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7446327704293325
+    m_Key: m16.epilogue.afternoon.office_han_notice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8141071222085006
+    m_Key: m16.epilogue.afternoon.office_han_favour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8506705281818742
+    m_Key: m15.final_roll_call.harbor.warehouses_seized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7891164447435381
+    m_Key: m15.final_roll_call.harbor.warehouses_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8493416640050051
+    m_Key: m16.epilogue.afternoon.warehouses_seized
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4813886668647085
+    m_Key: m14.tower_fight.stairs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5394918518297508
+    m_Key: m14.tower_fight.choice.storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7837648591326949
+    m_Key: m14.tower_fight.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8504503169340291
+    m_Key: m14.tower_fight.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4558392703706503
+    m_Key: m14.tower_fight.unit.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7139402012090930
+    m_Key: m14.tower_fight.unit.boatman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7757312239190732
+    m_Key: m14.tower_fight.unit.lookout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7977966411521870
+    m_Key: m14.tower_fight.unit.lead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8476293270394026
+    m_Key: m14.tower_fight.unit.soldier_a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6125959180624434
+    m_Key: m14.tower_fight.unit.soldier_b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4934599622502822
+    m_Key: m14.tower_fight.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8552502608513822
+    m_Key: m14.tower_fight.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6234347780181405
+    m_Key: m14.tower_fight.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4717782104498382
+    m_Key: m14.tower_fight.relief
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7638943493288321
+    m_Key: m14.tower_fight.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4963266041797319
+    m_Key: m14.tower_fight.relieved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7004988411267239
+    m_Key: m15.final_roll_call.harbor.debt_harbor_supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7784008061434928
+    m_Key: m15.final_roll_call.harbor.debt_freight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7751679876169394
+    m_Key: m15.final_roll_call.harbor.debt_pump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475107758743984
+    m_Key: m15.final_roll_call.harbor.debt_pier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5068285415423373
+    m_Key: m15.final_roll_call.harbor.debt_fallback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4814954831219820
+    m_Key: m15.final_roll_call.harbor.debt_hired_boat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7806075478382666
+    m_Key: m13.departure_risk.scene.qi_que.loan_notice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5220895165809850
+    m_Key: m13.departure_risk.scene.qi_que.loan_answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5793266785774752
+    m_Key: m16.epilogue.afternoon.warehouse_paid_late
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8224824592777944
+    m_Key: m16.epilogue.afternoon.warehouse_loan_called_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7119946661991126
+    m_Key: s00.tutorial.learned.cover
+    m_Metadata:
+      m_Items: []
   - m_Id: 6763103997211230
     m_Key: m02.warehouse_fight.title
     m_Metadata:
@@ -14089,10 +14393,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5987550732943769
     m_Key: m02.warehouse_fight.cancel
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7119946661991126
-    m_Key: s00.tutorial.learned.cover
     m_Metadata:
       m_Items: []
   m_Metadata:

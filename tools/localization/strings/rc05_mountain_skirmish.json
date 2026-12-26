@@ -12,12 +12,12 @@
     "zh": "要打{0}：{1}"
   },
   "battle.skirmish.intent.rally": {
-    "en": "Shouts orders: next swing is the heavy one",
+    "en": "Shouts orders: heavy swing next",
     "zh": "喝令：下一拍蓄满"
   },
   "battle.skirmish.intent.screened": {
-    "en": " (screened: hits count half)",
-    "zh": "（有人挡着：打他减半）"
+    "en": " (hits halved)",
+    "zh": "（打他减半）"
   },
   "battle.skirmish.down.enemy": {
     "en": "Backed off",
@@ -192,7 +192,7 @@
     "zh": "你们三个都被逼到了路边。没有人伤得重，差役还横在你们和盐包之间。"
   },
   "rc05.skirmish.back_off": {
-    "en": "Step back and hear them out",
+    "en": "Step back and listen",
     "zh": "退一步，请他们把话说完"
   },
   "rc05.third_squad.title.standoff": {

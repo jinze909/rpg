@@ -449,7 +449,7 @@ namespace Rpg.Tests.Editor
                 Assert.That((WalkerCell(town) - steps).magnitude, Is.GreaterThan(20f));
                 Assert.That(midgame.CanOpenOptionalDockTruth(), Is.True,
                     "The dock truth stays open while the player is far from the quay.");
-                Assert.That(town.Walk.ObjectiveText, Does.StartWith("Jiang Shen's gate."));
+                Assert.That(town.Walk.ObjectiveText, Does.StartWith("Aunt Jiang's gate."));
 
                 Assert.That(town.Walk.TryArriveAtSpot(), Is.True);
                 Assert.That(town.Phase, Is.EqualTo(M08NightTownPhase.Card));
@@ -549,7 +549,7 @@ namespace Rpg.Tests.Editor
                 M08NightTownCardView card = town.ActiveCard;
                 Assert.That(card.BodyKey, Is.EqualTo(M08LinchaoNightTown.RestBodyKey));
                 Assert.That(card.HeadingKey, Is.EqualTo(M08LinchaoNightTown.RestTitleKey));
-                Assert.That(card.Heading.text, Is.EqualTo("Jiang Shen's · Daybreak"));
+                Assert.That(card.Heading.text, Is.EqualTo("Aunt Jiang's · Daybreak"));
                 Assert.That(card.Body.text, Is.EqualTo(
                     "The yard lamp goes out. You lie down to the sound of the tide and sleep until it is light."));
                 Assert.That(town.World.TimeOfDay, Is.EqualTo(LinchaoTimeOfDay.Night));
@@ -909,7 +909,7 @@ namespace Rpg.Tests.Editor
                     queue.Enqueue(next);
                 }
             }
-            Assert.That(seen.Contains(rest), Is.True, "Jiang Shen's gate is reachable.");
+            Assert.That(seen.Contains(rest), Is.True, "Aunt Jiang's gate is reachable.");
             Assert.That(seen.Contains(board), Is.True, "The notice board front is reachable.");
             Assert.That(steps4.Any(step => seen.Contains(steps + step)), Is.True,
                 "A cell beside Shen Li is reachable.");

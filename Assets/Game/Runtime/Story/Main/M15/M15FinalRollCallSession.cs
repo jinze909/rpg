@@ -97,6 +97,35 @@ namespace Rpg.Runtime
         /// </summary>
         public RC02Resolution? ShiLengResolution { get; }
 
+        /// <summary>
+        /// SCENE_SCRIPT_M15 一·主结局 (border_force_action): what the player did
+        /// once the bell tower had opened the pass. The dock shows the cost.
+        /// </summary>
+        public M14BorderForceAction BorderForce { get; }
+
+        /// <summary>
+        /// SCENE_SCRIPT_M15 一·安置账 (rescue_route_cost): what getting people
+        /// out of Red Salt was recorded as costing, read out under your name.
+        /// </summary>
+        public M07RouteCostFlags RouteCosts { get; }
+
+        /// <summary>
+        /// M11 without Shen Li: hired shipwrights got you out of Huilan for
+        /// extra pay, so that sum is yours in the ledger too.
+        /// </summary>
+        public bool HiredBoatPaid { get; }
+
+        /// <summary>True only when the saved M11 rescue was the hired boat.</summary>
+        public static bool ReadHiredBoatPaid(Func<string, int> getInt) =>
+            getInt != null && M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? m11) &&
+            m11.HasValue && m11.Value.UsedHigherCostFallback;
+
+        /// <summary>The saved M14 decision, NotRouteB without an established passage.</summary>
+        public static M14BorderForceAction ReadBorderForce(Func<string, int> getInt) =>
+            getInt != null && M14FinalPassageFacts.TryRead(getInt, out M14FinalPassageRecord? m14) && m14.HasValue
+                ? m14.Value.BorderForceAction
+                : M14BorderForceAction.NotRouteB;
+
         /// <summary>M10 published Han Qiao's draft or M12 published the bridge truth.</summary>
         public static bool ReadFalseReportPublic(Func<string, int> getInt)
         {
@@ -129,7 +158,10 @@ namespace Rpg.Runtime
             RC04Resolution? dingYueResolution = null,
             RC01ChenYanOutcome? chenYanOutcome = null,
             RC02Resolution? shiLengResolution = null,
-            bool taoJiAway = false)
+            bool taoJiAway = false,
+            M14BorderForceAction borderForce = M14BorderForceAction.NotRouteB,
+            M07RouteCostFlags routeCosts = M07RouteCostFlags.None,
+            bool hiredBoatPaid = false)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -160,6 +192,9 @@ namespace Rpg.Runtime
             ChenYanOutcome = chenYanOutcome;
             ShiLengResolution = shiLengResolution;
             TaoJiAway = taoJiAway && taoJiEarlierAnswers == 0;
+            BorderForce = borderForce;
+            RouteCosts = routeCosts;
+            HiredBoatPaid = hiredBoatPaid;
         }
 
         /// <summary>The settled RC-02 resolution, or null while the intake case is open.</summary>

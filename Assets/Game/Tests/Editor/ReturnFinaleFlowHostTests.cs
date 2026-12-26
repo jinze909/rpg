@@ -397,7 +397,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RecordM12(Func<string, int> read, Action<string, int> write, bool shenCame)
+        internal static void RecordM12(Func<string, int> read, Action<string, int> write, bool shenCame)
         {
             Assert.That(M12BridgeTruthFacts.TryRecord(new M12BridgeTruthRecord(
                 false, false, M12LuConfrontationReply.YouTookTheirRoad, shenCame,
@@ -657,6 +657,14 @@ namespace Rpg.Tests.Editor
             return read;
         }
 
+        // Goes ashore at Linchao and leaves the list of names for now.
+        internal static void ComeAshoreWithoutAsking(M06MineCampSceneHost story)
+        {
+            story.ActiveHomecomingCard.Choice(0).onClick.Invoke();
+            if (story.ActiveHomecomingCard?.BodyKey == M15SteleConsent.QuestionKey)
+                story.ActiveHomecomingCard.Choice(1).onClick.Invoke();
+        }
+
         internal static void SailOutOfTheYard(RpgStoryChoiceCardView card)
         {
             // One page per yard line, then the approach on the same card.
@@ -676,7 +684,7 @@ namespace Rpg.Tests.Editor
             Assert.That(card.BodyKey, Does.Not.StartWith(M14StraitArrival.XiaoqiNamesHimselfKey));
         }
 
-        private static void RecordM13RouteA(Func<string, int> read, Action<string, int> write)
+        internal static void RecordM13RouteA(Func<string, int> read, Action<string, int> write)
         {
             Assert.That(M13DepartureRiskFacts.TryRecordDeparture(new M13DepartureRecord(
                 M13ApproachRoute.RouteASupervisedCivilian, false, false, false, false), read, write), Is.True);
@@ -874,6 +882,10 @@ namespace Rpg.Tests.Editor
         private static void CheckNightPassage(M13ApproachRoute route)
         {
             bool tower = route == M13ApproachRoute.RouteBBellTowerAssault;
+            // No scene ORK assets to borrow, whatever ran before this test.
+            UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+                UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,
+                UnityEditor.SceneManagement.NewSceneMode.Single);
             var root = new GameObject("M14 night passage");
             var facts = new Dictionary<string, int>();
             SeedThroughM09(facts);
@@ -920,6 +932,21 @@ namespace Rpg.Tests.Editor
                 view.LayoutForViewportAspect(320f / 800f);
                 RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
                     $"m14-{name}-portrait-zh", 320, 800);
+
+                if (tower)
+                {
+                    // The stairs are fought for first. Without scene ORK assets
+                    // the fight steps aside and the night goes on as written.
+                    Assert.That(view.OffersTowerFight, Is.True);
+                    view.Pager.FinishAll();
+                    view.StormTowerButton.onClick.Invoke();
+                    Assert.That(m14.ActiveBellTowerFight, Is.Not.Null);
+                    Assert.That(m14.ActiveBellTowerFight.Runner.Phase, Is.EqualTo(RpgSkirmishPhase.Unavailable));
+                    m14.ActiveBellTowerFight.View.Commands[0].onClick.Invoke();
+                    Assert.That(m14.ActiveBellTowerFight, Is.Null);
+                    Assert.That(view.Panel.gameObject.activeInHierarchy, Is.True);
+                    Assert.That(facts, Is.EquivalentTo(before), "The fight records nothing.");
+                }
 
                 view.Pager.FinishAll();
                 var act = tower ? view.StopAtEscortButton : view.CompleteFogRelayButton;
@@ -1078,7 +1105,7 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        private static void RecordM14RouteA(Func<string, int> read, Action<string, int> write)
+        internal static void RecordM14RouteA(Func<string, int> read, Action<string, int> write)
         {
             Assert.That(M14FinalPassageFacts.TryRecord(new M14FinalPassageRecord(
                 M13ApproachRoute.RouteASupervisedCivilian, M14PassageOutcome.RouteASupervisedCivilianEstablished,
@@ -1161,7 +1188,7 @@ namespace Rpg.Tests.Editor
                         320, 800);
                 }
                 Assert.That(card.Choice(0).IsInteractable(), Is.True);
-                card.Choice(0).onClick.Invoke();
+                ComeAshoreWithoutAsking(resumed);
                 Assert.That(resumed.ActiveHomecomingCard, Is.Null);
                 var m15 = resumed.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM15Host;
                 var view = m15?.ActiveView;
@@ -1178,7 +1205,7 @@ namespace Rpg.Tests.Editor
                 view.PublicTrueNameButton.onClick.Invoke();
                 view.Pager.FinishAll();
                 Assert.That(view.CarveNamesSteleButton.IsInteractable(), Is.False,
-                    "Nothing records a returnee's consent, so no names can be carved.");
+                    "Nobody was asked, so no names can be carved.");
                 view.KeepOriginalSteleButton.onClick.Invoke();
                 Assert.That(m15.IsCompleted, Is.True);
                 resumed.Tick(0.016f);
@@ -1382,6 +1409,30 @@ namespace Rpg.Tests.Editor
             Assert.That(M16AfternoonArrival.ResolveClosingTone(Reader(standard)),
                 Is.EqualTo(M16RespectAgencyTone.NeutralMixedExperience),
                 "One recorded override is not yet a habit of deciding for others.");
+
+            foreach (var (liang, resolution, expected) in new[]
+            {
+                (M07LiangChoice.StayOnIsland, RC02Resolution.ExposeImpostor,
+                    M16RespectAgencyTone.NeutralMixedExperience),
+                (M07LiangChoice.ForcedToBoard, RC02Resolution.ExposeImpostor,
+                    M16RespectAgencyTone.DecidedForOthersOften),
+                (M07LiangChoice.ForcedToBoard, RC02Resolution.AdoptAsShiLeng,
+                    M16RespectAgencyTone.NeutralMixedExperience),
+                (M07LiangChoice.StayOnIsland, RC02Resolution.AdoptAsShiLeng,
+                    M16RespectAgencyTone.RespectedOthersChoices)
+            })
+            {
+                var facts = new Dictionary<string, int>();
+                SeedThroughM09(facts);
+                facts[M07ExtractionFacts.LiangChoiceKey] = (int)liang;
+                bool adopted = resolution == RC02Resolution.AdoptAsShiLeng;
+                Assert.That(RC02ZhengYuanFacts.TryRecord(new RC02ZhengYuanRecord(
+                    RC02IntakeChecks.All, true, resolution, adopted, adopted, false),
+                    Reader(facts), (key, value) => facts[key] = value), Is.True);
+                RecordM10AndM11(Reader(facts), (key, value) => facts[key] = value, true);
+                Assert.That(M16AfternoonArrival.ResolveClosingTone(Reader(facts)),
+                    Is.EqualTo(expected), $"{liang} / {resolution}");
+            }
         }
 
         [Test]

@@ -7,7 +7,7 @@ namespace Rpg.Runtime
     /// <summary>
     /// A short narration card over the M08 night town (M08LinchaoNightTown):
     /// the gate where the player stops while Shen Li still sits on the quay,
-    /// or turning in at Jiang Shen's until daybreak. A dark bottom panel with
+    /// or turning in at Aunt Jiang's until daybreak. A dark bottom panel with
     /// a thin border, an optional heading, the body and one Continue button,
     /// in the same reserved band as the other M08 panels so the town and the
     /// player stay visible above it. All copy comes from the saved string
