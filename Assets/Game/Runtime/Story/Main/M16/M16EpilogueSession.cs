@@ -35,6 +35,10 @@ namespace Rpg.Runtime
         public ST02BidMode? LanternLetterBidMode { get; }
         public RC02Resolution? BorrowedNameLetterResolution { get; }
         public RC05Resolution? ThirdSquadLetterResolution { get; }
+        /// <summary>M15: whether you answered to your true name in front of everyone.</summary>
+        public M15FinalIdentityResponse IdentityResponse { get; private set; }
+        /// <summary>M15: who read the roster out, and so who wrote beside your name.</summary>
+        public M15RollCallReader RollCallReader { get; private set; }
         /// <summary>
         /// M11: whether Hao Lie's squad, enlisted under Lu Jun, took people's
         /// tickets at Huilan. NotInPass without that saved night.
@@ -267,6 +271,8 @@ namespace Rpg.Runtime
             session = new M16EpilogueSession(eligible, chenYanOutcome, lanternBidMode, borrowedNameResolution,
                 thirdSquadResolution, m15.Value.SteleInscription, shenLiWillingToMeet, closingTone,
                 EvaluateTaoJiLeftWoodRack(getInt));
+            session.IdentityResponse = m15.Value.IdentityResponse;
+            session.RollCallReader = m15.Value.Reader;
             session.XiaoqiChoseHisName = !m15.Value.XiaoqiCalledByNumberSeventyTwo;
             session.CarriesQiQueCup = M04QiQueCupFacts.TryRead(getInt, out bool carryingCup) && carryingCup;
             session.QiQuePaidLate = M09QiQueLoan.PaidLate(getInt);

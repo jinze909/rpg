@@ -686,6 +686,22 @@ namespace Rpg.Runtime
             }
         }
 
+        // M15 二·最后一页: your own name, and how you answered to it.
+        private string OwnPageKey()
+        {
+            if (session.IdentityResponse != M15FinalIdentityResponse.PublicTrueName)
+                return "m16.epilogue.desk.own_page_private";
+            switch (session.RollCallReader)
+            {
+                case M15RollCallReader.HanQiao:
+                    return "m16.epilogue.desk.own_page_han";
+                case M15RollCallReader.AuntJiang:
+                    return "m16.epilogue.desk.own_page_jiang";
+                default:
+                    return "m16.epilogue.desk.own_page_self";
+            }
+        }
+
         private string FormatDeskBody(M16DeliveredLettersFlags nextLetter, bool zh)
         {
             bool anyLetters = session.EligibleLetters != M16DeliveredLettersFlags.None;
@@ -705,7 +721,8 @@ namespace Rpg.Runtime
                       (knowsLinSu ? Copy("m16.epilogue.desk.register_lin_su", zh) : string.Empty) +
                       (baiji ? Copy("m16.epilogue.desk.register_chairman_luo", zh) : string.Empty) +
                       (reef ? Copy("m16.epilogue.desk.register_fisherwoman", zh) : string.Empty) +
-                      Copy("m16.epilogue.desk.register_next_time", zh);
+                      Copy("m16.epilogue.desk.register_next_time", zh) +
+                      Copy(OwnPageKey(), zh);
                 return register + "\n" + tail;
             }
 
