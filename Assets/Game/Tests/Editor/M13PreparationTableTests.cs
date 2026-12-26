@@ -164,7 +164,7 @@ namespace Rpg.Tests.Editor
             return keys;
         }
 
-        private static Dictionary<string, int> Seed(M10HanLedgerUse ledger)
+        internal static Dictionary<string, int> Seed(M10HanLedgerUse ledger)
         {
             var facts = new Dictionary<string, int>();
             Func<string, int> read = Reader(facts);
