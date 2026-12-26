@@ -323,12 +323,16 @@ namespace Rpg.Tests.Editor
                 fight = new M02WarehouseFight(root.transform, outcomes.Add);
                 Assert.That(fight.IsAvailable, Is.True);
                 RpgSkirmishRunner runner = fight.Runner;
+                // Lambdas capture only locals made after Play Mode starts: a local
+                // declared before the domain reload (fight) lives in a closure that
+                // the reload drops, which threw a NullReferenceException here.
+                RpgSkirmishView view = fight.View;
                 yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Loading,
                     45, "the ORK party", runner);
                 yield return RC05MountainSkirmishTests.WaitFor(() => runner.Director.ChoosingAlly >= 0, 30,
                     "the first chooser", runner);
                 AssertOrkHolds(runner.Director, runner.Rules.Initial());
-                yield return RC05MountainSkirmishTests.WaitFor(() => fight.View.Commands[0].gameObject.activeSelf, 5,
+                yield return RC05MountainSkirmishTests.WaitFor(() => view.Commands[0].gameObject.activeSelf, 5,
                     "the first commands", runner);
                 CaptureFight(fight.View, "opening");
 
@@ -368,10 +372,14 @@ namespace Rpg.Tests.Editor
             {
                 fight = new M02WarehouseFight(root.transform, outcomes.Add);
                 RpgSkirmishRunner runner = fight.Runner;
+                // Lambdas capture only locals made after Play Mode starts: a local
+                // declared before the domain reload (fight) lives in a closure that
+                // the reload drops, which threw a NullReferenceException here.
+                RpgSkirmishView view = fight.View;
                 yield return FightThrough(fight, FirstInSight, viaUi: false);
                 Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Lost));
                 Assert.That(runner.Director.History.Count, Is.EqualTo(3));
-                yield return RC05MountainSkirmishTests.WaitFor(() => fight.View.Commands[1].gameObject.activeSelf, 5,
+                yield return RC05MountainSkirmishTests.WaitFor(() => view.Commands[1].gameObject.activeSelf, 5,
                     "the loss choices", runner);
                 CaptureFight(fight.View, "lost");
 
@@ -384,7 +392,7 @@ namespace Rpg.Tests.Editor
                     (rules, state, ally) => FirstInSight(rules, state)[ally], 10);
                 yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase == RpgSkirmishPhase.Lost, 20,
                     "the second loss", runner);
-                yield return RC05MountainSkirmishTests.WaitFor(() => fight.View.Commands[1].gameObject.activeSelf, 5,
+                yield return RC05MountainSkirmishTests.WaitFor(() => view.Commands[1].gameObject.activeSelf, 5,
                     "the loss choices", runner);
                 RC05MountainSkirmishTests.SubmitBattleButton(fight.View.Commands[1]); // let them go
                 Assert.That(fight.IsDisposed, Is.True);
