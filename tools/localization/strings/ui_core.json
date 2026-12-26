@@ -43,5 +43,7 @@
   "ui.campaign_map.return": {"en": "Return", "zh": "返回主线"},
   "ui.campaign_map.return.prompt": {"en": "Return  {0} / A", "zh": "返回主线  {0} / A"},
   "ui.campaign_map.return.missed_tonight": {"en": "Return (Miss Tonight's Show)", "zh": "返回主线（错过今晚的戏）"},
-  "ui.campaign_map.return.missed_tonight.prompt": {"en": "Return (Miss Tonight's Show)  {0} / A", "zh": "返回主线（错过今晚的戏）  {0} / A"}
+  "ui.campaign_map.return.missed_tonight.prompt": {"en": "Return (Miss Tonight's Show)  {0} / A", "zh": "返回主线（错过今晚的戏）  {0} / A"},
+  "ui.campaign_map.return.twice": {"en": "{1}  {0} / A twice", "zh": "{1}  连按两下 {0} / A"},
+  "ui.campaign_map.return.confirm": {"en": "Press {0} / A again: {1}", "zh": "再按一下 {0} / A：{1}"}
 }

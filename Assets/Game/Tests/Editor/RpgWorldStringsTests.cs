@@ -2319,6 +2319,8 @@ namespace Rpg.Tests.Editor
             "ui.campaign_map.return.prompt",
             "ui.campaign_map.return.missed_tonight",
             "ui.campaign_map.return.missed_tonight.prompt",
+            "ui.campaign_map.return.twice",
+            "ui.campaign_map.return.confirm",
             // tools/localization/strings/world_landmarks.json
             "world.landmark.sw.entry-shaft.title",
             "world.landmark.sw.old-wellhead.title",
