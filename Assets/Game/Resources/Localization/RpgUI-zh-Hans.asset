@@ -14458,6 +14458,10 @@ MonoBehaviour:
     m_Localized: "继续"
     m_Metadata:
       m_Items: []
+  - m_Id: 6653283300427375
+    m_Localized: "减速测水深（剩 {0} 次）"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
