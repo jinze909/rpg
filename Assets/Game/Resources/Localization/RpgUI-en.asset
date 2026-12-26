@@ -14414,6 +14414,18 @@ MonoBehaviour:
     m_Localized: "Go in to Qi Que"
     m_Metadata:
       m_Items: []
+  - m_Id: 8280600796575032
+    m_Localized: "Someone squeezes out from the back of the crowd with an oil-paper parcel, calling to be let through all the way to the front, and sets it on the stone steps. Inside is a salt-fried fish that Uncle Liang sent over by merchant ship. It's cold and badly burnt. One look and you know who cooked it.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5129511449828827
+    m_Localized: "Below that are the lines you added later: where he said he wanted to go.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8690762074697408
+    m_Localized: "At the corner of the table is an oil-paper parcel with a salt-fried fish in it, badly burnt. Uncle Liang sent it over by merchant ship."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
