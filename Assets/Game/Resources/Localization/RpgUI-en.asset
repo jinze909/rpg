@@ -14310,6 +14310,26 @@ MonoBehaviour:
     m_Localized: "With the wedges in, they come up the tower to help. Caught from both sides, the soldiers give up the stairs."
     m_Metadata:
       m_Items: []
+  - m_Id: 7004988411267239
+    m_Localized: "One line is read out under your name: Red Salt, the days in harbor waiting for clearance, berth fees and food."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7784008061434928
+    m_Localized: "One line is read out under your name: Red Salt, the cargo left behind to make room for people, and the freight that was never paid."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7751679876169394
+    m_Localized: "One line is read out under your name: Red Salt, the overhaul after the main pump was stopped, and wages for the relief shift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475107758743984
+    m_Localized: "One line is read out under your name: Red Salt, the pier that was wrecked, and the care of those hurt there that night."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5068285415423373
+    m_Localized: "After it comes one more: the plan fell through, the handover went in batches, and the boats made extra trips."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
