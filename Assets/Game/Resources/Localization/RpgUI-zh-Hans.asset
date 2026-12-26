@@ -14242,6 +14242,26 @@ MonoBehaviour:
     m_Localized: "码头另一头，有人在装木料，要运到沿岸的仓区去。那几间仓夺下来以后，一直修到现在。来问货价的船，比去年少。"
     m_Metadata:
       m_Items: []
+  - m_Id: 7004988411267239
+    m_Localized: "有一笔念的是你的名字：赤盐，等着放行的那几天，停港的钱和船上的口粮。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7784008061434928
+    m_Localized: "有一笔念的是你的名字：赤盐，给人腾地方少装的那批货，和赔掉的运费。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7751679876169394
+    m_Localized: "有一笔念的是你的名字：赤盐，主泵停过以后的检修，和轮班工人的工钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5475107758743984
+    m_Localized: "有一笔念的是你的名字：赤盐，打坏的栈桥，和那一夜在桥上受伤的人治伤的钱。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5068285415423373
+    m_Localized: "后面还跟着一笔：原来的办法走不通，改成分批移交，船多跑的那几趟。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

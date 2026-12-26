@@ -123,7 +123,8 @@ namespace Rpg.Runtime
                 M15FinalRollCallSession.ReadChenYanOutcome(getInt),
                 M15FinalRollCallSession.ReadShiLengResolution(getInt),
                 M15FinalRollCallSession.ReadTaoJiAway(getInt),
-                M15FinalRollCallSession.ReadBorderForce(getInt));
+                M15FinalRollCallSession.ReadBorderForce(getInt),
+                m07Record?.RouteCosts ?? M07RouteCostFlags.None);
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);
