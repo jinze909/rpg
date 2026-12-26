@@ -14051,7 +14051,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6383688510419334
-    m_Localized: "三个夜贼在撬祁雀的货箱。把领头的打退，另外两个就会跑；他身前还有人挡着时，打他只算一半。"
+    m_Localized: "三个夜贼在撬祁雀的货箱。把领头的打退，另外两个就会跑；他身前还有人挡着时，打他只算一半。你在桥头学会的「挡在前面」，这里能护住祁雀。"
     m_Metadata:
       m_Items: []
   - m_Id: 5699956282128508
@@ -14088,6 +14088,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5987550732943769
     m_Localized: "进货栈找祁雀"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7119946661991126
+    m_Localized: "学会「挡在前面」：能替身边的人挡下一击。"
     m_Metadata:
       m_Items: []
   references:

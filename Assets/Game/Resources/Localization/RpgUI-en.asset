@@ -14055,7 +14055,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6383688510419334
-    m_Localized: "Three night thieves are prying at Qi Que's crates. Drive off their lead and the other two run; while another thief stands in front of him, blows on him count half."
+    m_Localized: "Three night thieves are prying at Qi Que's crates. Drive off their lead and the other two run; while another thief stands in front of him, blows on him count half. Step in front, the move you learned on the bridge, works for Qi Que here."
     m_Metadata:
       m_Items: []
   - m_Id: 5699956282128508
@@ -14092,6 +14092,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5987550732943769
     m_Localized: "Go in to Qi Que"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7119946661991126
+    m_Localized: "New move: Step in front. Take a blow aimed at someone beside you."
     m_Metadata:
       m_Items: []
   references:

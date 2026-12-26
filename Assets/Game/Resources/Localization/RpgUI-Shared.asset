@@ -14091,6 +14091,10 @@ MonoBehaviour:
     m_Key: m02.warehouse_fight.cancel
     m_Metadata:
       m_Items: []
+  - m_Id: 7119946661991126
+    m_Key: s00.tutorial.learned.cover
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

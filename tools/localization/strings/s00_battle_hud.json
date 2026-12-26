@@ -18,6 +18,7 @@
   "s00.tutorial.hint.fallback.open": {"en": "Someone is off balance. Strike now.", "zh": "有人失衡了，你趁现在打。"},
   "s00.tutorial.hint.fallback.thrust": {"en": "A spear is aimed at you. Raise your shield!", "zh": "矛尖对准了你，举盾！"},
   "s00.tutorial.hint.fallback.quiet": {"en": "No one is striking. Get a hit in.", "zh": "没人出手，你先打一下。"},
+  "s00.tutorial.learned.cover": {"en": "New move: Step in front. Take a blow aimed at someone beside you.", "zh": "学会「挡在前面」：能替身边的人挡下一击。"},
   "s00.tutorial.shout.shen_li_t4": {"en": "Shen Li: Hold the cable down. Don't let go!", "zh": "沈砾：按住缆，别松手！"},
   "s00.tutorial.intent.advance": {"en": "Advance", "zh": "逼近"},
   "s00.tutorial.intent.thrust": {"en": "Thrust {0}", "zh": "刺 {0}"},

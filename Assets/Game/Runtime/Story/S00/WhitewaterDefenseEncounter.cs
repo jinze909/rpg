@@ -43,6 +43,8 @@ namespace Rpg.Runtime
         private const string PlayerCopyInactiveChinese = "桥头防守尚未开始。重新整队，再试一次。";
         private const string PlayerCopyDefeatEnglish = "The spearmen still hold the span. Regroup and try again.";
         private const string PlayerCopyDefeatChinese = "持矛的人仍占着桥面。重新整队，再试一次。";
+        /// <summary>Shown under the victory line: the move learned on the bridge (FUN-001).</summary>
+        public const string LearnedCoverKey = "s00.tutorial.learned.cover";
         private const string PlayerCopyVictoryEnglish = "The bridgehead is held. Shen Li is still by the strained cable.";
         private const string PlayerCopyVictoryChinese = "桥头守住了。沈砾还守在绷紧的缆索旁。";
 
@@ -974,6 +976,9 @@ namespace Rpg.Runtime
             SetReadout(PlayerCopyVictoryEnglish,
                 PlayerCopyVictoryChinese);
             HideCommands();
+            // The bridgehead's reward: the move M02's warehouse fight uses.
+            if (shout != null)
+                shout.text = RpgUiLocalization.Get(LearnedCoverKey);
             retryButton.gameObject.SetActive(false);
             continueButton.interactable = false;
             continueButton.gameObject.SetActive(true);
@@ -1821,6 +1826,8 @@ namespace Rpg.Runtime
                 if (BattleInProgress && active)
                     RefreshReadout();
             }
+            if (shout != null && victoryPresented)
+                shout.text = RpgUiLocalization.Get(LearnedCoverKey);
             foreach (DamagePopup popup in popups)
             {
                 if (popup.Label == null)
