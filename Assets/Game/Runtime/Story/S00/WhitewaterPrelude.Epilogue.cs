@@ -18,8 +18,10 @@ namespace Rpg.Runtime
             if (skipCompletedReplayLabel != null)
                 skipCompletedReplayLabel.text = Copy("s00.skip_replay");
             // The corner pair changes language together, never half and half.
+            // After the third bell the same corner button goes on to the
+            // memorial square; "Back to entry" there read like quitting.
             if (exitLabel != null)
-                exitLabel.text = Copy("s00.button.back_to_entry");
+                exitLabel.text = Copy(phase == 18 ? "s00.button.epilogue_continue" : "s00.button.back_to_entry");
         }
 
         private static bool HasEarnedThirdBell()
@@ -114,9 +116,10 @@ namespace Rpg.Runtime
             phase = 18;
             CreateResponsiveEpilogueCard(canvasRoot,
                 Copy("s00.epilogue.card"));
-            // M00 is still a separate playable story task. Reuse the real
-            // exit control rather than claiming a scene that does not exist.
+            // The real exit control carries the player on: from the title
+            // the earned third bell opens the memorial square (M00).
             exit.transform.SetAsLastSibling();
+            RefreshCompletedReplayLabel();
             RefreshEpilogueExitPosition();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(exit.gameObject);

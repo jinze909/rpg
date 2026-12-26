@@ -646,6 +646,9 @@ namespace Rpg.Tests.Editor
                 var exit = FindButton(stage, "S00 return to Bootstrap");
                 Assert.That(exit.gameObject.activeInHierarchy, Is.True,
                     "The final title cannot trap players in an unimplemented M00.");
+                Assert.That(exit.GetComponentInChildren<Text>(true).text,
+                    Is.EqualTo(RpgUiLocalization.Get("s00.button.epilogue_continue")),
+                    "After the third bell the button goes on; it must not read Back to entry.");
                 Assert.That(exit.navigation.mode, Is.EqualTo(Navigation.Mode.None),
                     "The walking stick must never move focus onto Back to entry.");
 

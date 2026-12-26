@@ -14410,6 +14410,10 @@ MonoBehaviour:
     m_Localized: "进货栈找祁雀"
     m_Metadata:
       m_Items: []
+  - m_Id: 5671506252421810
+    m_Localized: "继续"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -14414,6 +14414,10 @@ MonoBehaviour:
     m_Localized: "Go in to Qi Que"
     m_Metadata:
       m_Items: []
+  - m_Id: 5671506252421810
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
