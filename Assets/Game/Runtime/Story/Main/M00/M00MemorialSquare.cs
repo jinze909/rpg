@@ -1041,6 +1041,10 @@ namespace Rpg.Runtime
         {
             phase = 4;
             narration.text = RpgUiLocalization.Get("m00.memorial.stage.stuck");
+            // The walk's "press interact" prompt no longer applies once the
+            // answers are up (it stayed over the choices on phones).
+            if (instructions != null)
+                instructions.text = "◆ " + RpgUiLocalization.Get("m00.memorial.objective.stage_choose");
             ShowStory(RpgUiLocalization.Get("m00.memorial.nameplate.xiaodou"), artManifest?.M00Xiaodou);
             SetChoices(XiaodouChoiceKeys, 3);
             var child = townWorld?.XiaodouStageActor;

@@ -420,6 +420,77 @@ namespace Rpg.Tests.Editor
             finally { RpgUiLocalization.SetLanguage(language); }
         }
 
+        [Test]
+        public void SmuggledSaltLeavesAGapInTheTaxBookAtTheContractTable()
+        {
+            string language = RpgUiLocalization.Language;
+            try
+            {
+                foreach (bool chinese in new[] { false, true })
+                foreach (float aspect in new[] { 16f / 9f, 320f / 800f, 320f / 568f })
+                {
+                    AssertTaxBook(chinese, aspect, RC05Resolution.ContinueSmuggling, true);
+                    AssertTaxBook(chinese, aspect, RC05Resolution.CivilianPardon, false);
+                    AssertTaxBook(chinese, aspect, RC05Resolution.EnlistUnderLuJun, false);
+                    AssertTaxBook(chinese, aspect, null, false);
+                }
+            }
+            finally { RpgUiLocalization.SetLanguage(language); }
+        }
+
+        private static void AssertTaxBook(bool chinese, float aspect, RC05Resolution? squad, bool untaxed)
+        {
+            string label = (chinese ? "zh " : "en ") + aspect.ToString("0.00") + " " + squad;
+            RpgUiLocalization.SetLanguage(chinese ? RpgUiLocalization.Chinese : RpgUiLocalization.English);
+            var values = SeedThroughM09();
+            if (squad.HasValue)
+                RecordRC05(values, squad.Value);
+            var root = new GameObject("M10 tax book " + label);
+            M10AssemblyHost host = null;
+            try
+            {
+                host = new M10AssemblyHost(root.transform, () => true, () => true, () => false,
+                    Reader(values), (k, v) => values[k] = v);
+                Assert.That(host.TryOpen(), Is.True, label);
+                M10AssemblyView view = host.ActiveView;
+                view.LayoutForViewportAspect(aspect);
+                view.ObserveNoticeButton.onClick.Invoke();
+                view.ReconcileRecordsButton.onClick.Invoke();
+                view.RetrieveArchiveCopyButton.onClick.Invoke();
+                view.TradeForConcessionsButton.onClick.Invoke();
+                Assert.That(view.Body.text.Contains(Text("m10.assembly.supply.rc05_untaxed", chinese)),
+                    Is.EqualTo(untaxed), label);
+                Assert.That(view.Body.text.Contains(Text("m10.assembly.supply.rc05_note", chinese)),
+                    Is.EqualTo(squad == RC05Resolution.CivilianPardon), label);
+
+                int width = aspect < 1f ? 320 : 960;
+                int height = aspect >= 1f ? 540 : aspect < 0.5f ? 800 : 568;
+                bool ended = false;
+                for (int page = 0; page < 40 && !ended; page++)
+                {
+                    // The canvas takes its real scale first; the page is then
+                    // laid out for it, as LateUpdate does in play.
+                    Canvas.ForceUpdateCanvases();
+                    view.Pager.RevealPage();
+                    Assert.That(view.Pager.PageText.preferredHeight,
+                        Is.LessThanOrEqualTo(view.Pager.PageText.rectTransform.rect.height + 1f),
+                        label + " page " + page);
+                    if (untaxed && view.Pager.PageText.text.Contains(chinese ? "税册" : "tax book"))
+                        RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                            $"m10-salt-tax-{(chinese ? "zh" : "en")}-{width}x{height}", width, height);
+                    ended = !view.Pager.HasMorePages;
+                    if (!ended)
+                        view.Pager.Continue();
+                }
+                Assert.That(ended, Is.True, label + ": the contract page never ended.");
+            }
+            finally
+            {
+                host?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         // The longest bodies: every case on the table, with either RC-01
         // registration and either witness-bench line.
         private static Dictionary<string, int> SeedAllOnTableAlternative()

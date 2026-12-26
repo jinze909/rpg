@@ -92,6 +92,20 @@ namespace Rpg.Runtime
             return rows;
         }
 
+        /// <summary>
+        /// Lan Ruo reached Linchao: the charter was amended, her row was on
+        /// the confirmed berth table, and that table left nobody without a
+        /// berth. A table that ran short does not say who stayed behind, and
+        /// one settled before RC-03 never had her row, so both read false.
+        /// </summary>
+        public static bool LanRuoCameOver(Func<string, int> read) =>
+            read != null &&
+            RC03BaijiMineFacts.TryRead(read, out RC03BaijiMineRecord? baiji) && baiji.HasValue &&
+            baiji.Value.Resolution == RC03Resolution.AmendCharterWithSuccessors &&
+            M09BerthTableFacts.TryRead(read, out M09BerthTableRecord? table) && table.HasValue &&
+            table.Value.PendingNames >= AuthoredBaseRows + LanRuoRows &&
+            table.Value.RemainingUnassigned == 0;
+
         private static bool HasVerifiedFirstBatch(Func<string, int> read)
         {
             return read != null &&

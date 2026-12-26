@@ -496,7 +496,7 @@ namespace Rpg.Runtime
                 string own = named
                     ? string.Format(Copy("m15.final_roll_call.rollcall.self.xiaoqi_named", zh), xiaoqi)
                     : Copy("m15.final_roll_call.rollcall.self.xiaoqi_number", zh);
-                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ChenYanRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh) + ShiLengRollCallLine(zh));
+                return string.Format(Copy("m15.final_roll_call.rollcall.self.body", zh), taoJi + own + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ChenYanRollCallLine(zh) + LanRuoRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh) + ShiLengRollCallLine(zh));
             }
 
             // Han Qiao and Aunt Jiang each keep their own lines, so English
@@ -505,7 +505,7 @@ namespace Rpg.Runtime
             string xiaoqiTurn = named
                 ? string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_named" : "m15.final_roll_call.rollcall.jiang.xiaoqi_named", zh), xiaoqi)
                 : Copy(han ? "m15.final_roll_call.rollcall.han.xiaoqi_number" : "m15.final_roll_call.rollcall.jiang.xiaoqi_number", zh);
-            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ChenYanRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh) + ShiLengRollCallLine(zh));
+            return string.Format(Copy(han ? "m15.final_roll_call.rollcall.han.body" : "m15.final_roll_call.rollcall.jiang.body", zh), taoJi + xiaoqiTurn + LiangRollCallLine(zh) + AyuanRollCallLine(zh) + ChenYanRollCallLine(zh) + LanRuoRollCallLine(zh) + DingYueRollCallLine(zh) + ThirdSquadRollCallLine(zh) + ShiLengRollCallLine(zh));
         }
 
         // RC-05: the third squad's line comes up on the roster. All twelve
@@ -606,6 +606,13 @@ namespace Rpg.Runtime
                     return string.Empty;
             }
         }
+
+        // SCENE_SCRIPT_M15 三: after Chen Yan. Read out only when she really
+        // crossed on the second batch, so she is there to answer.
+        private string LanRuoRollCallLine(bool zh) =>
+            session.LanRuoPresent
+                ? Copy("m15.final_roll_call.rollcall.lan_ruo", zh)
+                : string.Empty;
 
         // SCENE_SCRIPT_M15 三·石棱 (RC-02 六·M15): after the third squad. Only
         // when RC-02 adopted him under his own name does he answer, beside the

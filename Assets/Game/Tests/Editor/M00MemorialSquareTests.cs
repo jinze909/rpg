@@ -300,6 +300,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(memorial.Phase, Is.EqualTo(4));
                 Assert.That(StoryName(memorial), Does.Contain("Xiaodou"),
                     "At the stage the box turns to Xiaodou.");
+                Assert.That(memorial.CurrentInstructions, Does.Contain("Choose how to answer"),
+                    "With the answers up the prompt asks for one, not for another interact.");
                 Assert.That(emote.IsEmoteVisible, Is.True);
                 Assert.That(emote.CurrentKind, Is.EqualTo(CharacterEmoteKind.Sweatdrop));
                 var stageActor = memorial.TownWorld.XiaodouStageActor;

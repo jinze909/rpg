@@ -312,7 +312,11 @@ namespace Rpg.Runtime
                     heading.text = Copy("m10.assembly.title.supply_contract", zh);
                     string rc05Note = rc05NeedsSupplyContract()
                         ? Copy("m10.assembly.supply.rc05_note", zh)
-                        : string.Empty;
+                        // RC-05 let them keep smuggling: "Han Qiao's trade and
+                        // taxes suffer" is felt here. The contract terms stay.
+                        : (CurrentRosterEvidence() & M10RosterEvidence.RC05EmptyWitnessBench) != 0
+                            ? Copy("m10.assembly.supply.rc05_untaxed", zh)
+                            : string.Empty;
                     body.text = SupplyTable(Copy("m10.assembly.supply.body", zh),
                         extractionNight?.Invoke(), zh) + rc05Note;
                     ShowChoice(0, Copy("m10.assembly.choice.sign_contract", zh));
