@@ -125,7 +125,7 @@ namespace Rpg.Tests.Editor
             "m00.memorial.controls.fallback.confirm", "m00.memorial.objective.statue_near",
             "m00.memorial.objective.statue_far", "m00.memorial.objective.old_woman_near",
             "m00.memorial.objective.old_woman_far", "m00.memorial.objective.stage_near",
-            "m00.memorial.objective.stage_wait", "m00.memorial.objective.stage_far",
+            "m00.memorial.objective.stage_wait", "m00.memorial.objective.stage_far", "m00.memorial.objective.stage_choose",
             "m00.memorial.statue.inscription", "m00.memorial.statue.narration",
             "m00.memorial.nameplate.epitaph", "m00.memorial.stage.loud_line",
             "m00.memorial.old_woman.narration", "m00.memorial.nameplate.old_woman",

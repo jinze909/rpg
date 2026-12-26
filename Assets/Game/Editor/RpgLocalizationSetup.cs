@@ -356,6 +356,7 @@ namespace Rpg.Editor
             ("m00.memorial.objective.stage_near", "At the stage: press interact to respond to Xiaodou's forgotten line.", "已到高台旁：按互动键回应小豆忘掉的台词。"),
             ("m00.memorial.objective.stage_wait", "Wait a moment. Xiaodou is in the middle of her lines.", "稍等，台上的小豆正背着词。"),
             ("m00.memorial.objective.stage_far", "Approach the stage. Xiaodou is performing for the crowd.", "走近高台，小豆正在为人群表演。"),
+            ("m00.memorial.objective.stage_choose", "Xiaodou is waiting on the stage. Choose how to answer.", "台上的小豆在等。选一句回应她。"),
             ("m00.memorial.statue.inscription", "The stone is warm from the sun. It reads:\n\"The enemy burned the pontoon bridge. The Third Brigade held the bridgehead; all perished.\"\nName after name below. Yours is there, cut deep, its edges worn round by children's fingers.", "石头被太阳晒得温热。上面刻着：\n“敌军火攻浮桥，第三旅死守桥头，全员殉国。”\n下面一行行是名字。你的名字也在其中，刻得很深，边上被孩子的手指磨圆了。"),
             ("m00.memorial.statue.narration", "Beside the Third Brigade's stone stands a statue. The you in stone is taller than you, and cleaner: chin up, cloak carved as if into the wind.", "第三旅的石碑旁立着一尊雕像。石头上的你比你高，比你干净，下巴抬着，披风被雕成迎风的样子。"),
             ("m00.memorial.nameplate.epitaph", "The memorial · the epitaph", "纪念碑 · 碑文"),
