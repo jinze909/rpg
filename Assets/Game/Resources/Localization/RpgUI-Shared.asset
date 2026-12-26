@@ -13591,6 +13591,14 @@ MonoBehaviour:
     m_Key: rc02.jingwan.same_roof.registered
     m_Metadata:
       m_Items: []
+  - m_Id: 8166663400787477
+    m_Key: m15.final_roll_call.rollcall.chen_yan_restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8558168920256319
+    m_Key: m15.final_roll_call.rollcall.chen_yan_new_name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

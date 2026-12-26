@@ -13590,6 +13590,14 @@ MonoBehaviour:
     m_Localized: "郑沅用本名归了册，石棱以养子落户。伊蕾把他们的两张表分开放，各自盖了章。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8166663400787477
+    m_Localized: "下一个名字是陈砚。\n人群后面，一个男人答了一声。\n陈砚：“在。”\n名册上他那一行，“战死”两个字已经划掉了。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8558168920256319
+    m_Localized: "下一个名字，是陈砚批下来的新名字，念得很慢，一个字一个字地念。人群后面，一个男人答了一声。他看了一眼站在人群另一头的女人，女人也看了他一眼，谁都没有走近。\n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
