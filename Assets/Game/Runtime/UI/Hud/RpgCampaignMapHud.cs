@@ -40,6 +40,21 @@ namespace Rpg.Runtime
         public Button ReturnButton { get; }
         public Button InvestigateButton { get; }
 
+        /// <summary>Whether Interact away from a stop leaves the road. When it
+        /// does not, the Return label names no key, so it never promises a
+        /// press that does nothing.</summary>
+        internal bool InteractLeaves
+        {
+            get => interactLeaves;
+            set
+            {
+                if (interactLeaves == value) return;
+                interactLeaves = value;
+                Refresh();
+            }
+        }
+        private bool interactLeaves = true;
+
         internal RpgCampaignMapHud(Transform parent, Transform world,
             RpgLargeMapExplorerController walker, Action leave, RpgCampaignPlace where = null,
             string returnCopyPrefix = null)
@@ -176,7 +191,7 @@ namespace Rpg.Runtime
             investigateText.font = returnText.font;
             investigateText.text = string.IsNullOrEmpty(stopLabelKey) ? string.Empty
                 : $"{RpgUiLocalization.Get(stopLabelKey)}  {use} / A";
-            returnText.text = InvestigateButton.gameObject.activeSelf
+            returnText.text = InvestigateButton.gameObject.activeSelf || !interactLeaves
                 ? MapCopy(returnKey, zh)
                 : string.Format(MapCopy(returnPromptKey, zh), use);
         }
