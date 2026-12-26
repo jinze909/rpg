@@ -1823,7 +1823,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267785
-    m_Localized: "Dusk in West Lane. The eaves almost touch overhead, leaving a thin strip of red sky.\nAunt Jiang's house is at the far end. Coarse laundry turns slowly on the line; noodle soup with scallion and a little lard drifts from inside.\nYou stand at the door. You raise your hand, then lower it."
+    m_Localized: "Dusk in West Lane. Aunt Jiang's house is at the far end; noodle soup with scallion and a little lard drifts from inside.\nYou stand at the door. You raise your hand, then lower it."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267786
@@ -1831,7 +1831,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267787
-    m_Localized: "You knock three times. The rolling pin inside goes quiet.\nThe door opens. Aunt Jiang stands there, rolling pin still in hand, staring at your face for a long time.\nSlowly she bends and lays the rolling pin on the ground, gently, then goes inside and comes back with an iron box. She sets it on the stone table in the yard.\nXiaodou peeks out from behind the door, still in that too-long uniform, sleeves rolled three times.\nXiaodou: \"{0}\"\nAunt Jiang doesn't answer her. She wipes the lid with her apron and pushes the box toward you."
+    m_Localized: "You knock three times. The door opens. Aunt Jiang stands there, rolling pin still in hand, staring at your face for a long time.\nShe lays the rolling pin gently on the ground, goes inside and comes back with an iron box. She sets it on the stone table in the yard.\nXiaodou peeks out from behind the door, still in that too-long uniform.\nXiaodou: \"{0}\"\nAunt Jiang doesn't answer her. She pushes the box toward you."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267788
@@ -1839,7 +1839,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267789
-    m_Localized: "The lid is rusty and squeaks as it opens. Inside are twelve years of pension slips, one bundle per year, tied with hemp string. Beside them, a small cloth purse pinned under a note in crooked, careful handwriting: \"To pay back if the person comes home.\"\nYou count it. What's in the box is nowhere near twelve years of payments.\nAunt Jiang: \"Twelve years the pension came to me. I raised Xiaodou on it and sent her to school. I put a little aside every month... it's still far short.\"\nAunt Jiang: \"Even if you don't ask for it, the office clerks will. Come back to life on paper and the pension stops that month, and they'll want the twelve years back by law. Xiaodou's school fees stop next month.\"\nAunt Jiang: \"If you're in a hurry to sail and save someone, take the cash for passage. If you'd rather stay in Linchao with no name, I'll keep a bowl of noodles for you. Your call.\""
+    m_Localized: "The lid is rusty. Inside are twelve years of pension slips, one bundle per year. Beside them, a small cloth purse pinned under a note in crooked handwriting: \"To pay back if the person comes home.\"\nWhat's in the box is nowhere near twelve years of payments.\nAunt Jiang: \"The pension came to me. I raised Xiaodou on it and sent her to school. I put a little aside every month. It's still far short.\"\nAunt Jiang: \"Come back to life on paper and the pension stops that month, and they'll want the twelve years back by law. Xiaodou's school fees stop.\"\nAunt Jiang: \"If you need to sail and save someone, take the cash for passage. If you'd rather stay in Linchao with no name, I'll keep a bowl of noodles for you. Your call.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267790
@@ -1875,7 +1875,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267798
-    m_Localized: "You rest your hand on the lid. You don't open it, and you don't push it back.\nYou: \"Leave the box for now. Tomorrow I'll talk to Han Qiao about changing my record to 'missing, returned', and settle the pension slowly as back pay.\"\nAunt Jiang: \"Words on official paper don't change that easily. Go that way and you'll need something to bargain with Lord Han first.\"\nEven as she says it, she closes the lid gently and tucks the note further in so the wind won't take it.\nAunt Jiang: \"The noodles are going soggy. Eat before you go.\"\nYou eat a bowl in the yard. Xiaodou sits on the doorstep watching you eat, watching your left hand guard the rim of the bowl. She doesn't ask, and you don't explain."
+    m_Localized: "You rest your hand on the lid. You don't open it, and you don't push it back.\nYou: \"Leave the box for now. Tomorrow I'll ask Han Qiao about changing my record to 'missing, returned', and settle the pension slowly as back pay.\"\nAunt Jiang: \"Words on official paper don't change that easily. You'll need something to bargain with Lord Han first.\"\nEven so, she closes the lid gently.\nAunt Jiang: \"The noodles are going soggy. Eat before you go.\"\nXiaodou sits on the doorstep watching you eat, watching your left hand guard the rim of the bowl. She doesn't ask, and you don't explain."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267799
@@ -1895,15 +1895,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267803
-    m_Localized: "Night, in the warehouse south of the docks. Sacks and crates are stacked to the beams; the air smells of tung oil and salt fish. A lamp swings overhead and every shadow moves.\nQi Que sits on a crate, drinking tea from a crooked clay cup with a handle like an ear. She glances up at you and doesn't get up.\nQi Que: \"Your debt didn't die with you.\""
+    m_Localized: "Night, in the warehouse south of the docks. A lamp swings overhead and every shadow moves.\nQi Que sits on a crate, drinking tea from a crooked clay cup. She glances up at you and doesn't get up.\nQi Que: \"Your debt didn't die with you.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267804
-    m_Localized: "Qi Que sets down her cup and stops joking. She lets you tell the whole story of Shen Li left behind at Red Salt without a word, except that when you say \"split up and shipped off\", one finger taps her knee.\nShe opens her pastry box, picks out an osmanthus cake and hands it to you first.\nQi Que: \"Try the cake, it's fresh. As for the voyage, I've done the sums.\"\nYou've known her too long. When it's about money, or she's about to lie, she feeds you first. The surer she sounds about the sums, the less likely she's finished them.\nQi Que: \"I'm in. But fair warning: my hull still owes the shipyard for repairs, my crew want their wages, and I'm saving for a proper trading-house sign of my own. Friendship's friendship. My ship doesn't sail for free.\""
+    m_Localized: "You tell Qi Que about Shen Li left behind at Red Salt. She doesn't say a word, except that when you say \"split up and shipped off\", one finger taps her knee.\nShe opens her pastry box, picks out an osmanthus cake and hands it to you first.\nQi Que: \"Try the cake. As for the voyage, I've done the sums.\"\nYou've known her too long. When it's about money, or she's about to lie, she feeds you first.\nQi Que: \"I'm in. But my hull still owes the shipyard for repairs, my crew want their wages, and I'm saving for a trading-house sign of my own. My ship doesn't sail for free.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267805
-    m_Localized: "She hops off the crate and spreads the strait chart on the table, pinning one corner with her cup.\nQi Que: \"There are three ways to Red Salt right now. None of them is settled yet, so ask me about each. Turn any one down and there's another way, but you pay for it in room, secrecy, money or favors.\""
+    m_Localized: "She spreads the strait chart on the table, pinning one corner with her cup.\nQi Que: \"There are three ways to Red Salt right now, none settled yet. Ask me about each. Turn one down and there's another way, but you pay in room, secrecy, money or favors.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267806
@@ -2003,7 +2003,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267830
-    m_Localized: "Outside, a queue fills the corridor; thumbnail marks score the tide table on the wall.\nHan Qiao is at his abacus. Without getting up, he slides a ransom warrant from Jingwan across the desk.\nRus of the Red Salt mines is relabeling prisoners as bonded laborers, to split them up and ship them off before the inspection ship arrives.\nIn the margin, Yi Lei of Jingwan has noted that she can open a lawful landing window but cannot command private escorts.\nHan Qiao: \"Thirty people, four days of flour. That alone keeps me counting. There's one ship in the dock fit to sail, but the dock only takes papers this office has stamped.\"\nHan Qiao: \"I can't vouch for everyone. I can vouch for the first ship.\""
+    m_Localized: "A queue fills the corridor; thumbnail marks score the tide table on the wall.\nHan Qiao is at his abacus. Without getting up, he slides a ransom warrant from Jingwan across the desk.\nRus of the Red Salt mines is relabeling prisoners as bonded laborers, to split them up and ship them off before the inspection ship arrives. In the margin, Yi Lei of Jingwan has noted that she can open a lawful landing window but cannot command private escorts.\nHan Qiao: \"Thirty people, four days of flour. There's one ship in the dock fit to sail, but the dock only takes papers this office has stamped. I can't vouch for everyone. I can vouch for the first ship.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267831
@@ -2023,7 +2023,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267835
-    m_Localized: "\n\"What if I'd rather not go public with a dead man's name just yet?\"\nHan Qiao pushes the abacus aside and studies you a moment.\nHan Qiao: \"You can file a missing-return petition with me now. To sign it I need grounds: something I can annotate, or you checking a transfer list for me. Once it bears my seal, the dock will take it.\"\nHan Qiao: \"Half the names on that list, I can't match. Check them for me, check them right, and your petition gets easier.\""
+    m_Localized: "\n\"What if I'd rather not go public with a dead man's name just yet?\"\nHan Qiao pushes the abacus aside and studies you a moment.\nHan Qiao: \"You can file a missing-return petition with me now. To sign it I need grounds: something I can annotate, or you checking a transfer list for me. Half the names on it, I can't match. Check them right, and once it bears my seal, the dock will take it.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267836
@@ -2083,7 +2083,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267850
-    m_Localized: "You lay the copy of the battle report draft on his desk, open, the signature facing him. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit, as late compensation.\"\nHan Qiao looks down and sees his own name.\nHe doesn't pick the page up, and he doesn't push it away. The room is so quiet you can hear the tide climbing the stone steps outside, one step at a time.\nHe is silent a moment, longer than you expected.\nHan Qiao: \"...Very well.\""
+    m_Localized: "You lay the copy of the battle report draft on his desk, the signature facing him. \"Register me as missing-return. Aunt Jiang's twelve years of pension can be settled bit by bit, as late compensation.\"\nHan Qiao sees his own name. He doesn't pick the page up, and he doesn't push it away. The room is so quiet you can hear the tide climbing the stone steps.\nHan Qiao: \"...Very well.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267851
@@ -2127,7 +2127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267861
-    m_Localized: "The ferry warehouse sits right on the water, its timber walls black with damp.\nThe old bridge keeper sits on the step, a worn blanket over his knees, ropes soaking in an iron pail at his feet. That night he crossed the river with the retreat; when the water dropped he fished a length of the Whitewater cable out downstream, and he has kept it here ever since.\nOld keeper: \"It's all in there. Twelve years, and hardly anyone's come to look.\"\nThe hinge creaks. Dust turns slowly in the light. At the very back a thick cable lies coiled on a rack, like a sleeping snake."
+    m_Localized: "The ferry warehouse sits right on the water, its timber walls black with damp.\nThe old bridge keeper sits on the step. That night he crossed the river with the retreat; when the water dropped he fished a length of the Whitewater cable out downstream, and he has kept it here ever since.\nOld keeper (unlocking the door): \"It's all in there. Twelve years, and hardly anyone's come to look.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267862
@@ -2139,7 +2139,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267864
-    m_Localized: "You crouch and pull the cable end into the light. Hemp and wire are twisted together, the break facing you.\nThe cut is straight and unscorched; every strand ends at the same place. A heavy engineer's blade, by the look of it.\nYou remember someone crouched by a bollard, tossing you a cut-off end. Frayed or burned, a rope always breaks ragged. Only a blade leaves it flat.\nYour hand rests on the cable a while."
+    m_Localized: "You crouch and pull the cable end into the light. The cut is straight and unscorched; every strand ends at the same place. A heavy engineer's blade, by the look of it.\nYou remember someone crouched by a bollard, tossing you a cut-off end. Frayed or burned, a rope always breaks ragged. Only a blade leaves it flat."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267865
@@ -2147,11 +2147,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267866
-    m_Localized: "You ask him about the three bells that night.\nThe old man doesn't answer at once. He watches the water past the door, where an empty boat knocks softly against its post.\nOld keeper: \"Those bells weren't telling the hour. They were the engineers' signal. When the third bell fell, the blades came down at the bridgehead.\"\nOld keeper: \"That was no enemy fire. Somebody planned to cut that bridge.\"\nYou weren't counting. But your fingers tapped your knee three times."
+    m_Localized: "You ask him about the three bells that night.\nThe old man watches the water past the door a while before he answers.\nOld keeper: \"Those bells weren't telling the hour. They were the engineers' signal. When the third bell fell, the blades came down at the bridgehead. That was no enemy fire. Somebody planned to cut that bridge.\"\nYou weren't counting. But your fingers tapped your knee three times."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267867
-    m_Localized: "You work back through the years. The shelf for twelve years ago is the fullest, its pages curled from handling. Under a stack of pension rolls you find a copy of the Whitewater battle report draft.\n'Enemy fire took the pontoon bridge. The Third Brigade held the bridgehead and fell to the last man.' Word for word what is carved on the memorial. But the page has been scraped in places and written over.\nThe lower right corner bears Han Qiao's signature.\nYou fold the copy and tuck it inside your coat."
+    m_Localized: "The shelf for twelve years ago is the fullest. Under a stack of pension rolls you find a copy of the Whitewater battle report draft.\n'Enemy fire took the pontoon bridge. The Third Brigade held the bridgehead and fell to the last man.' Word for word what is carved on the memorial. But the page has been scraped in places and written over.\nThe lower right corner bears Han Qiao's signature. You fold the copy and tuck it inside your coat."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267868
@@ -14412,6 +14412,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5987550732943769
     m_Localized: "Go in to Qi Que"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8280600796575032
+    m_Localized: "Someone squeezes out from the back of the crowd with an oil-paper parcel, calling to be let through all the way to the front, and sets it on the stone steps. Inside is a salt-fried fish that Uncle Liang sent over by merchant ship. It's cold and badly burnt. One look and you know who cooked it.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5129511449828827
+    m_Localized: "Below that are the lines you added later: where he said he wanted to go.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8690762074697408
+    m_Localized: "At the corner of the table is an oil-paper parcel with a salt-fried fish in it, badly burnt. Uncle Liang sent it over by merchant ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6989945862067345
+    m_Localized: "\n\"That day on the dock at Huilan, you told me to leave the tickets. We stood where we were. We didn't take a single one.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7016766673294427
+    m_Localized: "\n\"That day on the dock at Huilan, you said you would stay out of it. So we took the tickets. I still remember whose.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8604278141015919
+    m_Localized: "\nThe last page has only one name on it: yours. Beside it is the word \"Here,\" in your own hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7888776383757938
+    m_Localized: "\nThe last page has only one name on it: yours. Beside it is the word \"Here,\" in Han Qiao's neat hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7604126127941849
+    m_Localized: "\nThe last page has only one name on it: yours. Beside it is the word \"Here,\" in Aunt Jiang's hand, one stroke at a time, the way Xiaodou taught her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4723261788273188
+    m_Localized: "\nThe last page has only one name on it: yours. It was never read out in the square. Beside it is the word \"Here,\" written very small."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8597415282046254
+    m_Localized: "{1}  {0} / A twice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8567397172638111
+    m_Localized: "Press {0} / A again: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5671506252421810
+    m_Localized: "Continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7129514374117231
+    m_Localized: "\nThe harbor office's tax book is open on the table too. The line for the Zhongling mountain road is blank: the Third Squad's salt paid no tax. Han Qiao's tax officer closes the book. The harbor office, he says, has that much less to put toward this contract."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7493589985340739
+    m_Localized: "Xiaodou is waiting on the stage. Choose how to answer."
     m_Metadata:
       m_Items: []
   references:

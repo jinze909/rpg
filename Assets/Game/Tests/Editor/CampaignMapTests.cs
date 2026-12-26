@@ -52,7 +52,8 @@ namespace Rpg.Tests.Editor
                 int Read(string key) => values.TryGetValue(key, out int value) ? value : 0;
                 void Write(string key, int value) => values[key] = value;
 
-                detour = ReturnWhiteReedDetour.TryOffer(root.transform, Read, Write, () => { });
+                bool wentOn = false;
+                detour = ReturnWhiteReedDetour.TryOffer(root.transform, Read, Write, () => wentOn = true);
                 Assert.That(detour, Is.Not.Null);
                 Assert.That(detour.Card, Is.Not.Null);
                 detour.Card.Choice(ReturnWhiteReedDetour.GoChoice).onClick.Invoke();
@@ -99,13 +100,24 @@ namespace Rpg.Tests.Editor
 
                 WalkUntil(map, new RpgMapInputFrame { Move = Vector2.down },
                     () => !hud.InvestigateButton.gameObject.activeSelf, 2.5f);
-                // Interact on this road never leaves it, so the label names
-                // no key: E / A here would be a promise that does nothing.
+                // One stray press must not leave this road (missing the show
+                // is final), but a keyboard or controller player still needs a
+                // way off it: two presses away from the stage door.
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(returnLabel.text, Is.EqualTo("返回主线（错过今晚的戏）"),
+                Assert.That(returnLabel.text, Does.StartWith("返回主线（错过今晚的戏）").And.Contain("连按两下"),
                     "The idle prompt keeps the one-night deadline visible.");
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
-                Assert.That(returnLabel.text, Is.EqualTo("Return (Miss Tonight's Show)"));
+                Assert.That(returnLabel.text, Does.StartWith("Return (Miss Tonight's Show)").And.EndWith("/ A twice"));
+
+                var press = new RpgMapInputFrame { InteractPressed = true };
+                map.ProcessInputFrame(press, 1f / 30f);
+                Assert.That(wentOn, Is.False, "One press only arms Return.");
+                Assert.That(detour.Map, Is.Not.Null);
+                Assert.That(returnLabel.text, Does.StartWith("Press ").And.Contain("again"));
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                Assert.That(returnLabel.text, Does.StartWith("再按一下"));
+                map.ProcessInputFrame(press, 1f / 30f);
+                Assert.That(wentOn, Is.True, "The second press goes on to Lu Jun, missing the show.");
             }
             finally
             {

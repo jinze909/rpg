@@ -573,11 +573,13 @@ namespace Rpg.Runtime
                     return FormatWarehouseBody(zh);
 
                 case M16WalkStops.OulinDinnerTableStop:
-                    // SCENE_SCRIPT_M16 一·欧林家的饭桌. Liang's fried fish is left
-                    // out: no save records that it was sent or arrived.
+                    // SCENE_SCRIPT_M16 一·欧林家的饭桌.
                     return Copy("m16.epilogue.afternoon.east_lane_oulin", zh) + "\n" +
                         (session.RuiyaAtOulinsTable
                             ? Copy("m16.epilogue.afternoon.east_lane_ruiya", zh) + "\n"
+                            : string.Empty) +
+                        (session.LiangFishOnTheTable
+                            ? Copy("m16.epilogue.afternoon.east_lane_liang_fish", zh) + "\n"
                             : string.Empty) +
                         Copy("m16.epilogue.afternoon.east_lane_sit_down", zh);
 
@@ -684,6 +686,22 @@ namespace Rpg.Runtime
             }
         }
 
+        // M15 二·最后一页: your own name, and how you answered to it.
+        private string OwnPageKey()
+        {
+            if (session.IdentityResponse != M15FinalIdentityResponse.PublicTrueName)
+                return "m16.epilogue.desk.own_page_private";
+            switch (session.RollCallReader)
+            {
+                case M15RollCallReader.HanQiao:
+                    return "m16.epilogue.desk.own_page_han";
+                case M15RollCallReader.AuntJiang:
+                    return "m16.epilogue.desk.own_page_jiang";
+                default:
+                    return "m16.epilogue.desk.own_page_self";
+            }
+        }
+
         private string FormatDeskBody(M16DeliveredLettersFlags nextLetter, bool zh)
         {
             bool anyLetters = session.EligibleLetters != M16DeliveredLettersFlags.None;
@@ -703,7 +721,8 @@ namespace Rpg.Runtime
                       (knowsLinSu ? Copy("m16.epilogue.desk.register_lin_su", zh) : string.Empty) +
                       (baiji ? Copy("m16.epilogue.desk.register_chairman_luo", zh) : string.Empty) +
                       (reef ? Copy("m16.epilogue.desk.register_fisherwoman", zh) : string.Empty) +
-                      Copy("m16.epilogue.desk.register_next_time", zh);
+                      Copy("m16.epilogue.desk.register_next_time", zh) +
+                      Copy(OwnPageKey(), zh);
                 return register + "\n" + tail;
             }
 
@@ -810,6 +829,21 @@ namespace Rpg.Runtime
             return letter;
         }
 
+        // M11: what you said to Hao Lie at the ticket table comes back in his
+        // letter. Without a saved night at Huilan he writes nothing about it.
+        private string HaoLieTicketsLine(bool zh)
+        {
+            switch (session.ThirdSquadAtHuilan)
+            {
+                case M11ThirdSquadConscriptionStance.RefusedForcedConscription:
+                    return Copy("m16.epilogue.letter.third_squad_left_tickets", zh);
+                case M11ThirdSquadConscriptionStance.ParticipatedInEnforcement:
+                    return Copy("m16.epilogue.letter.third_squad_took_tickets", zh);
+                default:
+                    return string.Empty;
+            }
+        }
+
         private string FormatDeliveredLetterBody(M16DeliveredLettersFlags letter, bool zh)
         {
             switch (letter)
@@ -851,7 +885,7 @@ namespace Rpg.Runtime
                         case RC05Resolution.CivilianPardon:
                             return Copy("m16.epilogue.letter.third_squad_pardon", zh);
                         case RC05Resolution.EnlistUnderLuJun:
-                            return Copy("m16.epilogue.letter.third_squad_hao_lie", zh);
+                            return Copy("m16.epilogue.letter.third_squad_hao_lie", zh) + HaoLieTicketsLine(zh);
                         case RC05Resolution.ContinueSmuggling:
                             return Copy("m16.epilogue.letter.third_squad_mountains", zh);
                         default:

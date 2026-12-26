@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using GamingIsLove.Makinom;
 using GamingIsLove.ORKFramework;
 using NUnit.Framework;
@@ -272,6 +273,36 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        private static UnityEngine.UI.Text[] Popups(RpgSkirmishView view) =>
+            view.Arena.GetComponentsInChildren<UnityEngine.UI.Text>().Where(t => t.gameObject.name == "Skirmish popup").ToArray();
+
+        [Test]
+        public void TheWarehouseIsDrawnFromTheTownArtNotPlainBlocks()
+        {
+            RpgStageAtlas town = RpgStageAtlas.Load(RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
+            try
+            {
+                Assert.That(town, Is.Not.Null);
+                RpgSkirmishArena arena = M02WarehouseFight.CreateArena(RpgPixelArtManifest.LoadDefault(), town);
+                Assert.That(arena.BackWall, Is.Not.Null, "the warehouse front");
+                Assert.That(arena.GroundTile, Is.Not.Null, "the plank floor");
+                Assert.That(arena.Overhead, Is.Not.Null, "the lanterns");
+                Assert.That(arena.PropSprites, Has.All.Not.Null, "barrel and sacks");
+                Assert.That(arena.Sheltered, Has.Length.EqualTo(1).And.All.Not.Null, "Qi Que's marked crates");
+                Assert.That(arena.Cover, Is.Not.Null);
+                Assert.That(arena.Goal, Is.Not.Null, "the lane's lantern pole");
+                Assert.That(arena.EnemySprites, Has.All.Not.Null);
+                Assert.That(arena.EnemySprites[Lead], Is.Not.SameAs(arena.EnemySprites[A]), "The lead looks unlike his two hands.");
+                Assert.That(arena.EnemySprites[A], Is.Not.SameAs(arena.EnemySprites[B]));
+                Assert.That(arena.EnemySprites, Has.None.SameAs(RpgPixelArtManifest.LoadDefault().BridgeGuardIdle),
+                    "Night thieves are not armoured spearmen.");
+            }
+            finally
+            {
+                town?.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForFrameworks()
         {
             Assert.That(EditorApplication.isPlaying, Is.True, "Enter Play Mode from the test method itself.");
@@ -336,7 +367,38 @@ namespace Rpg.Tests.Editor
                     "the first commands", runner);
                 CaptureFight(fight.View, "opening");
 
-                yield return FightThrough(fight, ClearFirst, viaUi: true);
+                // The first round lands where you can see it: the thief you hit
+                // flashes and the damage floats up from him (presentation only).
+                string language = RpgUiLocalization.Language;
+                RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                view.LayoutForViewportAspect(16f / 9f);
+                yield return RC05MountainSkirmishTests.Fight(runner,
+                    (rules, state, ally) => ClearFirst(rules, state)[ally], 1, view);
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Director.History.Count == 1, 10,
+                    "the first round", runner);
+                yield return null;
+                yield return null;
+                UnityEngine.UI.Text[] popups = Popups(view);
+                Assert.That(popups.Select(p => p.text), Does.Contain("-4"), "Your strike on the first thief floats up.");
+                Assert.That(view.ArenaFighters[2 + A].GetComponent<UnityEngine.UI.Image>().color.g, Is.LessThan(0.99f),
+                    "The thief you hit flashes.");
+                RpgFrameCapture.CaptureOverlayCanvasAt(view.Panel.GetComponentInParent<Canvas>(),
+                    "m02-warehouse-fight-hit-zh-16x9", 960, 540);
+                RpgUiLocalization.SetLanguage(language);
+                float settle = Time.realtimeSinceStartup + RpgSkirmishFeedback.PopupSeconds + 0.3f;
+                while (Time.realtimeSinceStartup < settle)
+                    yield return null;
+                Assert.That(Popups(view), Is.Empty, "The numbers fade and go.");
+                foreach (RectTransform fighter in view.ArenaFighters)
+                {
+                    Color c = fighter.GetComponent<UnityEngine.UI.Image>().color;
+                    Assert.That(c.r == 1f && c.g == 1f && c.b == 1f, Is.True, fighter.name + " is back to its own colours.");
+                }
+
+                yield return RC05MountainSkirmishTests.Fight(runner,
+                    (rules, state, ally) => ClearFirst(rules, state)[ally], 10, view);
+                yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase != RpgSkirmishPhase.Fighting, 20,
+                    "ORK to end the fight", runner);
                 Assert.That(runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won));
                 Assert.That(runner.Director.History.Count, Is.EqualTo(5));
                 AssertOrkHolds(runner.Director, runner.Director.State);

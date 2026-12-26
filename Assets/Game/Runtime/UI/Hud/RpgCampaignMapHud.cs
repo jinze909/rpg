@@ -55,6 +55,26 @@ namespace Rpg.Runtime
         }
         private bool interactLeaves = true;
 
+        /// <summary>
+        /// On a road that one Interact must not leave (missing the show is
+        /// final), the first press away from a stop arms Return and the
+        /// second leaves. Without this a keyboard or controller player had no
+        /// way off the road but the mouse.
+        /// </summary>
+        internal bool ReturnArmed
+        {
+            get => returnArmed;
+            set
+            {
+                if (value) ReturnArmedAt = Time.unscaledTime;
+                if (returnArmed == value) return;
+                returnArmed = value;
+                Refresh();
+            }
+        }
+        private bool returnArmed;
+        internal float ReturnArmedAt { get; private set; }
+
         internal RpgCampaignMapHud(Transform parent, Transform world,
             RpgLargeMapExplorerController walker, Action leave, RpgCampaignPlace where = null,
             string returnCopyPrefix = null)
@@ -191,9 +211,14 @@ namespace Rpg.Runtime
             investigateText.font = returnText.font;
             investigateText.text = string.IsNullOrEmpty(stopLabelKey) ? string.Empty
                 : $"{RpgUiLocalization.Get(stopLabelKey)}  {use} / A";
-            returnText.text = InvestigateButton.gameObject.activeSelf || !interactLeaves
-                ? MapCopy(returnKey, zh)
-                : string.Format(MapCopy(returnPromptKey, zh), use);
+            if (InvestigateButton.gameObject.activeSelf)
+                returnText.text = MapCopy(returnKey, zh);
+            else if (interactLeaves)
+                returnText.text = string.Format(MapCopy(returnPromptKey, zh), use);
+            else
+                returnText.text = string.Format(MapCopy(returnArmed
+                    ? "ui.campaign_map.return.confirm" : "ui.campaign_map.return.twice", zh),
+                    use, MapCopy(returnKey, zh));
         }
 
         private static string MapCopy(string key, bool zh) =>

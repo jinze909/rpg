@@ -640,11 +640,19 @@ namespace Rpg.Runtime
             switch (session.LiangChoice)
             {
                 case M07LiangChoice.StayOnIsland:
-                    return Copy("m15.final_roll_call.rollcall.liang_stays", zh);
+                    return Copy("m15.final_roll_call.rollcall.liang_stays", zh) +
+                        (session.LiangFishArrived
+                            ? Copy("m15.final_roll_call.rollcall.liang_fish", zh)
+                            : string.Empty);
                 case M07LiangChoice.PersuadedToLeave:
                     return Copy("m15.final_roll_call.rollcall.liang_here", zh);
                 case M07LiangChoice.ForcedToBoard:
-                    return Copy("m15.final_roll_call.rollcall.liang_forced", zh);
+                    // Forced aboard with Shen Li still here means you went
+                    // back and asked him in M08; that page is in the book too.
+                    return Copy("m15.final_roll_call.rollcall.liang_forced", zh) +
+                        (session.ShenLiAtTheFire
+                            ? Copy("m15.final_roll_call.rollcall.liang_asked_later", zh)
+                            : string.Empty);
                 default:
                     return string.Empty;
             }
