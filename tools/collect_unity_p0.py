@@ -520,6 +520,10 @@ ADDITIONAL_UNITY_TESTS = {
         "AControllerPlayerGetsFromTheTitleThroughWhitewaterToTheMemorial":
             "Rpg.Tests.Editor.PlaythroughS00AutopilotTests.AControllerPlayerGetsFromTheTitleThroughWhitewaterToTheMemorial",
     },
+    "Assets/Game/Tests/Editor/RpgDialoguePagerFocusTests.cs": {
+        "PagesWaitingTakeFocusBackFromAHiddenChoice":
+            "Rpg.Tests.Editor.RpgDialoguePagerFocusTests.PagesWaitingTakeFocusBackFromAHiddenChoice",
+    },
     "Assets/Game/Tests/Editor/M00MemorialSquareTests.cs": {
         "MemorialOpeningIsChainedOnlyAfterTheEarnedThirdBell":
             "Rpg.Tests.Editor.M00MemorialSquareTests.MemorialOpeningIsChainedOnlyAfterTheEarnedThirdBell",
