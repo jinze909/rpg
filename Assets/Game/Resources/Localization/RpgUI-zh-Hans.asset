@@ -14362,6 +14362,54 @@ MonoBehaviour:
     m_Localized: "你想着港务署那份战报底稿：几处刮过纸又重写，右下角署名是韩峤。"
     m_Metadata:
       m_Items: []
+  - m_Id: 7119946661991126
+    m_Localized: "学会「挡在前面」：能替身边的人挡下一击。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6763103997211230
+    m_Localized: "祁雀的货栈"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6383688510419334
+    m_Localized: "三个夜贼在撬祁雀的货箱。把领头的打退，另外两个就会跑；他身前还有人挡着时，打他只算一半。你在桥头学会的「挡在前面」，这里能护住祁雀。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5699956282128508
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5055573289450930
+    m_Localized: "祁雀"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8092603131737943
+    m_Localized: "夜贼（领头）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8675857630869776
+    m_Localized: "夜贼甲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7202105062736059
+    m_Localized: "夜贼乙"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6006959690327278
+    m_Localized: "领头的夜贼退出门去，另外两个翻过后墙跑了。祁雀把门闩插上，手还在抖。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7155476813334640
+    m_Localized: "你们被逼到货箱后面。夜贼还堵在门口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8759413748239904
+    m_Localized: "让他们走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5987550732943769
+    m_Localized: "进货栈找祁雀"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
