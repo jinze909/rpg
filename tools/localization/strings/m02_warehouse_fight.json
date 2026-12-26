@@ -1,0 +1,46 @@
+{
+  "m02.warehouse_fight.title": {
+    "en": "Qi Que's Warehouse",
+    "zh": "祁雀的货栈"
+  },
+  "m02.warehouse_fight.objective": {
+    "en": "Three night thieves are prying at Qi Que's crates. Drive off their lead and the other two run; while another thief stands in front of him, blows on him count half.",
+    "zh": "三个夜贼在撬祁雀的货箱。把领头的打退，另外两个就会跑；他身前还有人挡着时，打他只算一半。"
+  },
+  "m02.warehouse_fight.unit.you": {
+    "en": "You",
+    "zh": "你"
+  },
+  "m02.warehouse_fight.unit.qi_que": {
+    "en": "Qi Que",
+    "zh": "祁雀"
+  },
+  "m02.warehouse_fight.unit.lead": {
+    "en": "Thief (lead)",
+    "zh": "夜贼（领头）"
+  },
+  "m02.warehouse_fight.unit.thief_a": {
+    "en": "Thief A",
+    "zh": "夜贼甲"
+  },
+  "m02.warehouse_fight.unit.thief_b": {
+    "en": "Thief B",
+    "zh": "夜贼乙"
+  },
+  "m02.warehouse_fight.won": {
+    "en": "The lead thief backs out the door and the other two go over the back wall. Qi Que drops the bar across the door. Her hands are still shaking.",
+    "zh": "领头的夜贼退出门去，另外两个翻过后墙跑了。祁雀把门闩插上，手还在抖。"
+  },
+  "m02.warehouse_fight.lost": {
+    "en": "They have pushed you both back behind the crates. The thieves are still at the door.",
+    "zh": "你们被逼到货箱后面。夜贼还堵在门口。"
+  },
+  "m02.warehouse_fight.let_them_go": {
+    "en": "Let them go",
+    "zh": "让他们走"
+  },
+  "m02.warehouse_fight.cancel": {
+    "en": "Go in to Qi Que",
+    "zh": "进货栈找祁雀"
+  }
+}

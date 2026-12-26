@@ -252,6 +252,19 @@ namespace Rpg.Tests.Editor
             Assert.That(opening.ActiveQiQueNight, Is.Null, "The night scene opens at the warehouse door.");
             walk.PlaceAtTarget();
             Assert.That(walk.TryArrive(), Is.True);
+            // Three thieves are at Qi Que's crates first (FUN-001): fight them off.
+            float arrival = Time.realtimeSinceStartup + 4f;
+            while (opening.ActiveWarehouseFight == null && opening.ActiveQiQueNight == null &&
+                   Time.realtimeSinceStartup < arrival)
+                yield return null;
+            Assert.That(opening.ActiveWarehouseFight, Is.Not.Null, "The night thieves are at the warehouse door.");
+            M02WarehouseFight fight = opening.ActiveWarehouseFight;
+            yield return M02WarehouseFightTests.FightThrough(fight, M02WarehouseFightTests.ClearFirst, viaUi: false);
+            Assert.That(fight.Runner.Phase, Is.EqualTo(RpgSkirmishPhase.Won), fight.Runner.Describe());
+            yield return RC05MountainSkirmishTests.WaitFor(() => fight.View.Commands[0].gameObject.activeSelf, 5,
+                "the go-on button", fight.Runner);
+            RC05MountainSkirmishTests.SubmitBattleButton(fight.View.Commands[0]);
+            Assert.That(opening.ActiveWarehouseFight, Is.Null);
             float deadline = Time.realtimeSinceStartup + 4f;
             while (opening.ActiveQiQueNight == null && Time.realtimeSinceStartup < deadline)
                 yield return null;

@@ -696,6 +696,12 @@ ADDITIONAL_UNITY_TESTS = {
         "ALostDriveOffRetriesThenFallsBackWithoutWriting":
             "Rpg.Tests.Editor.ST04BeastFightTests.ALostDriveOffRetriesThenFallsBackWithoutWriting",
     },
+    "Assets/Game/Tests/Editor/M02WarehouseFightTests.cs": {
+        "ClearingTheThievesIsAnOrkFightThatGrantsNothing":
+            "Rpg.Tests.Editor.M02WarehouseFightTests.ClearingTheThievesIsAnOrkFightThatGrantsNothing",
+        "ALostFightRetriesThenLetsThemGo":
+            "Rpg.Tests.Editor.M02WarehouseFightTests.ALostFightRetriesThenLetsThemGo",
+    },
     "Assets/Game/Tests/Editor/M07PierBattlePlayTests.cs": {
         "PierBattleDamageOnlyThroughOrk":
             "Rpg.Tests.Editor.M07PierBattlePlayTests.PierBattleDamageOnlyThroughOrk",

@@ -14,6 +14,10 @@ namespace Rpg.Runtime
         private M01DockBriefingView dock;
         private M02HarborVisit harborVisit;
         private M02QiQueNightView qiQueNight;
+        // M02 night: the thieves at Qi Que's warehouse are fought off before
+        // the conversation (FUN-001). Fought once per opening session.
+        private M02WarehouseFight warehouseFight;
+        private bool warehouseFightDone;
         private M03LuJunView luJun;
         private M03LuJunEncounter completedLuJun;
         private M04XiaodouFarewellView xiaodouFarewell;
@@ -431,6 +435,9 @@ namespace Rpg.Runtime
 
         public M02HarborVisit ActiveHarborVisit => harborVisit;
         public M02QiQueNightView ActiveQiQueNight => qiQueNight;
+        /// <summary>The M02 night warehouse fight while it is on screen.</summary>
+        public M02WarehouseFight ActiveWarehouseFight =>
+            warehouseFight != null && !warehouseFight.IsDisposed ? warehouseFight : null;
 
         // M02 is reached on foot: from Qi Que's warehouse up to the harbor
         // office, where Han Qiao's desk plays on location. The visit then
@@ -578,7 +585,7 @@ namespace Rpg.Runtime
                 sceneBackdrop = null;
                 qiQueNight.RestoreLostWorldBackdrop();
             }
-            if (qiQueWalkDebt.HasValue && qiQueNight == null && onFinished != null)
+            if (qiQueWalkDebt.HasValue && qiQueNight == null && warehouseFight == null && onFinished != null)
             {
                 bool debtKnown = qiQueWalkDebt.Value;
                 qiQueWalkDebt = null;
@@ -600,7 +607,7 @@ namespace Rpg.Runtime
 
         private void OpenQiQueNightWhenReady()
         {
-            if (!qiQueNightPending || qiQueNight != null || onFinished == null ||
+            if (!qiQueNightPending || qiQueNight != null || warehouseFight != null || onFinished == null ||
                 !M02QiQueDebtFacts.TryRead(out bool debtKnown))
                 return;
 
@@ -655,7 +662,8 @@ namespace Rpg.Runtime
         private void ArriveAtQiQue(LinchaoTownWalk held, bool debtKnown)
         {
             qiQueWalkDebt = null;
-            if (onFinished == null || qiQueNight != null || !ReferenceEquals(held, sceneBackdrop))
+            if (onFinished == null || qiQueNight != null || warehouseFight != null ||
+                !ReferenceEquals(held, sceneBackdrop))
             {
                 // The opening moved on: do not leave the town held behind nothing.
                 if (ReferenceEquals(held, sceneBackdrop))
@@ -670,6 +678,62 @@ namespace Rpg.Runtime
             bool onLocation = backdrop != null && backdrop.IsHolding;
             if (onLocation)
                 M02HarborTown.TakePlace(backdrop, M02HarborPlace.QiQueWarehouse);
+            if (TryStartWarehouseFight(backdrop, debtKnown))
+                return;
+            OpenQiQueNight(backdrop, debtKnown, onLocation);
+        }
+
+        // Starts the thieves' fight at the warehouse door, once. Where ORK
+        // cannot run it (no scene assets, as in Edit Mode) the night goes on
+        // exactly as before. The fight writes no fact: win or let them go,
+        // the same conversation follows.
+        private bool TryStartWarehouseFight(LinchaoTownWalk backdrop, bool debtKnown)
+        {
+            if (warehouseFightDone || warehouseFight != null)
+                return false;
+            M02WarehouseFight fight = null;
+            bool reported = false;
+            try
+            {
+                fight = new M02WarehouseFight(transform, outcome =>
+                {
+                    if (reported) return;
+                    reported = true;
+                    FinishWarehouseFight(backdrop, debtKnown);
+                });
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("M02 warehouse fight could not start; the night goes on without it: " + error.Message);
+                fight?.Dispose();
+                warehouseFightDone = true;
+                return false;
+            }
+            if (reported)
+                return true;
+            if (!fight.IsAvailable)
+            {
+                fight.Dispose();
+                warehouseFightDone = true;
+                return false;
+            }
+            warehouseFight = fight;
+            warehouseFight.LayoutForViewportAspect((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+            return true;
+        }
+
+        private void FinishWarehouseFight(LinchaoTownWalk backdrop, bool debtKnown)
+        {
+            warehouseFight = null;
+            warehouseFightDone = true;
+            if (onFinished == null || qiQueNight != null)
+                return;
+            bool onLocation = backdrop != null && backdrop.IsHolding && ReferenceEquals(backdrop, sceneBackdrop);
+            OpenQiQueNight(onLocation ? backdrop : null, debtKnown, onLocation);
+        }
+
+        private void OpenQiQueNight(LinchaoTownWalk backdrop, bool debtKnown, bool onLocation)
+        {
             try
             {
                 qiQueNight = new M02QiQueNightView(transform, debtKnown, QueueLuJun, onLocation);
@@ -1293,6 +1357,8 @@ namespace Rpg.Runtime
             qiQueWalkDebt = null;
             ReleaseSceneBackdrop();
             ReleaseCampWalk();
+            warehouseFight?.Dispose();
+            warehouseFight = null;
             qiQueNight?.Dispose();
             qiQueNight = null;
             whiteReed?.Dispose();
@@ -1394,6 +1460,7 @@ namespace Rpg.Runtime
                 westLane?.LayoutForViewportAspect(aspect);
                 dock?.LayoutForViewportAspect(aspect);
                 qiQueNight?.LayoutForViewportAspect(aspect);
+                warehouseFight?.LayoutForViewportAspect(aspect);
                 whiteReed?.LayoutForViewportAspect(aspect);
                 sideTrips?.LayoutForViewportAspect(aspect);
                 luJun?.LayoutForViewportAspect(aspect);
