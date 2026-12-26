@@ -36,7 +36,7 @@ namespace Rpg.Tests.Editor
                         ReturnStoryResumePoint.CampaignEntry, read, write, () => { }, out host), Is.True);
                     var card = host.ActiveHomecomingCard;
                     Assert.That(card, Is.Not.Null, "After the passage the story goes home to Linchao.");
-                    card.Choice(0).onClick.Invoke();
+                    ReturnFinaleFlowHostTests.ComeAshoreWithoutAsking(host);
                     var view = host.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM15Host?.ActiveView;
                     Assert.That(view, Is.Not.Null);
 

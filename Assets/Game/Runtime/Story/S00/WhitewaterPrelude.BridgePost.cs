@@ -210,8 +210,10 @@ namespace Rpg.Runtime
             RpgInputAdapter.SetUiContext();
             SetNarrationCopy("s00.cable.held");
             instructions.text = Copy("s00.cable.prompt");
+            // Nothing to press while the scene plays out. Never leave focus on
+            // "Back to entry": a controller player's A would quit the prologue.
             if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(exit.gameObject);
+                EventSystem.current.SetSelectedGameObject(null);
         }
 
         // Only a visual cable-brace action. Keep the 16px coil on exact
