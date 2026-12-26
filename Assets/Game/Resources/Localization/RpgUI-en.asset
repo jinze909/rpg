@@ -14482,6 +14482,10 @@ MonoBehaviour:
     m_Localized: "Look up: Lan Ruo is at the door"
     m_Metadata:
       m_Items: []
+  - m_Id: 6653283300427375
+    m_Localized: "Slow and sound ({0} left)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
