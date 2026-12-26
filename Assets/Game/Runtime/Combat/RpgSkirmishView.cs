@@ -45,6 +45,16 @@ namespace Rpg.Runtime
         /// <summary>Plain shapes on the ground, such as salt heaps.</summary>
         public Color PropColor = new Color(0.82f, 0.80f, 0.74f, 1f);
         public int PropCount = 2;
+        /// <summary>Optional pictures for the props, in place of plain shapes.</summary>
+        public Sprite[] PropSprites = Array.Empty<Sprite>();
+        /// <summary>Optional building drawn again and again along the back of the band.</summary>
+        public Sprite BackWall;
+        /// <summary>Optional floor tile laid over the ground colour.</summary>
+        public Sprite GroundTile;
+        /// <summary>Optional lit decoration hung across the top, such as lanterns.</summary>
+        public Sprite Overhead;
+        /// <summary>Light on the scenery (walls, floor, props, cover, goal); fighters and the overhead keep their own colours.</summary>
+        public Color Ambient = Color.white;
     }
 
     /// <summary>
@@ -120,6 +130,12 @@ namespace Rpg.Runtime
         private Image arenaGoal;
         private Image[] arenaAllies = Array.Empty<Image>();
         private Image[] arenaEnemies = Array.Empty<Image>();
+        private readonly List<Image> arenaWalls = new List<Image>();
+        private readonly List<Image> arenaFloor = new List<Image>();
+        private readonly List<Image> arenaOverhead = new List<Image>();
+        private RpgSkirmishFeedback feedback;
+        private int feedbackSteps;
+        private float arenaScale = 1f;
 
         public RectTransform Panel => panel;
         public Text Heading => heading;
@@ -237,9 +253,26 @@ namespace Rpg.Runtime
         {
             Image sky = RpgUiTheme.CreatePanel(panel, "Skirmish arena", Vector2.one, arenaSpec.Sky);
             arena = sky.rectTransform;
+            bool scenery = arenaSpec.BackWall != null || arenaSpec.GroundTile != null || arenaSpec.Overhead != null;
+            if (scenery)
+                sky.gameObject.AddComponent<RectMask2D>();
+            if (arenaSpec.BackWall != null)
+                for (int i = 0; i < 8; i++)
+                    arenaWalls.Add(Scenery("Skirmish arena wall " + i, arenaSpec.BackWall, arenaSpec.Ambient));
             arenaGround = RpgUiTheme.CreatePanel(arena, "Skirmish arena ground", Vector2.one, arenaSpec.Ground);
+            if (arenaSpec.GroundTile != null)
+                for (int i = 0; i < 160; i++)
+                    arenaFloor.Add(Scenery("Skirmish arena floor " + i, arenaSpec.GroundTile, arenaSpec.Ambient, false));
+            if (arenaSpec.Overhead != null)
+                for (int i = 0; i < 2; i++)
+                    arenaOverhead.Add(Scenery("Skirmish arena overhead " + i, arenaSpec.Overhead, Color.white));
             for (int i = 0; i < Mathf.Max(0, arenaSpec.PropCount); i++)
-                arenaProps.Add(RpgUiTheme.CreatePanel(arena, "Skirmish arena prop " + i, Vector2.one, arenaSpec.PropColor));
+            {
+                Sprite prop = arenaSpec.PropSprites != null && i < arenaSpec.PropSprites.Length ? arenaSpec.PropSprites[i] : null;
+                arenaProps.Add(prop != null
+                    ? Scenery("Skirmish arena prop " + i, prop, arenaSpec.Ambient)
+                    : RpgUiTheme.CreatePanel(arena, "Skirmish arena prop " + i, Vector2.one, arenaSpec.PropColor));
+            }
             int sheltered = Mathf.Max(1, arenaSpec.Sheltered.Length);
             for (int i = 0; i < sheltered; i++)
                 arenaSheltered.Add(Figure("Skirmish arena sheltered " + i,
@@ -254,6 +287,72 @@ namespace Rpg.Runtime
             for (int i = 0; i < enemies; i++)
                 arenaEnemies[i] = Figure("Skirmish arena opponent " + i,
                     i < arenaSpec.EnemySprites.Length ? arenaSpec.EnemySprites[i] : null, true);
+            if (scenery)
+            {
+                // Scenery is lit by the arena's light; the people in it are not.
+                foreach (Image image in arenaSheltered) Light(image);
+                Light(arenaCover);
+                Light(arenaGoal);
+            }
+            if (Application.isPlaying)
+                feedback = canvasObject.AddComponent<RpgSkirmishFeedback>();
+        }
+
+        private void Light(Image image)
+        {
+            if (image != null && image.sprite != null)
+                image.color = arenaSpec.Ambient;
+        }
+
+        private Image Scenery(string name, Sprite sprite, Color light, bool preserveAspect = true)
+        {
+            Image image = RpgUiTheme.CreatePanel(arena, name, Vector2.one, light);
+            RpgStoryArtResolver.ApplyPixelSprite(image, sprite);
+            image.color = light;
+            image.preserveAspect = preserveAspect;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        // Walls stand on the ground line, side by side across the band; the
+        // floor tiles cover the ground; the overhead hangs from the top edge.
+        private void LayoutScenery(float w, float h, float groundH)
+        {
+            float groundTop = -h / 2f + groundH;
+            if (arenaWalls.Count > 0)
+            {
+                Rect r = arenaSpec.BackWall.rect;
+                float wallH = Mathf.Min(h - groundH + groundH * 0.25f, h * 0.95f);
+                float wallW = wallH * r.width / Mathf.Max(1f, r.height);
+                int count = Mathf.Min(arenaWalls.Count, Mathf.CeilToInt(w / Mathf.Max(1f, wallW)) + 1);
+                float start = -count * wallW / 2f + wallW / 2f;
+                for (int i = 0; i < arenaWalls.Count; i++)
+                {
+                    arenaWalls[i].enabled = i < count;
+                    PlaceRect(arenaWalls[i].rectTransform, start + i * wallW, groundTop - groundH * 0.25f + wallH / 2f, wallW, wallH);
+                }
+            }
+            if (arenaFloor.Count > 0)
+            {
+                int rows = Mathf.Max(1, Mathf.RoundToInt(groundH / 64f));
+                float tile = groundH / rows;
+                int cols = Mathf.CeilToInt(w / Mathf.Max(1f, tile));
+                int used = 0;
+                for (int row = 0; row < rows; row++)
+                    for (int col = 0; col < cols && used < arenaFloor.Count; col++, used++)
+                        PlaceRect(arenaFloor[used].rectTransform, -w / 2f + tile * (col + 0.5f),
+                            groundTop - tile * (row + 0.5f), tile + 0.5f, tile + 0.5f);
+                for (int i = 0; i < arenaFloor.Count; i++)
+                    arenaFloor[i].enabled = i < used;
+            }
+            for (int i = 0; i < arenaOverhead.Count; i++)
+            {
+                Rect r = arenaSpec.Overhead.rect;
+                float oh = Mathf.Min((h - groundH) * 0.55f, h * 0.4f);
+                float ow = oh * r.width / Mathf.Max(1f, r.height);
+                float x = (i == 0 ? -1f : 1f) * w * 0.22f;
+                PlaceRect(arenaOverhead[i].rectTransform, x, h / 2f - oh / 2f, ow, oh);
+            }
         }
 
         private Image Figure(string name, Sprite sprite, bool faceLeft)
@@ -288,6 +387,8 @@ namespace Rpg.Runtime
             PlaceRect(arena, 0f, y, w, h);
             float groundH = h * (portrait ? 0.8f : 0.42f);
             PlaceRect(arenaGround.rectTransform, 0f, -h / 2f + groundH / 2f, w, groundH);
+            LayoutScenery(w, h, groundH);
+            arenaScale = k;
             float margin = 8f * k;
             float gap = 6f * k;
             int allies = arenaAllies.Length;
@@ -344,9 +445,10 @@ namespace Rpg.Runtime
             for (int i = 0; i < arenaProps.Count; i++)
             {
                 float px = Mathf.Lerp(propsLeft, propsRight, (i + 1f) / (arenaProps.Count + 1f));
-                PlaceRect(arenaProps[i].rectTransform, px, fightFeet + fig * 0.12f,
-                    Mathf.Max(0f, Mathf.Min(fig * 0.7f, (propsRight - propsLeft) / (arenaProps.Count + 1f))),
-                    fig * 0.24f);
+                float propW = Mathf.Max(0f, Mathf.Min(fig * 0.7f, (propsRight - propsLeft) / (arenaProps.Count + 1f)));
+                bool pictured = arenaProps[i].sprite != null;
+                float propH = pictured ? propW * 0.75f : fig * 0.24f;
+                PlaceRect(arenaProps[i].rectTransform, px, fightFeet + propH / 2f, propW, propH);
             }
         }
 
@@ -357,6 +459,61 @@ namespace Rpg.Runtime
                 Fade(arenaAllies[i], state != null && !state.IsAllyUp(i));
             for (int i = 0; i < arenaEnemies.Length; i++)
                 Fade(arenaEnemies[i], state != null && !state.IsEnemyUp(i));
+        }
+
+        // A round that has just resolved lands in the arena: whoever was hit
+        // flashes and the damage floats up from them (presentation only).
+        private void PlayNewRound(RpgSkirmishOrkDirector director, Font font)
+        {
+            int steps = director != null ? director.History.Count : 0;
+            if (steps < feedbackSteps || feedback == null || arena == null)
+            {
+                feedbackSteps = steps;
+                return;
+            }
+            for (int s = feedbackSteps; s < steps; s++)
+                PlayStep(director.History[s], font);
+            feedbackSteps = steps;
+        }
+
+        private static readonly Color HitFlash = new Color(1f, 0.42f, 0.36f, 1f);
+        private static readonly Color GuardFlash = new Color(1f, 0.86f, 0.42f, 1f);
+
+        private void PlayStep(RpgSkirmishStep step, Font font)
+        {
+            var stacked = new Dictionary<Image, int>();
+            foreach (RpgSkirmishEvent e in step.Events)
+            {
+                switch (e.Kind)
+                {
+                    case RpgSkirmishEventKind.Strike:
+                        if (e.Target >= 0 && e.Target < arenaEnemies.Length)
+                            Land(arenaEnemies[e.Target], "-" + e.Amount, Ink, HitFlash, font, stacked);
+                        break;
+                    case RpgSkirmishEventKind.Hit:
+                        if (e.Target >= 0 && e.Target < arenaAllies.Length)
+                            Land(arenaAllies[e.Target], "-" + e.Amount, e.Covered ? Accent : Threat,
+                                e.Covered ? GuardFlash : HitFlash, font, stacked);
+                        break;
+                    case RpgSkirmishEventKind.Special:
+                        if (e.ByAlly && e.Actor >= 0 && e.Actor < arenaAllies.Length)
+                            feedback.FlashImage(arenaAllies[e.Actor], GuardFlash);
+                        break;
+                }
+            }
+        }
+
+        private void Land(Image target, string text, Color textColor, Color flash, Font font,
+            Dictionary<Image, int> stacked)
+        {
+            if (target == null) return;
+            feedback.FlashImage(target, flash);
+            stacked.TryGetValue(target, out int already);
+            stacked[target] = already + 1;
+            RectTransform rect = target.rectTransform;
+            int size = Mathf.RoundToInt(18f * arenaScale);
+            Vector2 at = rect.anchoredPosition + new Vector2(0f, rect.sizeDelta.y * 0.35f + already * size);
+            feedback.Pop(arena, at, rect.sizeDelta.y * 0.3f, text, textColor, size, font);
         }
 
         private static void Fade(Image image, bool down)
@@ -635,6 +792,7 @@ namespace Rpg.Runtime
             for (int i = 0; i < allyCards.Length; i++)
                 RefreshAlly(i, state, choosing);
             RefreshArena(state);
+            PlayNewRound(director, font);
 
             log.text = RoundLog(director);
             ClearCommands();

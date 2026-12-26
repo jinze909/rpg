@@ -62,25 +62,42 @@ namespace Rpg.Runtime
         };
 
         /// <summary>
-        /// The warehouse floor as the fight band shows it: crates at the back.
-        /// Placeholder sprites (production/KNOWN_ISSUES.md FUN-001).
+        /// Qi Que's dock warehouse at night as the fight band shows it, from
+        /// art already in the project (production/KNOWN_ISSUES.md FUN-001):
+        /// the Linchao town sheet's warehouse front, plank floor, lanterns,
+        /// crates and barrels, and the existing cast. The thieves borrow
+        /// other people's sprites: a hooked, broad-hatted figure (the S00
+        /// sapper sheet) for the lead, and two dock hands. No thief art exists.
         /// </summary>
-        public static RpgSkirmishArena CreateArena(RpgPixelArtManifest art)
+        public static RpgSkirmishArena CreateArena(RpgPixelArtManifest art, RpgStageAtlas town = null)
         {
             var arena = new RpgSkirmishArena
             {
-                Sky = new Color(0.05f, 0.05f, 0.07f, 1f),
-                Ground = new Color(0.27f, 0.21f, 0.15f, 1f),
+                Sky = new Color(0.04f, 0.05f, 0.10f, 1f),
+                Ground = new Color(0.20f, 0.16f, 0.12f, 1f),
                 PropColor = new Color(0.62f, 0.48f, 0.32f, 1f),
-                PropCount = 2
+                PropCount = 2,
+                Ambient = new Color(0.58f, 0.62f, 0.86f, 1f)
             };
+            if (town != null)
+            {
+                arena.BackWall = town.Get("warehouse");
+                arena.GroundTile = town.Get("deck_0");
+                arena.Overhead = town.Get("lantern_string");
+                arena.PropSprites = new[] { town.Get("barrel"), town.Get("sacks") };
+                Sprite goods = town.Get("crate_marked");
+                if (goods != null) arena.Sheltered = new[] { goods };
+                arena.Goal = town.Get("lantern_pole");
+            }
             if (art == null)
                 return arena;
             arena.AllySprites = new[] { art.S00PlayerReady, art.QiQue };
-            arena.EnemySprites = new[] { art.BridgeGuardIdle, art.BridgeGuardIdle, art.BridgeGuardIdle };
-            arena.Cover = art.M07CargoCoverCrateClosed;
+            arena.EnemySprites = new[] { art.S00SapperReady, art.HarborRepairer, art.OuterHarborFisher };
+            arena.Cover = town?.Get("crate_stack") ?? art.M07CargoCoverCrateClosed;
             return arena;
         }
+
+        private readonly RpgStageAtlas town;
 
         private readonly Action<M02WarehouseFightOutcome> finished;
         private bool disposed;
@@ -100,12 +117,14 @@ namespace Rpg.Runtime
             Runner = RpgSkirmishRunner.Begin(CreateRules());
             try
             {
+                town = RpgStageAtlas.Load(RpgStageAtlas.LinchaoTexturePath, RpgStageAtlas.LinchaoDataPath);
                 View = new RpgSkirmishView(uiParent, Runner, Copy, HandleFinished,
-                    CreateArena(RpgPixelArtManifest.LoadDefault()));
+                    CreateArena(RpgPixelArtManifest.LoadDefault(), town));
             }
             catch
             {
                 Runner.Stop();
+                town?.Dispose();
                 throw;
             }
         }
@@ -139,6 +158,7 @@ namespace Rpg.Runtime
             View?.Dispose();
             if (Runner != null)
                 Runner.Stop();
+            town?.Dispose();
         }
     }
 }
