@@ -272,10 +272,13 @@ namespace Rpg.Tests.Editor
                     else
                     {
                         pilot.Log.AppendLine("  warehouse fight lost again: let them go");
+                        // The two answers sit side by side on a wide screen
+                        // and one above the other on a tall one.
                         yield return pilot.TapDown();
-                        Assert.That(EventSystem.current.currentSelectedGameObject != null &&
-                            EventSystem.current.currentSelectedGameObject.name == "Skirmish command 1", Is.True,
-                            "D-pad down reaches 让他们走. Focus: " + RpgPlayPilot.Selected());
+                        if (!RpgPlayPilot.Selected().StartsWith("Skirmish command 1"))
+                            yield return pilot.TapRight();
+                        Assert.That(RpgPlayPilot.Selected().StartsWith("Skirmish command 1"), Is.True,
+                            "The d-pad reaches 让他们走. Focus: " + RpgPlayPilot.Selected());
                         yield return pilot.TapA();
                         letThemGo = true;
                     }

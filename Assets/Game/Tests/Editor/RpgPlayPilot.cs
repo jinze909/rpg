@@ -47,12 +47,16 @@ namespace Rpg.Tests.Editor
             yield return null;
         }
 
-        public IEnumerator TapDown()
+        public IEnumerator TapDown() => Tap(pad.dpad.down);
+
+        public IEnumerator TapRight() => Tap(pad.dpad.right);
+
+        private IEnumerator Tap(ButtonControl button)
         {
             input.Set(pad.leftStick, Vector2.zero);
-            input.Press(pad.dpad.down);
+            input.Press(button);
             yield return null;
-            input.Release(pad.dpad.down);
+            input.Release(button);
             yield return null;
         }
 
