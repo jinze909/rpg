@@ -15,6 +15,40 @@ namespace Rpg.Runtime
     {
         public const float FlashSeconds = 0.35f;
         public const float PopupSeconds = 0.9f;
+        public const float LungeSeconds = 0.28f;
+
+        private sealed class Move
+        {
+            public RectTransform Rect;
+            public Vector2 Rest;
+            public Vector2 Delta;
+            public float Start;
+        }
+
+        private readonly List<Move> moves = new List<Move>();
+
+        /// <summary>Called every frame, for state the view follows live (such as keyboard focus).</summary>
+        public System.Action Tick;
+
+        public int ActiveMoves => moves.Count;
+
+        /// <summary>A quick step toward the other side and back: who just acted.</summary>
+        public void Lunge(RectTransform rect, Vector2 delta)
+        {
+            if (rect == null) return;
+            Move existing = moves.Find(m => m.Rect == rect);
+            Vector2 rest = existing != null ? existing.Rest : rect.anchoredPosition;
+            moves.RemoveAll(m => m.Rect == rect);
+            moves.Add(new Move { Rect = rect, Rest = rest, Delta = delta, Start = Time.unscaledTime });
+        }
+
+        /// <summary>Puts every moving figure back where the layout placed it, at once.</summary>
+        public void SettleMoves()
+        {
+            foreach (Move move in moves)
+                if (move.Rect != null) move.Rect.anchoredPosition = move.Rest;
+            moves.Clear();
+        }
 
         private sealed class Flash
         {
@@ -63,6 +97,21 @@ namespace Rpg.Runtime
         private void Update()
         {
             float now = Time.unscaledTime;
+            for (int i = moves.Count - 1; i >= 0; i--)
+            {
+                Move move = moves[i];
+                float t = (now - move.Start) / LungeSeconds;
+                if (move.Rect == null || t >= 1f)
+                {
+                    if (move.Rect != null) move.Rect.anchoredPosition = move.Rest;
+                    moves.RemoveAt(i);
+                    continue;
+                }
+                // Out fast, back slower.
+                float reach = t < 0.3f ? t / 0.3f : 1f - (t - 0.3f) / 0.7f;
+                move.Rect.anchoredPosition = move.Rest + move.Delta * reach;
+            }
+            Tick?.Invoke();
             for (int i = flashes.Count - 1; i >= 0; i--)
             {
                 Flash flash = flashes[i];
@@ -101,6 +150,7 @@ namespace Rpg.Runtime
 
         private void OnDisable()
         {
+            SettleMoves();
             foreach (Flash flash in flashes)
                 if (flash.Image != null) Apply(flash.Image, Color.white);
             flashes.Clear();

@@ -136,6 +136,12 @@ namespace Rpg.Runtime
         private RpgSkirmishFeedback feedback;
         private int feedbackSteps;
         private float arenaScale = 1f;
+        private float arenaFigure;
+        private Text[] enemyTags = Array.Empty<Text>();
+        private Text[] allyTags = Array.Empty<Text>();
+        private readonly Dictionary<Button, Text> focusTags = new Dictionary<Button, Text>();
+        public IReadOnlyList<Text> EnemyTags => enemyTags;
+        public IReadOnlyList<Text> AllyTags => allyTags;
 
         public RectTransform Panel => panel;
         public Text Heading => heading;
@@ -294,8 +300,76 @@ namespace Rpg.Runtime
                 Light(arenaCover);
                 Light(arenaGoal);
             }
+            enemyTags = new Text[enemies];
+            for (int i = 0; i < enemies; i++)
+                enemyTags[i] = Tag("Skirmish arena opponent tag " + i);
+            allyTags = new Text[allies];
+            for (int i = 0; i < allies; i++)
+                allyTags[i] = Tag("Skirmish arena ally tag " + i);
             if (Application.isPlaying)
+            {
                 feedback = canvasObject.AddComponent<RpgSkirmishFeedback>();
+                feedback.Tick = FollowTargetFocus;
+            }
+        }
+
+        // While a target is being picked, each one in the arena carries the
+        // name the buttons use, and the one under the cursor or focus lights up.
+        private Text Tag(string name)
+        {
+            Text tag = RpgUiTheme.CreateLabel(arena, 12, Vector2.zero, new Vector2(100f, 18f), Ink);
+            tag.gameObject.name = name;
+            tag.alignment = TextAnchor.MiddleCenter;
+            tag.horizontalOverflow = HorizontalWrapMode.Overflow;
+            tag.raycastTarget = false;
+            var outline = tag.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+            outline.effectDistance = new Vector2(1f, -1f);
+            tag.gameObject.SetActive(false);
+            return tag;
+        }
+
+        private void LayoutTags()
+        {
+            float size = Mathf.Max(11f, Mathf.Round(12f * arenaScale));
+            void Over(Text tag, Image figure)
+            {
+                if (tag == null || figure == null) return;
+                RectTransform r = figure.rectTransform;
+                tag.fontSize = (int)size;
+                tag.rectTransform.anchorMin = tag.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                tag.rectTransform.sizeDelta = new Vector2(arenaFigure * 1.6f, size * 1.5f);
+                tag.rectTransform.anchoredPosition = r.anchoredPosition + new Vector2(0f, r.sizeDelta.y / 2f + size * 0.6f);
+            }
+            for (int i = 0; i < enemyTags.Length && i < arenaEnemies.Length; i++) Over(enemyTags[i], arenaEnemies[i]);
+            for (int i = 0; i < allyTags.Length && i < arenaAllies.Length; i++) Over(allyTags[i], arenaAllies[i]);
+        }
+
+        private void ShowTags(bool enemies, bool allies, RpgSkirmishState state)
+        {
+            focusTags.Clear();
+            for (int i = 0; i < enemyTags.Length; i++)
+            {
+                bool show = enemies && state != null && state.IsEnemyUp(i);
+                enemyTags[i].gameObject.SetActive(show);
+                if (show) { enemyTags[i].text = EnemyName(i); enemyTags[i].color = Ink; }
+            }
+            for (int i = 0; i < allyTags.Length; i++)
+            {
+                bool show = allies && state != null && state.IsAllyUp(i);
+                allyTags[i].gameObject.SetActive(show);
+                if (show) { allyTags[i].text = AllyName(i); allyTags[i].color = Ink; }
+            }
+        }
+
+        private void FollowTargetFocus()
+        {
+            if (focusTags.Count == 0) return;
+            GameObject selected = UnityEngine.EventSystems.EventSystem.current != null
+                ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
+            foreach (KeyValuePair<Button, Text> pair in focusTags)
+                if (pair.Value != null)
+                    pair.Value.color = pair.Key != null && selected == pair.Key.gameObject ? Accent : Ink;
         }
 
         private void Light(Image image)
@@ -437,9 +511,12 @@ namespace Rpg.Runtime
             for (int i = 0; i < allies; i++)
                 PlaceRect(arenaAllies[i].rectTransform, fightLeft + fig / 2f + step * i,
                     fightFeet + fig / 2f, fig, fig);
+            // Left to right in the same order as the opponents' cards below.
             for (int i = 0; i < enemies; i++)
-                PlaceRect(arenaEnemies[i].rectTransform, fightRight - fig / 2f - step * i,
+                PlaceRect(arenaEnemies[i].rectTransform, fightRight - fig / 2f - step * (enemies - 1 - i),
                     fightFeet + fig / 2f, fig, fig);
+            arenaFigure = fig;
+            LayoutTags();
             float propsLeft = fightLeft + step * allies;
             float propsRight = fightRight - step * enemies;
             for (int i = 0; i < arenaProps.Count; i++)
@@ -487,10 +564,14 @@ namespace Rpg.Runtime
                 switch (e.Kind)
                 {
                     case RpgSkirmishEventKind.Strike:
+                        if (e.Actor >= 0 && e.Actor < arenaAllies.Length)
+                            feedback.Lunge(arenaAllies[e.Actor].rectTransform, new Vector2(arenaFigure * 0.3f, 0f));
                         if (e.Target >= 0 && e.Target < arenaEnemies.Length)
                             Land(arenaEnemies[e.Target], "-" + e.Amount, Ink, HitFlash, font, stacked);
                         break;
                     case RpgSkirmishEventKind.Hit:
+                        if (e.Actor >= 0 && e.Actor < arenaEnemies.Length)
+                            feedback.Lunge(arenaEnemies[e.Actor].rectTransform, new Vector2(-arenaFigure * 0.3f, 0f));
                         if (e.Target >= 0 && e.Target < arenaAllies.Length)
                             Land(arenaAllies[e.Target], "-" + e.Amount, e.Covered ? Accent : Threat,
                                 e.Covered ? GuardFlash : HitFlash, font, stacked);
@@ -557,6 +638,7 @@ namespace Rpg.Runtime
         public void LayoutForViewportAspect(float aspect)
         {
             if (IsDisposed || float.IsNaN(aspect) || float.IsInfinity(aspect) || aspect <= 0f) return;
+            feedback?.SettleMoves();
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= 0.60f;
             float height = portrait ? 1640f : (arena != null ? 530f : 500f);
@@ -1005,10 +1087,12 @@ namespace Rpg.Runtime
             if (picking == Picking.StrikeTarget)
             {
                 prompt.text = F("battle.skirmish.pick.strike", AllyName(ally));
+                ShowTags(true, false, state);
                 for (int e = 0; e < rules.Enemies.Count && slot < CommandCount - 1; e++)
                 {
                     if (!state.IsEnemyUp(e)) continue;
                     int target = e;
+                    if (e < enemyTags.Length) focusTags[commands[slot]] = enemyTags[e];
                     Offer(slot++, F("battle.skirmish.target.strike", EnemyName(e), rules.StrikePreview(state, ally, e)),
                         () => Commit(ally, RpgSkirmishCommand.Strike(target)));
                 }
@@ -1016,20 +1100,24 @@ namespace Rpg.Runtime
             else if (special == RpgSkirmishSpecial.Cover)
             {
                 prompt.text = F("battle.skirmish.pick.cover", AllyName(ally));
+                ShowTags(false, true, state);
                 for (int a = 0; a < rules.Allies.Count && slot < CommandCount - 1; a++)
                 {
                     if (a == ally || !state.IsAllyUp(a)) continue;
                     int target = a;
+                    if (a < allyTags.Length) focusTags[commands[slot]] = allyTags[a];
                     Offer(slot++, AllyName(a), () => Commit(ally, RpgSkirmishCommand.Special(target)));
                 }
             }
             else
             {
                 prompt.text = F("battle.skirmish.pick.call_out", AllyName(ally));
+                ShowTags(true, false, state);
                 for (int e = 0; e < rules.Enemies.Count && slot < CommandCount - 1; e++)
                 {
                     if (!state.IsEnemyUp(e)) continue;
                     int target = e;
+                    if (e < enemyTags.Length) focusTags[commands[slot]] = enemyTags[e];
                     Offer(slot++, EnemyName(e), () => Commit(ally, RpgSkirmishCommand.Special(target)));
                 }
             }
@@ -1094,6 +1182,7 @@ namespace Rpg.Runtime
                 commands[i].interactable = false;
                 commandActions[i] = null;
             }
+            ShowTags(false, false, null);
             if (runner.Phase != RpgSkirmishPhase.Fighting)
                 prompt.text = string.Empty;
         }
