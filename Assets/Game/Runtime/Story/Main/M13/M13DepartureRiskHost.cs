@@ -26,15 +26,19 @@ namespace Rpg.Runtime
     public readonly struct M13CompanionPresence
     {
         public M13CompanionPresence(bool shenLiPresent, bool oulinPresent,
-            M09RuiyaOutcome? ruiyaOutcome, bool xiaoqiPresent = false, bool taoJiPresent = false)
+            M09RuiyaOutcome? ruiyaOutcome, bool xiaoqiPresent = false, bool taoJiPresent = false,
+            bool qiQueLoanCalledIn = false)
         {
             ShenLiPresent = shenLiPresent;
             OulinPresent = oulinPresent;
             RuiyaOutcome = ruiyaOutcome;
             XiaoqiPresent = xiaoqiPresent && shenLiPresent;
             TaoJiPresent = taoJiPresent;
+            QiQueLoanCalledIn = qiQueLoanCalledIn;
         }
 
+        /// <summary>Qi Que has the harbor office's demand under her roster (M09QiQueLoan).</summary>
+        public bool QiQueLoanCalledIn { get; }
         /// <summary>Xiaoqi is at the shed: he follows Shen Li, who is here.</summary>
         public bool XiaoqiPresent { get; }
         /// <summary>Tao Ji came home aboard a boat and has not left on the road.</summary>
@@ -69,7 +73,8 @@ namespace Rpg.Runtime
                 ConfirmedRuiya(getInt),
                 xiaoqiPresent: m07,
                 taoJiPresent: m07 && TaoJiCameHomeAboard(extraction.Value) &&
-                    !M15FinalRollCallSession.ReadTaoJiAway(getInt));
+                    !M15FinalRollCallSession.ReadTaoJiAway(getInt),
+                qiQueLoanCalledIn: M09QiQueLoan.CalledIn(getInt));
         }
 
         private static bool TaoJiCameHomeAboard(M07ExtractionRecord extraction) =>

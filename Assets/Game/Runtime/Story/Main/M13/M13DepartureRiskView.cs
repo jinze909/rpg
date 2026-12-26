@@ -442,6 +442,11 @@ namespace Rpg.Runtime
             }
             lines.Add(Copy("m13.departure_risk.scene.qi_que.roster", zh));
             lines.Add(Copy("m13.departure_risk.scene.qi_que.terms", zh));
+            if (companions.QiQueLoanCalledIn)
+            {
+                lines.Add(Copy("m13.departure_risk.scene.qi_que.loan_notice", zh));
+                lines.Add(Copy("m13.departure_risk.scene.qi_que.loan_answer", zh));
+            }
             lines.Add(Copy("m13.departure_risk.scene.qi_que.done", zh));
             if (companions.OulinPresent)
             {

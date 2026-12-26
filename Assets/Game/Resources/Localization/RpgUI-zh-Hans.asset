@@ -14326,6 +14326,22 @@ MonoBehaviour:
     m_Localized: "后面还跟着一笔：原来的办法走不通，改成分批移交，船多跑的那几趟。"
     m_Metadata:
       m_Items: []
+  - m_Id: 7806075478382666
+    m_Localized: "名册底下压着一张催款单。韩峤离了港务署，船贷换了人管，头一张单子就送到她船上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5220895165809850
+    m_Localized: "祁雀：“别看了。船照开，单子等回来再说。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5793266785774752
+    m_Localized: "账簿里夹着船贷的单子。晚还的那一期补在最后一行，是她把载货航次让给你的那一回。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8224824592777944
+    m_Localized: "出航前那张催款单也在里面，折成四折。分期的格子，她已经划掉了大半。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

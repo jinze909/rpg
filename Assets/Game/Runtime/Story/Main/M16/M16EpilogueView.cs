@@ -667,6 +667,10 @@ namespace Rpg.Runtime
         private string FormatWarehouseBody(bool zh)
         {
             string text = Copy("m16.epilogue.afternoon.warehouse_qi_que", zh);
+            if (session.QiQuePaidLate)
+                text += "\n" + Copy("m16.epilogue.afternoon.warehouse_paid_late", zh);
+            if (session.QiQueLoanCalledIn)
+                text += "\n" + Copy("m16.epilogue.afternoon.warehouse_loan_called_in", zh);
             if (!session.CarriesQiQueCup)
                 return text;
             switch (session.QiQueCupChoice)
