@@ -14482,6 +14482,46 @@ MonoBehaviour:
     m_Localized: "减速测水深（剩 {0} 次）"
     m_Metadata:
       m_Items: []
+  - m_Id: 5679467166065676
+    m_Localized: "；"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8854503898417478
+    m_Localized: "沈砾：“{0}。哪条路都能走，只是没摸清的那条，走起来要多付。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7335060752409430
+    m_Localized: "押运几时换班你们没摸清，走移交只会拖得更久"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6416239601452796
+    m_Localized: "物资账你们没翻过，人藏盐箱就是赌货单对得上"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8079319568394267
+    m_Localized: "矿道和主泵你们没走过，停泵等于摸黑干"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7130513708232582
+    m_Localized: "看守怎么换岗你们没摸清，夺栈桥会拖晚"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6069013787031581
+    m_Localized: "押运几时换班，事先没人摸清。名单对了三遍，放行窗口还是错过了一班，船只好压着货在港里等。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6520879550825697
+    m_Localized: "物资账没人细翻过，盐箱的数和货单对不上。码头上多盯了一夜，船在港里多停了几天，停港的钱和口粮都记在你账上。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6619613600167990
+    m_Localized: "矿道和主泵你们没走过一遍。备用泵的接口找错了两回，停泵晚了一夜，船在外港多等了几天，口粮跟着耗。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7390057059913894
+    m_Localized: "看守怎么换岗，事先没摸清。栈桥拿下来晚了一阵，巡逻艇扫过来两回，船在外面多躲了几天，口粮跟着耗。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
