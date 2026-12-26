@@ -14470,6 +14470,22 @@ MonoBehaviour:
     m_Localized: "Xiaodou is waiting on the stage. Choose how to answer."
     m_Metadata:
       m_Items: []
+  - m_Id: 8840182693205675
+    m_Localized: "The next name is Lan Ruo, from Baiji Island.\nLan Ruo: \"Here.\"\nIn her hand is a small booklet, its corners curled: the revised charter.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8261670588516980
+    m_Localized: "There is no letter from Baiji Island. Lan Ruo is here in Linchao. She puts her head around the door.\nLan Ruo: \"The charter's changed, and the training's finished. Three apprentices, all taught by Xiaoqi in that one week on the island.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8743160870246385
+    m_Localized: "Look up: Lan Ruo is at the door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5679467166065676
+    m_Localized: "; "
+    m_Metadata:
+      m_Items: []
   - m_Id: 8854503898417478
     m_Localized: "Shen Li: \"{0}. Any of these can work; the one you never looked into just costs more to walk.\""
     m_Metadata:
@@ -14504,10 +14520,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7390057059913894
     m_Localized: "You had never learned how the guards change watch. The pier fell later than planned, the patrol boat swept past twice, and the boat hid offshore for days, eating its rations."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5679467166065676
-    m_Localized: "; "
     m_Metadata:
       m_Items: []
   references:

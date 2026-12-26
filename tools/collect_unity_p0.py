@@ -520,6 +520,14 @@ ADDITIONAL_UNITY_TESTS = {
         "PersistsFixedFortyOneAndReadsLegacyMissingAsFortyOne":
             "Rpg.Tests.Editor.M00HanRansomFactsTests.PersistsFixedFortyOneAndReadsLegacyMissingAsFortyOne",
     },
+    "Assets/Game/Tests/Editor/PlaythroughM00ToM03Tests.cs": {
+        "AControllerPlayerWalksFromTheMemorialToTheEndOfLuJunsCamp":
+            "Rpg.Tests.Editor.PlaythroughM00ToM03Tests.AControllerPlayerWalksFromTheMemorialToTheEndOfLuJunsCamp",
+    },
+    "Assets/Game/Tests/Editor/PlaythroughS00AutopilotTests.cs": {
+        "AControllerPlayerGetsFromTheTitleThroughWhitewaterToTheMemorial":
+            "Rpg.Tests.Editor.PlaythroughS00AutopilotTests.AControllerPlayerGetsFromTheTitleThroughWhitewaterToTheMemorial",
+    },
     "Assets/Game/Tests/Editor/RpgDialoguePagerFocusTests.cs": {
         "PagesWaitingTakeFocusBackFromAHiddenChoice":
             "Rpg.Tests.Editor.RpgDialoguePagerFocusTests.PagesWaitingTakeFocusBackFromAHiddenChoice",
