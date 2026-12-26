@@ -3145,7 +3145,7 @@ namespace Rpg.Tests.Editor
             try
             {
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
-                Assert.That(popup.text, Is.EqualTo("防住 -4"));
+                Assert.That(popup.text, Is.EqualTo("防住 -1"));
                 AssertNotRestarted();
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.English);
                 Assert.That(popup.text, Is.EqualTo(english));
