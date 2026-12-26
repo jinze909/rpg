@@ -26,6 +26,14 @@ namespace Rpg.Tests.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode(expectDomainReload: true);
             yield return null;
+            // Everything that lambdas capture lives past the domain reload of
+            // entering play mode only if it is made afterwards.
+            yield return PlayRun();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator PlayRun()
+        {
             bool? playedAtStart = null;
             var run = new PlaythroughRun
             {
@@ -49,7 +57,6 @@ namespace Rpg.Tests.Editor
             };
             yield return PlaythroughM00ToM03Tests.Play(run);
             Assert.That(run.Reloaded, Is.True, "The run paused, went back to the title and continued once.");
-            yield return new ExitPlayMode();
         }
     }
 }
