@@ -406,6 +406,8 @@ namespace Rpg.Runtime
             foreach (var (flag, key) in OwnDebts)
                 if ((session.RouteCosts & flag) != 0)
                     dockside += "\n" + Copy(key, zh);
+            if (session.HiredBoatPaid)
+                dockside += "\n" + Copy("m15.final_roll_call.harbor.debt_hired_boat", zh);
             // 一·主结局: route B's own page of that ledger, after the common one.
             if (session.BorderForce == M14BorderForceAction.PursueAndSeizeWarehouses)
                 dockside += "\n" + Copy("m15.final_roll_call.harbor.warehouses_seized", zh);

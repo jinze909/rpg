@@ -14330,6 +14330,10 @@ MonoBehaviour:
     m_Localized: "After it comes one more: the plan fell through, the handover went in batches, and the boats made extra trips."
     m_Metadata:
       m_Items: []
+  - m_Id: 4814954831219820
+    m_Localized: "One more is yours: outside Huilan Pass, the hired boat that came through the fog. The extra pay the shipwrights asked for is written down to the last coin."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

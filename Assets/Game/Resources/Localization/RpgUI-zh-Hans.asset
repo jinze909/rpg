@@ -14326,6 +14326,10 @@ MonoBehaviour:
     m_Localized: "后面还跟着一笔：原来的办法走不通，改成分批移交，船多跑的那几趟。"
     m_Metadata:
       m_Items: []
+  - m_Id: 4814954831219820
+    m_Localized: "还有一笔也是你的：回澜关外，雾里雇来的那条船。修船匠多要的工钱，一文没少，写在上面。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
