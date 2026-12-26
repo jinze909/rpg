@@ -1895,7 +1895,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267803
-    m_Localized: "Night, in the warehouse south of the docks. Sacks and crates are stacked to the beams; the air smells of tung oil and salt fish. A lamp swings overhead and every shadow moves.\nQi Que sits on a crate, drinking tea from a crooked clay cup with a handle like an ear. She glances up at you and doesn't get up.\nQi Que: \"Your debt didn't die with you.\""
+    m_Localized: "Night, in the warehouse south of the docks. A lamp swings overhead and every shadow moves.\nQi Que sits on a crate, drinking tea from a crooked clay cup. She glances up at you and doesn't get up.\nQi Que: \"Your debt didn't die with you.\""
     m_Metadata:
       m_Items: []
   - m_Id: 94572955267804
