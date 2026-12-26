@@ -14171,6 +14171,42 @@ MonoBehaviour:
     m_Key: m15.quarry.go_on
     m_Metadata:
       m_Items: []
+  - m_Id: 5625809810117349
+    m_Key: m15.names.heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8570614173161771
+    m_Key: m15.names.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5252749829147532
+    m_Key: m15.names.ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5481547567658469
+    m_Key: m15.names.not_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7244705698960462
+    m_Key: m15.names.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7396170733040336
+    m_Key: m15.names.first_man
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5639401700156406
+    m_Key: m15.names.chen_yan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032593304777767
+    m_Key: m15.names.ding_yue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7267891403372735
+    m_Key: m15.names.third_squad
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
