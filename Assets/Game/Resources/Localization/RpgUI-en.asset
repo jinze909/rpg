@@ -14426,6 +14426,14 @@ MonoBehaviour:
     m_Localized: "At the corner of the table is an oil-paper parcel with a salt-fried fish in it, badly burnt. Uncle Liang sent it over by merchant ship."
     m_Metadata:
       m_Items: []
+  - m_Id: 6989945862067345
+    m_Localized: "\n\"That day on the dock at Huilan, you told me to leave the tickets. We stood where we were. We didn't take a single one.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7016766673294427
+    m_Localized: "\n\"That day on the dock at Huilan, you said you would stay out of it. So we took the tickets. I still remember whose.\""
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

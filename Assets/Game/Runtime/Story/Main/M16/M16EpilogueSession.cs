@@ -35,6 +35,12 @@ namespace Rpg.Runtime
         public ST02BidMode? LanternLetterBidMode { get; }
         public RC02Resolution? BorrowedNameLetterResolution { get; }
         public RC05Resolution? ThirdSquadLetterResolution { get; }
+        /// <summary>
+        /// M11: whether Hao Lie's squad, enlisted under Lu Jun, took people's
+        /// tickets at Huilan. NotInPass without that saved night.
+        /// </summary>
+        public M11ThirdSquadConscriptionStance ThirdSquadAtHuilan { get; private set; } =
+            M11ThirdSquadConscriptionStance.NotInPass;
         public RC03Resolution? BaijiLetterResolution { get; private set; }
         public RC04Resolution? DingYueLetterResolution { get; private set; }
         public ST03BathhouseChoice? BathhouseLetterChoice { get; private set; }
@@ -294,6 +300,8 @@ namespace Rpg.Runtime
             session.LiangFishOnTheTable = M15FinalRollCallSession.ReadLiangFishArrived(getInt);
             session.RuiyaAtOulinsTable =
                 M09BerthTableFacts.ReadRuiyaOutcomeOrDeferred(getInt) == M09RuiyaOutcome.Rescued;
+            if (M11ReverseRescueFacts.TryRead(getInt, out M11ReverseRescueRecord? m11) && m11.HasValue)
+                session.ThirdSquadAtHuilan = m11.Value.ThirdSquadStance;
             session.BaijiLetterResolution = baijiResolution;
             session.DingYueLetterResolution = dingYueResolution;
             session.BathhouseLetterChoice = bathhouseChoice;
