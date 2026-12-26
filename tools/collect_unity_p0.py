@@ -385,6 +385,8 @@ ADDITIONAL_UNITY_TESTS = {
             "Rpg.Tests.Editor.CampaignMapTests.CampaignJourneyOpensAfterDawnAndReturnsToTheSameLedger",
         "WhiteReedReturnButtonNamesTheMissedShowInBothLanguages":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedReturnButtonNamesTheMissedShowInBothLanguages",
+        "WhiteReedRoadAfterTheShowLeavesOnOnePressWithAPlainReturn":
+            "Rpg.Tests.Editor.CampaignMapTests.WhiteReedRoadAfterTheShowLeavesOnOnePressWithAPlainReturn",
         "WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution":
             "Rpg.Tests.Editor.CampaignMapTests.WhiteReedHillPathPlaysTheThirdSquadAndWritesOnlyItsResolution",
         "WhiteReedHillPathFightsForTheSaltAndReturnsToTheTalks":
