@@ -14466,6 +14466,22 @@ MonoBehaviour:
     m_Localized: "台上的小豆在等。选一句回应她。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8840182693205675
+    m_Localized: "下一个名字是蓝箬，白矶岛来的。\n蓝箬：“在。”\n她手里攥着一本小册子，纸角卷了。那是修订过的会章。\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8261670588516980
+    m_Localized: "白矶岛这一份没有信。蓝箬人就在临潮，她从门口探进头来。\n蓝箬：“会章改了，培训也做完了。三个学徒，是小七在岛上那一周教出来的。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8743160870246385
+    m_Localized: "抬头看看：蓝箬在门口"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6653283300427375
+    m_Localized: "减速测水深（剩 {0} 次）"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

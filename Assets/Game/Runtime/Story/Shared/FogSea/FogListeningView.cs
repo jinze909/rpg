@@ -277,7 +277,9 @@ namespace Rpg.Runtime
             portLabel.text = RpgUiLocalization.Get("m04.fog.helm.port");
             holdLabel.text = RpgUiLocalization.Get("m04.fog.helm.hold");
             starboardLabel.text = RpgUiLocalization.Get("m04.fog.helm.starboard");
-            slowLabel.text = RpgUiLocalization.Get("m04.fog.helm.slow");
+            slowLabel.text = session.RemainingSlowAndSound < 0
+                ? RpgUiLocalization.Get("m04.fog.helm.slow")
+                : string.Format(RpgUiLocalization.Get("m04.fog.helm.slow_left"), session.RemainingSlowAndSound);
             signalLabel.text = RpgUiLocalization.Get("m04.fog.helm.signal");
             replayLabel.text = RpgUiLocalization.Get("m04.fog.helm.replay");
             // A failed leg is reported to the host, not represented as
@@ -294,7 +296,7 @@ namespace Rpg.Runtime
             portButton.interactable = activeLeg;
             holdButton.interactable = activeLeg;
             starboardButton.interactable = activeLeg;
-            slowButton.interactable = activeLeg;
+            slowButton.interactable = activeLeg && session.CanSlowAndSound;
             signalButton.interactable = activeLeg;
             replayButton.gameObject.SetActive(!session.IsComplete);
             replayButton.interactable = activeLeg;

@@ -1270,7 +1270,7 @@ namespace Rpg.Runtime
                 new FogListeningCue(FogBearing.Port, FogCueKind.FalseEcho, 40),
                 new FogListeningCue(FogBearing.Starboard, FogCueKind.ReefSurf, 55),
                 new FogListeningCue(FogBearing.Ahead, FogCueKind.FogBell, 75)
-            }, maxListenFocus: 2, maxHullIntegrity: 2);
+            }, maxListenFocus: 2, maxHullIntegrity: 2, maxSlowAndSound: 1);
         }
 
         // ------------------------------------------------------------ pause

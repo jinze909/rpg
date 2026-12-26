@@ -85,7 +85,26 @@ namespace Rpg.Runtime
             FogListeningCue[] cues,
             int maxListenFocus,
             int maxHullIntegrity)
+            : this(cues, maxListenFocus, maxHullIntegrity, Unlimited)
         {
+        }
+
+        public const int Unlimited = -1;
+
+        /// <param name="maxSlowAndSound">
+        /// How often this leg allows slowing to sound the water (FUN-001):
+        /// slowing is safe against every cue, so an unlimited supply makes
+        /// listening pointless. <see cref="Unlimited"/> keeps the old rule.
+        /// </param>
+        public FogListeningSession(
+            FogListeningCue[] cues,
+            int maxListenFocus,
+            int maxHullIntegrity,
+            int maxSlowAndSound)
+        {
+            if (maxSlowAndSound < Unlimited)
+                throw new ArgumentOutOfRangeException(nameof(maxSlowAndSound));
+            RemainingSlowAndSound = maxSlowAndSound;
             if (cues == null || cues.Length == 0)
                 throw new ArgumentException("At least one fog cue is required.", nameof(cues));
             if (maxListenFocus <= 0)
@@ -101,6 +120,9 @@ namespace Rpg.Runtime
         }
 
         public int CurrentStep { get; private set; }
+        /// <summary>Slow-and-sound uses left, or <see cref="Unlimited"/>.</summary>
+        public int RemainingSlowAndSound { get; private set; }
+        public bool CanSlowAndSound => RemainingSlowAndSound != 0;
         public int TotalSteps => cues.Length;
         public int MaxListenFocus => maxListenFocus;
         public int RemainingFocus { get; private set; }
@@ -156,6 +178,13 @@ namespace Rpg.Runtime
             if (!Enum.IsDefined(typeof(FogHelmAction), action))
                 throw new ArgumentOutOfRangeException(nameof(action));
 
+            if (action == FogHelmAction.SlowAndSound)
+            {
+                if (!CanSlowAndSound)
+                    throw new InvalidOperationException("This leg has no slow-and-sound left.");
+                if (RemainingSlowAndSound > 0)
+                    RemainingSlowAndSound--;
+            }
             FogListeningCue cue = cues[CurrentStep];
             FogResolution resolution = ResolveCue(cue, action);
 
