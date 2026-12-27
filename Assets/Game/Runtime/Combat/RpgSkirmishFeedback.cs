@@ -15,6 +15,8 @@ namespace Rpg.Runtime
     {
         public const float FlashSeconds = 0.35f;
         public const float PopupSeconds = 0.9f;
+        /// <summary>Lines between numbers stacked on one fighter.</summary>
+        public const float StackLines = 1.15f;
         public const float LungeSeconds = 0.28f;
 
         private sealed class Move
@@ -60,6 +62,7 @@ namespace Rpg.Runtime
         private sealed class Popup
         {
             public Text Label;
+            public Vector2 Anchor;
             public Vector2 From;
             public float Rise;
             public float Start;
@@ -81,6 +84,15 @@ namespace Rpg.Runtime
         public Text Pop(RectTransform parent, Vector2 at, float rise, string text, Color color, int size, Font font)
         {
             if (parent == null) return null;
+            // Several numbers on one fighter in the same moment (a strike and
+            // a hit, or this round over the last) would print on top of each
+            // other: start each new one a line above the ones still showing.
+            int stacked = 0;
+            foreach (Popup live in popups)
+                if (live.Label != null && Mathf.Abs(live.Anchor.x - at.x) < size * 2f)
+                    stacked++;
+            Vector2 anchor = at;
+            at += new Vector2(0f, stacked * size * StackLines);
             Text label = RpgUiTheme.CreateLabel(parent, size, at, new Vector2(size * 4f, size * 1.4f), color);
             label.gameObject.name = "Skirmish popup";
             label.alignment = TextAnchor.MiddleCenter;
@@ -90,7 +102,7 @@ namespace Rpg.Runtime
             var shadow = label.gameObject.AddComponent<Outline>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
             shadow.effectDistance = new Vector2(1f, -1f);
-            popups.Add(new Popup { Label = label, From = at, Rise = rise, Start = Time.unscaledTime });
+            popups.Add(new Popup { Label = label, Anchor = anchor, From = at, Rise = rise, Start = Time.unscaledTime });
             return label;
         }
 
