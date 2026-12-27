@@ -14522,6 +14522,66 @@ MonoBehaviour:
     m_Localized: "看守怎么换岗，事先没摸清。栈桥拿下来晚了一阵，巡逻艇扫过来两回，船在外面多躲了几天，口粮跟着耗。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8058061930064160
+    m_Localized: "船工压低声音：“箱子都封好了。查验的那三个这会儿该过来了，别让他们撬开箱子。”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6232830962192359
+    m_Localized: "照计划走，装箱上船"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5033801665503758
+    m_Localized: "赤盐盐码头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4915111710903351
+    m_Localized: "别让查验的人撬开盐箱，里面藏着人。领头的查验员一退，其余的就散；前面还有人顶着时，打他只算一半。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6000936126695885
+    m_Localized: "你"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7779080898437133
+    m_Localized: "承运人的船工"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4576201663885778
+    m_Localized: "查验员（领头）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4726580648443476
+    m_Localized: "看守甲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6839305037745669
+    m_Localized: "看守乙"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6314640219525471
+    m_Localized: "查验员丢下撬棍，带着两个看守退回灯影里。盐箱一个也没开。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8686533078454162
+    m_Localized: "查验员还守在箱子边上。重新站好，再试一次。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8857229329790317
+    m_Localized: "重新站好"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4699319630198218
+    m_Localized: "路堵死了，转伊蕾的移交"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4844621944467852
+    m_Localized: "退回盐堆后面"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6645019414588505
+    m_Localized: "谈妥的承运人用盐箱、夜间货单和浅艇分批倒运，你亲自核对舱容和藏身的位置，欧林清掉货道上的锁；主泵不停。货物给人让了位，这一趟的运费和载货量都赔了进去。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

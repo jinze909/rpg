@@ -65,6 +65,11 @@ namespace Rpg.Runtime
         private bool pierTaken;
         // ORK could not run the fight here: the route commits on the click, as without a starter.
         private bool pierBattleUnavailable;
+        // Starts the 货运掩护 crate inspection (null: the plan's route commits on the click).
+        // Shares the fight slot and token above: a night has one plan, so at most one fight.
+        private readonly Func<Action<M07PierBattleOutcome>, IDisposable> startCargoInspection;
+        private bool cargoCleared;
+        private bool cargoInspectionUnavailable;
 
         /// <summary>Gap kept between the sea card, the panel and the canvas edge.</summary>
         public const float VoyageSeaMargin = 12f;
@@ -109,6 +114,13 @@ namespace Rpg.Runtime
             startPierBattle != null && !pierTaken && !pierBattleUnavailable &&
             session.Stage == M07ExtractionStage.RouteExecution &&
             session.M06Record.Plan == M06RescuePlan.ForceBreakout;
+        /// <summary>The 货运掩护 route is still to be got past the crate inspection: choice 0 opens it.</summary>
+        public bool OffersCargoInspection =>
+            startCargoInspection != null && !cargoCleared && !cargoInspectionUnavailable &&
+            session.Stage == M07ExtractionStage.RouteExecution &&
+            session.M06Record.Plan == M06RescuePlan.CargoCover;
+        /// <summary>The crate inspection was got past this night.</summary>
+        public bool CargoCleared => cargoCleared;
         /// <summary>The pier battle is on screen and this panel is hidden under it.</summary>
         public bool PierBattleActive => activePierBattle != null;
         /// <summary>The pier battle was won this night (the canon branch sentence is shown).</summary>
@@ -139,7 +151,8 @@ namespace Rpg.Runtime
             M07YidaChoice defaultYidaChoice = M07YidaChoice.HandToInspector,
             Func<bool> taoJiRescuedInScene = null,
             Action onReturnVoyageFinished = null,
-            Func<Action<M07PierBattleOutcome>, IDisposable> startPierBattle = null)
+            Func<Action<M07PierBattleOutcome>, IDisposable> startPierBattle = null,
+            Func<Action<M07PierBattleOutcome>, IDisposable> startCargoInspection = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.session = session ?? throw new ArgumentNullException(nameof(session));
@@ -159,6 +172,7 @@ namespace Rpg.Runtime
             this.taoJiRescuedInScene = taoJiRescuedInScene;
             this.onReturnVoyageFinished = onReturnVoyageFinished;
             this.startPierBattle = startPierBattle;
+            this.startCargoInspection = startCargoInspection;
 
             canvasObject = RpgUiTheme.CreateScreenCanvas(parent, "M07 extraction night canvas", 136).gameObject;
 
@@ -254,6 +268,7 @@ namespace Rpg.Runtime
                 return;
             layoutAspect = aspect;
             (activePierBattle as M07PierBattle)?.LayoutForViewportAspect(aspect);
+            (activePierBattle as M07CargoInspection)?.LayoutForViewportAspect(aspect);
             RpgUiTheme.ApplyViewportAspectScale(panel, aspect);
             bool portrait = aspect <= PortraitAspectLimit;
             bool shortPortrait = portrait && aspect > ShortPortraitAspectFloor;
@@ -497,7 +512,7 @@ namespace Rpg.Runtime
         }
 
         private string CurrentPassageKey() =>
-            $"{session.Stage}:{session.ExecutedRoute}:{session.OldZhangFarewellSpoken}:{session.HasReturnLetters}:{showingLiangForceConfrontation}:{showingLiangForceResult}:{submittingRollCall}:{session.VoyagePage}:{submittingVoyage}:{pierTaken}";
+            $"{session.Stage}:{session.ExecutedRoute}:{session.OldZhangFarewellSpoken}:{session.HasReturnLetters}:{showingLiangForceConfrontation}:{showingLiangForceResult}:{submittingRollCall}:{session.VoyagePage}:{submittingVoyage}:{pierTaken}:{cargoCleared}";
 
         private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
         {
@@ -593,6 +608,11 @@ namespace Rpg.Runtime
                         body.text += "\n" + RpgUiLocalization.Get("m07.pier_battle.shen_li");
                         ShowChoice(0, RpgUiLocalization.Get("m07.pier_battle.choice.take_pier"));
                     }
+                    else if (OffersCargoInspection)
+                    {
+                        body.text += "\n" + RpgUiLocalization.Get("m07.cargo_inspection.setup");
+                        ShowChoice(0, RpgUiLocalization.Get("m07.cargo_inspection.choice.load"));
+                    }
                     else
                     {
                         ShowChoice(0, zh ? "照计划走，动手。" : "We go as planned. Now.");
@@ -612,7 +632,9 @@ namespace Rpg.Runtime
                     string pierLine = pierTaken
                         ? RpgUiLocalization.Get("m07.pier_battle.after_victory") + "\n"
                         : string.Empty;
-                    string pumpLine = pierTaken ? string.Empty : session.OldZhangFarewellSpoken
+                    if (cargoCleared)
+                        pierLine = RpgUiLocalization.Get("m07.cargo_inspection.after_clear") + "\n";
+                    string pumpLine = pierTaken || cargoCleared ? string.Empty : session.OldZhangFarewellSpoken
                         ? (zh
                             ? "下层的铁板一块块掀开，五百人踩着铁梯往上走，没有人跑，也没有人说话。小七在梯子口一个一个地数，数错了，又从头数。\n接手的人把修泵的步骤又背了一遍。手摇备用泵接通了，两人一组摇着，排水口传来哗哗的水声。\n沈砾走到主泵跟前，在机壳上拍了拍，像拍一头老牲口的脖子。\n沈砾：“对不住了，老张。”\n她没有解释。她拉下总闸，轰鸣一点一点低下去，泵房里静得能听见水滴。她盯着排水口，一直等到备用排水转起来，才转过身。\n沈砾：“三个小时。走。”\n接手的人把一本账推到你面前：往后的检修和轮班都要钱。你在那一页上按了手印。\n"
                             : "The plates over the lower level come up one by one, and five hundred people climb the iron ladders. Nobody runs; nobody speaks. Xiaoqi counts them at the ladder head, loses count, and starts again.\nThe man taking over recites the pump steps once more. The hand pumps are coupled; two to a handle, they crank, and water rushes from the outlet.\nShen Li goes up to the main pump and pats its casing like the neck of an old mule.\nShen Li: \"Sorry, Old Zhang.\"\nShe does not explain. She pulls the main breaker. The roar sinks bit by bit until you can hear water dripping. She watches the outlet until the backup drainage is running, and only then turns around.\nShen Li: \"Three hours. Go.\"\nThe man taking over pushes a ledger at you: repairs and extra shifts cost money from now on. You press your thumbprint on the page.\n")
@@ -958,9 +980,15 @@ namespace Rpg.Runtime
             if (activePierBattle != null)
                 return;
 
+            if (session.Stage == M07ExtractionStage.RouteExecution && index == 0 && OffersCargoInspection)
+            {
+                BeginPierBattle(startCargoInspection);
+                return;
+            }
+
             if (session.Stage == M07ExtractionStage.RouteExecution && index == 0 && OffersPierBattle)
             {
-                BeginPierBattle();
+                BeginPierBattle(startPierBattle);
                 return;
             }
 
@@ -1028,9 +1056,9 @@ namespace Rpg.Runtime
             }
         }
 
-        private void BeginPierBattle()
+        private void BeginPierBattle(Func<Action<M07PierBattleOutcome>, IDisposable> start)
         {
-            if (startPierBattle == null || activePierBattle != null)
+            if (start == null || activePierBattle != null)
                 return;
             // The fight has its own full-screen panel; this one steps aside.
             canvasObject.SetActive(false);
@@ -1039,7 +1067,7 @@ namespace Rpg.Runtime
             IDisposable started = null;
             try
             {
-                started = startPierBattle(outcome => HandlePierBattleFinished(token, outcome));
+                started = start(outcome => HandlePierBattleFinished(token, outcome));
             }
             finally
             {
@@ -1071,6 +1099,25 @@ namespace Rpg.Runtime
                 return;
             canvasObject.SetActive(true);
             if (session.Stage == M07ExtractionStage.RouteExecution &&
+                session.M06Record.Plan == M06RescuePlan.CargoCover)
+            {
+                // Got past the inspection: the plan's unchanged route. After
+                // a loss the player chose the existing handover instead.
+                if (outcome == M07PierBattleOutcome.Won)
+                {
+                    cargoCleared = true;
+                    session.ExecuteRoute(false, defaultBoardedCount);
+                }
+                else if (outcome == M07PierBattleOutcome.Handover)
+                {
+                    session.ExecuteRoute(true, fallbackBoardedCount);
+                }
+                else
+                {
+                    cargoInspectionUnavailable = true;
+                }
+            }
+            else if (session.Stage == M07ExtractionStage.RouteExecution &&
                 session.M06Record.Plan == M06RescuePlan.ForceBreakout)
             {
                 if (outcome == M07PierBattleOutcome.Won)
