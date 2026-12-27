@@ -51,6 +51,12 @@ namespace Rpg.Tests.Editor
 
         public IEnumerator TapRight() => Tap(pad.dpad.right);
 
+        /// <summary>The Start (menu) button.</summary>
+        public IEnumerator TapStart() => Tap(pad.startButton);
+
+        /// <summary>B: back / cancel.</summary>
+        public IEnumerator TapB() => Tap(pad.buttonEast);
+
         private IEnumerator Tap(ButtonControl button)
         {
             input.Set(pad.leftStick, Vector2.zero);
@@ -70,12 +76,24 @@ namespace Rpg.Tests.Editor
 
         public void Stop() => input.Set(pad.leftStick, Vector2.zero);
 
+        /// <summary>Hold the stick one way for a moment, then let go.</summary>
+        public IEnumerator Push(Vector2 way, float seconds = 0.3f)
+        {
+            input.Set(pad.leftStick, way);
+            float until = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < until)
+                yield return null;
+            Stop();
+            yield return null;
+        }
+
         /// <summary>
         /// Walks until <paramref name="reached"/> holds. Sets <see cref="Problem"/>
         /// and stops when there is no route or the walker gets stuck.
         /// </summary>
         public IEnumerator WalkTo(string what, Func<Vector2> position, Func<Vector2, bool> walkable,
-            Rect bounds, float step, Vector2 goal, Func<bool> reached, float seconds = 60f)
+            Rect bounds, float step, Vector2 goal, Func<bool> reached, float seconds = 60f,
+            float speed = RpgStageWalk.WalkSpeed, float moved = 0.5f)
         {
             Problem = null;
             float end = Time.realtimeSinceStartup + seconds;
@@ -104,7 +122,7 @@ namespace Rpg.Tests.Editor
                     Vector2 here = position();
                     Vector2 aim = index < route.Count ? route[index] : goal;
                     float tolerance = Mathf.Max(step * 0.6f,
-                        RpgStageWalk.WalkSpeed * Time.unscaledDeltaTime * 1.5f);
+                        speed * Time.unscaledDeltaTime * 1.5f);
                     if (index < route.Count && (aim - here).magnitude <= tolerance)
                     {
                         index++;
@@ -115,7 +133,7 @@ namespace Rpg.Tests.Editor
                         break;
                     input.Set(pad.leftStick, toward.normalized);
                     yield return null;
-                    if ((position() - last).sqrMagnitude > 0.25f)
+                    if ((position() - last).sqrMagnitude > moved * moved)
                     {
                         last = position();
                         lastMoved = Time.realtimeSinceStartup;
@@ -275,6 +293,180 @@ namespace Rpg.Tests.Editor
                     text.Append(x == cx && y == cy ? 'P' : world.Map.IsBlocked(x, y) ? '#'
                         : world.IsOccupied(cell) ? '@' : '.');
                 }
+                text.Append('\n');
+            }
+            return text.ToString();
+        }
+
+        // ---- large maps (the M04 wharf, campaign roads, Red Salt harbor, the mine camp) ----
+
+        private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private static readonly FieldInfo ExplorerWidth = typeof(RpgLargeMapExplorerController).GetField("width", Fields);
+        private static readonly FieldInfo ExplorerHeight = typeof(RpgLargeMapExplorerController).GetField("height", Fields);
+        private static readonly FieldInfo ExplorerTriggers = typeof(RpgLargeMapExplorerController).GetField("triggers", Fields);
+        private static readonly MethodInfo ExplorerFootprint =
+            typeof(RpgLargeMapExplorerController).GetMethod("IsPositionWalkable", Fields);
+
+        /// <summary>
+        /// The first large-map walker held by one of <paramref name="roots"/>
+        /// (or by an object they hold, a few levels down), or null.
+        /// </summary>
+        public static RpgLargeMapExplorerController FindExplorer(IEnumerable<object> roots)
+        {
+            var seen = new HashSet<object>(new ReferenceComparer());
+            foreach (object root in roots)
+            {
+                RpgLargeMapExplorerController found = FindExplorer(root, 3, seen);
+                if (found != null)
+                    return found;
+            }
+            return null;
+        }
+
+        /// <summary>The walker of a harbor-survey map (M05) held by one of the roots, or null.</summary>
+        public static RpgMapExplorationHost FindSurveyHost(IEnumerable<object> roots)
+        {
+            var seen = new HashSet<object>(new ReferenceComparer());
+            foreach (object root in roots)
+                if (Find<RpgMapExplorationHost>(root, 3, seen) is RpgMapExplorationHost host && !host.IsDisposed)
+                    return host;
+            return null;
+        }
+
+        private static RpgLargeMapExplorerController FindExplorer(object owner, int depth, HashSet<object> seen) =>
+            Find<RpgLargeMapExplorerController>(owner, depth, seen);
+
+        private static T Find<T>(object owner, int depth, HashSet<object> seen) where T : class
+        {
+            if (owner == null || !seen.Add(owner))
+                return null;
+            if (owner is T direct)
+                return direct;
+            if (owner is Object unityObject && unityObject == null)
+                return null;
+            if (owner is Behaviour behaviour && !behaviour.isActiveAndEnabled)
+                return null;
+            for (Type type = owner.GetType(); type != null && type != typeof(object); type = type.BaseType)
+            {
+                if (type.Namespace == null || !type.Namespace.StartsWith("Rpg"))
+                    break;
+                foreach (FieldInfo field in type.GetFields(Fields | BindingFlags.DeclaredOnly))
+                {
+                    if (field.FieldType == typeof(T))
+                    {
+                        if (field.GetValue(owner) is T found)
+                            return found;
+                        continue;
+                    }
+                    if (depth <= 0 || field.FieldType.IsValueType || field.FieldType == typeof(string) ||
+                        field.FieldType.Namespace == null || !field.FieldType.Namespace.StartsWith("Rpg"))
+                        continue;
+                    T below = Find<T>(field.GetValue(owner), depth - 1, seen);
+                    if (below != null)
+                        return below;
+                }
+            }
+            return null;
+        }
+
+        private sealed class ReferenceComparer : IEqualityComparer<object>
+        {
+            public new bool Equals(object a, object b) => ReferenceEquals(a, b);
+            public int GetHashCode(object o) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o);
+        }
+
+        /// <summary>The ids of a large map's interaction points, in the map's own order.</summary>
+        public static List<string> TriggerIds(RpgLargeMapExplorerController explorer)
+        {
+            var ids = new List<string>();
+            if (ExplorerTriggers?.GetValue(explorer) is IEnumerable<RpgMapTriggerAnchor> anchors)
+                foreach (RpgMapTriggerAnchor anchor in anchors)
+                    ids.Add(anchor.Id);
+            return ids;
+        }
+
+        public static string TriggerHere(RpgLargeMapExplorerController explorer) =>
+            explorer.TryFindNearestTrigger(out RpgMapTriggerAnchor here) ? here.Id : null;
+
+        /// <summary>Walk a large map to one of its interaction points with the stick, and press A there.</summary>
+        public IEnumerator WalkMap(RpgLargeMapExplorerController explorer, string triggerId)
+        {
+            int width = (int)ExplorerWidth.GetValue(explorer);
+            int height = (int)ExplorerHeight.GetValue(explorer);
+            Vector2 goal = explorer.Position;
+            foreach (RpgMapTriggerAnchor anchor in (IEnumerable<RpgMapTriggerAnchor>)ExplorerTriggers.GetValue(explorer))
+                if (anchor.Id == triggerId)
+                    goal = new Vector2(anchor.Tile.x + 0.5f, anchor.Tile.y + 0.5f);
+            Func<Vector2, bool> walkable = p => (bool)ExplorerFootprint.Invoke(explorer, new object[] { p });
+            yield return WalkTo("map → " + triggerId, () => explorer.Position, walkable,
+                Window(explorer.Position, goal, new Rect(0f, 0f, width, height)), 0.5f, goal, () => TriggerHere(explorer) == triggerId,
+                speed: explorer.MoveSpeedTilesPerSecond, moved: 0.3f);
+            if (Problem != null)
+                Problem += "\n" + TilesAround(explorer, walkable);
+            if (Problem == null)
+                yield return TapA();
+        }
+
+        private static readonly MethodInfo HostFootprint =
+            typeof(RpgMapExplorationHost).GetMethod("IsPositionWalkable", Fields);
+
+        /// <summary>Where the survey map's guide points now, as a player reads it off the HUD.</summary>
+        public static bool SurveyGoal(RpgMapExplorationHost host, out RpgWayfindingReading reading) =>
+            host.Tracker.TryGetWayfindingReading(host.PlayerPosition, out reading);
+
+        /// <summary>Walk a survey map to the guide's target with the stick, and press A there.</summary>
+        public IEnumerator WalkSurvey(RpgMapExplorationHost host, RpgWayfindingReading target) =>
+            WalkSurvey(host, target.TargetTile, target.TargetId + " " + target.TitleZh);
+
+        /// <summary>Walk a survey map to a tile with the stick, and press A there.</summary>
+        public IEnumerator WalkSurvey(RpgMapExplorationHost host, Vector2Int tile, string what)
+        {
+            var goal = new Vector2(tile.x + 0.5f, tile.y + 0.5f);
+            Func<Vector2, bool> walkable = p => (bool)HostFootprint.Invoke(host, new object[] { p });
+            var bounds = Window(host.PlayerPosition, goal, new Rect(0f, 0f, host.Layout.Width, host.Layout.Height));
+            yield return WalkTo("survey → " + what, () => host.PlayerPosition,
+                walkable, bounds, 0.5f, goal,
+                () => host.IsDisposed || (host.PlayerPosition - goal).sqrMagnitude <= 1.5f * 1.5f,
+                seconds: 90f, speed: host.BaseMoveSpeed, moved: 0.3f);
+            if (Problem != null && !host.IsDisposed)
+            {
+                Vector2 at = host.PlayerPosition;
+                var text = new StringBuilder("\nWalker at (" + at.x.ToString("0.00") + ", " + at.y.ToString("0.00") +
+                    "); walkable (.) or not (#), top row first:\n");
+                for (int y = Mathf.FloorToInt(at.y) + 2; y >= Mathf.FloorToInt(at.y) - 2; y--)
+                {
+                    for (int x = Mathf.FloorToInt(at.x) - 3; x <= Mathf.FloorToInt(at.x) + 3; x++)
+                        text.Append(x == Mathf.FloorToInt(at.x) && y == Mathf.FloorToInt(at.y) ? 'P'
+                            : walkable(new Vector2(x + 0.5f, y + 0.5f)) ? '.' : '#');
+                    text.Append('\n');
+                }
+                Problem += text.ToString();
+            }
+            if (Problem == null)
+                yield return TapA();
+        }
+
+        // Plan inside the box around the walker and the goal, with a margin to
+        // go round walls: a whole expanded map is too many points to search.
+        private static Rect Window(Vector2 from, Vector2 to, Rect map, float margin = 40f)
+        {
+            float xMin = Mathf.Max(map.xMin, Mathf.Min(from.x, to.x) - margin);
+            float yMin = Mathf.Max(map.yMin, Mathf.Min(from.y, to.y) - margin);
+            float xMax = Mathf.Min(map.xMax, Mathf.Max(from.x, to.x) + margin);
+            float yMax = Mathf.Min(map.yMax, Mathf.Max(from.y, to.y) + margin);
+            return Rect.MinMaxRect(xMin, yMin, xMax, yMax);
+        }
+
+        private static string TilesAround(RpgLargeMapExplorerController explorer, Func<Vector2, bool> walkable)
+        {
+            Vector2 at = explorer.Position;
+            int cx = Mathf.FloorToInt(at.x), cy = Mathf.FloorToInt(at.y);
+            var text = new StringBuilder("Walker at (" + at.x.ToString("0.00") + ", " + at.y.ToString("0.00") +
+                "); footprint fits (.) or not (#), top row first:\n");
+            for (int y = cy + 2; y >= cy - 2; y--)
+            {
+                for (int x = cx - 3; x <= cx + 3; x++)
+                    text.Append(x == cx && y == cy ? 'P' : walkable(new Vector2(x + 0.5f, y + 0.5f)) ? '.' : '#');
                 text.Append('\n');
             }
             return text.ToString();
