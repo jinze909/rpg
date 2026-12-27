@@ -14582,6 +14582,62 @@ MonoBehaviour:
     m_Localized: "谈妥的承运人用盐箱、夜间货单和浅艇分批倒运，你亲自核对舱容和藏身的位置，欧林清掉货道上的锁；主泵不停。货物给人让了位，这一趟的运费和载货量都赔了进去。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8083862709598891
+    m_Localized: "雾里刮破了船底，底舱进水，少了两个铺位。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6370883546487982
+    m_Localized: "临潮码头"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7276714810214074
+    m_Localized: "在码头上走走，或者直接去石碑前。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8717212040566770
+    m_Localized: "继续走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7014261509723614
+    m_Localized: "跳板底下有人在等。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6120559678181748
+    m_Localized: "安置空地。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7153079562832105
+    m_Localized: "安置账旁边有人念数。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7196684351257120
+    m_Localized: "登记桌。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5229568860561946
+    m_Localized: "石碑前。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7541269043372023
+    m_Localized: "一个妇人站在跳板底下，仰着头，一张一张地看下来的脸。篮子里是一只煮熟的鸡蛋，早已凉透。那个瘦得像竹竿的男人蹲下来，捧着那只凉鸡蛋，没有吃，先哭了。他的袖口上，有一道拆掉蓝布以后留下的针眼。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4860313253446273
+    m_Localized: "登记桌前，核验过的人一个一个报名字，领工钱，领新住处的门牌。也有人摇摇头，说他不回乡，登记的人就在他那一行写上“本人愿留”。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8948666946281953
+    m_Localized: "几个工匠蹲在安置空地上，把各自的工具摊开，问身边的人：这儿缺不缺手？一个木匠，一个铁匠，两个补网的，很快就有人把他们领走了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5193237194295996
+    m_Localized: "医棚里躺着几个在关城里受了伤的人。大夫一边换药，一边在本子上记：在哪里伤的，谁该担这笔账。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6128625165473779
+    m_Localized: "安置账旁边，有人在念数：停港的欠款，检修的钱，货运亏掉的那一笔。每一笔后面都有一个人名，有的是别人，有的是你。你站住，听完了。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

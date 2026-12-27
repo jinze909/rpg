@@ -97,6 +97,10 @@ namespace Rpg.Runtime
         private readonly Text log;
         private readonly Text prompt;
         private readonly Card[] enemyCards;
+        // Opponents left to right, cards and figures alike: everyone else in
+        // rules order, the leader last, at the back. "While another stands in
+        // front of him, blows on him count half" then reads off the band.
+        private readonly int[] enemyDisplay;
         private readonly Card[] allyCards;
         private readonly Button[] commands = new Button[CommandCount];
         private readonly Text[] commandLabels = new Text[CommandCount];
@@ -196,6 +200,18 @@ namespace Rpg.Runtime
         public Text EnemyLineLabel(int index) => enemyCards[index].Line;
         public Text AllyNameLabel(int index) => allyCards[index].Name;
         public int EnemyCount => enemyCards.Length;
+        /// <summary>The opponent shown at a place, counted left to right (leader last).</summary>
+        public int EnemyAtSlot(int slot) => enemyDisplay[slot];
+
+        private static int[] DisplayOrder(int count, int leader)
+        {
+            var order = new int[count];
+            int at = 0;
+            for (int i = 0; i < count; i++)
+                if (i != leader) order[at++] = i;
+            if (leader >= 0 && leader < count) order[at] = leader;
+            return order;
+        }
         public int AllyCount => allyCards.Length;
 
         public RpgSkirmishView(Transform parent, RpgSkirmishRunner runner, RpgSkirmishCopy copy,
@@ -223,6 +239,7 @@ namespace Rpg.Runtime
             backing = RpgUiTheme.CreatePanel(panel, "Story skirmish backing", Vector2.one,
                 new Color(0.06f, 0.09f, 0.11f, 0.97f));
 
+            enemyDisplay = DisplayOrder(runner.Rules.Enemies.Count, runner.Rules.Leader);
             if (arenaSpec != null)
                 BuildArena(runner.Rules.Allies.Count, runner.Rules.Enemies.Count);
             heading = Label(20, Accent, TextAnchor.MiddleLeft);
@@ -511,9 +528,10 @@ namespace Rpg.Runtime
             for (int i = 0; i < allies; i++)
                 PlaceRect(arenaAllies[i].rectTransform, fightLeft + fig / 2f + step * i,
                     fightFeet + fig / 2f, fig, fig);
-            // Left to right in the same order as the opponents' cards below.
-            for (int i = 0; i < enemies; i++)
-                PlaceRect(arenaEnemies[i].rectTransform, fightRight - fig / 2f - step * (enemies - 1 - i),
+            // Left to right in the same order as the opponents' cards below,
+            // the leader last, at the back.
+            for (int s = 0; s < enemies; s++)
+                PlaceRect(arenaEnemies[enemyDisplay[s]].rectTransform, fightRight - fig / 2f - step * (enemies - 1 - s),
                     fightFeet + fig / 2f, fig, fig);
             arenaFigure = fig;
             LayoutTags();
@@ -681,7 +699,7 @@ namespace Rpg.Runtime
             {
                 float cardH = 120f;
                 for (int i = 0; i < enemyCards.Length; i++)
-                    PlaceCard(enemyCards[i], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
+                    PlaceCard(enemyCards[enemyDisplay[i]], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
                 y -= enemyCards.Length * (cardH + 10f) + 14f;
                 for (int i = 0; i < allyCards.Length; i++)
                     PlaceCard(allyCards[i], 0f, y - cardH / 2f - i * (cardH + 10f), inner, cardH, k);
@@ -703,7 +721,7 @@ namespace Rpg.Runtime
             {
                 float cardW = (inner - 20f) / 3f;
                 for (int i = 0; i < enemyCards.Length; i++)
-                    PlaceCard(enemyCards[i], (i - 1) * (cardW + 10f), y - 42f, cardW, 84f, k);
+                    PlaceCard(enemyCards[enemyDisplay[i]], (i - 1) * (cardW + 10f), y - 42f, cardW, 84f, k);
                 y -= 84f + 14f;
                 for (int i = 0; i < allyCards.Length; i++)
                     PlaceCard(allyCards[i], (i - 1) * (cardW + 10f), y - 42f, cardW, 84f, k);
@@ -732,7 +750,7 @@ namespace Rpg.Runtime
             // its own full-width row, then the HP, then the intent.
             float cardH = portrait ? 190f : 60f;
             for (int i = 0; i < enemyCards.Length; i++)
-                PlaceCard(enemyCards[i], (i - 1) * (cardW + 10f), y - cardH / 2f, cardW, cardH, k, portrait);
+                PlaceCard(enemyCards[enemyDisplay[i]], (i - 1) * (cardW + 10f), y - cardH / 2f, cardW, cardH, k, portrait);
             y -= cardH + (portrait ? 12f : 6f);
             for (int i = 0; i < allyCards.Length; i++)
                 PlaceCard(allyCards[i], (i - 1) * (cardW + 10f), y - cardH / 2f, cardW, cardH, k, portrait);
@@ -1088,8 +1106,9 @@ namespace Rpg.Runtime
             {
                 prompt.text = F("battle.skirmish.pick.strike", AllyName(ally));
                 ShowTags(true, false, state);
-                for (int e = 0; e < rules.Enemies.Count && slot < CommandCount - 1; e++)
+                for (int place = 0; place < rules.Enemies.Count && slot < CommandCount - 1; place++)
                 {
+                    int e = enemyDisplay[place];
                     if (!state.IsEnemyUp(e)) continue;
                     int target = e;
                     if (e < enemyTags.Length) focusTags[commands[slot]] = enemyTags[e];
@@ -1113,8 +1132,9 @@ namespace Rpg.Runtime
             {
                 prompt.text = F("battle.skirmish.pick.call_out", AllyName(ally));
                 ShowTags(true, false, state);
-                for (int e = 0; e < rules.Enemies.Count && slot < CommandCount - 1; e++)
+                for (int place = 0; place < rules.Enemies.Count && slot < CommandCount - 1; place++)
                 {
+                    int e = enemyDisplay[place];
                     if (!state.IsEnemyUp(e)) continue;
                     int target = e;
                     if (e < enemyTags.Length) focusTags[commands[slot]] = enemyTags[e];

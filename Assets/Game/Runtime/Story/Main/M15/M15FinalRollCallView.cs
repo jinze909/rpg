@@ -398,32 +398,26 @@ namespace Rpg.Runtime
             string night = AyuanNight(zh);
             if (night != null)
                 body = ReplaceLine(body, 4, night);
-            // SCENE_SCRIPT_M15 一: the craftsmen, the medical tent and the
-            // settlement ledger come between the cold egg and the registration
-            // table (the body's second line).
-            string dockside = Copy("m15.final_roll_call.harbor.dockside", zh);
-            // 一·安置账: the ledger's last words are "some are yours"; these are.
-            foreach (var (flag, key) in OwnDebts)
-                if ((session.RouteCosts & flag) != 0)
-                    dockside += "\n" + Copy(key, zh);
-            if (session.HiredBoatPaid)
-                dockside += "\n" + Copy("m15.final_roll_call.harbor.debt_hired_boat", zh);
-            // 一·主结局: route B's own page of that ledger, after the common one.
-            if (session.BorderForce == M14BorderForceAction.PursueAndSeizeWarehouses)
-                dockside += "\n" + Copy("m15.final_roll_call.harbor.warehouses_seized", zh);
-            else if (session.BorderForce == M14BorderForceAction.StopAtEscort)
-                dockside += "\n" + Copy("m15.final_roll_call.harbor.warehouses_left", zh);
-            return InsertAfterLines(body, 2, dockside);
+            // SCENE_SCRIPT_M15 一 is walked on the quay (M15DocksideWalk);
+            // only what the player did not see there is told here, in place
+            // of the body's first three lines. "No one announces who won"
+            // (the fourth) follows either way.
+            string rest = body.Substring(LineStart(body, 3));
+            string day = session.DocksideSeen == M15DocksideParts.None
+                ? body.Substring(0, LineStart(body, 1)) : string.Empty;
+            foreach (string key in M15DocksideWalk.UnseenKeys(session.DocksideSeen, session.RouteCosts,
+                session.HiredBoatPaid, session.BorderForce))
+                day += Copy(key, zh) + "\n";
+            return day + rest;
         }
 
-        private static readonly (M07RouteCostFlags Flag, string Key)[] OwnDebts =
+        private static int LineStart(string body, int line)
         {
-            (M07RouteCostFlags.HarborSupplyDebt, "m15.final_roll_call.harbor.debt_harbor_supply"),
-            (M07RouteCostFlags.FreightCapacityLoss, "m15.final_roll_call.harbor.debt_freight"),
-            (M07RouteCostFlags.PumpOverhaulShiftCost, "m15.final_roll_call.harbor.debt_pump"),
-            (M07RouteCostFlags.PierRepairAndInjuryCost, "m15.final_roll_call.harbor.debt_pier"),
-            (M07RouteCostFlags.FallbackTransferCost, "m15.final_roll_call.harbor.debt_fallback"),
-        };
+            int index = 0;
+            for (int i = 0; i < line; i++)
+                index = body.IndexOf('\n', index) + 1;
+            return index;
+        }
 
         private string AyuanNight(bool zh)
         {

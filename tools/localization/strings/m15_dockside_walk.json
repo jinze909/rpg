@@ -1,0 +1,15 @@
+{
+  "m15.dockside.heading": {"en": "THE LINCHAO QUAY", "zh": "临潮码头"},
+  "m15.dockside.goal": {"en": "Walk the quay, or go straight up to the stele.", "zh": "在码头上走走，或者直接去石碑前。"},
+  "m15.dockside.go_on": {"en": "Walk on", "zh": "继续走"},
+  "m15.dockside.family.arrive": {"en": "At the foot of the gangplank. Press {0} / Pad A.", "zh": "跳板底下有人在等。按 {0}／手柄 A。"},
+  "m15.dockside.ground.arrive": {"en": "On the open ground. Press {0} / Pad A.", "zh": "安置空地。按 {0}／手柄 A。"},
+  "m15.dockside.ledger.arrive": {"en": "Sums are being read out. Press {0} / Pad A.", "zh": "安置账旁边有人念数。按 {0}／手柄 A。"},
+  "m15.dockside.registration.arrive": {"en": "The registration table. Press {0} / Pad A.", "zh": "登记桌。按 {0}／手柄 A。"},
+  "m15.dockside.stele.arrive": {"en": "Before the stele. Press {0} / Pad A.", "zh": "石碑前。按 {0}／手柄 A。"},
+  "m15.dockside.family": {"en": "A woman stands at the foot of a gangplank, studying each face that comes down. In her basket is one boiled egg, long gone cold. The man who stops in front of her, thin as a bamboo pole, crouches, holds the cold egg in both hands, and starts to cry before he can eat it. His cuff still shows the needle holes where the blue cloth was cut away.", "zh": "一个妇人站在跳板底下，仰着头，一张一张地看下来的脸。篮子里是一只煮熟的鸡蛋，早已凉透。那个瘦得像竹竿的男人蹲下来，捧着那只凉鸡蛋，没有吃，先哭了。他的袖口上，有一道拆掉蓝布以后留下的针眼。"},
+  "m15.dockside.registration": {"en": "At the registration table, the people whose names have been checked come up one by one to give their names and collect their wages and a new house number. One man shakes his head: he isn't going home. The clerk writes \"stays by choice\" on his line.", "zh": "登记桌前，核验过的人一个一个报名字，领工钱，领新住处的门牌。也有人摇摇头，说他不回乡，登记的人就在他那一行写上“本人愿留”。"},
+  "m15.dockside.craftsmen": {"en": "A few craftsmen crouch on the open ground with their tools laid out, asking whoever is near: does anyone here need hands? A carpenter, a blacksmith, two net-menders. Someone soon leads them away.", "zh": "几个工匠蹲在安置空地上，把各自的工具摊开，问身边的人：这儿缺不缺手？一个木匠，一个铁匠，两个补网的，很快就有人把他们领走了。"},
+  "m15.dockside.medic": {"en": "In the medical tent lie a few people hurt inside the pass. The doctor changes their dressings and writes in a notebook as he goes: where each was hurt, and who should answer for it.", "zh": "医棚里躺着几个在关城里受了伤的人。大夫一边换药，一边在本子上记：在哪里伤的，谁该担这笔账。"},
+  "m15.dockside.ledger": {"en": "Beside the settlement ledger, someone reads out the sums: unpaid berth fees, repair costs, the money lost on cargo. Every sum has a name after it. Some are other people's. Some are yours. You stop and hear it to the end.", "zh": "安置账旁边，有人在念数：停港的欠款，检修的钱，货运亏掉的那一笔。每一笔后面都有一个人名，有的是别人，有的是你。你站住，听完了。"}
+}

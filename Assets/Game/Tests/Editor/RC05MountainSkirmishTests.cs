@@ -177,10 +177,24 @@ namespace Rpg.Tests.Editor
             {
                 // Downed targets are omitted, and Cover excludes the current ally.
                 bool otherAlly = !strike && special == RpgSkirmishSpecial.Cover;
+                // Opponents are offered left to right as they stand (the
+                // leader last); allies in rules order.
                 int targetIndex = 0;
-                for (int i = 0; i < command.Target; i++)
-                    if (otherAlly ? i != ally && state.IsAllyUp(i) : state.IsEnemyUp(i))
-                        targetIndex++;
+                if (otherAlly)
+                {
+                    for (int i = 0; i < command.Target; i++)
+                        if (i != ally && state.IsAllyUp(i))
+                            targetIndex++;
+                }
+                else
+                {
+                    for (int place = 0; place < view.EnemyCount; place++)
+                    {
+                        int e = view.EnemyAtSlot(place);
+                        if (e == command.Target) break;
+                        if (state.IsEnemyUp(e)) targetIndex++;
+                    }
+                }
                 if (otherAlly)
                     Assert.That(command.Target != ally && state.IsAllyUp(command.Target), Is.True);
                 else

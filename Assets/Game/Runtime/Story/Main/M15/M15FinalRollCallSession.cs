@@ -134,6 +134,8 @@ namespace Rpg.Runtime
 
         /// <summary>Lan Ruo came over on the second batch, so she answers for herself.</summary>
         public bool LanRuoPresent { get; }
+        /// <summary>What the player already saw on the quay, so it is not told twice.</summary>
+        public M15DocksideParts DocksideSeen { get; }
 
         /// <summary>True only when the saved M11 rescue was the hired boat.</summary>
         public static bool ReadHiredBoatPaid(Func<string, int> getInt) =>
@@ -183,7 +185,8 @@ namespace Rpg.Runtime
             M07RouteCostFlags routeCosts = M07RouteCostFlags.None,
             bool hiredBoatPaid = false,
             bool liangFishArrived = false,
-            bool lanRuoPresent = false)
+            bool lanRuoPresent = false,
+            M15DocksideParts docksideSeen = M15DocksideParts.None)
         {
             if (consentedVerifiedNamesCount < 0)
                 throw new ArgumentOutOfRangeException(nameof(consentedVerifiedNamesCount));
@@ -218,6 +221,7 @@ namespace Rpg.Runtime
             RouteCosts = routeCosts;
             HiredBoatPaid = hiredBoatPaid;
             LanRuoPresent = lanRuoPresent;
+            DocksideSeen = docksideSeen;
             LiangFishArrived = liangFishArrived && liangChoice == M07LiangChoice.StayOnIsland;
         }
 

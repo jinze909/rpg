@@ -14586,6 +14586,62 @@ MonoBehaviour:
     m_Localized: "The carrier you settled with moves people out in salt crates, on night manifests and shallow boats, batch by batch. You check the hold space and every hiding place yourself; Oulin clears the locks along the cargo lane. The main pump keeps running. Cargo gave way to people, and this run's freight and hold space are lost."
     m_Metadata:
       m_Items: []
+  - m_Id: 8083862709598891
+    m_Localized: "Two berths lost to the scrape in the fog."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6370883546487982
+    m_Localized: "THE LINCHAO QUAY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7276714810214074
+    m_Localized: "Walk the quay, or go straight up to the stele."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8717212040566770
+    m_Localized: "Walk on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7014261509723614
+    m_Localized: "At the foot of the gangplank. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6120559678181748
+    m_Localized: "On the open ground. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7153079562832105
+    m_Localized: "Sums are being read out. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7196684351257120
+    m_Localized: "The registration table. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5229568860561946
+    m_Localized: "Before the stele. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7541269043372023
+    m_Localized: "A woman stands at the foot of a gangplank, studying each face that comes down. In her basket is one boiled egg, long gone cold. The man who stops in front of her, thin as a bamboo pole, crouches, holds the cold egg in both hands, and starts to cry before he can eat it. His cuff still shows the needle holes where the blue cloth was cut away."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4860313253446273
+    m_Localized: "At the registration table, the people whose names have been checked come up one by one to give their names and collect their wages and a new house number. One man shakes his head: he isn't going home. The clerk writes \"stays by choice\" on his line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8948666946281953
+    m_Localized: "A few craftsmen crouch on the open ground with their tools laid out, asking whoever is near: does anyone here need hands? A carpenter, a blacksmith, two net-menders. Someone soon leads them away."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5193237194295996
+    m_Localized: "In the medical tent lie a few people hurt inside the pass. The doctor changes their dressings and writes in a notebook as he goes: where each was hurt, and who should answer for it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6128625165473779
+    m_Localized: "Beside the settlement ledger, someone reads out the sums: unpaid berth fees, repair costs, the money lost on cargo. Every sum has a name after it. Some are other people's. Some are yours. You stop and hear it to the end."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -63,6 +63,7 @@ namespace Rpg.Runtime
         public Func<bool> CeremonyReady { get; set; } = () => false;
         public Func<int> ConsentedVerifiedNamesCount { get; set; } = () => 0;
         public Func<string> XiaoqiCustomName { get; set; } = () => null;
+        public Func<M15DocksideParts> M15DocksideSeen { get; set; } = () => M15DocksideParts.None;
 
         public Func<bool> AtLinchaoAfternoon { get; set; } = () => false;
         public Func<bool> ShenLiWillingToMeet { get; set; } = () => false;
@@ -378,7 +379,7 @@ namespace Rpg.Runtime
                         bridgeTruthSealed,
                         context.ConsentedVerifiedNamesCount,
                         context.XiaoqiCustomName,
-                        getInt, setInt);
+                        getInt, setInt, context.M15DocksideSeen);
                     return ActivateStage(next, host, host.TryOpen());
                 }
                 case ReturnFinaleStage.M16Epilogue:

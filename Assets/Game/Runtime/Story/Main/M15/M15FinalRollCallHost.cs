@@ -18,6 +18,7 @@ namespace Rpg.Runtime
         private readonly Func<string> xiaoqiCustomName;
         private readonly Func<string, int> getInt;
         private readonly Action<string, int> setInt;
+        private readonly Func<M15DocksideParts> docksideSeen;
         private M15FinalRollCallSession session;
         private M15FinalRollCallView activeView;
         private int? openedArrivalSequence;
@@ -43,7 +44,8 @@ namespace Rpg.Runtime
             Func<int> consentedVerifiedNamesCount,
             Func<string> xiaoqiCustomName,
             Func<string, int> getInt,
-            Action<string, int> setInt)
+            Action<string, int> setInt,
+            Func<M15DocksideParts> docksideSeen = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             this.parent = parent;
@@ -56,6 +58,7 @@ namespace Rpg.Runtime
             this.xiaoqiCustomName = xiaoqiCustomName;
             this.getInt = getInt ?? throw new ArgumentNullException(nameof(getInt));
             this.setInt = setInt ?? throw new ArgumentNullException(nameof(setInt));
+            this.docksideSeen = docksideSeen;
         }
 
         public bool TryOpen()
@@ -127,7 +130,8 @@ namespace Rpg.Runtime
                 m07Record?.RouteCosts ?? M07RouteCostFlags.None,
                 M15FinalRollCallSession.ReadHiredBoatPaid(getInt),
                 M15FinalRollCallSession.ReadLiangFishArrived(getInt),
-                M09WaitingList.LanRuoCameOver(getInt));
+                M09WaitingList.LanRuoCameOver(getInt),
+                docksideSeen?.Invoke() ?? M15DocksideParts.None);
             openedArrivalSequence = arrivalSequence;
             activeView = new M15FinalRollCallView(
                 parent, session, HandleRollCallSubmitted, showStone, HandleEndingDismissed);
