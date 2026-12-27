@@ -4,6 +4,14 @@ using UnityEngine.UI;
 
 namespace Rpg.Runtime
 {
+    /// <summary>West Lane and the harbor office are one stop but two places to walk to.</summary>
+    public enum M16WestLanePart
+    {
+        Both,
+        WestLane,
+        HarborOffice
+    }
+
     /// <summary>
     /// Bottom-anchored safe-region UGUI panel for M16 ("一个普通的下午").
     /// Drives the pressure-free afternoon harbor walk, desk register &amp; eligible
@@ -51,6 +59,11 @@ namespace Rpg.Runtime
         // whether the register is what lies open on the desk now.
         private M16WalkStops lastVisitedStop;
         private bool registerJustReviewed;
+        private M16WestLanePart westLanePart;
+        // Set while the player walks the town between the pages
+        // (M16AfternoonWalk): places open by walking there, not by button.
+        private Action walkOn;
+        private bool hidden;
         private bool submitting;
         private bool disposed;
         private RpgDialoguePager pager;
@@ -365,6 +378,11 @@ namespace Rpg.Runtime
                         ShowChoice(1, Copy("m16.epilogue.choice.cup_keep", zh), true);
                         break;
                     }
+                    if (walkOn != null)
+                    {
+                        ShowChoice(0, Copy("m16.epilogue.walk.go_on", zh));
+                        break;
+                    }
                     ShowChoice(0, Copy("m16.epilogue.choice.workshop", zh),
                         (session.StopsVisited & M16WalkStops.WorkshopStop) == 0);
                     ShowChoice(1, Copy("m16.epilogue.choice.warehouse", zh),
@@ -401,6 +419,11 @@ namespace Rpg.Runtime
                 case M16Phase.FinalStandingAndFadeOut:
                     heading.text = Copy("m16.epilogue.title.harbor_evening", zh);
                     body.text = FormatClosingBody(zh);
+                    if (walkOn != null)
+                    {
+                        ShowChoice(0, Copy("m16.epilogue.walk.go_on", zh), !submitting);
+                        break;
+                    }
                     ShowChoice(0, Copy("m16.epilogue.choice.dock", zh), !submitting);
                     ShowChoice(1, Copy("m16.epilogue.choice.stele", zh), !submitting);
                     ShowChoice(2, Copy("m16.epilogue.choice.workshop_door", zh), !submitting);
@@ -422,7 +445,7 @@ namespace Rpg.Runtime
             int overrideKey = deskBodyOverrideForTests != null
                 ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(deskBodyOverrideForTests)
                 : 0;
-            return $"{session.Phase}:{lastVisitedStop}:{lastReadLetter}:{registerJustReviewed}:{FindNextUnreadLetter()}:{session.StandingSpot}:{overrideKey}";
+            return $"{session.Phase}:{lastVisitedStop}:{westLanePart}:{lastReadLetter}:{registerJustReviewed}:{FindNextUnreadLetter()}:{session.StandingSpot}:{overrideKey}";
         }
 
         private void SyncPagerPreservingFinishedState(bool preserveFinishedPager)
@@ -586,14 +609,16 @@ namespace Rpg.Runtime
                 case M16WalkStops.WestLaneAndHarborOfficeStop:
                     // SCENE_SCRIPT_M16 一·西巷: the iron box by the M15 pension
                     // closure, Xiaodou's line by what M04 taught her.
+                    if (westLanePart == M16WestLanePart.HarborOffice)
+                        return FormatHarborOffice(zh);
                     return Copy("m16.epilogue.afternoon.west_lane_quilts", zh) +
                         Copy(session.PensionReconciled
                             ? "m16.epilogue.afternoon.west_lane_box_reconciled"
                             : "m16.epilogue.afternoon.west_lane_box_closed", zh) + "\n" +
                         Copy(session.XiaodouKnowsTheRealLine
                             ? "m16.epilogue.afternoon.west_lane_xiaodou_rope"
-                            : "m16.epilogue.afternoon.west_lane_xiaodou_stage", zh) + "\n" +
-                        FormatHarborOffice(zh);
+                            : "m16.epilogue.afternoon.west_lane_xiaodou_stage", zh) +
+                        (westLanePart == M16WestLanePart.WestLane ? string.Empty : "\n" + FormatHarborOffice(zh));
 
                 default:
                     return Copy("m16.epilogue.afternoon.free", zh) +
@@ -1056,8 +1081,103 @@ namespace Rpg.Runtime
                 pager.NextButton.gameObject.activeInHierarchy ? pager.NextButton : choice;
         }
 
+        // ---- on foot (M16AfternoonWalk) ----
+
+        /// <summary>From now on the places open by walking to them; "Walk on" closes the panel.</summary>
+        public void BeginOnFoot(Action onWalkOn)
+        {
+            walkOn = onWalkOn ?? throw new ArgumentNullException(nameof(onWalkOn));
+            Refresh();
+        }
+
+        /// <summary>Back to the panel's own buttons (the town is gone, or the epilogue is over).</summary>
+        public void EndOnFoot()
+        {
+            if (walkOn == null)
+                return;
+            walkOn = null;
+            if (session.Phase == M16Phase.AfternoonWalk)
+                westLanePart = M16WestLanePart.Both;
+            if (hidden)
+                SetHidden(false);
+            else
+                Refresh();
+        }
+
+        /// <summary>The panel is put away while the player walks, and comes back where they stop.</summary>
+        public void SetHidden(bool value)
+        {
+            if (disposed || IsDestroyedExternally() || hidden == value)
+                return;
+            hidden = value;
+            canvas.enabled = !value;
+            if (value)
+            {
+                UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
+                if (events != null && events.currentSelectedGameObject != null &&
+                    events.currentSelectedGameObject.transform.IsChildOf(canvasObject.transform))
+                    events.SetSelectedGameObject(null);
+                return;
+            }
+            RpgInputAdapter.SetUiContext();
+            Refresh();
+        }
+
+        /// <summary>The player walked up to a place: read what is there.</summary>
+        public bool ShowStop(M16WalkStops stop, M16WestLanePart part)
+        {
+            if (disposed || walkOn == null || session.Phase != M16Phase.AfternoonWalk || session.QiQueCupPending ||
+                ((session.StopsVisited & stop) == 0 && !session.TryVisitStop(stop)))
+                return false;
+            lastVisitedStop = stop;
+            westLanePart = part;
+            SetHidden(false);
+            return true;
+        }
+
+        /// <summary>The player walked home: the desk and its letters.</summary>
+        public bool GoHomeToDesk()
+        {
+            if (disposed || walkOn == null || !session.TryProceedToDesk())
+                return false;
+            SetHidden(false);
+            return true;
+        }
+
+        /// <summary>The player stopped here for the evening.</summary>
+        public void StandAt(M16StandingSpot spot)
+        {
+            if (disposed || walkOn == null || session.Phase != M16Phase.FinalStandingAndFadeOut)
+                return;
+            SetHidden(false);
+            SubmitStandingSpot(spot);
+        }
+
+        private void SubmitStandingSpot(M16StandingSpot spot)
+        {
+            if (submitting) return;
+            submitting = true;
+            Refresh();
+            try
+            {
+                onStandingSpotSubmitted?.Invoke(spot);
+                if (session.IsCompleted)
+                {
+                    onStandingSpotSubmitted = null;
+                    endingShownAt = Time.unscaledTime;
+                }
+            }
+            finally
+            {
+                submitting = false;
+                if (!disposed) Refresh();
+            }
+        }
+
         private void FocusFirstInteractable()
         {
+            if (hidden)
+                return;
             for (int i = 0; i < choiceButtons.Length; i++)
             {
                 if (choiceButtons[i].IsActive() && choiceButtons[i].IsInteractable())
@@ -1119,6 +1239,11 @@ namespace Rpg.Runtime
                             Refresh();
                         break;
                     }
+                    if (walkOn != null)
+                    {
+                        walkOn();
+                        break;
+                    }
                     if (index == 0 && session.TryVisitStop(M16WalkStops.WorkshopStop))
                     {
                         lastVisitedStop = M16WalkStops.WorkshopStop;
@@ -1161,24 +1286,10 @@ namespace Rpg.Runtime
                     break;
 
                 case M16Phase.FinalStandingAndFadeOut:
-                    if (submitting) return;
-                    var spot = (M16StandingSpot)(index + 1);
-                    submitting = true;
-                    Refresh();
-                    try
-                    {
-                        onStandingSpotSubmitted?.Invoke(spot);
-                        if (session.IsCompleted)
-                        {
-                            onStandingSpotSubmitted = null;
-                            endingShownAt = Time.unscaledTime;
-                        }
-                    }
-                    finally
-                    {
-                        submitting = false;
-                        if (!disposed) Refresh();
-                    }
+                    if (walkOn != null)
+                        walkOn();
+                    else
+                        SubmitStandingSpot((M16StandingSpot)(index + 1));
                     break;
             }
         }
@@ -1215,6 +1326,7 @@ namespace Rpg.Runtime
             disposed = true;
             onStandingSpotSubmitted = null;
             onEndingDismissed = null;
+            walkOn = null;
             if (pager != null)
                 pager.PageTurned -= HandlePageTurned;
             RpgUiLocalization.Changed -= Refresh;

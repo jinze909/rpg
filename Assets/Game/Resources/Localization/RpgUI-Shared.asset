@@ -14639,6 +14639,54 @@ MonoBehaviour:
     m_Key: m15.dockside.ledger
     m_Metadata:
       m_Items: []
+  - m_Id: 6781131254541200
+    m_Key: m16.epilogue.walk.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7968941371117262
+    m_Key: m16.epilogue.walk.goal_evening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5662555563757135
+    m_Key: m16.epilogue.walk.go_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7205697413156201
+    m_Key: m16.epilogue.walk.workshop.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8294966986601711
+    m_Key: m16.epilogue.walk.warehouse.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8657753301414793
+    m_Key: m16.epilogue.walk.oulin.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7568629450380987
+    m_Key: m16.epilogue.walk.west_lane.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6411541366685108
+    m_Key: m16.epilogue.walk.office.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5864235413744846
+    m_Key: m16.epilogue.walk.home.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5303429067264383
+    m_Key: m16.epilogue.walk.pier.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6821194638350115
+    m_Key: m16.epilogue.walk.stele.arrive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8464574329279431
+    m_Key: m16.epilogue.walk.workshop_door.arrive
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

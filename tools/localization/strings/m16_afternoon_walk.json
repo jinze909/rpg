@@ -1,0 +1,14 @@
+{
+  "m16.epilogue.walk.goal": {"en": "Drop in on whoever you like, or go home. Workshop west, warehouse and Oulin east, harbor office north.", "zh": "想看谁就去看谁，累了就回屋。工坊在西，货栈和欧林家在东，港务署在北。"},
+  "m16.epilogue.walk.goal_evening": {"en": "Find a place to stand a while: the pier, the stele, or the workshop door.", "zh": "找个地方站一会儿：码头边、石碑前，或者工坊门口。"},
+  "m16.epilogue.walk.go_on": {"en": "Walk on", "zh": "继续走"},
+  "m16.epilogue.walk.workshop.arrive": {"en": "Shen Li's workshop. Press {0} / Pad A.", "zh": "沈砾的工坊。按 {0}／手柄 A。"},
+  "m16.epilogue.walk.warehouse.arrive": {"en": "Qi Que's warehouse. Press {0} / Pad A.", "zh": "祁雀的货栈。按 {0}／手柄 A。"},
+  "m16.epilogue.walk.oulin.arrive": {"en": "Knock at Oulin's door. Press {0} / Pad A.", "zh": "敲欧林家的门。按 {0}／手柄 A。"},
+  "m16.epilogue.walk.west_lane.arrive": {"en": "Aunt Jiang and Xiaodou. Press {0} / Pad A.", "zh": "姜婶和小豆。按 {0}／手柄 A。"},
+  "m16.epilogue.walk.office.arrive": {"en": "The harbor office. Press {0} / Pad A.", "zh": "港务署。按 {0}／手柄 A。"},
+  "m16.epilogue.walk.home.arrive": {"en": "Go in and sit at the desk. Press {0} / Pad A.", "zh": "回屋坐一会儿。按 {0}／手柄 A。"},
+  "m16.epilogue.walk.pier.arrive": {"en": "Stand by the pier a while. Press {0} / Pad A.", "zh": "在码头边吹吹海风。按 {0}／手柄 A。"},
+  "m16.epilogue.walk.stele.arrive": {"en": "Watch the sunset by the stele. Press {0} / Pad A.", "zh": "就在石碑这儿，看会儿夕阳。按 {0}／手柄 A。"},
+  "m16.epilogue.walk.workshop_door.arrive": {"en": "Lean by the workshop door. Press {0} / Pad A.", "zh": "回工坊门口靠一会儿。按 {0}／手柄 A。"}
+}

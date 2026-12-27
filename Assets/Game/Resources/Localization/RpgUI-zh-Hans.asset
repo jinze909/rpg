@@ -14638,6 +14638,54 @@ MonoBehaviour:
     m_Localized: "安置账旁边，有人在念数：停港的欠款，检修的钱，货运亏掉的那一笔。每一笔后面都有一个人名，有的是别人，有的是你。你站住，听完了。"
     m_Metadata:
       m_Items: []
+  - m_Id: 6781131254541200
+    m_Localized: "想看谁就去看谁，累了就回屋。工坊在西，货栈和欧林家在东，港务署在北。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7968941371117262
+    m_Localized: "找个地方站一会儿：码头边、石碑前，或者工坊门口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5662555563757135
+    m_Localized: "继续走"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7205697413156201
+    m_Localized: "沈砾的工坊。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8294966986601711
+    m_Localized: "祁雀的货栈。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8657753301414793
+    m_Localized: "敲欧林家的门。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7568629450380987
+    m_Localized: "姜婶和小豆。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6411541366685108
+    m_Localized: "港务署。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5864235413744846
+    m_Localized: "回屋坐一会儿。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5303429067264383
+    m_Localized: "在码头边吹吹海风。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6821194638350115
+    m_Localized: "就在石碑这儿，看会儿夕阳。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8464574329279431
+    m_Localized: "回工坊门口靠一会儿。按 {0}／手柄 A。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
