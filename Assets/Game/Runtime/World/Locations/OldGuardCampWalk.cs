@@ -57,6 +57,23 @@ namespace Rpg.Runtime
                 holdWorldOnArrival, RollCallArriveRadius, CampSceneFocusDrop, CampSceneFocusShift);
 
         /// <summary>
+        /// The camp held still from the start with the player at the roll-call
+        /// place: a backdrop for a panel, never walked. Null when the camp
+        /// cannot be built.
+        /// </summary>
+        public static OldGuardCampWalk BeginHeldAtRollCall(Transform parent, string name)
+        {
+            OldGuardCampWalk walk = BeginSpotWalk<OldGuardCampWalk>(parent, name, RollCallMarker, Vector2Int.zero,
+                string.Empty, string.Empty, CampSceneFocusDrop);
+            if (walk == null)
+                return null;
+            if (walk.HoldHere() && walk.TakeRollCallPlace())
+                return walk;
+            walk.Release();
+            return null;
+        }
+
+        /// <summary>
         /// Stand exactly at the roll-call place, facing Lu Jun, with the camera
         /// cut to the roll-call framing (arrival allows a small radius; the
         /// framing is tuned for this one spot).
