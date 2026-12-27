@@ -80,6 +80,7 @@ namespace Rpg.Runtime
         private ReturnFinaleBackdrop finaleBackdrop;
         private M15DocksideWalk dockside;
         private M15DocksideParts docksideSeen;
+        private M16AfternoonWalk afternoonWalk;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -1223,6 +1224,10 @@ namespace Rpg.Runtime
                 campaignEntry.CommandHub.FinaleHub.ActiveM16Host?.ActiveView != null)
             {
                 RpgInputAdapter.SetUiContext();
+                // The town is already behind the panel: walk to the people.
+                // Without it the panel offers its places as buttons.
+                M16AfternoonWalk.TryBegin(finaleBackdrop?.HeldTown,
+                    campaignEntry.CommandHub.FinaleHub.ActiveM16Host.ActiveView, out afternoonWalk);
                 return;
             }
             ReleaseAfternoon();
@@ -1302,8 +1307,23 @@ namespace Rpg.Runtime
             SyncPostMineCampAspect();
         }
 
+        private void TickAfternoonWalk()
+        {
+            if (afternoonWalk.IsDisposed)
+            {
+                // The town went away: the panel's own buttons take over.
+                afternoonWalk.Dispose();
+                afternoonWalk = null;
+                RpgInputAdapter.SetUiContext();
+                return;
+            }
+            afternoonWalk.Tick();
+        }
+
         private void ReleaseAfternoon()
         {
+            afternoonWalk?.Dispose();
+            afternoonWalk = null;
             afternoonCard?.Dispose();
             afternoonCard = null;
             afternoon?.Dispose();
@@ -1994,7 +2014,9 @@ namespace Rpg.Runtime
                     AdvanceCampaignEntry();
                     return;
                 }
-                if (PostMineCampPauseRequested())
+                if (afternoonWalk != null)
+                    TickAfternoonWalk();
+                if (afternoonWalk?.IsWalking == true ? NightTownPauseRequested() : PostMineCampPauseRequested())
                 {
                     OpenPause();
                     return;
@@ -2007,6 +2029,8 @@ namespace Rpg.Runtime
         public ReturnFinaleBackdrop ActiveFinaleBackdrop => finaleBackdrop;
         /// <summary>The walk from the boat to the stele (M15), while it lasts.</summary>
         public M15DocksideWalk ActiveDocksideWalk => dockside;
+        /// <summary>M16's afternoon on foot, until the epilogue is saved.</summary>
+        public M16AfternoonWalk ActiveAfternoonWalk => afternoonWalk;
 
         // M11 to M16 are read in a panel along the bottom of the screen;
         // behind it the player sees where that chapter plays.
@@ -2180,7 +2204,8 @@ namespace Rpg.Runtime
                 return false;
             bool inPostMineCamp = extractionNight != null || campaignEntry != null;
             bool walkingTown = (nightTown != null && nightTown.IsWalking) ||
-                (jingwan != null && jingwan.IsWalkingTown) || (dockside != null && dockside.IsWalking);
+                (jingwan != null && jingwan.IsWalkingTown) || (dockside != null && dockside.IsWalking) ||
+                (afternoonWalk != null && afternoonWalk.IsWalking);
             if (inPostMineCamp)
             {
                 bool hasPanel = extractionNight?.ActiveView != null ||

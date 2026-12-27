@@ -14642,6 +14642,54 @@ MonoBehaviour:
     m_Localized: "Beside the settlement ledger, someone reads out the sums: unpaid berth fees, repair costs, the money lost on cargo. Every sum has a name after it. Some are other people's. Some are yours. You stop and hear it to the end."
     m_Metadata:
       m_Items: []
+  - m_Id: 6781131254541200
+    m_Localized: "Drop in on whoever you like, or go home. Workshop west, warehouse and Oulin east, harbor office north."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7968941371117262
+    m_Localized: "Find a place to stand a while: the pier, the stele, or the workshop door."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5662555563757135
+    m_Localized: "Walk on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7205697413156201
+    m_Localized: "Shen Li's workshop. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8294966986601711
+    m_Localized: "Qi Que's warehouse. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8657753301414793
+    m_Localized: "Knock at Oulin's door. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7568629450380987
+    m_Localized: "Aunt Jiang and Xiaodou. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6411541366685108
+    m_Localized: "The harbor office. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5864235413744846
+    m_Localized: "Go in and sit at the desk. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5303429067264383
+    m_Localized: "Stand by the pier a while. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6821194638350115
+    m_Localized: "Watch the sunset by the stele. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8464574329279431
+    m_Localized: "Lean by the workshop door. Press {0} / Pad A."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
