@@ -46,6 +46,13 @@ namespace Rpg.Runtime
         private readonly Button confirmButton;
         private int crewArrived;
         private int readyRescueBerths;
+        // Provisional (2026-12-26, 暂定，待 John 确认): a hull scraped in the
+        // fog flooded the bottom tier, so fewer berths can be counted here.
+        private readonly bool hullScraped;
+        private readonly int berthCap;
+
+        /// <summary>Berths a scrape in the fog takes off the arrival check.</summary>
+        public const int ScrapedHullBerthLoss = 2;
         private bool tenderArrived;
         private bool receiverMet;
         private bool delivered;
@@ -55,6 +62,10 @@ namespace Rpg.Runtime
 
         public int CrewArrived => crewArrived;
         public int ReadyRescueBerths => readyRescueBerths;
+        /// <summary>The fog leg left the hull scraped.</summary>
+        public bool HullScraped => hullScraped;
+        /// <summary>The most rescue berths this arrival can count.</summary>
+        public int BerthCap => berthCap;
         public bool TenderArrived => tenderArrived;
         public bool ReceiverMet => receiverMet;
         public M05LandingReport Report => new M05LandingReport(
@@ -105,6 +116,12 @@ namespace Rpg.Runtime
             this.departure = departure;
             this.getInt = getInt;
             this.onConfirmed = onConfirmed;
+            hullScraped = FogListeningFacts.TryRead(getInt, out FogListeningRecord? fog) &&
+                fog.HasValue && fog.Value.Succeeded &&
+                fog.Value.HullIntegrity < ReturnOpeningContinuation.SailedFogLegHull;
+            berthCap = hullScraped
+                ? Math.Max(1, departure.AvailableBerths - ScrapedHullBerthLoss)
+                : departure.AvailableBerths;
             canvasObject = RpgUiTheme.CreateOverlayCanvas(
                 parent, "M05 actual arrival observation canvas", 131,
                 out authored);
@@ -330,9 +347,8 @@ namespace Rpg.Runtime
             receiverButtonLabel.text = receiverMet
                 ? RpgUiLocalization.Get("m05.landing_observation.receiver.met")
                 : RpgUiLocalization.Get("m05.landing_observation.receiver.not_met");
-            berthLabel.text = M05LandingObservationCopy.BerthLabel(
-                departure.AvailableBerths, zh);
-            berthValue.text = readyRescueBerths + " / " + departure.AvailableBerths;
+            berthLabel.text = M05LandingObservationCopy.BerthLabel(berthCap, zh);
+            berthValue.text = readyRescueBerths + " / " + berthCap;
             berthMinusLabel.text = "−";
             berthPlusLabel.text = "+";
             confirmLabel.text = RpgUiLocalization.Get("m05.landing_observation.action.confirm");
@@ -346,10 +362,13 @@ namespace Rpg.Runtime
             berthMinus.interactable = active && capacityCanBeObserved &&
                 readyRescueBerths > 0;
             berthPlus.interactable = active && capacityCanBeObserved &&
-                readyRescueBerths < departure.AvailableBerths;
+                readyRescueBerths < berthCap;
             confirmButton.interactable = active && CanConfirmCurrentReport();
             status.text = M05LandingObservationCopy.Status(
                 crewArrived, readyRescueBerths, tenderArrived, receiverMet, zh);
+            if (hullScraped)
+                status.text = RpgUiLocalization.Get("m05.landing_observation.status.hull_scraped") +
+                    (zh ? string.Empty : " ") + status.text;
 
             if (active)
                 KeepArrivalFocus();
@@ -412,7 +431,7 @@ namespace Rpg.Runtime
         private void IncreaseBerths()
         {
             if (!HasLiveUi() || delivered || !tenderArrived || !receiverMet ||
-                readyRescueBerths >= departure.AvailableBerths) return;
+                readyRescueBerths >= berthCap) return;
             readyRescueBerths++;
             Refresh();
         }

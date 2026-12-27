@@ -21,7 +21,7 @@ namespace Rpg.Tests.Editor
         }
 
         private static M04DepartureRecord SeedCompletedCrossing(
-            Dictionary<string, int> values)
+            Dictionary<string, int> values, bool scraped = false)
         {
             Func<string, int> read = Reader(values);
             Action<string, int> write = Writer(values);
@@ -40,11 +40,20 @@ namespace Rpg.Tests.Editor
             Assert.That(M04DepartureFacts.TryRecord(manifest, write), Is.True);
             Assert.That(M04DepartureFacts.TryMarkSailed(read, write), Is.True);
 
-            var fog = new FogListeningSession(
-                new[] { new FogListeningCue(
-                    FogBearing.Ahead, FogCueKind.ClearWater, 80) },
-                maxListenFocus: 1, maxHullIntegrity: 2);
-            fog.ApplyHelmAction(FogHelmAction.HoldCourse);
+            var cues = scraped
+                ? new[]
+                {
+                    new FogListeningCue(FogBearing.Ahead, FogCueKind.ReefSurf, 45),
+                    new FogListeningCue(FogBearing.Ahead, FogCueKind.ClearWater, 80)
+                }
+                : new[] { new FogListeningCue(FogBearing.Ahead, FogCueKind.ClearWater, 80) };
+            var fog = new FogListeningSession(cues, maxListenFocus: 1,
+                maxHullIntegrity: ReturnOpeningContinuation.SailedFogLegHull);
+            while (!fog.IsComplete)
+                fog.ApplyHelmAction(FogHelmAction.HoldCourse);
+            Assert.That(fog.HullIntegrity, Is.EqualTo(scraped
+                ? ReturnOpeningContinuation.SailedFogLegHull - 1
+                : ReturnOpeningContinuation.SailedFogLegHull));
             Assert.That(fog.IsComplete && fog.Succeeded, Is.True);
             Assert.That(FogListeningFacts.TryRecord(fog, write), Is.True);
             Assert.That(M04DepartureFacts.TryRead(read,
@@ -138,6 +147,55 @@ namespace Rpg.Tests.Editor
             {
                 view?.Dispose();
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void AScrapeInTheFogFloodsTheBottomTierAndCostsTwoBerths()
+        {
+            foreach (bool scraped in new[] { false, true })
+            {
+                var root = new GameObject("M05 arrival after the fog, scraped " + scraped);
+                var values = new Dictionary<string, int>();
+                M04DepartureRecord departure = SeedCompletedCrossing(values, scraped);
+                Func<string, int> read = Reader(values);
+                Action<string, int> write = Writer(values);
+                M05LandingObservationView view = null;
+                string previous = RpgUiLocalization.Language;
+                try
+                {
+                    RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
+                    view = new M05LandingObservationView(root.transform, departure, read,
+                        report => Assert.That(M05LandingFacts.TryRecord(report, read, write), Is.True));
+                    int cap = scraped
+                        ? departure.AvailableBerths - M05LandingObservationView.ScrapedHullBerthLoss
+                        : departure.AvailableBerths;
+                    Assert.That(view.HullScraped, Is.EqualTo(scraped));
+                    Assert.That(view.BerthCap, Is.EqualTo(cap));
+                    Assert.That(view.BerthLabel.text, Does.Contain(cap.ToString()));
+                    string line = RpgUiLocalization.Get("m05.landing_observation.status.hull_scraped");
+                    Assert.That(view.Status.text.Contains(line), Is.EqualTo(scraped),
+                        "The player sees why the hold is short.");
+
+                    view.CrewPlusButton.onClick.Invoke();
+                    view.TenderButton.onClick.Invoke();
+                    view.ReceiverButton.onClick.Invoke();
+                    for (int i = 0; i < departure.AvailableBerths + 2; i++)
+                        view.BerthPlusButton.onClick.Invoke();
+                    Assert.That(view.ReadyRescueBerths, Is.EqualTo(cap));
+                    Assert.That(view.BerthPlusButton.interactable, Is.False);
+                    Assert.That(view.BerthValue.text, Is.EqualTo(cap + " / " + cap));
+                    view.ConfirmButton.onClick.Invoke();
+                    Assert.That(M05LandingFacts.TryRead(read, out M05LandingReport? saved), Is.True);
+                    Assert.That(saved.HasValue, Is.True);
+                    Assert.That(saved.Value.ReadyRescueBerths, Is.EqualTo(cap));
+                }
+                finally
+                {
+                    RpgUiLocalization.SetLanguage(previous);
+                    view?.Dispose();
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
             }
         }
 
