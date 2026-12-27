@@ -372,12 +372,13 @@ namespace Rpg.Tests.Editor
                 string language = RpgUiLocalization.Language;
                 RpgUiLocalization.SetLanguage(RpgUiLocalization.Chinese);
                 view.LayoutForViewportAspect(16f / 9f);
-                // The thieves stand left to right in the order of their cards, and
-                // picking a target names each one over his head.
+                // The thieves stand left to right in the order of their cards, the
+                // lead at the back behind his two hands, and picking a target
+                // names each one over his head.
                 float leadX = view.ArenaFighters[2 + Lead].anchoredPosition.x;
                 float aX = view.ArenaFighters[2 + A].anchoredPosition.x;
                 float bX = view.ArenaFighters[2 + B].anchoredPosition.x;
-                Assert.That(leadX < aX && aX < bX, Is.True, $"lead {leadX}, A {aX}, B {bX}");
+                Assert.That(aX < bX && bX < leadX, Is.True, $"A {aX}, B {bX}, lead {leadX}");
                 RC05MountainSkirmishTests.SubmitBattleButton(view.Commands[0]); // strike: pick a target
                 Assert.That(view.EnemyTags.All(t => t.gameObject.activeSelf), Is.True, "Every thief is named while you pick.");
                 Assert.That(view.EnemyTags[Lead].text, Is.EqualTo(RpgUiLocalization.Get("m02.warehouse_fight.unit.lead", RpgUiLocalization.Chinese)));
