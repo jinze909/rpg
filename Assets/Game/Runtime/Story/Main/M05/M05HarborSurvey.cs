@@ -55,6 +55,12 @@ namespace Rpg.Runtime
                     getInt, setInt, streamingRadiusChunks: 1, useEnglish: english);
                 Session.JournalPanel.AddCloseButton();
                 ferry = new M05LastFerry(Session.Host, getInt, setInt, english);
+                // The bow drifts first. Untracked, the top-right guide points at
+                // the nearest unseen landmark, 125 tiles east, while the prompt
+                // says to go to the west bollard: point it at the berth until
+                // the tender is moored (finished quests let go by themselves).
+                if (Session.Host.Tracker.GetQuestProgress(Mooring) < 2)
+                    Session.Host.Tracker.TrySetTrackedQuest(Mooring);
 
                 hud = new GameObject("M05 survey controls", typeof(RectTransform),
                     typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
