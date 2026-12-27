@@ -78,6 +78,8 @@ namespace Rpg.Runtime
         private RC04DingYueVoyage reefVoyage;
         private int? afternoonOfferArrival;
         private ReturnFinaleBackdrop finaleBackdrop;
+        private M15DocksideWalk dockside;
+        private M15DocksideParts docksideSeen;
         private bool campaignLedgerShown;
         private bool campHiddenForVoyage;
         private float layoutAspect;
@@ -470,6 +472,7 @@ namespace Rpg.Runtime
                 // M15 opens only once the fleet is home at Linchao.
                 CeremonyReady = () => homecoming?.CeremonyReady == true,
                 ConsentedVerifiedNamesCount = () => homecoming?.ConsentedNames ?? 0,
+                M15DocksideSeen = () => docksideSeen,
                 // Xiaoqi's own name, told on deck as the boats left the yard.
                 XiaoqiCustomName = () => M14StraitArrival.ChosenXiaoqiName(getInt),
                 // M16 opens once the player stays in Linchao and steps out;
@@ -914,6 +917,24 @@ namespace Rpg.Runtime
 
             homecomingCard.Dispose();
             homecomingCard = null;
+            docksideSeen = M15DocksideParts.None;
+            // The quay is already behind the card: walk it to the stele.
+            // Without a town the roll call tells the harbor's day itself.
+            if (!M15DocksideWalk.TryBegin(parent, finaleBackdrop?.HeldTown, getInt, ReachStele, out dockside))
+                OpenRollCall();
+        }
+
+        private void ReachStele()
+        {
+            if (disposed || dockside == null)
+                return;
+            docksideSeen = dockside.Seen;
+            ReleaseDockside();
+            OpenRollCall();
+        }
+
+        private void OpenRollCall()
+        {
             // Guests from the regional stories come for the anniversary now,
             // before any M15 fact is saved; most saves have none.
             M15BanquetGuests.TryArrive(getInt, setInt);
@@ -1289,8 +1310,38 @@ namespace Rpg.Runtime
             afternoon = null;
         }
 
+        private void ReleaseDockside()
+        {
+            dockside?.Dispose();
+            dockside = null;
+        }
+
+        private void TickDockside()
+        {
+            if (homecoming?.IsCurrent != true)
+            {
+                ReleaseHomecoming();
+                AdvanceCampaignEntry();
+                return;
+            }
+            if (dockside.IsDisposed)
+            {
+                // The town went away under the walk.
+                docksideSeen = dockside.Seen;
+                ReleaseDockside();
+                OpenRollCall();
+                return;
+            }
+            dockside.RecoverLostCard();
+            if ((dockside.IsWalking || dockside.ActiveCard != null) && NightTownPauseRequested())
+                OpenPause();
+            else
+                SyncPostMineCampAspect();
+        }
+
         private void ReleaseHomecoming()
         {
+            ReleaseDockside();
             homecomingCard?.Dispose();
             homecomingCard = null;
             homecoming?.Dispose();
@@ -1878,6 +1929,11 @@ namespace Rpg.Runtime
                     if (campaignEntry.CommandHub.FinaleHub.ActiveM14Host?.ActiveView != null)
                         campaignEntry.CommandHub.CloseActivePanel();
                 }
+                if (dockside != null)
+                {
+                    TickDockside();
+                    return;
+                }
                 if (ActiveHomecomingCard != null && homecoming?.IsCurrent == true)
                 {
                     if (PostMineCampPauseRequested())
@@ -1949,6 +2005,8 @@ namespace Rpg.Runtime
 
         /// <summary>The place shown behind the open M11 to M16 panel, or null before one was needed.</summary>
         public ReturnFinaleBackdrop ActiveFinaleBackdrop => finaleBackdrop;
+        /// <summary>The walk from the boat to the stele (M15), while it lasts.</summary>
+        public M15DocksideWalk ActiveDocksideWalk => dockside;
 
         // M11 to M16 are read in a panel along the bottom of the screen;
         // behind it the player sees where that chapter plays.
@@ -1997,7 +2055,7 @@ namespace Rpg.Runtime
                 return M13DepartureRiskFacts.TryReadDeparture(getInt, out M13DepartureRecord? departure) &&
                     departure.HasValue && departure.Value.Route != M13ApproachRoute.RouteASupervisedCivilian
                     ? ReturnFinalePlace.SquareNight : ReturnFinalePlace.SquareDay;
-            if (ActiveHomecomingCard != null)
+            if (ActiveHomecomingCard != null || dockside != null)
                 return ReturnFinalePlace.QuayDay;
             if (finale.ActiveM15Host?.ActiveView != null)
                 return ReturnFinalePlace.SteleFestival;
@@ -2122,7 +2180,7 @@ namespace Rpg.Runtime
                 return false;
             bool inPostMineCamp = extractionNight != null || campaignEntry != null;
             bool walkingTown = (nightTown != null && nightTown.IsWalking) ||
-                (jingwan != null && jingwan.IsWalkingTown);
+                (jingwan != null && jingwan.IsWalkingTown) || (dockside != null && dockside.IsWalking);
             if (inPostMineCamp)
             {
                 bool hasPanel = extractionNight?.ActiveView != null ||
@@ -2134,7 +2192,7 @@ namespace Rpg.Runtime
                     ActiveBellTowerCard != null || ActiveDockEveCard != null ||
                     ActiveStraitCard != null || ActiveHomecomingCard != null ||
                     ActiveBanquetCard != null || ActiveAfternoonCard != null ||
-                    ActiveJingwanAfternoon != null;
+                    ActiveJingwanAfternoon != null || dockside != null;
                 if (!hasPanel)
                     return false;
             }
@@ -2207,6 +2265,7 @@ namespace Rpg.Runtime
             ActiveStraitCard?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM14Host?.ActiveView?.LayoutForViewportAspect(aspect);
             ActiveHomecomingCard?.LayoutForViewportAspect(aspect);
+            dockside?.LayoutForViewportAspect(aspect);
             campaignEntry?.CommandHub?.FinaleHub?.ActiveM15Host?.ActiveView?.LayoutForViewportAspect(aspect);
             ActiveBanquetCard?.LayoutForViewportAspect(aspect);
             ActiveAfternoonCard?.LayoutForViewportAspect(aspect);

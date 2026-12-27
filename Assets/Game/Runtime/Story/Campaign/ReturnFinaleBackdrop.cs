@@ -56,6 +56,8 @@ namespace Rpg.Runtime
 
         public ReturnFinalePlace Place { get; private set; }
         public LinchaoSquareWorld Town => town != null ? town.World : null;
+        /// <summary>The held town itself, for a scene that walks on from its panel (M15DocksideWalk).</summary>
+        public LinchaoTownWalk HeldTown => town != null && town.IsHolding ? town : null;
         public OldGuardCampWorld Camp => camp != null ? camp.World : null;
         public FogSeaStage Sea { get; private set; }
 

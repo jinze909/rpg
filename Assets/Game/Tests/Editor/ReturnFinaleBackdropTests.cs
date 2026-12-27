@@ -94,6 +94,10 @@ namespace Rpg.Tests.Editor
                     RpgStoryChoiceCardView card = story.ActiveHomecomingCard;
                     card.Choice(card.ChoiceCount - 1).onClick.Invoke();
                 }
+                Assert.That(story.ActiveDocksideWalk?.IsWalking, Is.True, "You walk ashore.");
+                Assert.That(Place(story), Is.EqualTo(ReturnFinalePlace.QuayDay));
+                Assert.That(story.ActiveDocksideWalk.Walk.PlaceAtSpot(M15DocksideWalk.SteleSpot), Is.True);
+                Assert.That(story.ActiveDocksideWalk.Walk.TryArriveAtSpot(), Is.True);
                 M15FinalRollCallView view = story.ActiveCampaignEntry.CommandHub.FinaleHub.ActiveM15Host?.ActiveView;
                 Assert.That(view, Is.Not.Null);
                 Assert.That(Place(story), Is.EqualTo(ReturnFinalePlace.SteleFestival));
