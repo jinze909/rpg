@@ -399,7 +399,7 @@ namespace Rpg.Tests.Editor
                     goal = new Vector2(anchor.Tile.x + 0.5f, anchor.Tile.y + 0.5f);
             Func<Vector2, bool> walkable = p => (bool)ExplorerFootprint.Invoke(explorer, new object[] { p });
             yield return WalkTo("map → " + triggerId, () => explorer.Position, walkable,
-                new Rect(0f, 0f, width, height), 0.5f, goal, () => TriggerHere(explorer) == triggerId,
+                Window(explorer.Position, goal, new Rect(0f, 0f, width, height)), 0.5f, goal, () => TriggerHere(explorer) == triggerId,
                 speed: explorer.MoveSpeedTilesPerSecond, moved: 0.3f);
             if (Problem != null)
                 Problem += "\n" + TilesAround(explorer, walkable);
@@ -415,12 +415,16 @@ namespace Rpg.Tests.Editor
             host.Tracker.TryGetWayfindingReading(host.PlayerPosition, out reading);
 
         /// <summary>Walk a survey map to the guide's target with the stick, and press A there.</summary>
-        public IEnumerator WalkSurvey(RpgMapExplorationHost host, RpgWayfindingReading target)
+        public IEnumerator WalkSurvey(RpgMapExplorationHost host, RpgWayfindingReading target) =>
+            WalkSurvey(host, target.TargetTile, target.TargetId + " " + target.TitleZh);
+
+        /// <summary>Walk a survey map to a tile with the stick, and press A there.</summary>
+        public IEnumerator WalkSurvey(RpgMapExplorationHost host, Vector2Int tile, string what)
         {
-            var goal = new Vector2(target.TargetTile.x + 0.5f, target.TargetTile.y + 0.5f);
+            var goal = new Vector2(tile.x + 0.5f, tile.y + 0.5f);
             Func<Vector2, bool> walkable = p => (bool)HostFootprint.Invoke(host, new object[] { p });
-            var bounds = new Rect(0f, 0f, host.Layout.Width, host.Layout.Height);
-            yield return WalkTo("survey → " + target.TargetId + " " + target.TitleZh, () => host.PlayerPosition,
+            var bounds = Window(host.PlayerPosition, goal, new Rect(0f, 0f, host.Layout.Width, host.Layout.Height));
+            yield return WalkTo("survey → " + what, () => host.PlayerPosition,
                 walkable, bounds, 0.5f, goal,
                 () => host.IsDisposed || (host.PlayerPosition - goal).sqrMagnitude <= 1.5f * 1.5f,
                 seconds: 90f, speed: host.BaseMoveSpeed, moved: 0.3f);
@@ -440,6 +444,17 @@ namespace Rpg.Tests.Editor
             }
             if (Problem == null)
                 yield return TapA();
+        }
+
+        // Plan inside the box around the walker and the goal, with a margin to
+        // go round walls: a whole expanded map is too many points to search.
+        private static Rect Window(Vector2 from, Vector2 to, Rect map, float margin = 40f)
+        {
+            float xMin = Mathf.Max(map.xMin, Mathf.Min(from.x, to.x) - margin);
+            float yMin = Mathf.Max(map.yMin, Mathf.Min(from.y, to.y) - margin);
+            float xMax = Mathf.Min(map.xMax, Mathf.Max(from.x, to.x) + margin);
+            float yMax = Mathf.Min(map.yMax, Mathf.Max(from.y, to.y) + margin);
+            return Rect.MinMaxRect(xMin, yMin, xMax, yMax);
         }
 
         private static string TilesAround(RpgLargeMapExplorerController explorer, Func<Vector2, bool> walkable)

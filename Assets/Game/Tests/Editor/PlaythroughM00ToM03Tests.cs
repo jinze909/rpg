@@ -332,6 +332,30 @@ namespace Rpg.Tests.Editor
 
                 if (survey != null)
                 {
+                    // The landing prompt names the bollard to go to, as a
+                    // player reads it; the guide alone points at the berth.
+                    string shown = RpgPlayPilot.ScreenText(20);
+                    Vector2Int? post = shown.Contains(RpgUiLocalization.Get("m05.harbor_survey.mooring.bow_drifting"))
+                        ? RpgMapLayout.WestPost
+                        : shown.Contains(RpgUiLocalization.Get("m05.harbor_survey.mooring.bow_secured"))
+                            ? RpgMapLayout.EastPost : (Vector2Int?)null;
+                    if (post.HasValue)
+                    {
+                        string postKey = post.Value == RpgMapLayout.WestPost ? "west post" : "east post";
+                        surveyVisits.TryGetValue(postKey, out int postVisits);
+                        surveyVisits[postKey] = ++postVisits;
+                        if (postVisits > 3)
+                            Assert.Fail("Walking to the " + postKey + " the prompt names did not moor the tender.\n" +
+                                RpgPlayPilot.ScreenText(10) + "\n" + pilot.Log);
+                        pilot.Log.AppendLine("  the prompt names the " + postKey);
+                        // Stand beside the bollard (its own tile is not walkable).
+                        yield return pilot.WalkSurvey(survey, post.Value + Vector2Int.up, postKey);
+                        if (pilot.Problem != null)
+                            Assert.Fail(pilot.Problem + "\n" + RpgPlayPilot.ScreenText(8) + "\n" + pilot.Log);
+                        lastChange = Time.realtimeSinceStartup;
+                        yield return Wait(0.4f);
+                        continue;
+                    }
                     if (!RpgPlayPilot.SurveyGoal(survey, out RpgWayfindingReading target))
                     {
                         pilot.Log.AppendLine("  survey: no guide on the HUD; A");
