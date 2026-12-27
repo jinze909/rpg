@@ -14582,6 +14582,10 @@ MonoBehaviour:
     m_Localized: "谈妥的承运人用盐箱、夜间货单和浅艇分批倒运，你亲自核对舱容和藏身的位置，欧林清掉货道上的锁；主泵不停。货物给人让了位，这一趟的运费和载货量都赔了进去。"
     m_Metadata:
       m_Items: []
+  - m_Id: 8083862709598891
+    m_Localized: "雾里刮破了船底，底舱进水，少了两个铺位。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

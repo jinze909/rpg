@@ -1260,17 +1260,22 @@ namespace Rpg.Runtime
                 a.ReceiverMet == b.ReceiverMet;
         }
 
+        /// <summary>The hull the sailed fog leg starts with; one scrape leaves it one lower.</summary>
+        public const int SailedFogLegHull = 2;
+
         private FogListeningSession CreateSailedFogLeg()
         {
             // The first shared stretch of reef water is on the way to Red Salt.
-            // This passage does not determine who or what reaches the harbor.
+            // It decides who reaches the harbor no more than before; a scrape
+            // costs berths at the M05 arrival check (M05LandingObservationView,
+            // 暂定，待 John 确认).
             return new FogListeningSession(new[]
             {
                 new FogListeningCue(FogBearing.Ahead, FogCueKind.ReefSurf, 45),
                 new FogListeningCue(FogBearing.Port, FogCueKind.FalseEcho, 40),
                 new FogListeningCue(FogBearing.Starboard, FogCueKind.ReefSurf, 55),
                 new FogListeningCue(FogBearing.Ahead, FogCueKind.FogBell, 75)
-            }, maxListenFocus: 2, maxHullIntegrity: 2, maxSlowAndSound: 1);
+            }, maxListenFocus: 2, maxHullIntegrity: SailedFogLegHull, maxSlowAndSound: 1);
         }
 
         // ------------------------------------------------------------ pause
