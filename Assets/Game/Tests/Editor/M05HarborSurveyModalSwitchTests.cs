@@ -117,6 +117,34 @@ namespace Rpg.Tests.Editor
             }
         }
 
+        // Found by the gamepad playthrough: on landing the prompt said to go
+        // to the west bollard while the guide pointed 125 tiles east.
+        [Test]
+        public void SurveyGuidePointsAtTheBerthUntilTheTenderIsMoored()
+        {
+            GameObject root = new GameObject("M05 survey guide");
+            var values = new Dictionary<string, int>();
+            Func<string, int> read = Reader(values);
+            Action<string, int> write = (key, value) => values[key] = value;
+            M05HarborSurvey survey = null;
+            try
+            {
+                SeedVerifiedLanding(read, write);
+                survey = new M05HarborSurvey(root.transform, read, write);
+                RpgMapExplorationHost host = survey.Session.Host;
+                Assert.That(host.Tracker.TrackedQuestId, Is.EqualTo(M05HarborSurvey.Mooring));
+                Assert.That(host.Tracker.TryGetWayfindingReading(host.PlayerPosition,
+                    out RpgWayfindingReading reading), Is.True);
+                Assert.That(Vector2.Distance(reading.TargetTile, RpgMapLayout.OuterBerth), Is.LessThan(8f),
+                    "The guide points at the berth, not at a landmark far away.");
+            }
+            finally
+            {
+                survey?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void SurveyHudScalesForPhonePortraitWithoutOverlappingMinimapAndRestoresLandscape()
         {
