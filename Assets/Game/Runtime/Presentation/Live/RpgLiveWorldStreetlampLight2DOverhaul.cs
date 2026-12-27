@@ -95,6 +95,7 @@ namespace Rpg.Runtime
             // light it (or add a global light) while the title menu is shown.
             if (RpgTitleEntrance.AnyTitleMenuVisible)
                 return 0;
+            RetireAmbientStandIns(true);
 
             PartyMovement2D[] heroes = FindObjectsByType<PartyMovement2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             if (heroes.Length == 0)
@@ -138,6 +139,36 @@ namespace Rpg.Runtime
             globalLight.lightType = Light2D.LightType.Global;
             globalLight.color = new Color(0.96f, 0.97f, 1.00f, 1f);
             globalLight.intensity = 0.90f;
+        }
+
+        /// <summary>
+        /// Remove the stand-in global light. It only fills a moment between
+        /// two story places; left on, every later place would take it for the
+        /// scene's own light and never show its dusk or night. With
+        /// onlyWhenReplaced it stays until another global light is on.
+        /// </summary>
+        public static void RetireAmbientStandIns(bool onlyWhenReplaced)
+        {
+            Light2D[] lights = FindObjectsByType<Light2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            if (onlyWhenReplaced)
+            {
+                bool replaced = false;
+                foreach (Light2D light in lights)
+                    replaced |= light != null && light.isActiveAndEnabled &&
+                        light.lightType == Light2D.LightType.Global && light.name != GlobalAmbientName;
+                if (!replaced)
+                    return;
+            }
+            foreach (Light2D light in lights)
+            {
+                if (light == null || light.name != GlobalAmbientName)
+                    continue;
+                light.gameObject.SetActive(false);
+                if (Application.isPlaying)
+                    Destroy(light.gameObject);
+                else
+                    DestroyImmediate(light.gameObject);
+            }
         }
 
         public static bool TryClassifyLightProp(SpriteRenderer renderer, out RpgLiveLightSourceKind kind)
