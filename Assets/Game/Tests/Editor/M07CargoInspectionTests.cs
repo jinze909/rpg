@@ -59,12 +59,16 @@ namespace Rpg.Tests.Editor
             }
         }
 
-        /// <summary>Both strike the first man standing: the lead, screened.</summary>
-        public static RpgSkirmishCommand[] FirstInSight(RpgSkirmishRules rules, RpgSkirmishState state)
+        /// <summary>Both go straight for the lead while his guards still screen him.</summary>
+        public static RpgSkirmishCommand[] RushTheLead(RpgSkirmishRules rules, RpgSkirmishState state)
         {
-            int first = 0;
-            while (!state.IsEnemyUp(first)) first++;
-            return new[] { S(first), S(first) };
+            int target = Lead;
+            if (!state.IsEnemyUp(target))
+            {
+                target = 0;
+                while (!state.IsEnemyUp(target)) target++;
+            }
+            return new[] { S(target), S(target) };
         }
 
         private static RpgSkirmishState Play(RpgSkirmishRules rules,
@@ -116,10 +120,11 @@ namespace Rpg.Tests.Editor
         }
 
         [Test]
-        public void StrikingTheFirstManInSightLosesInThree()
+        public void RushingTheScreenedLeadLosesInThree()
         {
             RpgSkirmishRules rules = M07CargoInspection.CreateRules();
-            RpgSkirmishState state = Play(rules, FirstInSight);
+            Assert.That(rules.Leader, Is.EqualTo(rules.Enemies.Count - 1), "The lead stands behind his two guards.");
+            RpgSkirmishState state = Play(rules, RushTheLead);
             Assert.That(rules.OutcomeOf(state), Is.EqualTo(RpgSkirmishOutcome.Lost));
             Assert.That(state.Round, Is.EqualTo(3));
         }
@@ -144,6 +149,8 @@ namespace Rpg.Tests.Editor
                 Assert.That(arena.EnemySprites, Has.Length.EqualTo(3).And.All.Not.Null);
                 Assert.That(arena.EnemySprites[Lead], Is.Not.SameAs(arena.EnemySprites[A]), "The lead looks unlike his guards.");
                 Assert.That(arena.EnemySprites[A], Is.Not.SameAs(arena.EnemySprites[B]));
+                Assert.That(arena.EnemySprites[Lead], Is.SameAs(art.HarborRepairer),
+                    "The lead is the unarmoured man with the bar, behind his two spear guards.");
             }
             finally
             {
@@ -424,7 +431,7 @@ namespace Rpg.Tests.Editor
                 yield return RC05MountainSkirmishTests.WaitFor(() => runner.Director.ChoosingAlly >= 0, 30,
                     "the first chooser", runner);
                 yield return RC05MountainSkirmishTests.Fight(runner,
-                    (rules, state, ally) => FirstInSight(rules, state)[ally], 10);
+                    (rules, state, ally) => RushTheLead(rules, state)[ally], 10);
                 yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase == RpgSkirmishPhase.Lost, 20,
                     "the loss", runner);
                 Assert.That(runner.Director.History.Count, Is.EqualTo(3));
@@ -438,7 +445,7 @@ namespace Rpg.Tests.Editor
                 Assert.That(runner.Attempts, Is.EqualTo(2));
                 Assert.That(runner.Director.State, Is.EqualTo(runner.Rules.Initial()));
                 yield return RC05MountainSkirmishTests.Fight(runner,
-                    (rules, state, ally) => FirstInSight(rules, state)[ally], 10);
+                    (rules, state, ally) => RushTheLead(rules, state)[ally], 10);
                 yield return RC05MountainSkirmishTests.WaitFor(() => runner.Phase == RpgSkirmishPhase.Lost, 20,
                     "the second loss", runner);
                 yield return RC05MountainSkirmishTests.WaitFor(() => view.Commands[1].gameObject.activeSelf, 5,

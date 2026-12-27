@@ -18,7 +18,8 @@ class M07CargoInspectionSimTests(unittest.TestCase):
         self.assertEqual(enemies, [hp for hp, _ in sim.ENEMIES])
 
     def test_a_careless_fight_is_lost_and_a_careful_one_keeps_everyone_up(self):
-        self.assertEqual(sim.first_in_sight(), ("lost", 3))
+        self.assertEqual(sim.rush_the_lead(), ("lost", 3))
+        self.assertEqual(sim.first_in_sight(), ("won", 5), "the guards in front go down first")
         self.assertEqual(sim.fewest_rounds(keep_both=True), 5)
         self.assertEqual(sim.fewest_rounds(keep_both=True, allow=sim.strikes_only), 99)
         self.assertEqual(sim.fewest_rounds(allow=sim.strikes_only), 5)

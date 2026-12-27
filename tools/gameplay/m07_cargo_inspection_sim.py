@@ -16,15 +16,16 @@ from functools import lru_cache
 
 NONE, COVER, COUNT_OFF, CALL_OUT = range(4)
 YOU, BOATMAN = 0, 1
-INSPECTOR, GUARD_A, GUARD_B = 0, 1, 2
+GUARD_A, GUARD_B, INSPECTOR = 0, 1, 2
 
 # (max HP, strike, special)
 ALLIES = [(12, 4, COVER), (8, 3, CALL_OUT)]
 # (max HP, beats); a beat is ("rally",) or ("hit", ally, damage)
+# The two guards stand in front; the lead inspector is at the back (last).
 ENEMIES = [
-    (11, [("rally",), ("hit", BOATMAN, 8), ("hit", YOU, 4)]),
     (6, [("hit", YOU, 4), ("hit", BOATMAN, 4)]),
     (5, [("hit", BOATMAN, 3), ("hit", YOU, 3)]),
+    (11, [("rally",), ("hit", BOATMAN, 8), ("hit", YOU, 4)]),
 ]
 LEADER = INSPECTOR
 
@@ -136,6 +137,15 @@ def first_in_sight():
     return result, state[0]
 
 
+def rush_the_lead():
+    """Both go straight for the lead inspector while his guards still screen him."""
+    state, result = initial(), "ongoing"
+    while result == "ongoing" and state[0] < 30:
+        target = LEADER if state[2][LEADER] > 0 else next(e for e in range(len(ENEMIES)) if state[2][e] > 0)
+        result, state = step(state, tuple(None if hp <= 0 else ("strike", target) for hp in state[1]))
+    return result, state[0]
+
+
 def random_win_rate(games=5000, seed=1):
     rng = random.Random(seed)
     won = 0
@@ -153,6 +163,7 @@ def report():
     print("strikes only:", fewest_rounds(allow=strikes_only),
           "with the boatman still up:", fewest_rounds(keep_both=True, allow=strikes_only))
     print("everyone strikes the first man in sight:", first_in_sight())
+    print("everyone rushes the lead inspector:", rush_the_lead())
     print("random play win rate:", random_win_rate())
 
 

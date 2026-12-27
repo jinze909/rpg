@@ -15,12 +15,14 @@ namespace Rpg.Runtime
     public sealed class M07CargoInspection : IDisposable
     {
         public const int You = 0, Boatman = 1;
-        public const int InspectorLead = 0, GuardA = 1, GuardB = 2;
+        // The two guards stand in front; the lead inspector is at the back, so
+        // the cards and the dock read left to right as guard, guard, lead.
+        public const int GuardA = 0, GuardB = 1, InspectorLead = 2;
 
         /// <summary>
         /// Tuned with tools/gameplay/m07_cargo_inspection_sim.py (brute force
-        /// over every legal command; unvalidated by players). Everyone on the
-        /// first man in sight loses in round 3; strikes alone cannot keep both
+        /// over every legal command; unvalidated by players). Both going straight
+        /// for the screened lead loses in round 3; strikes alone cannot keep both
         /// of you standing; covering the boatman, calling out a guard's move,
         /// or both, wins in 5 rounds. Random play wins about 15% of games.
         /// </summary>
@@ -32,12 +34,12 @@ namespace Rpg.Runtime
             },
             new[]
             {
-                new RpgSkirmishEnemy("m07.cargo_inspection.unit.inspector", 11,
-                    RpgSkirmishBeat.Rally(), RpgSkirmishBeat.Hit(Boatman, 8), RpgSkirmishBeat.Hit(You, 4)),
                 new RpgSkirmishEnemy("m07.cargo_inspection.unit.guard_a", 6,
                     RpgSkirmishBeat.Hit(You, 4), RpgSkirmishBeat.Hit(Boatman, 4)),
                 new RpgSkirmishEnemy("m07.cargo_inspection.unit.guard_b", 5,
-                    RpgSkirmishBeat.Hit(Boatman, 3), RpgSkirmishBeat.Hit(You, 3))
+                    RpgSkirmishBeat.Hit(Boatman, 3), RpgSkirmishBeat.Hit(You, 3)),
+                new RpgSkirmishEnemy("m07.cargo_inspection.unit.inspector", 11,
+                    RpgSkirmishBeat.Rally(), RpgSkirmishBeat.Hit(Boatman, 8), RpgSkirmishBeat.Hit(You, 4))
             },
             leader: InspectorLead);
 
@@ -56,9 +58,10 @@ namespace Rpg.Runtime
         /// The Red Salt dock at night from art already in the project: the
         /// whitewater night sheet's deck planks, sea mist, lantern post,
         /// barrel and rowboat, the M07 salt crates with people inside, and
-        /// the existing cast. No inspector art exists: the lead borrows the
-        /// advancing guard pose, the second guard the standing one, and the
-        /// third a dock hand (production/KNOWN_ISSUES.md FUN-001).
+        /// the existing cast. No inspector art exists: the lead is the dock
+        /// hand with the bar (unarmoured, unlike his two spear guards); the
+        /// guards borrow the standing and advancing guard poses
+        /// (production/KNOWN_ISSUES.md FUN-001).
         /// </summary>
         public static RpgSkirmishArena CreateArena(RpgPixelArtManifest art, RpgStageAtlas night = null)
         {
@@ -80,7 +83,7 @@ namespace Rpg.Runtime
             if (art == null)
                 return arena;
             arena.AllySprites = new[] { art.S00PlayerReady, art.FerryGuideIdle };
-            arena.EnemySprites = new[] { art.BridgeGuardAdvance, art.BridgeGuardIdle, art.HarborRepairer };
+            arena.EnemySprites = new[] { art.BridgeGuardIdle, art.BridgeGuardAdvance, art.HarborRepairer };
             arena.Sheltered = new[] { art.M07CargoCoverCrateClosed, art.M07CargoCoverCrateClosed };
             arena.Cover = night?.Get("crate") ?? art.M07CargoCoverCrateClosed;
             return arena;

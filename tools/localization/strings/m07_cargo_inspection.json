@@ -1,7 +1,7 @@
 {
   "m07.cargo_inspection.setup": {"en": "The boatman keeps his voice low: \"The crates are sealed. The three inspectors will be along any minute. Don't let them pry a lid.\"", "zh": "船工压低声音：“箱子都封好了。查验的那三个这会儿该过来了，别让他们撬开箱子。”"},
   "m07.cargo_inspection.choice.load": {"en": "As planned: load the crates", "zh": "照计划走，装箱上船"},
-  "m07.cargo_inspection.title": {"en": "Red Salt Dock", "zh": "赤盐盐码头"},
+  "m07.cargo_inspection.title": {"en": "Red Salt Dock", "zh": "赤盐码头"},
   "m07.cargo_inspection.objective": {"en": "Keep the inspectors off the salt crates; there are people inside. Drive back the lead inspector and the rest give way; while another man stands in front of him, blows on him count half.", "zh": "别让查验的人撬开盐箱，里面藏着人。领头的查验员一退，其余的就散；前面还有人顶着时，打他只算一半。"},
   "m07.cargo_inspection.unit.you": {"en": "You", "zh": "你"},
   "m07.cargo_inspection.unit.boatman": {"en": "Carrier's boatman", "zh": "承运人的船工"},
