@@ -86,11 +86,17 @@ namespace Rpg.Runtime
         /// <summary>The sea the crossing is shown on (presentation only).</summary>
         public FogSeaStage Sea => sea;
         // After focus is spent or the passage ends, the gamepad must land on
-        // a still-interactable button, not the just-disabled action.
+        // a still-interactable button, not the just-disabled action. Once
+        // both listening and the slow sounding are used up, the helm itself
+        // (hold course first) keeps the focus, or a controller has nothing
+        // to press.
         public Button PreferredFocusButton =>
-            continueButton.IsActive() && continueButton.IsInteractable() ? continueButton :
-            focusButton.IsActive() && focusButton.IsInteractable() ? focusButton :
-            slowButton.IsActive() && slowButton.IsInteractable() ? slowButton : null;
+            Usable(continueButton) ?? Usable(focusButton) ?? Usable(slowButton) ??
+            Usable(holdButton) ?? Usable(portButton) ?? Usable(starboardButton) ??
+            Usable(signalButton) ?? Usable(replayButton);
+
+        private static Button Usable(Button button) =>
+            button != null && button.IsActive() && button.IsInteractable() ? button : null;
 
         public FogListeningView(
             Transform parent,
