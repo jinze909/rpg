@@ -3327,7 +3327,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268161
-    m_Localized: "Shen Li wipes the sweat off her face. She does not smile.\nShen Li: \"Three months late. Do you know how many pumps I can fix in three months?\"\nShe gives you no time to be moved. She shoves a wrench into your hand and jerks her chin at the stripped valve.\nShen Li: \"Don't just stand there. Hold that side, I'll turn this one.\"\nYou hold it. The iron is cold and slick with oil. As she turns the nut you see a split across the web of her hand, crusted black. She has probably forgotten it.\nUnder the pump platform a boy of about fifteen passes tools up faster than she can use them. She calls him Xiaoqi; he calls her \"Master.\"\nShen Li holds out her hand for the wrench. \"Which one?\" Xiaoqi asks. \"The Tax Collector.\" \"Why's it called the Tax Collector?\" \"Because it won't listen till you hit it.\"\nXiaoqi turns to Oulin, mending a lock by the door.\nXiaoqi: \"What score is this lock?\"\nOulin: \"Three.\"\nXiaoqi: \"Last time you said five.\"\nOulin: \"Last time I was in a good mood.\"\nXiaoqi points at the hidden lock on the outermost passage. Years ago someone held Oulin's family over him until he built it.\nXiaoqi: \"And that one?\"\nOulin (his hand stops on the lock he is wiping): \"That one I don't score.\"\nXiaoqi wants to ask more. Shen Li taps the back of his head lightly with the wrench handle, and he doesn't.\nIn the corner Uncle Liang crouches at the stove, frying salt fish on the sly over a roaring flame, fat spitting. \"Your fire's too high!\" Shen Li calls over.\nUncle Liang: \"Uncle Liang's rule: fish wants a big fire!\"\nSteward Yida comes through on his rounds with a lamp. He looks at you, the one extra face in the room, makes a mark in his book and sets a packet of tea on the iron bench.\nYida: \"Mr. Rus sends his regards to Engineer Shen.\"\nHe leaves. Shen Li neither touches the tea nor throws it out. Everyone who passes the bench steps a little wide of it."
+    m_Localized: "Shen Li wipes the sweat off her face. She does not smile.\nShen Li: \"Three months late. Do you know how many pumps I can fix in three months?\"\nShe shoves a wrench into your hand and jerks her chin at the stripped valve.\nShen Li: \"Don't just stand there. Hold that side, I'll turn this one.\"\nAs she turns the nut you see a split across the web of her hand, crusted black.\nUnder the pump platform Xiaoqi, fifteen, passes tools up and calls her \"Master.\"\nShen Li holds out her hand. \"Which one?\" Xiaoqi asks. \"The Tax Collector.\" \"Why's it called the Tax Collector?\" \"Because it won't listen till you hit it.\"\nBy the door, Oulin is mending a lock.\nXiaoqi: \"What score is this lock?\"\nOulin: \"Three.\"\nXiaoqi: \"Last time you said five.\"\nOulin: \"Last time I was in a good mood.\"\nXiaoqi points at the hidden lock on the outermost passage, the one Oulin built years ago because someone held Oulin's family over him.\nXiaoqi: \"And that one?\"\nOulin (his hand stops): \"That one I don't score.\"\nXiaoqi wants to ask more. Shen Li taps the back of his head lightly with the wrench handle.\nIn the corner Uncle Liang is frying salt fish over a roaring stove. \"Your fire's too high!\" Shen Li calls.\nUncle Liang: \"Uncle Liang's rule: fish wants a big fire!\"\nSteward Yida comes through with a lamp, looks at you, makes a mark in his book and sets down a packet of tea.\nYida: \"Mr. Rus sends his regards to Engineer Shen.\"\nHe leaves. Shen Li neither touches the tea nor throws it out. Everyone who passes the bench steps a little wide of it."
     m_Metadata:
       m_Items: []
   - m_Id: 94572955268162
@@ -14524,6 +14524,70 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7390057059913894
     m_Localized: "You had never learned how the guards change watch. The pier fell later than planned, the patrol boat swept past twice, and the boat hid offshore for days, eating its rations."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8058061930064160
+    m_Localized: "The boatman keeps his voice low: \"The crates are sealed. The three inspectors will be along any minute. Don't let them pry a lid.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6232830962192359
+    m_Localized: "As planned: load the crates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5033801665503758
+    m_Localized: "Red Salt Dock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4915111710903351
+    m_Localized: "Keep the inspectors off the salt crates; there are people inside. Drive back the lead inspector and the rest give way; while another man stands in front of him, blows on him count half."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6000936126695885
+    m_Localized: "You"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7779080898437133
+    m_Localized: "Carrier's boatman"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4576201663885778
+    m_Localized: "Inspector (lead)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4726580648443476
+    m_Localized: "Guard A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6839305037745669
+    m_Localized: "Guard B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6314640219525471
+    m_Localized: "The inspector drops his pry bar and backs into the lamplight with both guards. Not one crate was opened."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8686533078454162
+    m_Localized: "The inspector is still standing over the crates. Get back in place and try again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8857229329790317
+    m_Localized: "Get back in place"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4699319630198218
+    m_Localized: "Take Yi Lei's handover"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4844621944467852
+    m_Localized: "Back behind the salt heaps"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6645019414588505
+    m_Localized: "The carrier you settled with moves people out in salt crates, on night manifests and shallow boats, batch by batch. You check the hold space and every hiding place yourself; Oulin clears the locks along the cargo lane. The main pump keeps running. Cargo gave way to people, and this run's freight and hold space are lost."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8083862709598891
+    m_Localized: "Two berths lost to the scrape in the fog."
     m_Metadata:
       m_Items: []
   references:

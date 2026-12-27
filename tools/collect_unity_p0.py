@@ -732,6 +732,12 @@ ADDITIONAL_UNITY_TESTS = {
         "ALostFightRetriesThenLetsThemGo":
             "Rpg.Tests.Editor.M02WarehouseFightTests.ALostFightRetriesThenLetsThemGo",
     },
+    "Assets/Game/Tests/Editor/M07CargoInspectionTests.cs": {
+        "GettingTheCratesPastIsAnOrkFightThatWritesNothing":
+            "Rpg.Tests.Editor.M07CargoInspectionTests.GettingTheCratesPastIsAnOrkFightThatWritesNothing",
+        "ALostInspectionOffersAnotherTryOrTheHandover":
+            "Rpg.Tests.Editor.M07CargoInspectionTests.ALostInspectionOffersAnotherTryOrTheHandover",
+    },
     "Assets/Game/Tests/Editor/M07PierBattlePlayTests.cs": {
         "PierBattleDamageOnlyThroughOrk":
             "Rpg.Tests.Editor.M07PierBattlePlayTests.PierBattleDamageOnlyThroughOrk",

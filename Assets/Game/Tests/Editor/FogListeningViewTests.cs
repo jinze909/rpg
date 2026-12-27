@@ -577,6 +577,39 @@ namespace Rpg.Tests.Editor
             yield return new ExitPlayMode();
         }
 
+        // Found by the gamepad playthrough: with listening spent and the one
+        // slow sounding used, nothing had focus and A did nothing.
+        [Test]
+        public void GamepadFocusStaysOnTheHelmWhenListeningAndSlowingAreSpent()
+        {
+            var root = new GameObject("Fog view spent aids");
+            FogListeningView view = null;
+            try
+            {
+                var session = new FogListeningSession(new[]
+                {
+                    new FogListeningCue(FogBearing.Ahead, FogCueKind.ReefSurf, 35),
+                    new FogListeningCue(FogBearing.Port, FogCueKind.ClearWater, 35),
+                    new FogListeningCue(FogBearing.Starboard, FogCueKind.ClearWater, 35)
+                }, maxListenFocus: 1, maxHullIntegrity: 3, maxSlowAndSound: 1);
+                view = new FogListeningView(root.transform, session, _ => { });
+
+                view.FocusButton.onClick.Invoke();
+                view.SlowButton.onClick.Invoke();
+                Assert.That(session.IsComplete, Is.False);
+                Assert.That(view.FocusButton.IsInteractable(), Is.False);
+                Assert.That(view.SlowButton.IsInteractable(), Is.False);
+                Assert.That(view.PreferredFocusButton, Is.SameAs(view.HoldButton),
+                    "With both aids spent, the helm keeps the focus so A still steers.");
+                Assert.That(view.PreferredFocusButton.IsInteractable(), Is.True);
+            }
+            finally
+            {
+                view?.Dispose();
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         [Test]
         public void FocusListenButtonClarifiesLowClarityCueAndDisablesWhenExhausted()
         {

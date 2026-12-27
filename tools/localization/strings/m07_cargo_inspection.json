@@ -1,0 +1,17 @@
+{
+  "m07.cargo_inspection.setup": {"en": "The boatman keeps his voice low: \"The crates are sealed. The three inspectors will be along any minute. Don't let them pry a lid.\"", "zh": "船工压低声音：“箱子都封好了。查验的那三个这会儿该过来了，别让他们撬开箱子。”"},
+  "m07.cargo_inspection.choice.load": {"en": "As planned: load the crates", "zh": "照计划走，装箱上船"},
+  "m07.cargo_inspection.title": {"en": "Red Salt Dock", "zh": "赤盐盐码头"},
+  "m07.cargo_inspection.objective": {"en": "Keep the inspectors off the salt crates; there are people inside. Drive back the lead inspector and the rest give way; while another man stands in front of him, blows on him count half.", "zh": "别让查验的人撬开盐箱，里面藏着人。领头的查验员一退，其余的就散；前面还有人顶着时，打他只算一半。"},
+  "m07.cargo_inspection.unit.you": {"en": "You", "zh": "你"},
+  "m07.cargo_inspection.unit.boatman": {"en": "Carrier's boatman", "zh": "承运人的船工"},
+  "m07.cargo_inspection.unit.inspector": {"en": "Inspector (lead)", "zh": "查验员（领头）"},
+  "m07.cargo_inspection.unit.guard_a": {"en": "Guard A", "zh": "看守甲"},
+  "m07.cargo_inspection.unit.guard_b": {"en": "Guard B", "zh": "看守乙"},
+  "m07.cargo_inspection.won": {"en": "The inspector drops his pry bar and backs into the lamplight with both guards. Not one crate was opened.", "zh": "查验员丢下撬棍，带着两个看守退回灯影里。盐箱一个也没开。"},
+  "m07.cargo_inspection.lost": {"en": "The inspector is still standing over the crates. Get back in place and try again.", "zh": "查验员还守在箱子边上。重新站好，再试一次。"},
+  "m07.cargo_inspection.regroup": {"en": "Get back in place", "zh": "重新站好"},
+  "m07.cargo_inspection.handover": {"en": "Take Yi Lei's handover", "zh": "路堵死了，转伊蕾的移交"},
+  "m07.cargo_inspection.cancel": {"en": "Back behind the salt heaps", "zh": "退回盐堆后面"},
+  "m07.cargo_inspection.after_clear": {"en": "The carrier you settled with moves people out in salt crates, on night manifests and shallow boats, batch by batch. You check the hold space and every hiding place yourself; Oulin clears the locks along the cargo lane. The main pump keeps running. Cargo gave way to people, and this run's freight and hold space are lost.", "zh": "谈妥的承运人用盐箱、夜间货单和浅艇分批倒运，你亲自核对舱容和藏身的位置，欧林清掉货道上的锁；主泵不停。货物给人让了位，这一趟的运费和载货量都赔了进去。"}
+}
