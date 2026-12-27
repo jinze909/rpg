@@ -522,6 +522,9 @@ namespace Rpg.Runtime
         {
             // URP logs an error for two global lights on one layer. A world
             // still being torn down (deferred Destroy) may own the last one.
+            // The stand-in that lit the moment between two places goes first:
+            // this place brings its own sky.
+            RpgLiveWorldStreetlampLight2DOverhaul.RetireAmbientStandIns(false);
             foreach (Light2D existing in UnityEngine.Object.FindObjectsByType<Light2D>())
             {
                 if (existing == null || !existing.isActiveAndEnabled ||
